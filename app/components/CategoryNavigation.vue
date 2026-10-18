@@ -60,7 +60,8 @@ const uid = useId();
             :class="{ rotated: expanded.includes(category.id) }"
         /></Button>
       </div>
-      <div
+      <Transition name="dz-collapse">
+        <div
         v-show="mode === 'mega' || expanded.includes(category.id)"
         :id="`${uid}-${category.id}`"
         class="category-children"
@@ -77,7 +78,8 @@ const uid = useId();
           @click="emit('select')"
           >{{ child.label }}</NuxtLink
         >
-      </div>
+        </div>
+      </Transition>
     </div>
   </nav>
 </template>

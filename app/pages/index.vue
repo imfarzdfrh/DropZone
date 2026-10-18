@@ -46,6 +46,11 @@ useSeoMeta({
               <span>BUILD YOUR BATTLESTATION</span
               ><strong>Made for your<br >next great game.</strong>
             </div>
+            <div class="dz-hero-hud" aria-hidden="true">
+              <span class="dz-hero-hud-dot" />
+              <span>DROPZONE // SYSTEM ONLINE</span>
+              <span class="dz-hero-hud-bar" />
+            </div>
           </div>
         </section>
         <div class="dz-service-strip">

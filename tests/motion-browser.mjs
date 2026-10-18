@@ -1,0 +1,91 @@
+import { chromium } from '@playwright/test';
+import { spawn } from 'node:child_process';
+import assert from 'node:assert/strict';
+
+const port = 3112;
+const origin = `http://127.0.0.1:${port}`;
+const server = spawn(process.execPath, ['.output/server/index.mjs'], {
+  env: { ...process.env, PORT: String(port), HOST: '127.0.0.1' },
+  stdio: 'ignore',
+});
+let browser;
+
+try {
+  let ready = false;
+  for (let i = 0; i < 80; i++) {
+    try {
+      if ((await fetch(origin)).ok) {
+        ready = true;
+        break;
+      }
+    } catch {
+      // Server is starting.
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  assert.ok(ready, 'Production server failed to start; run npm run build first.');
+
+  browser = await chromium.launch({
+    headless: true,
+    executablePath: process.env.CHROMIUM_EXECUTABLE || undefined,
+    args: process.env.CHROMIUM_EXECUTABLE ? ['--no-sandbox'] : [],
+  });
+
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  await page.goto(origin + '/');
+  await page.locator('.dz-hero-hud').waitFor({ state: 'visible' });
+  assert.match(
+    await page.locator('.dz-hero-art > img').evaluate((el) => getComputedStyle(el).animationName),
+    /dz-hero-float/,
+  );
+
+  await page.locator('.dz-category-tiles > a').first().scrollIntoViewIfNeeded();
+  await page.waitForFunction(() =>
+    document.querySelector('.dz-category-tiles > a')?.classList.contains('dz-reveal-play'),
+  );
+  assert.equal(await page.locator('.dz-category-tiles > a').count(), 8);
+
+  // Opening animation must not delay close/removal or break keyboard focus.
+  const trigger = page.getByRole('button', { name: 'Product categories', exact: true });
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('#category-mega').waitFor({ state: 'visible' });
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#category-mega').count(), 0);
+  assert.equal(await trigger.evaluate((el) => el === document.activeElement), true);
+
+  await page.goto(origin + '/shop');
+  assert.equal(await page.locator('.catalog-product').count(), 29);
+  const firstAdd = page.getByRole('button', { name: /Add .* to cart/ }).first();
+  await firstAdd.click();
+  assert.equal(await firstAdd.evaluate((el) => el.classList.contains('dz-added-to-cart')), true);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ['/', '/shop', '/cart', '/support']) {
+    await page.goto(origin + path);
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      true,
+      `Horizontal overflow on mobile at ${path}`,
+    );
+  }
+
+  // Reduced-motion visitors should see everything and never run ambient effects.
+  const reduced = await browser.newPage({ reducedMotion: 'reduce' });
+  await reduced.goto(origin + '/');
+  const heroAnimation = await reduced
+    .locator('.dz-hero-art > img')
+    .evaluate((el) => getComputedStyle(el).animationName);
+  assert.equal(heroAnimation, 'none');
+  assert.equal(await reduced.locator('.dz-hero-hud').isVisible(), true);
+  await reduced.close();
+
+  assert.deepEqual(errors, []);
+  console.log('PASS: hero motion, scroll reveals, menu keyboard, cart feedback, mobile overflow, reduced motion');
+} finally {
+  await browser?.close();
+  server.kill();
+}

@@ -55,6 +55,7 @@ onBeforeUnmount(() => clearTimeout(timer));
       <Button
         variant="outline"
         block
+        :class="{ 'dz-added-to-cart': added }"
         :aria-label="`Add ${product.name} to cart`"
         @click="add(product.id)"
         ><StoreIcon :name="added ? 'check' : 'cart'" :size="18" /><span aria-live="polite">{{
