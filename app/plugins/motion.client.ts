@@ -28,7 +28,14 @@ export default defineNuxtPlugin((nuxtApp) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         const element = entry.target as HTMLElement;
-        element.classList.add('dz-reveal-play');
+        element.classList.add('dz-revealed', 'dz-reveal-play');
+        // Remove fill-mode after the entrance so card hover transforms remain interactive.
+        const finish = (event: AnimationEvent) => {
+          if (event.target !== element) return;
+          element.classList.remove('dz-reveal-play');
+          element.removeEventListener('animationend', finish);
+        };
+        element.addEventListener('animationend', finish);
         reveal.unobserve(element);
       }
     },
