@@ -2,7 +2,7 @@
 import { products } from '~/data/catalog';
 import { resolveCategory, categoryRoute } from '~/data/categories';
 import { filterProducts } from '~/utils/catalog';
-const { t } = useLocale();
+const { t, locale } = useLocale();
 const route = useRoute();
 const router = useRouter();
 const getQuery = (key: string) =>
@@ -63,6 +63,8 @@ const visibleProducts = computed(() =>
     sort: sortBy.value,
     collection: getQuery('collection'),
     searchIndex: (product) => `${t(product.name)} ${t(product.summary)} ${t(product.platform)}`,
+    nameForSort: (product) => t(product.name),
+    locale: locale.value,
   }),
 );
 const hasFilters = computed(

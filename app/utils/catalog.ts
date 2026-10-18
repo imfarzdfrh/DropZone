@@ -11,6 +11,8 @@ export interface CatalogFilters {
   collection?: string;
   /** Locale-aware search content, without replacing the original English indexed fields. */
   searchIndex?: (product: Product) => string;
+  nameForSort?: (product: Product) => string;
+  locale?: 'fa' | 'en';
 }
 export function filterProducts(products: Product[], filters: CatalogFilters): Product[] {
   const search = (filters.search || '').trim().toLowerCase();
@@ -37,6 +39,11 @@ export function filterProducts(products: Product[], filters: CatalogFilters): Pr
   });
   if (filters.sort === 'price-low') result.sort((a, b) => a.price - b.price);
   if (filters.sort === 'price-high') result.sort((a, b) => b.price - a.price);
-  if (filters.sort === 'name') result.sort((a, b) => a.name.localeCompare(b.name));
+  if (filters.sort === 'name') {
+    const collator = new Intl.Collator(filters.locale ?? 'en');
+    result.sort((a, b) =>
+      collator.compare(filters.nameForSort?.(a) ?? a.name, filters.nameForSort?.(b) ?? b.name),
+    );
+  }
   return result;
 }
