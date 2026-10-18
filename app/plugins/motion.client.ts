@@ -49,7 +49,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       if (watched.has(element)) return;
       watched.add(element);
       const siblings = element.parentElement?.children;
-      const index = siblings ? Array.prototype.indexOf.call(siblings, element) : 0;
+      const index = siblings ? Array.from(siblings).indexOf(element) : 0;
       element.style.setProperty('--dz-stagger', `${Math.min(index % 5, 4) * 65}ms`);
       reveal.observe(element);
     });
