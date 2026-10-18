@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t, date } = useLocale();
 const account = useAccount();
 const user = computed(() => account.user.value);
 const fileInput = ref<{ click: () => void; clear: () => void } | null>(null);
@@ -92,8 +93,8 @@ onBeforeUnmount(() => {
   if (preview.value) URL.revokeObjectURL(preview.value);
 });
 useSeoMeta({
-  title: 'Edit profile | Dropzone',
-  description: 'Update your Dropzone player profile.',
+  title: () => t('Edit profile | Dropzone'),
+  description: () => t('Update your Dropzone player profile.'),
 });
 </script>
 
@@ -102,15 +103,15 @@ useSeoMeta({
     <Card as="section" class="account-panel profile-edit-panel">
       <CardHeader class="account-section-heading">
         <div>
-          <span class="account-overline">YOUR PLAYER CARD</span>
-          <h2>Edit profile</h2>
-          <CardDescription>Keep your player details current.</CardDescription>
+          <span class="account-overline">{{ t('YOUR PLAYER CARD') }}</span>
+          <h2>{{ t('Edit profile') }}</h2>
+          <CardDescription>{{ t('Keep your player details current.') }}</CardDescription>
         </div>
       </CardHeader>
       <form class="profile-edit-form" @submit.prevent="saveProfile">
         <div class="profile-avatar-editor">
           <div class="profile-avatar-preview">
-            <img v-if="preview" :src="preview" alt="Preview of selected avatar" >
+            <img v-if="preview" :src="preview" :alt="t('Preview of selected avatar')" >
             <UserAvatar
               v-else
               :avatar="removeCurrentAvatar ? null : (user?.avatar ?? null)"
@@ -119,8 +120,8 @@ useSeoMeta({
             />
           </div>
           <div>
-            <strong>Profile picture</strong>
-            <p>JPG, PNG, or WebP · up to 5 MB · 64–4096 px</p>
+            <strong>{{ t('Profile picture') }}</strong>
+            <p>{{ t('JPG, PNG, or WebP · up to 5 MB · 64–4096 px') }}</p>
             <div class="avatar-edit-actions">
               <Button
                 variant="secondary"
@@ -129,7 +130,7 @@ useSeoMeta({
                 class="account-small-button"
                 @click="fileInput?.click()"
               >
-                Choose image</Button
+                {{ t('Choose image') }}</Button
               ><Button
                 v-if="user?.avatar || preview"
                 variant="danger"
@@ -138,7 +139,7 @@ useSeoMeta({
                 class="account-text-button"
                 @click="clearAvatarSelection"
               >
-                Remove
+                {{ t('Remove') }}
               </Button>
             </div>
           </div>
@@ -191,16 +192,16 @@ useSeoMeta({
           </FormField>
         </div>
         <p v-if="successMessage" class="account-form-message account-success" role="status">
-          {{ successMessage }}
+          {{ t(successMessage) }}
         </p>
         <p v-if="errorMessage" class="account-form-message account-error" role="alert">
-          {{ errorMessage }}
+          {{ t(errorMessage) }}
         </p>
         <CardFooter class="profile-form-footer">
           <span
-            >Account created {{ user ? new Date(user.createdAt).toLocaleDateString() : '' }}</span
+            >Account created {{ user ? date(user.createdAt) : '' }}</span
           ><Button type="submit" :loading="saving"
-            >Save changes <span aria-hidden="true">↗</span></Button
+            >{{ t('Save changes') }} <span aria-hidden="true">↗</span></Button
           >
         </CardFooter>
       </form>

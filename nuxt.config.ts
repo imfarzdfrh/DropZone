@@ -17,7 +17,7 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/eslint'],
 
-  css: ['~/assets/css/main.css', '~/assets/css/store.css', '~/assets/css/motion.css'],
+  css: ['~/assets/css/main.css', '~/assets/css/store.css', '~/assets/css/motion.css', '~/assets/css/locale.css'],
 
   vite: {
     plugins: [tailwindcss()],

@@ -1,7 +1,8 @@
 <script setup lang="ts">
+const { t } = useLocale();
 useSeoMeta({
-  title: 'Create account | Dropzone',
-  description: 'Create a Dropzone account and find your next gaming skin.',
+  title: () => t('Create account | Dropzone'),
+  description: () => t('Create a Dropzone account and find your next gaming skin.'),
 });
 </script>
 

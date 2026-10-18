@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { products as skins } from '~/data/catalog';
+const { t } = useLocale();
 
 useSeoMeta({
-  title: 'Your cart | Dropzone',
-  description: 'Review your Dropzone products before checkout.',
+  title: () => t('Your cart | Dropzone'),
+  description: () => t('Review your Dropzone products before checkout.'),
 });
 
 const cart = useCart();
@@ -40,16 +41,16 @@ function beginCheckout() {
   <main class="storefront">
     <SiteHeader />
     <section class="standard-hero cart-page-hero">
-      <span class="eyebrow"><span /> YOUR PICKS, ALL IN ONE PLACE</span>
-      <h1>Your <em>cart.</em></h1>
-      <p>One last look before your next loadout gets real.</p>
+      <span class="eyebrow"><span /> {{ t('YOUR PICKS, ALL IN ONE PLACE') }}</span>
+      <h1>{{ t('Your') }} <em>{{ t('cart.') }}</em></h1>
+      <p>{{ t('One last look before your next loadout gets real.') }}</p>
     </section>
 
     <section class="cart-section">
       <div v-if="cartLines.length" class="cart-layout">
         <div class="cart-items">
           <div class="cart-list-heading">
-            <span>ITEM</span><span>QUANTITY</span><span>PRICE</span>
+            <span>{{ t('ITEM') }}</span><span>{{ t('QUANTITY') }}</span><span>{{ t('PRICE') }}</span>
           </div>
           <article v-for="line in cartLines" :key="line.id" class="cart-line">
             <div class="cart-product">
@@ -60,11 +61,10 @@ function beginCheckout() {
                 }"
               />
               <div>
-                <span class="cart-product-game">{{ line.platform }} / {{ line.category }}</span>
-                <h2>{{ line.name }}</h2>
+                <span class="cart-product-game">{{ t(line.platform) }} / {{ t(line.category) }}</span>
+                <h2>{{ t(line.name) }}</h2>
                 <span class="cart-stock"
-                  >{{ line.kind === 'digital' ? 'Digital item' : 'Physical item' }} · Demo
-                  product</span
+                  >{{ line.kind === 'digital' ? t('Digital item') : t('Physical item') }} · {{ t('Demo') }} {{ t('product') }}</span
                 >
               </div>
             </div>
@@ -72,7 +72,7 @@ function beginCheckout() {
               <Button
                 variant="outline"
                 size="icon"
-                :aria-label="`Remove one ${line.name}`"
+                :aria-label="`${t('Remove one')} ${t(line.name)}`"
                 @click="cart.setQuantity(line.id, line.quantity - 1)"
               >
                 −
@@ -81,7 +81,7 @@ function beginCheckout() {
               <Button
                 variant="outline"
                 size="icon"
-                :aria-label="`Add one ${line.name}`"
+                :aria-label="`${t('Add one')} ${t(line.name)}`"
                 @click="cart.setQuantity(line.id, line.quantity + 1)"
               >
                 +
@@ -90,43 +90,43 @@ function beginCheckout() {
             <div class="cart-line-price">
               <strong>${{ (line.price * line.quantity).toFixed(2) }}</strong
               ><Button variant="danger" size="sm" @click="cart.removeFromCart(line.id)"
-                >Remove</Button
+                >{{ t('Remove') }}</Button
               >
             </div>
           </article>
           <Button variant="ghost" class="continue-shopping" to="/shop"
-            ><span>←</span> Keep browsing</Button
+            ><span>←</span> {{ t('Keep browsing') }}</Button
           >
         </div>
 
         <aside class="order-summary">
-          <span class="eyebrow"><span /> THE BREAKDOWN</span>
-          <h2>Order summary</h2>
+          <span class="eyebrow"><span /> {{ t('THE BREAKDOWN') }}</span>
+          <h2>{{ t('Order summary') }}</h2>
           <div class="summary-row">
             <span
-              >Items <i>({{ cart.count.value }})</i></span
+              >{{ t('Items') }} <i>({{ cart.count.value }})</i></span
             ><strong>${{ cart.subtotal.value.toFixed(2) }}</strong>
           </div>
           <div class="summary-row">
-            <span>Delivery</span><strong>Calculated at checkout</strong>
+            <span>{{ t('Delivery') }}</span><strong>{{ t('Calculated at checkout') }}</strong>
           </div>
           <div v-if="account.user.value" class="cart-wallet-option">
             <Label
-              ><Checkbox v-model="useWalletFunds" /><span>Use wallet funds</span
+              ><Checkbox v-model="useWalletFunds" /><span>{{ t('Use wallet funds') }}</span
               ><strong>${{ account.user.value.walletBalance.toFixed(2) }} available</strong></Label
             >
             <div v-if="useWalletFunds" class="cart-wallet-breakdown">
-              <span>Wallet contribution</span><strong>−${{ walletContribution.toFixed(2) }}</strong>
-              <span>Remaining at checkout</span
+              <span>{{ t('Wallet contribution') }}</span><strong>−${{ walletContribution.toFixed(2) }}</strong>
+              <span>{{ t('Remaining at checkout') }}</span
               ><strong>${{ remainingAfterWallet.toFixed(2) }}</strong>
             </div>
-            <small>Preview only. Funds are not deducted until secure checkout is connected.</small>
+            <small>{{ t('Preview only. Funds are not deducted until secure checkout is connected.') }}</small>
           </div>
           <Button v-else variant="ghost" class="cart-wallet-signin" to="/login"
-            >Sign in to use wallet funds <span>↗</span></Button
+            >{{ t('Sign in to use wallet funds') }} <span>↗</span></Button
           >
           <div class="summary-total">
-            <span>{{ useWalletFunds ? 'Remaining due' : 'Estimated total' }}</span
+            <span>{{ useWalletFunds ? t('Remaining due') : t('Estimated total') }}</span
             ><strong
               >${{
                 useWalletFunds ? remainingAfterWallet.toFixed(2) : cart.subtotal.value.toFixed(2)
@@ -134,19 +134,19 @@ function beginCheckout() {
             >
           </div>
           <Button variant="primary" size="lg" class="checkout-button" @click="beginCheckout">
-            Continue to checkout <span>↗</span>
+            {{ t('Continue to checkout') }} <span>↗</span>
           </Button>
-          <p v-if="checkoutMessage" class="checkout-message" role="status">{{ checkoutMessage }}</p>
-          <p class="secure-note"><span>◈</span> Your order details stay private.</p>
+          <p v-if="checkoutMessage" class="checkout-message" role="status">{{ t(checkoutMessage) }}</p>
+          <p class="secure-note"><span>◈</span> {{ t('Your order details stay private.') }}</p>
         </aside>
       </div>
       <div v-else class="cart-empty">
         <span class="empty-cart-mark">＋</span>
-        <span class="eyebrow"><span /> NOTHING IN THE DROP ZONE</span>
-        <h2>Your cart is taking a breather.</h2>
-        <p>There are plenty of good looks still waiting to be found.</p>
+        <span class="eyebrow"><span /> {{ t('NOTHING IN THE DROP ZONE') }}</span>
+        <h2>{{ t('Your cart is taking a breather.') }}</h2>
+        <p>{{ t('There are plenty of good looks still waiting to be found.') }}</p>
         <Button variant="primary" class="button-primary" to="/shop"
-          >Explore the shop <span>↗</span></Button
+          >{{ t('Explore the shop') }} <span>↗</span></Button
         >
       </div>
     </section>

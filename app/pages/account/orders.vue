@@ -1,5 +1,6 @@
 <script setup lang="ts">
-useSeoMeta({ title: 'Orders | Dropzone', description: 'Review your Dropzone order history.' });
+const { t } = useLocale();
+useSeoMeta({ title: () => t('Orders | Dropzone'), description: () => t('Review your Dropzone order history.') });
 </script>
 
 <template>

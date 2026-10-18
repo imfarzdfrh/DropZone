@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useLocale();
 const props = defineProps<{ open: boolean; title: string }>();
 const emit = defineEmits<{ close: [] }>();
 const dialog = ref<HTMLDialogElement | null>(null);
@@ -31,7 +32,7 @@ onBeforeUnmount(() => {
   >
     <div class="drawer-panel">
       <div class="drawer-heading">
-        <h2 :id="titleId">{{ title }}</h2>
+        <h2 :id="titleId">{{ t(title) }}</h2>
         <Button
           variant="ghost"
           size="icon"

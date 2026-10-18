@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useLocale();
 type InputSize = 'sm' | 'md' | 'lg';
 
 interface Props {
@@ -45,7 +46,7 @@ defineExpose({
     ref="element"
     :value="type === 'file' ? undefined : modelValue"
     :type="type"
-    :placeholder="placeholder"
+    :placeholder="t(placeholder)"
     :disabled="disabled"
     :class="[
       'w-full rounded-sm border border-border bg-surface text-foreground',

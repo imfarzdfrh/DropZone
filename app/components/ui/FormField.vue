@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useLocale();
 interface Props {
   label?: string;
   error?: string;
@@ -19,17 +20,17 @@ withDefaults(defineProps<Props>(), {
 <template>
   <div class="w-full">
     <Label v-if="label" :input-id="inputId" :required="required">
-      {{ label }}
+      {{ t(label) }}
     </Label>
 
     <slot />
 
     <p v-if="error" class="mt-2 text-sm text-danger">
-      {{ error }}
+      {{ t(error) }}
     </p>
 
     <p v-else-if="hint" class="mt-2 text-sm text-muted">
-      {{ hint }}
+      {{ t(hint) }}
     </p>
   </div>
 </template>

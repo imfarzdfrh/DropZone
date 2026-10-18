@@ -9,6 +9,8 @@ export interface CatalogFilters {
   budget?: string;
   sort?: string;
   collection?: string;
+  /** Locale-aware search content, without replacing the original English indexed fields. */
+  searchIndex?: (product: Product) => string;
 }
 export function filterProducts(products: Product[], filters: CatalogFilters): Product[] {
   const search = (filters.search || '').trim().toLowerCase();
@@ -25,7 +27,7 @@ export function filterProducts(products: Product[], filters: CatalogFilters): Pr
           product.category === 'games' &&
           product.kind === 'digital')) &&
       (!search ||
-        `${product.name} ${product.summary} ${product.platform}`.toLowerCase().includes(search)) &&
+        `${product.name} ${product.summary} ${product.platform} ${filters.searchIndex?.(product) ?? ''}`.toLowerCase().includes(search)) &&
       (!filters.kind || product.kind === filters.kind) &&
       (!filters.platform || product.platform.split(' / ').includes(filters.platform)) &&
       (!filters.budget || product.price <= Number(filters.budget)) &&

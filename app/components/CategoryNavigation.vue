@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { storeCategories, categoryRoute } from '~/data/categories';
+const { t } = useLocale();
 withDefaults(defineProps<{ mode?: 'sidebar' | 'mega' }>(), { mode: 'sidebar' });
 const emit = defineEmits<{ select: [] }>();
 const route = useRoute();
@@ -21,7 +22,7 @@ const uid = useId();
 <template>
   <nav
     :class="['category-navigation', `category-navigation-${mode}`]"
-    :aria-label="mode === 'mega' ? 'Product category menu' : 'Product category sidebar'"
+    :aria-label="mode === 'mega' ? t('Product category menu') : t('Product category sidebar')"
   >
     <NuxtLink
       v-if="mode === 'sidebar'"
@@ -29,7 +30,7 @@ const uid = useId();
       to="/shop"
       :aria-current="route.path === '/shop' && !route.query.category ? 'page' : 'false'"
       @click="emit('select')"
-      ><StoreIcon name="grid" /> All products <StoreIcon name="right" :size="18"
+      ><StoreIcon name="grid" /> {{ t('All products') }} <StoreIcon name="right" :size="18"
     /></NuxtLink>
     <div
       v-for="category in storeCategories"
@@ -44,13 +45,13 @@ const uid = useId();
             route.query.category === category.id && !route.query.subcategory ? 'page' : 'false'
           "
           @click="emit('select')"
-          ><StoreIcon :name="category.icon" /><span>{{ category.label }}</span></NuxtLink
+          ><StoreIcon :name="category.icon" /><span>{{ t(category.label) }}</span></NuxtLink
         >
         <Button
           v-if="mode === 'sidebar'"
           variant="ghost"
           size="icon"
-          :aria-label="`${expanded.includes(category.id) ? 'Collapse' : 'Expand'} ${category.label}`"
+          :aria-label="`${t(expanded.includes(category.id) ? 'Collapse' : 'Expand')} ${t(category.label)}`"
           :aria-expanded="expanded.includes(category.id)"
           :aria-controls="`${uid}-${category.id}`"
           @click="toggle(category.id)"
@@ -76,7 +77,7 @@ const uid = useId();
               : 'false'
           "
           @click="emit('select')"
-          >{{ child.label }}</NuxtLink
+          >{{ t(child.label) }}</NuxtLink
         >
         </div>
       </Transition>

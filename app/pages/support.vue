@@ -1,7 +1,8 @@
 <script setup lang="ts">
+const { t } = useLocale();
 useSeoMeta({
-  title: 'Support | Dropzone',
-  description: 'Get help with your Dropzone order or account.',
+  title: () => t('Support | Dropzone'),
+  description: () => t('Get help with your Dropzone order or account.'),
 });
 
 const statusMessage = ref('');
@@ -20,16 +21,16 @@ function submitSupportRequest() {
   <main class="storefront">
     <SiteHeader />
     <section class="standard-hero support-hero">
-      <span class="eyebrow"><span /> REAL PEOPLE. PLAYER FIRST.</span>
-      <h1>Need a hand?<br ><em>We’ve got you.</em></h1>
-      <p>Order question, account hiccup, or just need a little direction? Start here.</p>
+      <span class="eyebrow"><span /> {{ t('REAL PEOPLE. PLAYER FIRST.') }}</span>
+      <h1>{{ t('Need a hand?') }}<br ><em>{{ t('We’ve got you.') }}</em></h1>
+      <p>{{ t('Order question, account hiccup, or just need a little direction? Start here.') }}</p>
     </section>
 
     <section class="support-layout">
       <div class="support-contact">
-        <div class="support-panel-head"><span>01 / CONTACT</span><span class="live-dot" /></div>
-        <h2>Talk to the team.</h2>
-        <p>Send a note and include your order number if you have one. We’ll take it from there.</p>
+        <div class="support-panel-head"><span>{{ t('01 / CONTACT') }}</span><span class="live-dot" /></div>
+        <h2>{{ t('Talk to the team.') }}</h2>
+        <p>{{ t('Send a note and include your order number if you have one. We’ll take it from there.') }}</p>
         <form class="support-form" @submit.prevent="submitSupportRequest">
           <FormField label="Your name" input-id="support-name" required class="support-field">
             <Input
@@ -74,49 +75,45 @@ function submitSupportRequest() {
             />
           </FormField>
           <Button class="button-primary support-submit" type="submit" variant="primary" block>
-            Send a message <span>↗</span>
+            {{ t('Send a message') }} <span>↗</span>
           </Button>
-          <p v-if="statusMessage" class="support-status" role="status">{{ statusMessage }}</p>
+          <p v-if="statusMessage" class="support-status" role="status">{{ t(statusMessage) }}</p>
         </form>
       </div>
 
       <div class="support-faq">
         <div class="support-panel-head">
-          <span>02 / COMMON QUESTIONS</span><span>HELP DESK</span>
+          <span>{{ t('02 / COMMON QUESTIONS') }}</span><span>{{ t('HELP DESK') }}</span>
         </div>
-        <h2>Quick answers.</h2>
+        <h2>{{ t('Quick answers.') }}</h2>
         <div class="faq-list">
           <details open>
-            <summary>Where is my order?<span>+</span></summary>
+            <summary>{{ t('Where is my order?') }}<span>+</span></summary>
             <p>
-              Check your confirmation details first. If something looks off, message us with the
-              email used at checkout and your order number.
+              {{ t('Check your confirmation details first. If something looks off, message us with the email used at checkout and your order number.') }}
             </p>
           </details>
           <details>
-            <summary>How do digital items arrive?<span>+</span></summary>
+            <summary>{{ t('How do digital items arrive?') }}<span>+</span></summary>
             <p>
-              Each product includes its own delivery instructions. Read the listing details before
-              checkout and follow the steps sent with your order.
+              {{ t('Each product includes its own delivery instructions. Read the listing details before checkout and follow the steps sent with your order.') }}
             </p>
           </details>
           <details>
-            <summary>Can I change or cancel an order?<span>+</span></summary>
+            <summary>{{ t('Can I change or cancel an order?') }}<span>+</span></summary>
             <p>
-              Digital orders can be time-sensitive. Contact support as soon as possible and include
-              your order number so we can review it.
+              {{ t('Digital orders can be time-sensitive. Contact support as soon as possible and include your order number so we can review it.') }}
             </p>
           </details>
           <details>
-            <summary>How do I keep my account secure?<span>+</span></summary>
+            <summary>{{ t('How do I keep my account secure?') }}<span>+</span></summary>
             <p>
-              Use a unique password and never share your game login or verification codes with
-              anyone.
+              {{ t('Use a unique password and never share your game login or verification codes with anyone.') }}
             </p>
           </details>
         </div>
         <a class="support-email" href="mailto:support@dropzone.gg"
-          ><span>Still stuck? Email us</span><b>support@dropzone.gg ↗</b></a
+          ><span>{{ t('Still stuck? Email us') }}</span><b>support@dropzone.gg ↗</b></a
         >
       </div>
     </section>
