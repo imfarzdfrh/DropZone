@@ -44,7 +44,7 @@ try {
 
   await page.locator('.dz-category-tiles > a').first().scrollIntoViewIfNeeded();
   await page.waitForFunction(() =>
-    document.querySelector('.dz-category-tiles > a')?.classList.contains('dz-reveal-play'),
+    document.querySelector('.dz-category-tiles > a')?.classList.contains('dz-revealed'),
   );
   assert.equal(await page.locator('.dz-category-tiles > a').count(), 8);
 
