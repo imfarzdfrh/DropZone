@@ -109,7 +109,7 @@ useSeoMeta({
             <NuxtLink
               :to="categoryRoute(selected.category.id)"
               :class="{ active: !selected.subcategory }"
-              >All {{ t(selected.category.label) }}</NuxtLink
+              >{{ t('All') }} {{ t(selected.category.label) }}</NuxtLink
             ><NuxtLink
               v-for="child in selected.category.children"
               :key="child.id"
@@ -122,7 +122,7 @@ useSeoMeta({
         <div class="dz-catalog-toolbar">
           <span aria-live="polite"
             ><strong>{{ visibleProducts.length }}</strong> {{ t('products') }}<span v-if="getQuery('search')">
-              for “{{ getQuery('search') }}”</span
+              {{ t('for') }} “{{ getQuery('search') }}”</span
             ></span
           ><FormField label="Sort by" input-id="catalog-sort"
             ><Select

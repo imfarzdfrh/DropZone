@@ -199,7 +199,7 @@ useSeoMeta({
         </p>
         <CardFooter class="profile-form-footer">
           <span
-            >Account created {{ user ? date(user.createdAt) : '' }}</span
+            >{{ t('Account created') }} {{ user ? date(user.createdAt) : '' }}</span
           ><Button type="submit" :loading="saving"
             >{{ t('Save changes') }} <span aria-hidden="true">↗</span></Button
           >

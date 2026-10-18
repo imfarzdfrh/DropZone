@@ -23,7 +23,7 @@ useSeoMeta({
             <span class="account-overline">{{ t('PLAYER PROFILE') }}</span>
             <h2>{{ account.displayName.value || user.username }}</h2>
             <p>
-              @{{ user.username }} <i /> Member since
+              @{{ user.username }} <i /> {{ t('Member since') }}
               {{
                 date(user.createdAt, { month: 'short', year: 'numeric' })
               }}

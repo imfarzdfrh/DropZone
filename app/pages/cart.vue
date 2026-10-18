@@ -113,7 +113,7 @@ function beginCheckout() {
           <div v-if="account.user.value" class="cart-wallet-option">
             <Label
               ><Checkbox v-model="useWalletFunds" /><span>{{ t('Use wallet funds') }}</span
-              ><strong>${{ account.user.value.walletBalance.toFixed(2) }} available</strong></Label
+              ><strong>${{ account.user.value.walletBalance.toFixed(2) }} {{ t('available') }}</strong></Label
             >
             <div v-if="useWalletFunds" class="cart-wallet-breakdown">
               <span>{{ t('Wallet contribution') }}</span><strong>−${{ walletContribution.toFixed(2) }}</strong>
