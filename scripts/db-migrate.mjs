@@ -1,6 +1,9 @@
 import { readFile, readdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { loadEnvFile } from 'node:process';
 import { join } from 'node:path';
 import pg from 'pg';
+if (!process.env.DATABASE_URL && existsSync('.env')) loadEnvFile('.env');
 if (!process.env.DATABASE_URL) throw Error('DATABASE_URL is required');
 const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
 await db.connect();
