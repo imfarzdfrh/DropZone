@@ -1,4 +1,5 @@
 import type { Product } from '../types/product';
+import { discountedProducts, isDiscounted } from './discounts.ts';
 
 export interface CatalogFilters {
   category?: string;
@@ -34,9 +35,15 @@ export function filterProducts(products: Product[], filters: CatalogFilters): Pr
       (!filters.platform || product.platform.split(' / ').includes(filters.platform)) &&
       (!filters.budget || product.price <= Number(filters.budget)) &&
       (filters.collection !== 'featured' || product.featured) &&
-      (filters.collection !== 'popular' || product.demoPopular)
+      (filters.collection !== 'popular' || product.demoPopular) &&
+      (filters.collection !== 'deals' || isDiscounted(product))
     );
   });
+  // Sort deal collections by real percentage markdown by default; explicit sort wins.
+  if (filters.collection === 'deals' && (!filters.sort || filters.sort === 'featured')) {
+    const rank = discountedProducts(result);
+    result.splice(0, result.length, ...rank);
+  }
   if (filters.sort === 'price-low') result.sort((a, b) => a.price - b.price);
   if (filters.sort === 'price-high') result.sort((a, b) => b.price - a.price);
   if (filters.sort === 'name') {

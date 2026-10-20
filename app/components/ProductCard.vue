@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { Product } from '~/types/product';
+import { discountPercent, discountSaving, isDiscounted } from '~/utils/discounts';
 const { t } = useLocale();
-defineProps<{ product: Product }>();
+const props = defineProps<{ product: Product }>();
+const onSale = computed(() => isDiscounted(props.product));
+const percent = computed(() => discountPercent(props.product));
+const saved = computed(() => discountSaving(props.product));
 const { addToCart } = useCart();
 const { favorites, toggleFavorite } = useWishlist();
 const added = ref(false);
@@ -35,6 +39,9 @@ onBeforeUnmount(() => clearTimeout(timer));
         @click="toggleFavorite(product.id)"
         ><StoreIcon name="heart" :size="20"
       /></Button>
+      <span v-if="onSale" class="dz-product-discount" :aria-label="`${percent}% ${t('off')}`">
+        −{{ percent }}% <span>{{ t('OFF') }}</span>
+      </span>
       <img
         :src="product.image"
         :alt="`${t(product.name)} — ${t('Illustrative product image')}`"
@@ -49,10 +56,12 @@ onBeforeUnmount(() => clearTimeout(timer));
       >
       <CardTitle>{{ t(product.name) }}</CardTitle>
       <CardDescription>{{ t(product.summary) }}</CardDescription>
-      <div class="catalog-product-price">
-        <bdi>${{ product.price.toFixed(2) }}</bdi
-        ><span>{{ t('Sample price') }}</span>
+      <div class="catalog-product-price" :class="{ 'has-discount': onSale }">
+        <bdi>${{ product.price.toFixed(2) }}</bdi>
+        <del v-if="onSale" class="dz-previous-price"><bdi>${{ product.compareAtPrice!.toFixed(2) }}</bdi></del>
+        <span>{{ onSale ? t('Demo offer') : t('Sample price') }}</span>
       </div>
+      <span v-if="onSale" class="dz-price-saving">{{ t('You save') }} <bdi>${{ saved.toFixed(2) }}</bdi></span>
       <Button
         variant="outline"
         block

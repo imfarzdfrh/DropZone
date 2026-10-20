@@ -17,7 +17,7 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/eslint'],
 
-  css: ['~/assets/css/main.css', '~/assets/css/store.css', '~/assets/css/motion.css', '~/assets/css/locale.css', '~/assets/css/setup-studio.css', '~/assets/css/setup-product-focus.css', '~/assets/css/setup-brand-filter.css'],
+  css: ['~/assets/css/main.css', '~/assets/css/store.css', '~/assets/css/motion.css', '~/assets/css/locale.css', '~/assets/css/setup-studio.css', '~/assets/css/setup-product-focus.css', '~/assets/css/setup-brand-filter.css', '~/assets/css/hot-deals.css'],
 
   vite: {
     plugins: [tailwindcss()],

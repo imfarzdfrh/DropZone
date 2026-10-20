@@ -88,6 +88,7 @@ useSeoMeta({
             /></NuxtLink>
           </div>
         </section>
+        <HomeHotDeals :products="products" />
         <section class="dz-section">
           <div class="dz-section-heading">
             <div>

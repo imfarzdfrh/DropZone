@@ -480,5 +480,18 @@ export const faTranslations: Record<string, string> = {
   "Search results": "نتایج جستجو",
   "Remove from favorites": "حذف از علاقه‌مندی‌ها",
   "Product cards": "کارت‌های محصول",
-  "Build Setup": "ستاپ خودتو بساز"
+  "Build Setup": "ستاپ خودتو بساز",
+  // Hot deals - illustrative markdown prices (not real promotions).
+  "HOT DEALS / SAMPLE OFFERS": "تخفیف‌های داغ / پیشنهادهای آزمایشی",
+  "Hot deals": "تخفیف‌های داغ",
+  "Gear worth grabbing.": "تجهیزات جذاب با قیمت ویژه.",
+  "Marked-down demo picks across the gaming store.": "منتخب محصولات گیمینگ با تخفیف‌های نمونه.",
+  "View all deals": "مشاهده همه تخفیف‌ها",
+  "Demo discounts only — not live offers, and no limited-time claim.": "این تخفیف‌ها صرفاً نمایشی‌اند؛ پیشنهاد فروش واقعی یا محدودیت زمانی ندارند.",
+  "Hot deals — demo offers": "تخفیف‌های داغ — پیشنهادهای آزمایشی",
+  "Browse products with sample markdown prices. Offers are not live.": "محصولات با قیمت‌گذاری تخفیفی نمونه را ببینید. این پیشنهادها واقعی و فعال نیستند.",
+  "OFF": "تخفیف",
+  "off": "تخفیف",
+  "Demo offer": "تخفیف نمونه",
+  "You save": "میزان صرفه‌جویی",
 };

@@ -22,7 +22,9 @@ const title = computed(
       ? t('Featured products')
       : getQuery('collection') === 'popular'
         ? t('Bestsellers — demo selection')
-        : t('The gaming store')),
+        : getQuery('collection') === 'deals'
+          ? t('Hot deals — demo offers')
+          : t('The gaming store')),
 );
 // Merge in-flight filter edits so quick consecutive selections cannot overwrite each other.
 let pendingFilters: Record<string, string | undefined> = {};
@@ -104,7 +106,9 @@ useSeoMeta({
           <p>
             {{
               t(selected.category?.description) ||
-              t('Games, gear and digital essentials. All in your corner.')
+              (getQuery('collection') === 'deals'
+                ? t('Browse products with sample markdown prices. Offers are not live.')
+                : t('Games, gear and digital essentials. All in your corner.'))
             }}
           </p>
           <div v-if="selected.category" class="dz-subcategory-chips">
