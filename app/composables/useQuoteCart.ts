@@ -10,8 +10,8 @@ export function useQuoteCart() {
  function set(id:number,quantity:number){
    if (!Number.isSafeInteger(id) || id<=0 || !Number.isInteger(quantity) || quantity<0 || quantity>10) return;
    const key=String(id);
-   const copy={...items.value};
-   if (quantity===0) delete copy[key]; else copy[key]=quantity;
+   const copy=Object.fromEntries(Object.entries(items.value).filter(([savedId])=>savedId!==key));
+   if (quantity!==0) copy[key]=quantity;
    items.value=copy;
    persist();
  }
