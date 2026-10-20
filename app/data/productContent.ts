@@ -15,10 +15,11 @@ const details: Record<number, Spec[]> = {
   124: [{ en: 'Dimensions', fa: 'ابعاد', value: '140 × 70 cm' }],
 };
 export function productDisplayName(product: Product, language: ProductLanguage) {
+  if (product.isReal) return language === 'fa' ? (product.nameFa || product.name) : product.name;
   return language === 'fa' ? (faTranslations[product.name] || product.name) : product.name;
 }
 export function productSpecifications(product: Product, language: ProductLanguage) {
-  const rows = details[product.id] || product.summary.split(' · ').map((value, i) => ({
+  const rows = (product.isReal ? undefined : details[product.id]) || product.summary.split(' · ').map((value, i) => ({
     en: 'Feature ' + (i + 1), fa: 'ویژگی ' + (i + 1), value,
   }));
   return [...rows, { en: 'Platform', fa: 'پلتفرم', value: product.platform },
@@ -27,6 +28,7 @@ export function productSpecifications(product: Product, language: ProductLanguag
 }
 export function productDescription(product: Product, language: ProductLanguage): string {
   const name = productDisplayName(product, language);
+  if (product.isReal) return language === 'fa' ? (product.descriptionFa || product.summaryFa || name) : (product.description || product.summary || name);
   if (language === 'fa') {
     const category = product.id === 109 ? 'کیس گیمینگ' : 'تجهیزات و محصولات گیمینگ';
     return 'مشخصات و ویژگی‌های ' + name + ' در دسته ' + category + ' دراپ‌زون. این محصول و قیمت آن فعلاً آزمایشی هستند و فروش فعال نیست.';

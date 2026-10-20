@@ -18,12 +18,13 @@ const categoryName = computed(() => {
   const label = category.value?.label || 'Gaming';
   return fa.value ? faTranslations[label] || label : label;
 });
-const related = computed(() => [...products.filter((p) => p.id !== props.product.id && p.category === props.product.category), ...products.filter((p) => p.id !== props.product.id && p.category !== props.product.category)].slice(0, 4));
+const related = computed(() => props.product.isReal ? [] : [...products.filter((p) => p.id !== props.product.id && p.category === props.product.category), ...products.filter((p) => p.id !== props.product.id && p.category !== props.product.category)].slice(0, 4));
 const cart = useCart();
 const { favorites, toggleFavorite } = useWishlist();
 const added = ref(false);
 let timer: ReturnType<typeof setTimeout> | undefined;
 function add() {
+  if (props.product.isReal) return;
   cart.addToCart(props.product.id);
   added.value = true;
   clearTimeout(timer);
@@ -94,20 +95,20 @@ useHead(() => {
           <p class="dz-pdp-lead">{{ fa ? description : product.summary }}</p>
           <div class="dz-pdp-tags">
             <span><StoreIcon name="package" :size="17" />{{ product.kind === 'physical' ? txt('Physical','فیزیکی') : txt('Digital','دیجیتال') }}</span>
-            <span><StoreIcon name="shield" :size="17" />{{ txt('Demo listing','محصول آزمایشی') }}</span>
+            <span><StoreIcon name="shield" :size="17" />{{ product.isReal ? txt('Inventory listing','محصول ثبت‌شده') : txt('Demo listing','محصول آزمایشی') }}</span>
           </div>
           <div class="dz-pdp-order">
             <div class="dz-pdp-price">
-              <div><small>{{ txt('Sample price (USD)','قیمت نمونه (دلار)') }}</small><strong dir="ltr">USD {{ product.price.toFixed(2) }}</strong></div>
-              <span>{{ txt('NOT FOR SALE','فروش غیرفعال') }}</span>
+              <div><small>{{ product.isReal ? txt('Listed price','قیمت ثبت‌شده') : txt('Sample price (USD)','قیمت نمونه (دلار)') }}</small><strong dir="ltr">{{ product.currency === 'IRR' ? 'IRR ' + product.price.toLocaleString('en-US') : (product.currency || 'USD') + ' ' + product.price.toFixed(2) }}</strong></div>
+              <span>{{ txt('CHECKOUT NOT ACTIVE','پرداخت غیرفعال') }}</span>
             </div>
-            <p>{{ txt('Checkout is not connected. Adding to cart is a preview only.', 'پرداخت هنوز فعال نشده و افزودن به سبد فقط برای پیش‌نمایش است.') }}</p>
+            <p>{{ product.isReal ? txt('Online checkout is not active yet. Contact the store before placing any order.', 'پرداخت آنلاین هنوز فعال نشده است و فعلاً امکان ثبت سفارش وجود ندارد.') : txt('Checkout is not connected. Adding to cart is a preview only.', 'پرداخت هنوز فعال نشده و افزودن به سبد فقط برای پیش‌نمایش است.') }}</p>
             <div class="dz-pdp-actions">
-              <Button size="lg" @click="add"><StoreIcon :name="added ? 'check' : 'cart'" :size="20" />{{ added ? txt('Added to cart','به سبد اضافه شد') : txt('Add to demo cart','افزودن به سبد آزمایشی') }}</Button>
-              <Button variant="outline" size="icon" :aria-label="favorites.includes(product.id) ? txt('Remove favorite','حذف از علاقه‌مندی‌ها') : txt('Add favorite','افزودن به علاقه‌مندی‌ها')" :aria-pressed="favorites.includes(product.id)" @click="toggleFavorite(product.id)"><StoreIcon name="heart" :size="20" /></Button>
+              <Button size="lg" :disabled="product.isReal" @click="add"><StoreIcon :name="added ? 'check' : 'cart'" :size="20" />{{ product.isReal ? txt('Ordering coming soon','ثبت سفارش به‌زودی') : added ? txt('Added to cart','به سبد اضافه شد') : txt('Add to demo cart','افزودن به سبد آزمایشی') }}</Button>
+              <Button variant="outline" size="icon" :aria-label="favorites.includes(product.id) ? txt('Remove favorite','حذف از علاقه‌مندی‌ها') : txt('Add favorite','افزودن به علاقه‌مندی‌ها')" :aria-pressed="favorites.includes(product.id)"  :disabled="product.isReal" @click="toggleFavorite(product.id)"><StoreIcon name="heart" :size="20" /></Button>
             </div>
           </div>
-          <p class="dz-pdp-notice"><StoreIcon name="shield" :size="19" />{{ txt('Specifications must be confirmed with suppliers before launch.', 'مشخصات قبل از فروش باید توسط تأمین‌کننده تأیید شوند.') }}</p>
+          <p class="dz-pdp-notice"><StoreIcon name="shield" :size="19" />{{ txt('Pricing, inventory and delivery need confirmation before checkout goes live.', 'قیمت، موجودی و ارسال قبل از راه‌اندازی خرید باید تأیید شوند.') }}</p>
         </section>
       </div>
 
@@ -126,7 +127,7 @@ useHead(() => {
           </div>
         </section>
       </div>
-      <section class="dz-pdp-related">
+      <section v-if="related.length" class="dz-pdp-related">
         <div class="dz-pdp-related-heading"><div><span class="dz-pdp-kicker">{{ txt('DISCOVER MORE','محصولات بیشتر') }}</span><h2>{{ txt('Related products','محصولات مرتبط') }}</h2></div>
           <NuxtLink :to="categoryRoute(product.category)">{{ txt('Browse category','مشاهده دسته‌بندی') }} ↗</NuxtLink>
         </div>

@@ -12,7 +12,7 @@ export default defineNuxtConfig({
   ],
 
   runtimeConfig: {
-    public: { siteUrl: '' }, // NUXT_PUBLIC_SITE_URL, configured only on the public production deployment
+    public: { siteUrl: '', catalogMode: 'demo' }, // NUXT_PUBLIC_SITE_URL, configured only on the public production deployment
   },
 
   devtools: {

@@ -1,9 +1,16 @@
 <script setup lang="ts">
 import { products } from '~/data/catalog';
+import type { Product } from '~/types/product';
 import { storeCategories, categoryRoute } from '~/data/categories';
 const { t } = useLocale();
-const featured = products.filter((product) => product.featured);
-const popular = products.filter((product) => product.demoPopular);
+const liveCatalog = useRuntimeConfig().public.catalogMode === 'live';
+const { data: catalogProducts, error: catalogError } = await useAsyncData<Product[]>(
+  'public-store-products',
+  () => liveCatalog ? $fetch<Product[]>('/api/products') : Promise.resolve(products),
+  { default: () => [] },
+);
+const featured = computed(() => liveCatalog ? (catalogProducts.value || []).slice(0, 8) : (catalogProducts.value || []).filter((product) => product.featured));
+const popular = computed(() => liveCatalog ? (catalogProducts.value || []).slice(0, 4) : (catalogProducts.value || []).filter((product) => product.demoPopular));
 useSeoMeta({
   title: () => t('Dropzone — Your game. Your setup.'),
   description:
@@ -71,6 +78,7 @@ useSeoMeta({
             >
           </div>
         </div>
+        <p v-if="catalogError" role="alert">Live catalog is temporarily unavailable.</p>
         <section class="dz-section">
           <div class="dz-section-heading">
             <div>
@@ -98,7 +106,7 @@ useSeoMeta({
               >{{ t('All featured') }} <StoreIcon name="arrow" :size="18"
             /></Button>
           </div>
-          <p class="dz-demo-note">
+          <p v-if="!liveCatalog" class="dz-demo-note">
             {{ t('Explore our sample catalog. Products, illustrations and prices are for demonstration.') }}
           </p>
           <div class="dz-product-grid home-products">
@@ -126,13 +134,13 @@ useSeoMeta({
           <div class="dz-section-heading">
             <div>
               <span class="section-kicker">{{ t('DISCOVER MORE') }}</span>
-              <h2>{{ t('Bestsellers') }} <span class="dz-demo-badge">{{ t('Demo selection') }}</span></h2>
+              <h2>{{ liveCatalog ? 'Recently added products' : t('Bestsellers') }} <span v-if="!liveCatalog" class="dz-demo-badge">{{ t('Demo selection') }}</span></h2>
             </div>
             <Button variant="ghost" to="/shop?collection=popular"
               >{{ t('View selection') }} <StoreIcon name="arrow" :size="18"
             /></Button>
           </div>
-          <p class="dz-demo-note">
+          <p v-if="!liveCatalog" class="dz-demo-note">
             {{ t('A curated preview of this section. No sales ranking or customer ratings are claimed.') }}
           </p>
           <div class="dz-product-grid home-products">

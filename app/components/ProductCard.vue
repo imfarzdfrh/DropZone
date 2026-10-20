@@ -2,12 +2,13 @@
 import type { Product } from '~/types/product';
 import { productHref } from '~/utils/productRoutes';
 const { t, locale } = useLocale();
-defineProps<{ product: Product }>();
+const props = defineProps<{ product: Product }>();
 const { addToCart } = useCart();
 const { favorites, toggleFavorite } = useWishlist();
 const added = ref(false);
 let timer: ReturnType<typeof setTimeout> | undefined;
 function add(id: number) {
+  if (props.product.isReal) return;
   addToCart(id);
   added.value = true;
   clearTimeout(timer);
@@ -33,7 +34,7 @@ onBeforeUnmount(() => clearTimeout(timer));
             : t('Add to favorites')
         "
         :aria-pressed="favorites.includes(product.id)"
-        @click="toggleFavorite(product.id)"
+         :disabled="product.isReal" @click="toggleFavorite(product.id)"
         ><StoreIcon name="heart" :size="20"
       /></Button>
       <NuxtLink :to="productHref(product, locale)" class="catalog-product-image-link" :aria-label="t(product.name)">
@@ -49,13 +50,14 @@ onBeforeUnmount(() => clearTimeout(timer));
       <span class="catalog-platform"
         ><bdi>{{ product.platform }}</bdi></span
       >
-      <CardTitle><NuxtLink :to="productHref(product, locale)">{{ t(product.name) }}</NuxtLink></CardTitle>
-      <CardDescription>{{ t(product.summary) }}</CardDescription>
+      <CardTitle><NuxtLink :to="productHref(product, locale)">{{ product.isReal && locale === 'fa' ? (product.nameFa || product.name) : t(product.name) }}</NuxtLink></CardTitle>
+      <CardDescription>{{ product.isReal && locale === 'fa' ? (product.summaryFa || product.summary) : t(product.summary) }}</CardDescription>
       <div class="catalog-product-price">
-        <bdi>${{ product.price.toFixed(2) }}</bdi
-        ><span>{{ t('Sample price') }}</span>
+        <bdi>{{ product.currency === 'IRR' ? 'IRR ' + product.price.toLocaleString('en-US') : (product.currency || 'USD') + ' ' + product.price.toFixed(2) }}</bdi
+        ><span>{{ product.isReal ? (locale === 'fa' ? 'قیمت ثبت‌شده' : 'Listed price') : t('Sample price') }}</span>
       </div>
-      <Button
+      <Button v-if="product.isReal" variant="outline" block :to="productHref(product, locale)">{{ locale === 'fa' ? 'مشاهده محصول' : 'View details' }}</Button>
+      <Button v-else
         variant="outline"
         block
         :class="{ 'dz-added-to-cart': added }"

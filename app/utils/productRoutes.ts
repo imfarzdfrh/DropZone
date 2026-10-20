@@ -8,8 +8,8 @@ export function productSlug(product: Pick<Product, 'name' | 'id'>): string {
   return (name || 'product') + '-' + product.id;
 }
 
-export function productHref(product: Pick<Product, 'name' | 'id'>, language: ProductLanguage = 'en') {
-  return (language === 'fa' ? '/fa' : '') + '/product/' + productSlug(product);
+export function productHref(product: Pick<Product, 'name' | 'id' | 'slug' | 'isReal'>, language: ProductLanguage = 'en') {
+  return (language === 'fa' ? '/fa' : '') + '/product/' + (product.isReal && product.slug ? product.slug : productSlug(product));
 }
 
 export function getProductBySlug(slug: string, products: Product[]): Product | undefined {

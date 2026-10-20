@@ -10,5 +10,13 @@ export interface Product {
   platform: string;
   featured?: boolean;
   demoPopular?: boolean;
+  slug?: string;
+  nameFa?: string;
+  summaryFa?: string;
+  description?: string;
+  descriptionFa?: string;
+  currency?: 'IRR' | 'USD' | 'EUR';
+  stock?: number;
+  isReal?: boolean;
   legacyCategory?: string;
 }

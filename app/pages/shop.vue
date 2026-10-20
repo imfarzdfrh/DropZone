@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { products } from '~/data/catalog';
+import type { Product } from '~/types/product';
 import { resolveCategory, categoryRoute } from '~/data/categories';
 import { filterProducts } from '~/utils/catalog';
 const { t, locale } = useLocale();
+const liveCatalog = useRuntimeConfig().public.catalogMode === 'live';
+const { data: catalogProducts, error: catalogError } = await useAsyncData<Product[]>(
+  'public-store-products',
+  () => liveCatalog ? $fetch<Product[]>('/api/products') : Promise.resolve(products),
+  { default: () => [] },
+);
 const route = useRoute();
 const router = useRouter();
 const getQuery = (key: string) =>
@@ -53,7 +60,7 @@ const budget = computed({
   set: (value: string) => update('budget', value),
 });
 const visibleProducts = computed(() =>
-  filterProducts(products, {
+  filterProducts(catalogProducts.value || [], {
     category: selected.value.category?.id || legacyCategory.value,
     subcategory: selected.value.subcategory?.id,
     search: getQuery('search'),
@@ -175,7 +182,8 @@ useSeoMeta({
           ><Button v-if="hasFilters" variant="ghost" @click="clearFilters"
             >{{ t('Clear filters') }}<StoreIcon name="close" :size="16" /></Button
         ></Card>
-        <p class="dz-demo-note">
+        <p v-if="catalogError" role="alert" class="dz-demo-note">Product catalog could not be loaded. Please try again later.</p>
+        <p v-if="!liveCatalog" class="dz-demo-note">
           {{ t('Demo catalog · Illustrative products and prices · Checkout is not connected.') }}
         </p>
         <div v-if="visibleProducts.length" class="dz-product-grid catalog-grid">
