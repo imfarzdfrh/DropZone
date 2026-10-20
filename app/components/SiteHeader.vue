@@ -9,6 +9,9 @@ const area = ref<HTMLElement | null>(null);
 const menuTrigger = ref<{ focus: () => void } | null>(null);
 const cart = useCart();
 const account = useAccount();
+const quoteCart = useQuoteCart();
+const customer = useCustomer();
+const liveCatalog = useRuntimeConfig().public.catalogMode === 'live';
 function close() {
   megaOpen.value = false;
   drawerOpen.value = false;
@@ -50,6 +53,11 @@ async function searchShop() {
     query: search.value.trim() ? { search: search.value.trim() } : {},
   });
 }
+async function logoutCustomer() {
+  close();
+  await customer.logout();
+  await navigateTo('/shop');
+}
 async function logout() {
   close();
   await navigateTo('/');
@@ -76,7 +84,16 @@ async function logout() {
       </form>
       <div class="dz-header-actions">
         <LocaleSwitcher />
-        <Button v-if="!account.isAuthenticated.value" variant="ghost" to="/login" class="dz-signin"
+        <div v-if="liveCatalog && customer.user.value" class="dz-profile">
+          <Button variant="ghost" class="header-profile-trigger" :aria-expanded="profileOpen" @click="profileOpen=!profileOpen">
+            <StoreIcon name="user" :size="20" /><span>{{ customer.user.value.display_name }}</span><StoreIcon name="chevron" :size="16" />
+          </Button>
+          <nav v-if="profileOpen" class="dz-profile-menu" aria-label="Customer account menu">
+            <NuxtLink to="/customer/quotes">{{ t('Orders') }}</NuxtLink>
+            <Button variant="danger" @click="logoutCustomer"><StoreIcon name="logout" :size="18" />{{ t('Log out') }}</Button>
+          </nav>
+        </div>
+        <Button v-else-if="liveCatalog || !account.isAuthenticated.value" variant="ghost" :to="liveCatalog ? '/customer/login' : '/login'" class="dz-signin"
           ><StoreIcon name="user" /><span>{{ t('Sign in') }}</span></Button
         >
         <div v-else class="dz-profile">
@@ -116,7 +133,7 @@ async function logout() {
         </div>
         <Button variant="ghost" to="/cart" :aria-label="t('Shopping cart')" class="dz-cart"
           ><StoreIcon name="cart" /><span class="dz-cart-label">{{ t('Cart') }}</span
-          ><b>{{ cart.count.value }}</b></Button
+          ><b>{{ liveCatalog ? quoteCart.count.value : cart.count.value }}</b></Button
         >
       </div>
     </div>

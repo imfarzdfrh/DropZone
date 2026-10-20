@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/commerce-foundation
+      - feat/customer-orders-foundation
   pull_request:
 
 jobs:
@@ -40,5 +41,7 @@ jobs:
       - run: npm run test:commerce
       - run: npm run db:migrate
       - run: npm run test:commerce:db
+      - run: npm run test:customer
       - run: npx playwright install --with-deps chromium
       - run: npm run test:product
+      - run: node tests/customer-checkout-browser.mjs

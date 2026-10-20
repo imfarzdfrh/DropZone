@@ -4,12 +4,13 @@ import { productHref } from '~/utils/productRoutes';
 const { t, locale } = useLocale();
 const props = defineProps<{ product: Product }>();
 const { addToCart } = useCart();
+const quoteCart = useQuoteCart();
 const { favorites, toggleFavorite } = useWishlist();
 const added = ref(false);
 let timer: ReturnType<typeof setTimeout> | undefined;
 function add(id: number) {
-  if (props.product.isReal) return;
-  addToCart(id);
+  if (props.product.isReal) { quoteCart.add(id); }
+  else addToCart(id);
   added.value = true;
   clearTimeout(timer);
   timer = setTimeout(() => (added.value = false), 1600);
@@ -56,8 +57,7 @@ onBeforeUnmount(() => clearTimeout(timer));
         <bdi>{{ product.currency === 'IRR' ? 'IRR ' + product.price.toLocaleString('en-US') : (product.currency || 'USD') + ' ' + product.price.toFixed(2) }}</bdi
         ><span>{{ product.isReal ? (locale === 'fa' ? 'قیمت ثبت‌شده' : 'Listed price') : t('Sample price') }}</span>
       </div>
-      <Button v-if="product.isReal" variant="outline" block :to="productHref(product, locale)">{{ locale === 'fa' ? 'مشاهده محصول' : 'View details' }}</Button>
-      <Button v-else
+      <Button
         variant="outline"
         block
         :class="{ 'dz-added-to-cart': added }"
