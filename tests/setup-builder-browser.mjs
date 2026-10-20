@@ -35,6 +35,9 @@ try {
   await navLink.click();
   await navigation;
   await page.waitForURL('**/setup-builder');
+  // A direct cold request must SSR successfully (not just produce a client-side URL).
+  const ssr = await page.request.get(base + '/setup-builder');
+  assert.equal(ssr.status(), 200, 'Setup Builder server-side render must return HTTP 200');
   await page.getByRole('heading', { name: /Build your/i }).waitFor();
   assert.equal(await page.locator('.sb-object').count(), 5);
 
