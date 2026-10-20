@@ -25,11 +25,12 @@ export async function checkCredentials(email: unknown,password: unknown) {
    throw createError({ statusCode: 503, statusMessage: 'Admin auth is not configured' });
  if (typeof email !== 'string' || typeof password !== 'string' || password.length > 512) return false;
  const parts=stored.split(':');
+ const salt=parts[1] || '', hex=parts[2] || '';
  if (parts.length !== 3 || parts[0] !== 'scrypt' ||
-   !/^[a-f0-9]{48}$/.test(parts[1]) || !/^[a-f0-9]{128}$/.test(parts[2]))
+   !/^[a-f0-9]{48}$/.test(salt) || !/^[a-f0-9]{128}$/.test(hex))
    throw createError({ statusCode: 503, statusMessage: 'Invalid admin password configuration' });
- const hash=await scrypt(password,parts[1],64);
- return timingSafeEqual(hash,Buffer.from(parts[2],'hex')) && email.trim().toLowerCase() === expected.trim().toLowerCase();
+ const hash=(await scrypt(password,salt,64)) as Buffer;
+ return timingSafeEqual(hash,Buffer.from(hex,'hex')) && email.trim().toLowerCase() === expected.trim().toLowerCase();
 }
 export function isAdmin(event: H3Event): boolean {
  const cookie=getCookie(event,cookieName);

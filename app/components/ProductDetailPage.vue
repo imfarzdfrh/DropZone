@@ -51,10 +51,10 @@ useSeoMeta({
 });
 useHead(() => {
   const links = base.value ? [
-    { rel: 'canonical', href: canonical.value },
-    { rel: 'alternate', hreflang: 'fa', href: base.value + productHref(props.product, 'fa') },
-    { rel: 'alternate', hreflang: 'en', href: base.value + productHref(props.product, 'en') },
-    { rel: 'alternate', hreflang: 'x-default', href: base.value + productHref(props.product, 'en') },
+    { rel: 'canonical' as const, href: canonical.value },
+    { rel: 'alternate' as const, hreflang: 'fa', href: base.value + productHref(props.product, 'fa') },
+    { rel: 'alternate' as const, hreflang: 'en', href: base.value + productHref(props.product, 'en') },
+    { rel: 'alternate' as const, hreflang: 'x-default', href: base.value + productHref(props.product, 'en') },
   ] : [];
   const schema = base.value ? [
     { '@context': 'https://schema.org', '@type': 'Product', name: name.value,
