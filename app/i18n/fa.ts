@@ -479,6 +479,6 @@ export const faTranslations: Record<string, string> = {
   "Back": "بازگشت",
   "Search results": "نتایج جستجو",
   "Remove from favorites": "حذف از علاقه‌مندی‌ها",
-  "Product cards": "کارت‌های محصول"
-  "Build Setup": "ستاپ خودتو بساز",
+  "Product cards": "کارت‌های محصول",
+  "Build Setup": "ستاپ خودتو بساز"
 };
