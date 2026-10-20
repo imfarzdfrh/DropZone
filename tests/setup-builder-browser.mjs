@@ -26,7 +26,14 @@ try {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(base + '/');
-  await page.getByRole('link', { name: 'Build Setup' }).click();
+  const navLink = page.getByRole('link', { name: 'Build Setup' });
+  assert.equal(await navLink.getAttribute('href'), '/setup-builder');
+  // A full document navigation must work even when Nuxt's client router is stale.
+  const navigation = page.waitForRequest((request) =>
+    request.isNavigationRequest() && new URL(request.url()).pathname === '/setup-builder',
+  );
+  await navLink.click();
+  await navigation;
   await page.waitForURL('**/setup-builder');
   await page.getByRole('heading', { name: /Build your/i }).waitFor();
   assert.equal(await page.locator('.sb-object').count(), 5);
@@ -54,6 +61,10 @@ try {
   await page.goto(base + '/setup-builder');
   await page.getByRole('button', { name: 'فارسی' }).click();
   await page.getByRole('heading', { name: /ستاپ گیمینگ/ }).waitFor();
+  assert.equal(
+    await page.getByRole('link', { name: 'ستاپ خودتو بساز' }).getAttribute('href'),
+    '/setup-builder',
+  );
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   await page.getByRole('button', { name: 'داخل کیس' }).click();
   await page.getByRole('button', { name: 'پردازنده', exact: true }).click();
