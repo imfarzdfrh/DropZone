@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Product } from '~/types/product';
-const { t } = useLocale();
+import { productHref } from '~/utils/productRoutes';
+const { t, locale } = useLocale();
 defineProps<{ product: Product }>();
 const { addToCart } = useCart();
 const { favorites, toggleFavorite } = useWishlist();
@@ -35,19 +36,20 @@ onBeforeUnmount(() => clearTimeout(timer));
         @click="toggleFavorite(product.id)"
         ><StoreIcon name="heart" :size="20"
       /></Button>
-      <img
-        :src="product.image"
+      <NuxtLink :to="productHref(product, locale)" class="catalog-product-image-link" :aria-label="t(product.name)">
+      <img :src="product.image"
         :alt="`${t(product.name)} — ${t('Illustrative product image')}`"
         width="480"
         height="360"
         loading="lazy"
       >
+      </NuxtLink>
     </div>
     <CardContent class="catalog-product-content">
       <span class="catalog-platform"
         ><bdi>{{ product.platform }}</bdi></span
       >
-      <CardTitle>{{ t(product.name) }}</CardTitle>
+      <CardTitle><NuxtLink :to="productHref(product, locale)">{{ t(product.name) }}</NuxtLink></CardTitle>
       <CardDescription>{{ t(product.summary) }}</CardDescription>
       <div class="catalog-product-price">
         <bdi>${{ product.price.toFixed(2) }}</bdi
