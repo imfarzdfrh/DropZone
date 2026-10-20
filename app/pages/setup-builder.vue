@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import {
   setupSlots, slotLabels, selectableSetupSlots, internalSetupSlots,
-  getSetupPart, selectedParts, type SetupSelection, type SetupSlot,
+  getSetupPart, type SetupSelection, type SetupSlot,
 } from '~/data/setup/parts';
 import {
-  analyzeSetup, recommendParts, catalogReadyIds, estimatedPowerRequirement,
+  analyzeSetup, recommendParts, catalogReadyIds, estimatedPowerRequirement, selectedParts,
 } from '~/utils/setupCompatibility';
 
 const { locale } = useLocale();
