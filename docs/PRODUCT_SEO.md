@@ -10,8 +10,8 @@
 
 ## Search indexing and demo restrictions
 
-Every existing catalog entry is an illustrative example with unverified prices and no stock. Product pages deliberately use robots noindex,follow. Do NOT remove noindex globally.
-When verified inventory, server-side prices, real images, checkout and policies are ready, index only published products with correct canonical URLs. At that time add valid Merchant listing Offer metadata and actual, moderated customer reviews.
+Every existing catalog entry is an illustrative example with unverified prices and no stock. The app shell and product pages deliberately use robots noindex,follow. Review the app-wide gate before launch, and keep noindex on internal account/checkout routes. Do NOT remove noindex globally.
+When verified inventory, server-side prices, real images, checkout and policies are ready, remove the temporary app-wide noindex gate in app/app.vue, and index only published products with correct canonical URLs. At that time add valid Merchant listing Offer metadata and actual, moderated customer reviews.
 
 ## Production SEO checklist
 
