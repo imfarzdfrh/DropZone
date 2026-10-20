@@ -105,7 +105,7 @@ useHead(() => {
             <p>{{ product.isReal ? txt('Online checkout is not active yet. Contact the store before placing any order.', 'پرداخت آنلاین هنوز فعال نشده است و فعلاً امکان ثبت سفارش وجود ندارد.') : txt('Checkout is not connected. Adding to cart is a preview only.', 'پرداخت هنوز فعال نشده و افزودن به سبد فقط برای پیش‌نمایش است.') }}</p>
             <div class="dz-pdp-actions">
               <Button size="lg" :disabled="product.isReal" @click="add"><StoreIcon :name="added ? 'check' : 'cart'" :size="20" />{{ product.isReal ? txt('Ordering coming soon','ثبت سفارش به‌زودی') : added ? txt('Added to cart','به سبد اضافه شد') : txt('Add to demo cart','افزودن به سبد آزمایشی') }}</Button>
-              <Button variant="outline" size="icon" :aria-label="favorites.includes(product.id) ? txt('Remove favorite','حذف از علاقه‌مندی‌ها') : txt('Add favorite','افزودن به علاقه‌مندی‌ها')" :aria-pressed="favorites.includes(product.id)"  :disabled="product.isReal" @click="toggleFavorite(product.id)"><StoreIcon name="heart" :size="20" /></Button>
+              <Button variant="outline" size="icon" :aria-label="!product.isReal && favorites.includes(product.id) ? txt('Remove favorite','حذف از علاقه‌مندی‌ها') : txt('Add favorite','افزودن به علاقه‌مندی‌ها')" :aria-pressed="favorites.includes(product.id)"  :disabled="product.isReal" @click="toggleFavorite(product.id)"><StoreIcon name="heart" :size="20" /></Button>
             </div>
           </div>
           <p class="dz-pdp-notice"><StoreIcon name="shield" :size="19" />{{ txt('Pricing, inventory and delivery need confirmation before checkout goes live.', 'قیمت، موجودی و ارسال قبل از راه‌اندازی خرید باید تأیید شوند.') }}</p>

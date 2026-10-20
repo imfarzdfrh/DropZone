@@ -54,7 +54,7 @@ async function logout(){await $fetch('/api/admin/logout',{method:'POST'});await 
             <div class="dz-admin-fields">
               <label>نام انگلیسی <input v-model="form.nameEn" maxlength="200" required></label>
               <label>نام فارسی <input v-model="form.nameFa" maxlength="200"></label>
-              <label>آدرس محصول (slug) <input v-model="form.slug" dir="ltr" maxlength="120" placeholder="gaming-case-example" required></label>
+              <label>آدرس محصول (slug) <input v-model="form.slug" :disabled="form.id !== null" dir="ltr" maxlength="120" placeholder="gaming-case-example" required></label>
               <label>SKU <input v-model="form.sku" dir="ltr" maxlength="80"></label>
               <label>دسته‌بندی <select v-model="form.category" @change="form.subcategory=''"><option v-for="c in storeCategories" :key="c.id" :value="c.id">{{ c.label }}</option></select></label>
               <label>زیر‌دسته <select v-model="form.subcategory"><option value="">انتخاب کنید</option><option v-for="c in children" :key="c.id" :value="c.id">{{ c.label }}</option></select></label>

@@ -29,7 +29,7 @@ onBeforeUnmount(() => clearTimeout(timer));
         size="icon"
         class="catalog-save"
         :aria-label="
-          favorites.includes(product.id)
+          !product.isReal && favorites.includes(product.id)
             ? `${t('Remove')} ${t(product.name)} ${t('from favorites')}`
             : t('Add to favorites')
         "

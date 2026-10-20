@@ -17,7 +17,8 @@
     "test:e2e": "node tests/browser-smoke.mjs",
     "test:storefront": "node tests/storefront-browser.mjs",
     "test:product": "node tests/product-detail-browser.mjs",
-    "db:migrate": "node scripts/db-migrate.mjs"
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "test:commerce": "node tests/commerce-auth-smoke.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",
