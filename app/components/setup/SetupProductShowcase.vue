@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { slotLabels, type SetupPart, type SetupSlot } from '~/data/setup/parts';
 import { setupSpecsFor, setupShowcaseArtwork } from '~/utils/setupShowcase';
+import { setupBrandLabel } from '~/data/setup/brands';
 
 const props = defineProps<{
   slot: SetupSlot;
@@ -12,6 +13,7 @@ const { locale } = useLocale();
 const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
 const category = computed(() => L(slotLabels[props.slot].en, slotLabels[props.slot].fa));
 const specs = computed(() => setupSpecsFor(props.part));
+const brandName = computed(() => props.part ? setupBrandLabel(props.slot, props.part.brand, locale.value === 'fa') : '');
 const image = computed(() => setupShowcaseArtwork[props.slot]);
 const model = computed(() => props.part ? L(props.part.name, props.part.faName) : L('No model selected', 'مدلی انتخاب نشده'));
 const summary = computed(() => props.part
@@ -69,6 +71,7 @@ const summary = computed(() => props.part
           <div class="focused-product-heading">
             <div>
               <p class="focused-product-eyebrow">{{ L('YOUR SELECTED', 'محصول انتخابی') }} {{ category }}</p>
+              <span v-if="part" class="focused-product-brand-chip">{{ brandName }}</span>
               <h2 class="focused-product-name" aria-live="polite">{{ model }}</h2>
               <p class="focused-product-summary">{{ summary }}</p>
             </div>

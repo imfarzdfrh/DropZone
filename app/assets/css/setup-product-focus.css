@@ -157,3 +157,5 @@ html[lang='fa'] .focused-product-illustration-tag {
   .focused-product-swap-enter-active,.focused-product-swap-leave-active,.focused-product-image { transition: none !important; }
   .focused-product-stage:hover .focused-product-image { transform: translateY(-4px) scale(1.12); }
 }
+
+.focused-product-brand-chip { display: inline-block; margin-bottom: 8px; padding: 4px 9px; border: 1px solid #7c569a; border-radius: 7px; color: #e5c4ff; background: #b668de16; font-size: 11px; font-weight: 750; line-height: 1.45; }
