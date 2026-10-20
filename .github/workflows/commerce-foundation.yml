@@ -44,3 +44,4 @@ jobs:
       - run: npm run test:customer
       - run: npx playwright install --with-deps chromium
       - run: npm run test:product
+      - run: node tests/customer-checkout-browser.mjs
