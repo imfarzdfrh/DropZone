@@ -51,7 +51,7 @@ const visibleSlots = computed<SetupSlot[]>(() => activeTab.value === 'studio'
 const isPcSlot = (slot: SetupSlot) => internalSetupSlots.includes(slot);
 const changeSlot = (slot: SetupSlot) => {
   activeSlot.value = slot;
-  activeTab.value = isPcSlot(slot) ? 'pc' : 'studio';
+  activeTab.value = slot === 'case' || isPcSlot(slot) ? 'pc' : 'studio';
   message.value = '';
 };
 function choosePart(slot: SetupSlot, id: string) {
