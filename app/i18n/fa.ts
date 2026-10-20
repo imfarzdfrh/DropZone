@@ -480,4 +480,5 @@ export const faTranslations: Record<string, string> = {
   "Search results": "نتایج جستجو",
   "Remove from favorites": "حذف از علاقه‌مندی‌ها",
   "Product cards": "کارت‌های محصول"
+  "Build Setup": "ستاپ خودتو بساز",
 };

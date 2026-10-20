@@ -147,6 +147,7 @@ async function logout() {
           to="/shop?collection=featured"
           :aria-current="route.query.collection === 'featured' ? 'page' : 'false'"
           >{{ t('Featured') }}</NuxtLink
+        ><NuxtLink to="/setup-builder" class="dz-nav-builder" :aria-current="route.path === '/setup-builder' ? 'page' : undefined">{{ t('Build Setup') }}</NuxtLink
         ><NuxtLink to="/support">{{ t('Support') }}</NuxtLink>
       </nav>
       <span class="dz-header-note">{{ t('YOUR GAME. YOUR SETUP.') }}</span>
