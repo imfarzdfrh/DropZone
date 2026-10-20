@@ -11,12 +11,14 @@ export function useCustomer() {
    finally {ready.value=true;active.value=false;}
  }
  async function login(email:string,password:string) {
-   await $fetch('/api/customer/login',{method:'POST',body:{email,password}});
-   await refresh();
+   const response=await $fetch<{customer:CustomerIdentity}>('/api/customer/login',{method:'POST',body:{email,password}});
+   user.value=response.customer;
+   ready.value=true;
  }
  async function register(email:string,password:string,displayName:string) {
-   await $fetch('/api/customer/register',{method:'POST',body:{email,password,displayName}});
-   await refresh();
+   const response=await $fetch<{customer:CustomerIdentity}>('/api/customer/register',{method:'POST',body:{email,password,displayName}});
+   user.value=response.customer;
+   ready.value=true;
  }
  async function logout() {
    try {await $fetch('/api/customer/logout',{method:'POST'});}
