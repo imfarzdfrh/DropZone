@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { products as skins } from '~/data/catalog';
 const { t } = useLocale();
+const liveCatalog = useRuntimeConfig().public.catalogMode === 'live';
 
 useSeoMeta({
   title: () => t('Your cart | Dropzone'),
@@ -40,6 +41,8 @@ function beginCheckout() {
 <template>
   <main class="storefront">
     <SiteHeader />
+    <RealCartCheckout v-if="liveCatalog" />
+    <template v-else>
     <section class="standard-hero cart-page-hero">
       <span class="eyebrow"><span /> {{ t('YOUR PICKS, ALL IN ONE PLACE') }}</span>
       <h1>{{ t('Your') }} <em>{{ t('cart.') }}</em></h1>
@@ -150,6 +153,7 @@ function beginCheckout() {
         >
       </div>
     </section>
+    </template>
     <SiteFooter />
   </main>
 </template>
