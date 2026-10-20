@@ -20,6 +20,31 @@ const activeTab = ref<'studio' | 'pc'>('studio');
 const hydrated = ref(false);
 const message = ref('');
 const isBusy = ref(false);
+const productList = ref<HTMLElement | null>(null);
+const lightPresets = [
+  { id: 'violet', color: '#b95cff', name: 'Violet', fa: 'بنفش' },
+  { id: 'cyan', color: '#39dce8', name: 'Cyan', fa: 'فیروزه‌ای' },
+  { id: 'ice', color: '#a2a7ff', name: 'Ice', fa: 'یخی' },
+  { id: 'rose', color: '#f56bc9', name: 'Pink', fa: 'صورتی' },
+  { id: 'lilac', color: '#8e62f8', name: 'Lilac', fa: 'یاسی' },
+] as const;
+type LightPreset = (typeof lightPresets)[number]['id'];
+const lightPreset = ref<LightPreset>('violet');
+const accent = computed(() =>
+  lightPresets.find((preset) => preset.id === lightPreset.value)?.color ?? '#b95cff',
+);
+const isPcArea = computed(() => activeTab.value === 'pc');
+const numberFmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+const studioPictures: Partial<Record<SetupSlot, string>> = {
+  desk: '/images/catalog/desk.svg',
+  monitor: '/images/catalog/monitor.svg',
+  keyboard: '/images/catalog/keyboard.svg',
+  mouse: '/images/catalog/mouse.svg',
+  case: '/images/catalog/pc.svg',
+};
+const studioPicture = (slot: SetupSlot) => studioPictures[slot];
+const availableSlotParts = computed(() => candidates.value.length);
+
 const STORAGE_KEY = 'dropzone-setup-builder-v1';
 const selected = (slot: SetupSlot) => getSetupPart(selection.value[slot]);
 const titleFor = (slot: SetupSlot) =>
@@ -53,7 +78,20 @@ const changeSlot = (slot: SetupSlot) => {
   activeSlot.value = slot;
   activeTab.value = slot === 'case' || isPcSlot(slot) ? 'pc' : 'studio';
   message.value = '';
+  if (import.meta.client && window.innerWidth < 790) {
+    nextTick(() => productList.value?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    }));
+  }
 };
+function focusChoices() {
+  if (!import.meta.client) return;
+  nextTick(() => {
+    productList.value?.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    productList.value?.querySelector<HTMLButtonElement>('button')?.focus();
+  });
+}
 function choosePart(slot: SetupSlot, id: string) {
   const part = getSetupPart(id);
   if (!part || part.slot !== slot) return;
@@ -86,6 +124,10 @@ onMounted(() => {
       const id = url.searchParams.get(slot);
       if (id) shared[slot] = id;
     }
+    const savedLight = localStorage.getItem('dropzone-studio-light-v1');
+    if (lightPresets.some((preset) => preset.id === savedLight)) {
+      lightPreset.value = savedLight as LightPreset;
+    }
     if (Object.keys(shared).length) {
       selection.value = validSelection(shared);
     } else {
@@ -102,6 +144,22 @@ watch(selection, (value) => {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(value)); } catch { /* Storage disabled. */ }
 }, { deep: true });
 
+function setLight(preset: LightPreset) {
+  lightPreset.value = preset;
+  if (import.meta.client) {
+    try { localStorage.setItem('dropzone-studio-light-v1', preset); } catch { /* optional storage */ }
+  }
+}
+function saveBuild() {
+  if (!import.meta.client) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(selection.value));
+    localStorage.setItem('dropzone-studio-light-v1', lightPreset.value);
+    message.value = L('Your setup was saved in this browser.', 'ستاپ شما در همین مرورگر ذخیره شد.');
+  } catch {
+    message.value = L('Unable to save in this browser.', 'ذخیره در این مرورگر امکان‌پذیر نیست.');
+  }
+}
 function reset() {
   selection.value = {
     desk: 'desk-carbon', monitor: 'monitor-horizon', keyboard: 'keyboard-strike',
@@ -147,172 +205,178 @@ function addAvailable() {
 </script>
 
 <template>
-  <div class="storefront dz-store sb-root">
+  <div class="storefront dz-store studio-page">
     <SiteHeader />
-    <main class="sb-page">
-      <header class="sb-heading">
-        <div>
-          <p class="sb-overline"><span class="sb-led" /> {{ L('THE DROPZONE LAB / INTERACTIVE BETA', 'آزمایشگاه دراپ‌زون / نسخه تعاملی آزمایشی') }}</p>
-          <h1>{{ L('Build your', 'ستاپ گیمینگ') }} <em>{{ L('battlestation.', 'خودتو بساز.') }}</em></h1>
-          <p>{{ L('Tap your desk setup, customize every part, then explore which PC components fit together.', 'روی تجهیزات میز بزن، هر قطعه را عوض کن و سازگاری قطعات داخل کیس را بررسی کن.') }}</p>
+    <main class="studio-shell">
+      <header class="studio-toolbar">
+        <div class="studio-toolbar-title">
+          <span class="studio-eyebrow"><span class="studio-symbol">✦</span> DROPZONE LAB / {{ L('INTERACTIVE BUILDER', 'سازنده تعاملی') }}</span>
+          <h1>{{ L('Build Your', 'ستاپ رویایی') }} <em>{{ L('Dream Setup', 'خودتو بساز') }}</em></h1>
+          <p>{{ L('Make it yours. Configure your desk, then unlock the PC parts inside.', 'میز، مانیتور و تجهیزات دلخواهت رو انتخاب کن؛ بعد قطعات داخل کیس رو بچین.') }}</p>
         </div>
-        <div class="sb-head-actions">
-          <Button variant="ghost" @click="reset"><StoreIcon name="close" :size="17" /> {{ L('Reset', 'شروع دوباره') }}</Button>
-          <Button variant="outline" @click="share"><StoreIcon name="arrow" :size="17" /> {{ L('Share build', 'اشتراک ستاپ') }}</Button>
+        <div class="studio-toolbar-actions">
+          <span class="studio-live-tag"><span />{{ L('STUDIO ONLINE', 'استودیو فعال') }}</span>
+          <Button variant="ghost" @click="reset"><StoreIcon name="close" :size="16" />{{ L('Reset', 'بازنشانی') }}</Button>
         </div>
       </header>
 
-      <div class="sb-workspace">
-        <div class="sb-stage-column">
-          <section class="sb-scene-wrap" :aria-label="L('Interactive setup scene', 'صحنه تعاملی ستاپ')">
-            <div class="sb-scene-header">
-              <span><i class="sb-led" /> LIVE SETUP PREVIEW</span>
-              <span class="sb-stage-id">DROPZONE // 01.0</span>
+      <div class="studio-layout">
+        <aside class="studio-library" :aria-label="L('Setup components', 'تجهیزات ستاپ')">
+          <div class="studio-library-top">
+            <div class="studio-mini-title"><span>{{ L('PARTS LIBRARY', 'کتابخانه قطعات') }}</span><span class="studio-dot-menu">•••</span></div>
+            <div class="studio-mini-tabs" role="group" :aria-label="L('Setup area', 'بخش ستاپ')">
+              <button type="button" :class="{ active: !isPcArea }" :aria-pressed="!isPcArea" @click="changeSlot('monitor')">{{ L('Desk gear', 'تجهیزات میز') }}</button>
+              <button type="button" :class="{ active: isPcArea }" :aria-pressed="isPcArea" @click="changeSlot('motherboard')">{{ L('PC build', 'قطعات کیس') }}</button>
             </div>
-            <div class="sb-scene" :style="{ '--sb-desk-accent': selected('desk')?.accent ?? '#efac49', '--sb-monitor-accent': selected('monitor')?.accent ?? '#efac49', '--sb-keyboard-accent': selected('keyboard')?.accent ?? '#efac49', '--sb-mouse-accent': selected('mouse')?.accent ?? '#efac49', '--sb-case-accent': selected('case')?.accent ?? '#efac49' }">
-              <div class="sb-scene-grid" aria-hidden="true" />
-              <div class="sb-scene-glow" aria-hidden="true" />
-              <div class="sb-scene-title" aria-hidden="true"><span>01 / DESK STATION</span><strong>DROPZONE LAB</strong></div>
+            <div class="studio-category-grid" :aria-label="L('Select a category', 'انتخاب دسته‌بندی')">
+              <button v-for="slot in visibleSlots" :key="slot" type="button" :class="{ active: activeSlot === slot }" :aria-pressed="activeSlot === slot" @click="changeSlot(slot)">
+                <span class="studio-category-icon" aria-hidden="true">{{ slotLabels[slot].icon }}</span>
+                <span class="studio-category-label">{{ titleFor(slot) }}</span>
+                <span v-if="selected(slot)" class="studio-category-check" aria-hidden="true">●</span>
+              </button>
+            </div>
+          </div>
 
-              <button type="button" class="sb-object sb-desk" :class="{ 'sb-object-active': activeSlot === 'desk' }"
-                :aria-label="L('Choose desk', 'انتخاب میز')" @click="changeSlot('desk')">
-                <span class="sb-desk-surface" /><span class="sb-desk-front" />
-                <span class="sb-desk-leg sb-leg-left" /><span class="sb-desk-leg sb-leg-right" />
-                <span class="sb-hotspot sb-desk-spot">+</span>
-              </button>
-              <button type="button" class="sb-object sb-monitor" :class="{ 'sb-object-active': activeSlot === 'monitor' }"
-                :aria-label="L('Choose monitor', 'انتخاب مانیتور')" @click="changeSlot('monitor')">
-                <span class="sb-monitor-frame"><span class="sb-monitor-screen"><span class="sb-scanlines" /><span>DROPZONE</span><b>LEVEL UP</b></span></span>
-                <span class="sb-monitor-stand" />
-                <span class="sb-hotspot">+</span>
-              </button>
-              <button type="button" class="sb-object sb-keyboard" :class="{ 'sb-object-active': activeSlot === 'keyboard' }"
-                :aria-label="L('Choose keyboard', 'انتخاب کیبورد')" @click="changeSlot('keyboard')">
-                <img src="/images/catalog/keyboard.svg" alt="" width="290" height="210">
-                <span class="sb-hotspot">+</span>
-              </button>
-              <button type="button" class="sb-object sb-mouse" :class="{ 'sb-object-active': activeSlot === 'mouse' }"
-                :aria-label="L('Choose mouse', 'انتخاب ماوس')" @click="changeSlot('mouse')">
-                <img src="/images/catalog/mouse.svg" alt="" width="200" height="200">
-                <span class="sb-hotspot">+</span>
-              </button>
-              <button type="button" class="sb-object sb-case" :class="{ 'sb-object-active': activeSlot === 'case' || activeTab === 'pc' }"
-                :aria-label="L('Configure PC case', 'تنظیم قطعات کیس')" @click="changeSlot('case')">
-                <span class="sb-case-shell">
-                  <span class="sb-case-window">
-                    <span class="sb-case-fan" /><span class="sb-case-fan" /><span class="sb-case-gpu" />
-                  </span>
-                  <span class="sb-case-light" />
+          <div class="studio-library-products">
+            <div class="studio-library-heading">
+              <span>{{ titleFor(activeSlot) }}</span>
+              <small>{{ L(`${availableSlotParts} options`, `${availableSlotParts} انتخاب`) }}</small>
+            </div>
+            <div ref="productList" class="studio-library-scroll">
+              <button v-for="(option, index) in candidates" :key="option.part.id" type="button"
+                class="studio-product-tile"
+                :class="{ selected: selection[activeSlot] === option.part.id, conflict: !option.compatible }"
+                :aria-pressed="selection[activeSlot] === option.part.id"
+                :aria-label="L(option.part.name, option.part.faName)"
+                :title="L(option.reasonEn, option.reasonFa)"
+                @click="choosePart(activeSlot, option.part.id)">
+                <span class="studio-product-art" :style="{ '--part-color': option.part.accent }">
+                  <img v-if="studioPicture(activeSlot)" class="studio-product-image" :src="studioPicture(activeSlot)" alt="" loading="lazy" width="120" height="90">
+                  <span v-else class="studio-product-art-symbol" aria-hidden="true">{{ slotLabels[activeSlot].icon }}</span>
+                  <span v-if="selection[activeSlot] === option.part.id" class="studio-product-selected" aria-hidden="true">✓</span>
                 </span>
-                <span class="sb-hotspot">+</span>
+                <span class="studio-product-name">{{ L(option.part.name, option.part.faName) }}</span>
+                <span class="studio-product-cost"><bdi>${{ numberFmt(option.part.price) }}</bdi></span>
+                <span v-if="!option.compatible" class="studio-tile-warning">{{ L('CONFLICT', 'ناسازگار') }}</span>
+                <span v-else-if="index === 0 && isPcArea" class="studio-tile-recommended">✦ {{ L('RECOMMENDED', 'پیشنهادی') }}</span>
               </button>
-              <div class="sb-scene-legend">
-                <span>{{ L('CLICK AN ITEM TO CONFIGURE', 'برای انتخاب روی تجهیزات بزن') }}</span>
-                <span class="sb-scene-live">● {{ L('INTERACTIVE', 'تعاملی') }}</span>
-              </div>
             </div>
-            <div class="sb-scene-dock">
-              <div v-for="slot in selectableSetupSlots" :key="slot" class="sb-dock-item">
-                <button type="button" :class="{ active: activeSlot === slot }" @click="changeSlot(slot)">
-                  <span class="sb-dock-icon">{{ slotLabels[slot].icon }}</span>
-                  <span><strong>{{ titleFor(slot) }}</strong><small>{{ partName(slot) }}</small></span>
-                </button>
-              </div>
-            </div>
-          </section>
-
-          <section class="sb-health" aria-labelledby="sb-health-heading">
-            <div class="sb-section-title">
-              <div><span class="sb-eyebrow">02 / SYSTEM CHECK</span><h2 id="sb-health-heading">{{ L('Compatibility report', 'گزارش سازگاری قطعات') }}</h2></div>
-              <span class="sb-health-status" :class="{ 'has-errors': blockingIssues.length }">
-                {{ blockingIssues.length ? L('CHECK REQUIRED', 'نیاز به بررسی') : L('NO DETECTED CONFLICTS', 'تداخل شناخته‌شده‌ای نیست') }}
-              </span>
-            </div>
-            <div class="sb-issues" aria-live="polite">
-              <div v-if="!issues.length" class="sb-issue sb-issue-ok">
-                <StoreIcon name="check" :size="21" />
-                <div><strong>{{ L('Selected parts pass the current checks.', 'قطعات انتخابی از بررسی‌های فعلی عبور کرده‌اند.') }}</strong>
-                <p>{{ L('Add CPU, RAM, GPU and PSU to check more relationships. This is not a manufacturer guarantee.', 'برای بررسی بیشتر پردازنده، رم، گرافیک و پاور را اضافه کن. این تأییدیه رسمی سازنده نیست.') }}</p></div>
-              </div>
-              <div v-for="issue in issues" :key="issue.key" class="sb-issue" :class="issue.severity === 'error' ? 'sb-issue-error' : 'sb-issue-warning'">
-                <strong class="sb-issue-icon">{{ issue.severity === 'error' ? '!' : 'i' }}</strong>
-                <div><strong>{{ L(issue.severity === 'error' ? 'Compatibility conflict' : 'Performance note', issue.severity === 'error' ? 'ناسازگاری قطعات' : 'نکته عملکردی') }}</strong>
-                <p>{{ L(issue.en, issue.fa) }}</p>
-                <button type="button" @click="changeSlot(issue.slots[0]!)">{{ L('Review part', 'بررسی قطعه') }} ↗</button></div>
-              </div>
-            </div>
-            <p class="sb-disclaimer">{{ L('Demo specs and estimates only. Check manufacturer BIOS versions, power connectors, RAM QVL and case measurements before purchasing.', 'مشخصات و محاسبات نمایشی هستند. قبل از خرید، نسخه BIOS، کانکتورهای برق، فهرست رم‌های تأییدشده و ابعاد واقعی کیس را در سایت سازنده بررسی کنید.') }}</p>
-          </section>
-        </div>
-
-        <aside class="sb-panel" aria-label="Setup configuration">
-          <div class="sb-panel-header">
-            <span class="sb-eyebrow">03 / BUILD CONTROLS</span>
-            <h2>{{ L('Customize your setup', 'ستاپت را شخصی‌سازی کن') }}</h2>
-            <p>{{ L('Select parts and see your station update.', 'قطعه را انتخاب کن و تغییرات ستاپ را ببین.') }}</p>
           </div>
-          <div class="sb-tabs" role="group" :aria-label="L('Configuration area', 'بخش تنظیمات')">
-            <button type="button" :class="{ active: activeTab === 'studio' }" :aria-pressed="activeTab === 'studio'" @click="activeTab = 'studio'; changeSlot('monitor')">{{ L('Desk setup', 'تجهیزات میز') }}</button>
-            <button type="button" :class="{ active: activeTab === 'pc' }" :aria-pressed="activeTab === 'pc'" @click="activeTab = 'pc'; changeSlot('motherboard')">{{ L('Inside the PC', 'داخل کیس') }}</button>
+        </aside>
+
+        <section class="studio-stage" :aria-label="L('Interactive gaming room', 'اتاق گیمینگ تعاملی')">
+          <div class="studio-stage-top">
+            <div class="studio-stage-breadcrumb"><span>01</span> / {{ L('YOUR ROOM', 'اتاق شما') }} <span class="studio-separator">/</span> <strong>{{ L('LIVE CONFIGURATION', 'چیدمان زنده') }}</strong></div>
+            <div class="studio-stage-mode"><span class="studio-stage-mode-led" />{{ L('INTERACTIVE PREVIEW', 'پیش‌نمایش تعاملی') }}</div>
           </div>
-          <div class="sb-slot-grid" :aria-label="L('Select a component', 'انتخاب قطعه')">
-            <button v-for="slot in visibleSlots" :key="slot"
-              type="button" :class="{ active: activeSlot === slot, filled: !!selected(slot) }"
-              :aria-pressed="activeSlot === slot" @click="changeSlot(slot)">
-              <span aria-hidden="true">{{ slotLabels[slot].icon }}</span>{{ titleFor(slot) }}
-              <i v-if="selected(slot)" aria-hidden="true">●</i>
+
+          <SetupStudioScene :selection="selection" :active-slot="activeSlot" :accent="accent" @select="changeSlot" />
+
+          <div class="studio-stage-bottom">
+            <div class="studio-stage-bottom-selection">
+              <span class="studio-breadcrumb-number">02</span>
+              <span><small>{{ L('NOW CUSTOMIZING', 'در حال تنظیم') }}</small><strong>{{ titleFor(activeSlot) }}</strong></span>
+              <span class="studio-current-name">{{ partName(activeSlot) }}</span>
+            </div>
+            <button type="button" @click="changeSlot(activeTab === 'pc' ? 'monitor' : 'motherboard')">
+              {{ activeTab === 'pc' ? L('Back to desk', 'بازگشت به میز') : L('Configure PC', 'تنظیم قطعات کیس') }} <span aria-hidden="true">↗</span>
             </button>
           </div>
-          <div class="sb-picker">
-            <div class="sb-picker-head">
-              <div><span class="sb-eyebrow">{{ L('SELECT COMPONENT', 'انتخاب قطعه') }}</span><h3>{{ titleFor(activeSlot) }}</h3></div>
-              <button v-if="selected(activeSlot)" type="button" @click="removePart(activeSlot)">{{ L('Remove', 'حذف') }}</button>
+
+          <div class="studio-system-report">
+            <div class="studio-report-title">
+              <span><span class="studio-bolt">✦</span> {{ L('SMART BUILD CHECK', 'بررسی هوشمند قطعات') }}</span>
+              <span :class="blockingIssues.length ? 'studio-status-bad' : 'studio-status-good'">
+                {{ blockingIssues.length ? L(`${blockingIssues.length} incompatibilities`, `${blockingIssues.length} ناسازگاری`) : L('NO KNOWN CONFLICTS', 'بدون تداخل شناخته‌شده') }}
+              </span>
             </div>
-            <div class="sb-parts-list" :aria-label="titleFor(activeSlot)">
-              <button v-for="(option, index) in candidates" :key="option.part.id" type="button"
-                class="sb-part" :class="{ selected: selection[activeSlot] === option.part.id, incompatible: !option.compatible }"
-                :aria-pressed="selection[activeSlot] === option.part.id" @click="choosePart(activeSlot, option.part.id)">
-                <span class="sb-part-art" :style="{ '--part-accent': option.part.accent }">
-                  <span aria-hidden="true">{{ slotLabels[option.part.slot].icon }}</span>
-                </span>
-                <span class="sb-part-details">
-                  <strong>{{ L(option.part.name, option.part.faName) }}</strong>
-                  <small>{{ L(option.part.detail, option.part.faDetail) }}</small>
-                  <span v-if="index === 0 && option.compatible && (activeTab === 'pc')" class="sb-reco-tag">✦ {{ L('RECOMMENDED', 'پیشنهادی') }}</span>
-                  <span v-else-if="!option.compatible" class="sb-conflict-tag">{{ L('CONFLICT', 'ناسازگار') }}</span>
-                  <span v-if="activeTab === 'pc'" class="sb-reason">{{ L(option.reasonEn, option.reasonFa) }}</span>
-                  <span v-if="option.part.catalogId" class="sb-catalog-mark">{{ L('In DropZone catalog', 'موجود در کاتالوگ دراپ‌زون') }}</span>
-                </span>
-                <span class="sb-part-meta">
-                  <bdi>${{ option.part.price.toFixed(0) }}</bdi>
-                  <span class="sb-choice-check">{{ selection[activeSlot] === option.part.id ? '✓' : '+' }}</span>
-                </span>
+            <div v-if="!issues.length" class="studio-report-ok">
+              <StoreIcon name="check" :size="20" />
+              <span>{{ L('Selected parts pass current basic checks. Add CPU, RAM, graphics and power for more guidance.', 'قطعات فعلی از بررسی اولیه عبور کردند. برای پیشنهاد دقیق‌تر پردازنده، رم، گرافیک و پاور را هم انتخاب کن.') }}</span>
+            </div>
+            <div v-for="issue in issues" :key="issue.key" class="studio-report-issue" :class="{ critical: issue.severity === 'error' }">
+              <span aria-hidden="true">{{ issue.severity === 'error' ? '!' : 'i' }}</span>
+              <p>{{ L(issue.en, issue.fa) }}</p>
+              <button type="button" @click="changeSlot(issue.slots[0]!)">{{ L('Fix', 'اصلاح') }} ↗</button>
+            </div>
+            <p class="studio-verify-note">{{ L('Illustrative prices and hardware data. Check real manufacturer specifications before purchasing.', 'قیمت‌ها و مشخصات نمونه‌اند؛ پیش از خرید، سازگاری واقعی را از سازنده استعلام کن.') }}</p>
+          </div>
+        </section>
+
+        <aside class="studio-inspector" :aria-label="L('Customize setup and summary', 'شخصی‌سازی و خلاصه ستاپ')">
+          <div class="studio-profile">
+            <div class="studio-avatar" aria-hidden="true">D</div>
+            <div class="studio-profile-copy"><strong>{{ L('Your setup', 'ستاپ شما') }}</strong><small>{{ L('Custom gaming station', 'ستاپ گیمینگ اختصاصی') }}</small></div>
+            <span class="studio-profile-status"><i />{{ L('Draft', 'پیش‌نویس') }}</span>
+          </div>
+
+          <div class="studio-inspector-section">
+            <div class="studio-inspector-title">
+              <h2>{{ L('Personalize', 'شخصی‌سازی') }}</h2>
+              <span class="studio-inspector-number">01</span>
+            </div>
+            <p class="studio-inspector-description">{{ L('Set the mood of your gaming room.', 'رنگ نورپردازی و حال‌وهوای اتاق رو انتخاب کن.') }}</p>
+            <div class="studio-palette" role="group" :aria-label="L('Lighting color', 'رنگ نورپردازی')">
+              <button v-for="preset in lightPresets" :key="preset.id" type="button"
+                :style="{ '--swatch': preset.color }"
+                :aria-label="L(preset.name, preset.fa)"
+                :aria-pressed="lightPreset === preset.id"
+                :class="{ selected: lightPreset === preset.id }"
+                :title="L(preset.name, preset.fa)"
+                @click="setLight(preset.id)">
+                <span /><i v-if="lightPreset === preset.id" aria-hidden="true">✓</i>
               </button>
             </div>
           </div>
 
-          <div class="sb-summary">
-            <div class="sb-summary-title">
-              <span class="sb-eyebrow">04 / YOUR BUILD</span>
-              <h3>{{ L('Current loadout', 'ترکیب فعلی ستاپ') }}</h3>
+          <div class="studio-inspector-section studio-inspector-product">
+            <div class="studio-inspector-title">
+              <h2>{{ L('Customizing', 'تنظیم تجهیزات') }}</h2><span class="studio-inspector-number">02</span>
             </div>
-            <div class="sb-summary-stats">
-              <span>{{ L('Parts selected', 'قطعات انتخابی') }} <bdi>{{ chosenParts.length }}/{{ setupSlots.length }}</bdi></span>
-              <span>{{ L('Estimated PSU', 'پاور پیشنهادی') }} <bdi>{{ estimateWatts ? estimateWatts + ' W' : '—' }}</bdi></span>
-              <span>{{ L('Detected conflicts', 'ناسازگاری‌ها') }} <bdi>{{ blockingIssues.length }}</bdi></span>
+            <div class="studio-selected-card" :style="{ '--part-color': selected(activeSlot)?.accent ?? accent }">
+              <span class="studio-selected-illustration" aria-hidden="true">
+                <img v-if="studioPicture(activeSlot)" :src="studioPicture(activeSlot)" alt="" width="100" height="80">
+                <span v-else>{{ slotLabels[activeSlot].icon }}</span>
+              </span>
+              <span class="studio-selected-copy">
+                <small>{{ titleFor(activeSlot) }}</small>
+                <strong>{{ partName(activeSlot) }}</strong>
+                <span v-if="selected(activeSlot)" class="studio-selected-price"><bdi>${{ numberFmt((selected(activeSlot)?.price ?? 0)) }}</bdi></span>
+              </span>
             </div>
-            <div class="sb-summary-total">
-              <span>{{ L('Estimated demo total', 'جمع قیمت نمایشی') }}</span>
-              <strong><bdi>${{ total.toLocaleString('en-US', { maximumFractionDigits: 0 }) }}</bdi></strong>
+            <div class="studio-selected-actions">
+              <button type="button" @click="focusChoices"><StoreIcon name="filter" :size="16" />{{ L('Change model', 'تغییر مدل') }}</button>
+              <button type="button" :disabled="!selected(activeSlot)" @click="removePart(activeSlot)">{{ L('Remove', 'حذف') }}</button>
             </div>
-            <p class="sb-summary-caption">{{ L('Prices are examples, not real offers. Selected custom PC parts cannot be ordered.', 'قیمت‌ها نمونه‌اند و پیشنهاد فروش واقعی نیستند. قطعات سفارشی کیس فعلاً قابل سفارش نیستند.') }}</p>
-            <Button block :disabled="!readyToCart.length || isBusy" @click="addAvailable">
-              <StoreIcon name="cart" :size="18" />
-              {{ L(`Add ${readyToCart.length} catalog items`, `افزودن ${readyToCart.length} محصول کاتالوگ`) }}
-            </Button>
-            <p class="sb-summary-caption">{{ L(`${previewOnlyCount} custom-only parts excluded from cart.`, `${previewOnlyCount} قطعه نمایشی وارد سبد نمی‌شود.`) }}</p>
-            <p v-if="message" class="sb-toast" role="status">{{ message }}</p>
-            <NuxtLink class="sb-shop-link" to="/cart">{{ L('View cart', 'مشاهده سبد خرید') }} ↗</NuxtLink>
+            <div v-if="isPcArea" class="studio-smart-tip">
+              <span>✦ {{ L('SMART RECOMMENDATIONS', 'پیشنهاد هوشمند') }}</span>
+              <p>{{ L(candidates[0]?.reasonEn ?? 'Select your motherboard first.', candidates[0]?.reasonFa ?? 'ابتدا مادربرد را انتخاب کن.') }}</p>
+              <button v-if="candidates[0]?.compatible && selection[activeSlot] !== candidates[0]?.part.id" type="button"
+                @click="choosePart(activeSlot, candidates[0]!.part.id)">{{ L('Use recommended part', 'انتخاب قطعه پیشنهادی') }} ↗</button>
+            </div>
+          </div>
+
+          <div class="studio-inspector-section studio-build-details">
+            <div class="studio-inspector-title"><h2>{{ L('Your loadout', 'لیست قطعات') }}</h2><span class="studio-inspector-number">03</span></div>
+            <div class="studio-build-metrics">
+              <span>{{ L('Selected items', 'تعداد قطعات') }} <bdi>{{ chosenParts.length }}/{{ setupSlots.length }}</bdi></span>
+              <span>{{ L('Recommended PSU', 'پاور پیشنهادی') }} <bdi>{{ estimateWatts ? estimateWatts + ' W' : '—' }}</bdi></span>
+              <span>{{ L('Compatibility', 'سازگاری') }} <strong :class="{ 'studio-error-color': !!blockingIssues.length }">{{ blockingIssues.length ? L('Review', 'بررسی شود') : L('No conflicts', 'بدون تداخل') }}</strong></span>
+            </div>
+            <div class="studio-grand-total">
+              <span>{{ L('Estimated setup total', 'جمع قیمت تخمینی') }}</span>
+              <strong><bdi>${{ numberFmt(total) }}</bdi></strong>
+            </div>
+            <div class="studio-inspector-actions">
+              <button class="studio-save-btn" type="button" @click="saveBuild"><StoreIcon name="check" :size="17" />{{ L('Save my setup', 'ذخیره ستاپ من') }}</button>
+              <button type="button" class="studio-share-btn" @click="share"><StoreIcon name="arrow" :size="17" />{{ L('Share', 'اشتراک‌گذاری') }}</button>
+            </div>
+            <button class="studio-add-cart" type="button" :disabled="!readyToCart.length || isBusy" @click="addAvailable">
+              <StoreIcon name="cart" :size="17" />{{ L(`Add ${readyToCart.length} catalog items to cart`, `افزودن ${readyToCart.length} محصول به سبد`) }}
+            </button>
+            <p v-if="previewOnlyCount" class="studio-summary-note">{{ L(`${previewOnlyCount} preview-only components cannot be purchased yet.`, `${previewOnlyCount} قطعه صرفاً نمایشی است و فعلاً قابل خرید نیست.`) }}</p>
+            <p v-if="message" class="studio-message" role="status">{{ message }}</p>
+            <NuxtLink class="studio-cart-link" to="/cart">{{ L('View shopping cart', 'مشاهده سبد خرید') }} ↗</NuxtLink>
           </div>
         </aside>
       </div>
