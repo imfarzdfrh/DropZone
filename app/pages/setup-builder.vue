@@ -6,6 +6,7 @@ import {
 import {
   analyzeSetup, recommendParts, catalogReadyIds, estimatedPowerRequirement, selectedParts,
 } from '~/utils/setupCompatibility';
+import { setupShowcaseArtwork } from '~/utils/setupShowcase';
 
 const { locale } = useLocale();
 const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
@@ -35,14 +36,7 @@ const accent = computed(() =>
 );
 const isPcArea = computed(() => activeTab.value === 'pc');
 const numberFmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
-const studioPictures: Partial<Record<SetupSlot, string>> = {
-  desk: '/images/catalog/desk.svg',
-  monitor: '/images/catalog/monitor.svg',
-  keyboard: '/images/catalog/keyboard.svg',
-  mouse: '/images/catalog/mouse.svg',
-  case: '/images/catalog/pc.svg',
-};
-const studioPicture = (slot: SetupSlot) => studioPictures[slot];
+const studioPicture = (slot: SetupSlot) => setupShowcaseArtwork[slot];
 const availableSlotParts = computed(() => candidates.value.length);
 
 const STORAGE_KEY = 'dropzone-setup-builder-v1';
@@ -57,8 +51,8 @@ const partName = (slot: SetupSlot) => {
 useSeoMeta({
   title: () => L('Build Your Setup | DropZone', 'ستاپ خودتو بساز | دراپ‌زون'),
   description: () => L(
-    'Create a custom gaming station and explore sample PC part compatibility.',
-    'ستاپ گیمینگ دلخواه خود را بساز و سازگاری قطعات نمونه را بررسی کن.',
+    'Preview selected gaming equipment in detail and explore sample PC part compatibility.',
+    'محصول انتخابی را با تصویر بزرگ و مشخصات فنی بررسی کن و سازگاری قطعات را ببین.',
   ),
 });
 
@@ -212,7 +206,7 @@ function addAvailable() {
         <div class="studio-toolbar-title">
           <span class="studio-eyebrow"><span class="studio-symbol">✦</span> DROPZONE LAB / {{ L('INTERACTIVE BUILDER', 'سازنده تعاملی') }}</span>
           <h1>{{ L('Build Your', 'ستاپ رویایی') }} <em>{{ L('Dream Setup', 'خودتو بساز') }}</em></h1>
-          <p>{{ L('Make it yours. Configure your desk, then unlock the PC parts inside.', 'میز، مانیتور و تجهیزات دلخواهت رو انتخاب کن؛ بعد قطعات داخل کیس رو بچین.') }}</p>
+          <p>{{ L('Pick a product to see its image and specifications, then build a compatible PC.', 'روی مانیتور، کیبورد یا کیس بزن تا تصویر بزرگ و مشخصات همون محصول وسط صفحه نمایش داده بشه.') }}</p>
         </div>
         <div class="studio-toolbar-actions">
           <span class="studio-live-tag"><span />{{ L('STUDIO ONLINE', 'استودیو فعال') }}</span>
@@ -266,16 +260,16 @@ function addAvailable() {
 
         <section class="studio-stage" :aria-label="L('Interactive gaming room', 'اتاق گیمینگ تعاملی')">
           <div class="studio-stage-top">
-            <div class="studio-stage-breadcrumb"><span>01</span> / {{ L('YOUR ROOM', 'اتاق شما') }} <span class="studio-separator">/</span> <strong>{{ L('LIVE CONFIGURATION', 'چیدمان زنده') }}</strong></div>
-            <div class="studio-stage-mode"><span class="studio-stage-mode-led" />{{ L('INTERACTIVE PREVIEW', 'پیش‌نمایش تعاملی') }}</div>
+            <div class="studio-stage-breadcrumb"><span>01</span> / {{ L('SELECTED PRODUCT', 'محصول انتخابی') }} <span class="studio-separator">/</span> <strong>{{ L('DETAILED VIEW', 'نمایش جزئیات') }}</strong></div>
+            <div class="studio-stage-mode"><span class="studio-stage-mode-led" />{{ L('PRODUCT PREVIEW', 'پیش‌نمایش محصول') }}</div>
           </div>
 
-          <SetupStudioScene :selection="selection" :active-slot="activeSlot" :accent="accent" @select="changeSlot" />
+          <SetupProductShowcase :slot="activeSlot" :part="selected(activeSlot)" :accent="accent" />
 
           <div class="studio-stage-bottom">
             <div class="studio-stage-bottom-selection">
               <span class="studio-breadcrumb-number">02</span>
-              <span><small>{{ L('NOW CUSTOMIZING', 'در حال تنظیم') }}</small><strong>{{ titleFor(activeSlot) }}</strong></span>
+              <span><small>{{ L('VIEWING', 'در حال مشاهده') }}</small><strong>{{ titleFor(activeSlot) }}</strong></span>
               <span class="studio-current-name">{{ partName(activeSlot) }}</span>
             </div>
             <button type="button" @click="changeSlot(activeTab === 'pc' ? 'monitor' : 'motherboard')">
@@ -315,7 +309,7 @@ function addAvailable() {
               <h2>{{ L('Personalize', 'شخصی‌سازی') }}</h2>
               <span class="studio-inspector-number">01</span>
             </div>
-            <p class="studio-inspector-description">{{ L('Set the mood of your gaming room.', 'رنگ نورپردازی و حال‌وهوای اتاق رو انتخاب کن.') }}</p>
+            <p class="studio-inspector-description">{{ L('Choose the glow color behind your product preview.', 'رنگ نورپردازی پس‌زمینه محصول رو انتخاب کن.') }}</p>
             <div class="studio-palette" role="group" :aria-label="L('Lighting color', 'رنگ نورپردازی')">
               <button v-for="preset in lightPresets" :key="preset.id" type="button"
                 :style="{ '--swatch': preset.color }"

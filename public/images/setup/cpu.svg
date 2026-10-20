@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="cpu conceptual illustration">
+<defs>
+  <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#4c527d"/><stop offset=".5" stop-color="#29314e"/><stop offset="1" stop-color="#131d2d"/>
+  </linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="0" dy="15" stdDeviation="15" flood-color="#020412" flood-opacity=".65"/></filter>
+  <radialGradient id="ambient"><stop stop-color="#bc63e8" stop-opacity=".2"/><stop offset="1" stop-color="#bc63e8" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="240" cy="296" rx="205" ry="40" fill="url(#ambient)"/>
+<g transform="translate(105 28) rotate(-12 145 140)" filter="url(#shadow)">
+<rect x="36" y="21" width="225" height="235" rx="16" fill="#263448" stroke="#7389a4" stroke-width="7"/>
+<g stroke="#d1a8f5" stroke-width="6"><path d="M29 55H11M29 95H11M29 135H11M29 175H11M29 215H11M268 55h20M268 95h20M268 135h20M268 175h20M268 215h20"/><path d="M70 11V0M115 11V0M160 11V0M205 11V0M70 267v16M115 267v16M160 267v16M205 267v16"/></g>
+<rect x="59" y="45" width="180" height="185" rx="9" fill="url(#panel)" stroke="#c4a9d6" stroke-width="4"/>
+<rect x="73" y="59" width="152" height="155" rx="5" fill="#39425e" stroke="#ad78ed" stroke-width="1"/>
+<path d="M101 159l48-69 45 69z" fill="#b564e7" opacity=".72"/>
+<text x="149" y="177" text-anchor="middle" font-family="system-ui" font-size="22" font-weight="800" letter-spacing="3" fill="#efe4fb">CPU</text>
+</g>
+</svg>

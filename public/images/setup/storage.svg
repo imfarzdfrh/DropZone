@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="storage conceptual illustration">
+<defs>
+  <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#4c527d"/><stop offset=".5" stop-color="#29314e"/><stop offset="1" stop-color="#131d2d"/>
+  </linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="0" dy="15" stdDeviation="15" flood-color="#020412" flood-opacity=".65"/></filter>
+  <radialGradient id="ambient"><stop stop-color="#bc63e8" stop-opacity=".2"/><stop offset="1" stop-color="#bc63e8" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="240" cy="296" rx="205" ry="40" fill="url(#ambient)"/>
+<g transform="translate(47 104) rotate(-11 195 70)" filter="url(#shadow)">
+<rect x="22" y="47" width="416" height="123" rx="14" fill="#203c3c" stroke="#849fa4" stroke-width="6"/>
+<path d="M38 62H420V156H38Z" fill="url(#panel)" stroke="#55acbb" stroke-width="2"/>
+<rect x="72" y="79" width="89" height="62" rx="6" fill="#141f33" stroke="#7897bd" stroke-width="3"/>
+<rect x="176" y="79" width="80" height="62" rx="6" fill="#121e31" stroke="#7897bd" stroke-width="3"/>
+<rect x="271" y="79" width="80" height="62" rx="6" fill="#121e31" stroke="#7897bd" stroke-width="3"/>
+<g stroke="#8bbec6" opacity=".7" stroke-width="2"><path d="M78 101h72m-72 15h72M183 99h63M183 121h63M281 100h60M281 119h60"/></g>
+<path d="M35 108h28M365 84h48M365 106h48M365 128h48" stroke="#7bdecd" stroke-width="3"/>
+<rect x="409" y="83" width="25" height="48" fill="#d5b77d"/>
+<circle cx="45" cy="109" r="9" fill="#0c1621" stroke="#88a0a6" stroke-width="4"/>
+</g>
+</svg>

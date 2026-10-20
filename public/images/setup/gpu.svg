@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="gpu conceptual illustration">
+<defs>
+  <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#4c527d"/><stop offset=".5" stop-color="#29314e"/><stop offset="1" stop-color="#131d2d"/>
+  </linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="0" dy="15" stdDeviation="15" flood-color="#020412" flood-opacity=".65"/></filter>
+  <radialGradient id="ambient"><stop stop-color="#bc63e8" stop-opacity=".2"/><stop offset="1" stop-color="#bc63e8" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="240" cy="296" rx="205" ry="40" fill="url(#ambient)"/>
+<g transform="translate(30 66) rotate(-7 205 120)" filter="url(#shadow)">
+<path d="M30 38L427 9L447 58L445 207L55 247L30 209Z" fill="#252c43" stroke="#8796b0" stroke-width="6"/>
+<path d="M57 59L412 33V197L63 223Z" fill="#11172c" stroke="#5c537e" stroke-width="3"/>
+<rect x="78" y="215" width="220" height="11" rx="3" fill="#e5ba77"/>
+<rect x="420" y="66" width="27" height="112" rx="4" fill="#3b435d" stroke="#788da3"/>
+<g fill="#242742" stroke="#bc74fb" stroke-width="9"><circle cx="155" cy="137" r="67"/><circle cx="327" cy="120" r="67"/></g>
+<g fill="#3d4164" stroke="#929cc2" stroke-width="3"><circle cx="155" cy="137" r="52"/><circle cx="327" cy="120" r="52"/></g>
+<g fill="#ad71e8"><path d="M153 92Q205 111 166 135L150 139Z M198 134Q182 184 156 147L150 138Z M158 181Q104 165 148 139L154 137Z M112 137Q131 82 153 128L155 137Z"/><path d="M325 74Q378 103 339 116L325 120Z M373 116Q358 167 328 128L327 119Z M330 164Q278 153 318 122L328 119Z M281 124Q299 70 326 115L327 121Z"/></g>
+<text x="236" y="44" font-family="system-ui" font-size="13" fill="#d5b1ec" letter-spacing="3" font-weight="800">GRAPHICS</text>
+</g>
+</svg>
