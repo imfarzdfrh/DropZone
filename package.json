@@ -15,7 +15,8 @@
     "test": "node --test tests/*.test.mjs",
     "typecheck": "nuxt typecheck",
     "test:e2e": "node tests/browser-smoke.mjs",
-    "test:storefront": "node tests/storefront-browser.mjs"
+    "test:storefront": "node tests/storefront-browser.mjs",
+    "test:product": "node tests/product-detail-browser.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",
