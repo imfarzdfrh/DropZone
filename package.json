@@ -23,6 +23,7 @@
     "@lucide/vue": "^1.52.0",
     "@tailwindcss/vite": "^4.3.3",
     "nuxt": "^4.5.2",
+    "postgres": "^3.4.9",
     "tailwindcss": "^4.3.3",
     "vue": "^3.5.43",
     "vue-router": "^5.3.1"
