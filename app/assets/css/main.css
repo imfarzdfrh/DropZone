@@ -4420,3 +4420,100 @@ textarea:focus-visible {
 .account-section-heading {
   padding-top: 0;
 }
+
+/* DropZone Auth Gaming Background */
+
+.auth-visual {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #101216;
+}
+
+/* Main image */
+.auth-visual-image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+
+  background-image: url('/images/auth/gaming-bg.jpg');
+  background-size: cover;
+  background-position: center 35%;
+  background-repeat: no-repeat;
+
+  transform: scale(1.04);
+  transition: transform 1.2s ease;
+}
+
+/* Dark overlay for readable text */
+.auth-visual-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      to top,
+      rgba(8, 10, 14, 0.94) 0%,
+      rgba(8, 10, 14, 0.65) 28%,
+      rgba(8, 10, 14, 0.1) 70%
+    ),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.2), transparent);
+}
+
+/* Keep content above the image */
+.auth-brand,
+.auth-visual-copy,
+.auth-image-credit {
+  position: relative;
+  z-index: 2;
+}
+
+/* Subtle zoom animation */
+@media (hover: hover) {
+  .auth-visual:hover .auth-visual-image {
+    transform: scale(1.09);
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .auth-visual-image {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Move auth text to the bottom */
+.auth-visual-copy {
+  position: absolute;
+  z-index: 3;
+  left: 7.5%;
+  right: 7.5%;
+  bottom: 55px;
+  margin: 0;
+}
+
+/* Main headline */
+.auth-visual-copy > p {
+  margin-top: 18px;
+  margin-bottom: 60px;
+}
+
+/* Keep the logo at the top */
+.auth-visual .auth-brand {
+  position: relative;
+  z-index: 3;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .auth-visual-copy {
+    bottom: 24px;
+  }
+
+  .auth-visual-copy > p {
+    margin-bottom: 18px;
+  }
+}

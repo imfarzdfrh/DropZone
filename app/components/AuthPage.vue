@@ -23,6 +23,8 @@ async function handleSubmit(event: SubmitEvent) {
 <template>
   <main class="auth-page" :class="{ 'auth-page-signup': !isLogin }">
     <aside class="auth-visual">
+      <div class="auth-visual-image" aria-hidden="true" />
+      <div class="auth-visual-overlay" aria-hidden="true" />
       <a class="auth-brand" href="/" :aria-label="t('Dropzone home')">
         <span class="wordmark-mark">D</span>
         <span>DROPZONE<span class="wordmark-period">.</span></span>
@@ -30,19 +32,24 @@ async function handleSubmit(event: SubmitEvent) {
 
       <div class="auth-visual-copy">
         <span class="auth-kicker"><i /> {{ t('YOUR NEXT ROUND STARTS HERE') }}</span>
-        <p>{{ t('Make every') }}<br >{{ t('match') }} <em>{{ t('yours.') }}</em></p>
+        <p>
+          {{ t('Make every') }}<br />{{ t('match') }} <em>{{ t('yours.') }}</em>
+        </p>
         <div class="auth-visual-bottom">
           <span>{{ t('THE RIGHT LOOK CHANGES EVERYTHING') }}</span>
-          <span>01 <i /> 04</span>
         </div>
       </div>
-      <span class="auth-image-credit">{{ t('DROPZONE / PLAYER CULTURE') }}</span>
     </aside>
 
     <section class="auth-main">
-      <LocaleSwitcher class="dz-auth-locale" />
-      <a class="auth-back" href="/"> <span aria-hidden="true">←</span> {{ t('Back to shop') }} </a>
+      <div class="auth-topbar">
+        <NuxtLink to="/" class="auth-back">
+          <span aria-hidden="true">←</span>
+          {{ t('Back to shop') }}
+        </NuxtLink>
 
+        <LocaleSwitcher class="dz-auth-locale" />
+      </div>
       <div class="auth-form-wrap">
         <div class="auth-mobile-brand">
           <span class="wordmark-mark">D</span>
@@ -51,15 +58,19 @@ async function handleSubmit(event: SubmitEvent) {
         <span class="auth-kicker auth-form-kicker">{{
           isLogin ? t('GOOD TO SEE YOU AGAIN') : t('JOIN THE DROP')
         }}</span>
-        <h1>{{ isLogin ? t('Welcome back.') : t('Create your account.') }}</h1>
+        <h1 class="py-3">{{ isLogin ? t('Welcome back.') : t('Create your account') }}</h1>
         <p class="auth-status" role="note">
-          {{ t('Demo mode: any valid email opens a local sample account. Passwords are not verified or stored.') }}
+          {{
+            t(
+              'Demo mode: any valid email opens a local sample account. Passwords are not verified or stored',
+            )
+          }}
         </p>
         <p class="auth-intro">
           {{
             isLogin
-              ? t('Your loadout is waiting. Sign in to pick up where you left off.')
-              : t('Keep your games, gear and saved picks in one place. It only takes a minute.')
+              ? t('Your loadout is waiting. Sign in to pick up where you left off')
+              : t('Keep your games, gear and saved picks in one place. It only takes a minute')
           }}
         </p>
 
@@ -116,7 +127,7 @@ async function handleSubmit(event: SubmitEvent) {
             </span>
           </FormField>
 
-          <div v-if="isLogin" class="auth-form-options">
+          <div v-if="isLogin" class="auth-form-options py-3">
             <Label class="auth-checkbox">
               <Checkbox name="remember" />
               <span>{{ t('Keep me signed in') }}</span>
@@ -146,12 +157,127 @@ async function handleSubmit(event: SubmitEvent) {
             {{ isLogin ? t('Create an account') : t('Sign in') }}
           </NuxtLink>
         </p>
-        <div class="auth-safe-note"><span>✳</span> {{ t('YOUR ACCOUNT. YOUR LOADOUT. YOUR CALL.') }}</div>
+        <div class="auth-safe-note">
+          <span>✳</span> {{ t('YOUR ACCOUNT. YOUR LOADOUT. YOUR CALL.') }}
+        </div>
       </div>
 
       <footer class="auth-footer">
-        <span>© {{ new Date().getFullYear() }} DROPZONE</span><span>{{ t('PLAY ON YOUR TERMS.') }}</span>
+        <span>© {{ new Date().getFullYear() }} DROPZONE</span
+        ><span>{{ t('PLAY ON YOUR TERMS.') }}</span>
       </footer>
     </section>
   </main>
 </template>
+
+<style scoped>
+/* =====================================
+   DROPZONE AUTH - FINAL LAYOUT FIX
+   ===================================== */
+
+/* Purple gaming background */
+.auth-main {
+  position: relative;
+  isolation: isolate;
+
+  background:
+    radial-gradient(ellipse 120% 70% at 0% 0%, rgba(111, 29, 193, 0.42), transparent 68%),
+    radial-gradient(ellipse 90% 70% at 100% 45%, rgba(56, 35, 160, 0.22), transparent 70%),
+    radial-gradient(ellipse 80% 65% at 0% 100%, rgba(43, 43, 155, 0.24), transparent 75%),
+    linear-gradient(145deg, #1e1036 0%, #151321 48%, #0b0e15 100%);
+}
+
+/* Subtle gaming lines */
+.auth-main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 35px,
+    rgba(165, 118, 245, 0.08) 35px 36px,
+    transparent 36px 72px
+  );
+
+  opacity: 0.35;
+}
+
+/* Place navigation independently of form */
+.auth-topbar {
+  position: absolute;
+  z-index: 30;
+  top: 24px;
+  left: 32px;
+  right: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  direction: ltr;
+}
+
+/* Fix old absolute-positioned back button */
+.auth-topbar .auth-back {
+  position: static;
+  inset: auto;
+  transform: none;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+
+  color: #d0c9df;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  transition: color 0.2s ease;
+}
+
+.auth-topbar .auth-back:hover {
+  color: #f5a623;
+}
+
+/* Override positioning from locale.css */
+.auth-topbar :deep(.dz-auth-locale) {
+  position: static;
+  inset: auto;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+/* Keep form in front of background */
+.auth-form-wrap {
+  position: relative;
+  z-index: 2;
+}
+
+/* Footer remains visible */
+.auth-footer {
+  z-index: 2;
+}
+
+/* Responsive adjustments */
+@media (max-width: 650px) {
+  .auth-topbar {
+    top: 14px;
+    left: 18px;
+    right: 18px;
+    gap: 10px;
+  }
+
+  .auth-topbar .auth-back {
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .auth-main {
+    padding-top: 88px;
+  }
+}
+</style>
