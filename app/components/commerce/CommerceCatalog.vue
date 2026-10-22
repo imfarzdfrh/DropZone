@@ -25,12 +25,6 @@ const params = computed(() => ({
 }))
 const { data, status, error, refresh } = await useFetch<CommerceProductsResponse>('/api/v1/products', {
   query: params,
-  default: () => ({
-    data: [],
-    pagination: { page: 1, limit: 12, total: 0, totalPages: 0 },
-    amountUnit: 'toman',
-    currency: 'IRT',
-  }),
 })
 const { data: categoriesResponse, error: categoriesError } = await useFetch<{ data: CommerceCategory[] }>('/api/v1/categories')
 const { data: brandsResponse, error: brandsError } = await useFetch<{ data: CommerceBrand[] }>('/api/v1/brands')
