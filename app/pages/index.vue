@@ -2,12 +2,15 @@
 import { products } from '~/data/catalog';
 import { storeCategories, categoryRoute } from '~/data/categories';
 const { t } = useLocale();
+const commerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
 const featured = products.filter((product) => product.featured);
 const popular = products.filter((product) => product.demoPopular);
 useSeoMeta({
   title: () => t('Dropzone — Your game. Your setup.'),
   description:
-    () => t('Explore gaming gear, digital essentials, games, PCs and more in the Dropzone demo store.'),
+    () => commerceEnabled
+      ? t('Explore gaming gear, PCs and accessories from our live catalog.')
+      : t('Explore gaming gear, digital essentials, games, PCs and more in the Dropzone demo store.'),
 });
 </script>
 <template>
@@ -88,8 +91,9 @@ useSeoMeta({
             /></NuxtLink>
           </div>
         </section>
-        <HomeHotDeals :products="products" />
-        <section class="dz-section">
+        <CommerceHome v-if="commerceEnabled" />
+        <HomeHotDeals v-else :products="products" />
+        <section v-if="!commerceEnabled" class="dz-section">
           <div class="dz-section-heading">
             <div>
               <span class="section-kicker">{{ t('THE EDIT') }}</span>
@@ -123,7 +127,7 @@ useSeoMeta({
             loading="lazy"
           >
         </section>
-        <section class="dz-section">
+        <section v-if="!commerceEnabled" class="dz-section">
           <div class="dz-section-heading">
             <div>
               <span class="section-kicker">{{ t('DISCOVER MORE') }}</span>

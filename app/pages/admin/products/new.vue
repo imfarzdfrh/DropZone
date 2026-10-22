@@ -51,8 +51,8 @@ async function submit() {
         variant: { ...variant, sale_price_toman: variant.sale_price_toman || null } },
     })
     await navigateTo(`/admin/products/${response.data.id}`)
-  } catch (err: any) {
-    error.value = err?.data?.statusMessage || 'ثبت محصول ناموفق بود؛ SKU، اسلاگ و اطلاعات را بررسی کنید.'
+  } catch (err: unknown) {
+    error.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'ثبت محصول ناموفق بود؛ SKU، اسلاگ و اطلاعات را بررسی کنید.'
   } finally { loading.value = false }
 }
 </script>

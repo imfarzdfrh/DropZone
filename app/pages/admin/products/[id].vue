@@ -63,7 +63,7 @@ async function saveProduct() {
     await $fetch(`/api/v1/admin/products/${id}`, { method: 'PUT', body: { ...payload, specifications } })
     success.value = 'اطلاعات محصول ذخیره شد.'
     await loadProduct()
-  } catch (err: any) { error.value = err?.data?.statusMessage || 'ذخیره محصول ناموفق بود.' }
+  } catch (err: unknown) { error.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'ذخیره محصول ناموفق بود.' }
   finally { loading.value = false }
 }
 
@@ -81,7 +81,7 @@ async function saveVariant(variant: Variant) {
     })
     success.value = `تغییرات مدل ${variant.sku} ذخیره شد.`
     await loadProduct()
-  } catch (err: any) { error.value = err?.data?.statusMessage || 'ذخیره قیمت یا موجودی ناموفق بود.' }
+  } catch (err: unknown) { error.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'ذخیره قیمت یا موجودی ناموفق بود.' }
   finally { loading.value = false }
 }
 
@@ -95,7 +95,7 @@ async function addVariant() {
     success.value = 'مدل جدید اضافه شد.'
     adding.value = false
     await loadProduct()
-  } catch (err: any) { error.value = err?.data?.statusMessage || 'ایجاد مدل ناموفق بود.' }
+  } catch (err: unknown) { error.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'ایجاد مدل ناموفق بود.' }
   finally { loading.value = false }
 }
 </script>
