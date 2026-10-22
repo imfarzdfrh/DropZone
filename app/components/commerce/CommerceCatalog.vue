@@ -1,0 +1,123 @@
+<script setup lang="ts">
+import type { CommerceBrand, CommerceCategory, CommerceProductsResponse } from '~/types/commerce'
+
+const route = useRoute()
+const router = useRouter()
+const { locale } = useLocale()
+const fa = computed(() => locale.value === 'fa')
+const read = (key: string) => typeof route.query[key] === 'string' ? String(route.query[key]) : ''
+const category = computed(() => read('category'))
+const brand = computed(() => read('brand'))
+const search = computed(() => read('search'))
+const page = computed(() => {
+  const value = Number(read('page') || '1')
+  return Number.isSafeInteger(value) && value > 0 ? Math.min(value, 100000) : 1
+})
+const searchText = ref(search.value)
+watch(search, (value) => { searchText.value = value })
+
+const params = computed(() => ({
+  page: String(page.value),
+  limit: '12',
+  ...(category.value ? { category: category.value } : {}),
+  ...(brand.value ? { brand: brand.value } : {}),
+  ...(search.value ? { q: search.value } : {}),
+}))
+const { data, status, error, refresh } = await useFetch<CommerceProductsResponse>('/api/v1/products', {
+  query: params,
+  default: () => ({
+    data: [],
+    pagination: { page: 1, limit: 12, total: 0, totalPages: 0 },
+    amountUnit: 'toman',
+    currency: 'IRT',
+  }),
+})
+const { data: categoriesResponse, error: categoriesError } = await useFetch<{ data: CommerceCategory[] }>('/api/v1/categories')
+const { data: brandsResponse, error: brandsError } = await useFetch<{ data: CommerceBrand[] }>('/api/v1/brands')
+const categories = computed(() => categoriesResponse.value?.data || [])
+const brands = computed(() => brandsResponse.value?.data || [])
+const categoryModel = computed({
+  get: () => category.value,
+  set: (value: string) => changeFilter('category', value),
+})
+const brandModel = computed({
+  get: () => brand.value,
+  set: (value: string) => changeFilter('brand', value),
+})
+function changeFilter(key: string, value: string) {
+  void router.replace({ path: '/shop', query: { ...route.query, [key]: value || undefined, page: undefined, subcategory: undefined } })
+}
+function submitSearch() {
+  changeFilter('search', searchText.value.trim())
+}
+function movePage(next: number) {
+  if (next < 1 || next > (data.value?.pagination.totalPages || 1)) return
+  void router.replace({ path: '/shop', query: { ...route.query, page: String(next) } })
+}
+function clearFilters() {
+  searchText.value = ''
+  void router.replace({ path: '/shop', query: {} })
+}
+</script>
+
+<template>
+  <section class="dz-live-catalog" aria-labelledby="dz-live-catalog-title">
+    <div class="dz-live-heading">
+      <span class="section-kicker">DROPZONE / LIVE CATALOG</span>
+      <h1 id="dz-live-catalog-title">{{ fa ? 'محصولات فروشگاه' : 'Shop gaming gear' }}</h1>
+      <p>{{ fa ? 'محصولات منتشرشده در پنل مدیریت؛ قیمت‌ها به تومان و موجودی از دیتابیس دریافت می‌شوند.' : 'Published products from our store catalog. Prices in Toman and availability from the database.' }}</p>
+    </div>
+    <div class="dz-live-filters">
+      <form class="dz-live-search" role="search" @submit.prevent="submitSearch">
+        <label for="live-search">{{ fa ? 'جستجوی محصول' : 'Search products' }}</label>
+        <div class="dz-live-search-row">
+          <input id="live-search" v-model="searchText" type="search" :placeholder="fa ? 'نام محصول...' : 'Product name...'" maxlength="100">
+          <button type="submit">{{ fa ? 'جستجو' : 'Search' }}</button>
+        </div>
+      </form>
+      <div class="dz-live-field">
+        <label for="live-category">{{ fa ? 'دسته‌بندی' : 'Category' }}</label>
+        <select id="live-category" v-model="categoryModel" :disabled="!!categoriesError">
+          <option value="">{{ fa ? 'همه دسته‌ها' : 'All categories' }}</option>
+          <option v-for="item in categories" :key="item.slug" :value="item.slug">{{ fa ? item.name_fa : (item.name_en || item.name_fa) }}</option>
+        </select>
+      </div>
+      <div class="dz-live-field">
+        <label for="live-brand">{{ fa ? 'برند' : 'Brand' }}</label>
+        <select id="live-brand" v-model="brandModel" :disabled="!!brandsError">
+          <option value="">{{ fa ? 'همه برندها' : 'All brands' }}</option>
+          <option v-for="item in brands" :key="item.slug" :value="item.slug">{{ item.name }}</option>
+        </select>
+      </div>
+      <button class="dz-live-reset" type="button" @click="clearFilters">{{ fa ? 'پاک کردن فیلترها' : 'Clear filters' }}</button>
+    </div>
+    <p v-if="categoriesError || brandsError" class="dz-live-hint" role="status">
+      {{ fa ? 'برخی فیلترها در دسترس نیستند.' : 'Some filters are unavailable.' }}
+    </p>
+    <div v-if="error" class="dz-live-empty" role="alert">
+      <h2>{{ fa ? 'دریافت محصولات ناموفق بود' : 'Could not load the catalog' }}</h2>
+      <p>{{ fa ? 'اتصال دیتابیس و سرویس فروشگاه را بررسی کن. محصولات نمایشی جایگزین نمی‌شوند.' : 'Check the database connection. Demo products are not substituted for live products.' }}</p>
+      <button type="button" class="dz-live-card-action" @click="refresh()">{{ fa ? 'تلاش دوباره' : 'Try again' }}</button>
+    </div>
+    <template v-else>
+      <div class="dz-live-count" role="status">
+        <span>{{ fa ? 'تعداد محصولات:' : 'Products:' }} <strong>{{ data?.pagination.total ?? 0 }}</strong></span>
+        <span v-if="status === 'pending'">{{ fa ? 'در حال به‌روزرسانی...' : 'Updating...' }}</span>
+      </div>
+      <div v-if="data?.data.length" class="dz-live-grid" :aria-busy="status === 'pending'">
+        <CommerceProductCard v-for="item in data.data" :key="item.id" :product="item" />
+      </div>
+      <div v-else-if="status !== 'pending'" class="dz-live-empty">
+        <h2>{{ fa ? 'محصولی پیدا نشد' : 'No products found' }}</h2>
+        <p>{{ fa ? 'برای نمایش محصول، آن را از پنل مدیریت در حالت فعال قرار بده یا فیلترها را تغییر بده.' : 'Publish an active product in admin or try different filters.' }}</p>
+        <button type="button" class="dz-live-card-action" @click="clearFilters">{{ fa ? 'همه محصولات' : 'All products' }}</button>
+      </div>
+      <nav v-if="data && data.pagination.totalPages > 1" class="dz-live-pagination" :aria-label="fa ? 'صفحه‌بندی محصولات' : 'Product pages'">
+        <button type="button" :disabled="page <= 1" @click="movePage(page - 1)">{{ fa ? 'قبلی' : 'Previous' }}</button>
+        <span>{{ page }} / {{ data.pagination.totalPages }}</span>
+        <button type="button" :disabled="page >= data.pagination.totalPages" @click="movePage(page + 1)">{{ fa ? 'بعدی' : 'Next' }}</button>
+      </nav>
+    </template>
+    <p class="dz-live-checkout-note">{{ fa ? 'ثبت سفارش و پرداخت آنلاین هنوز فعال نشده است.' : 'Checkout and online payment are not enabled yet.' }}</p>
+  </section>
+</template>
