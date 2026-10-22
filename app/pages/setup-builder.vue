@@ -118,9 +118,9 @@ function choosePart(slot: SetupSlot, id: string) {
   message.value = L('Selection updated.', 'انتخاب به‌روزرسانی شد.');
 }
 function removePart(slot: SetupSlot) {
-  const next = { ...selection.value };
-  delete next[slot];
-  selection.value = next;
+  selection.value = Object.fromEntries(
+    Object.entries(selection.value).filter(([key]) => key !== slot),
+  ) as SetupSelection;
   message.value = L('Item removed.', 'آیتم حذف شد.');
 }
 function validSelection(value: unknown): SetupSelection {
@@ -327,7 +327,7 @@ function addAvailable() {
             <div class="studio-stage-mode"><span class="studio-stage-mode-led" />{{ L('PRODUCT PREVIEW', 'پیش‌نمایش محصول') }}</div>
           </div>
 
-          <SetupProductShowcase :slot="activeSlot" :part="selected(activeSlot)" :accent="accent" />
+          <SetupProductShowcase :setup-slot="activeSlot" :part="selected(activeSlot)" :accent="accent" />
 
           <div class="studio-stage-bottom">
             <div class="studio-stage-bottom-selection">
