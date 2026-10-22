@@ -1,0 +1,21 @@
+# Local development only. Do not deploy this configuration to production.
+services:
+  commerce-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dropzone_dev
+      POSTGRES_USER: dropzone_dev
+      POSTGRES_PASSWORD: dropzone_dev_local_only
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - dropzone_commerce_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dropzone_dev -d dropzone_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  dropzone_commerce_pgdata:

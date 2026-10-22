@@ -1,0 +1,163 @@
+<script setup lang="ts">
+import AdminShell from '~/components/admin/AdminShell.vue'
+
+definePageMeta({ layout: false, middleware: ['commerce-admin'] })
+useHead({ title: 'ویرایش محصول | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
+
+interface Category { slug: string; name_fa: string }
+interface Brand { slug: string; name: string }
+interface Variant {
+  id: string; sku: string; title: string; price_toman: string; sale_price_toman: string | null;
+  stock_on_hand: number; stock_reserved: number; is_active: boolean; options: Record<string, unknown>;
+}
+interface Product {
+  id: string; slug: string; title_fa: string; title_en: string | null;
+  description_fa: string | null; image_url: string | null; category_slug: string;
+  brand_slug: string | null; kind: string; status: string;
+  specifications: Record<string, unknown>; variants: Variant[];
+}
+const route = useRoute()
+const product = ref<Product | null>(null)
+const categories = ref<Category[]>([])
+const brands = ref<Brand[]>([])
+const specsText = ref('{}')
+const loading = ref(false)
+const error = ref('')
+const success = ref('')
+const adding = ref(false)
+const newVariant = reactive({
+  sku: '', title: '', price_toman: '', sale_price_toman: '',
+  stock_on_hand: 0, is_active: true, options: {},
+})
+const id = String(route.params.id)
+
+async function loadProduct() {
+  const response = await $fetch<{ data: Product }>(`/api/v1/admin/products/${id}`)
+  product.value = response.data
+  specsText.value = JSON.stringify(response.data.specifications || {}, null, 2)
+}
+onMounted(async () => {
+  try {
+    const [c, b] = await Promise.all([
+      $fetch<{ data: Category[] }>('/api/v1/categories'),
+      $fetch<{ data: Brand[] }>('/api/v1/brands'),
+    ])
+    categories.value = c.data
+    brands.value = b.data
+    await loadProduct()
+  } catch { error.value = 'بارگذاری اطلاعات محصول ناموفق بود.' }
+})
+
+async function saveProduct() {
+  if (!product.value) return
+  error.value = ''; success.value = ''
+  let specifications: Record<string, unknown>
+  try {
+    const parsed = JSON.parse(specsText.value)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid')
+    specifications = parsed
+  } catch { error.value = 'مشخصات فنی باید JSON object معتبر باشد.'; return }
+  loading.value = true
+  try {
+    const { variants: _variants, id: _id, ...payload } = product.value
+    await $fetch(`/api/v1/admin/products/${id}`, { method: 'PUT', body: { ...payload, specifications } })
+    success.value = 'اطلاعات محصول ذخیره شد.'
+    await loadProduct()
+  } catch (err: any) { error.value = err?.data?.statusMessage || 'ذخیره محصول ناموفق بود.' }
+  finally { loading.value = false }
+}
+
+async function saveVariant(variant: Variant) {
+  error.value = ''; success.value = ''; loading.value = true
+  try {
+    await $fetch(`/api/v1/admin/variants/${variant.id}`, {
+      method: 'PUT', body: {
+        sku: variant.sku, title: variant.title, options: variant.options,
+        price_toman: variant.price_toman,
+        sale_price_toman: variant.sale_price_toman || null,
+        stock_on_hand: variant.stock_on_hand,
+        is_active: variant.is_active,
+      },
+    })
+    success.value = `تغییرات مدل ${variant.sku} ذخیره شد.`
+    await loadProduct()
+  } catch (err: any) { error.value = err?.data?.statusMessage || 'ذخیره قیمت یا موجودی ناموفق بود.' }
+  finally { loading.value = false }
+}
+
+async function addVariant() {
+  error.value = ''; success.value = ''; loading.value = true
+  try {
+    await $fetch(`/api/v1/admin/products/${id}/variants`, {
+      method: 'POST', body: { ...newVariant, sale_price_toman: newVariant.sale_price_toman || null },
+    })
+    Object.assign(newVariant, { sku: '', title: '', price_toman: '', sale_price_toman: '', stock_on_hand: 0 })
+    success.value = 'مدل جدید اضافه شد.'
+    adding.value = false
+    await loadProduct()
+  } catch (err: any) { error.value = err?.data?.statusMessage || 'ایجاد مدل ناموفق بود.' }
+  finally { loading.value = false }
+}
+</script>
+
+<template>
+  <AdminShell>
+    <div class="dzadmin-section-head">
+      <div>
+        <p class="dzadmin-kicker">PRODUCT EDITOR / 05</p>
+        <h1 class="dzadmin-heading">ویرایش محصول</h1>
+        <p class="dzadmin-description">اطلاعات محصول، قیمت، تخفیف و موجودی هر SKU رو مستقل از هم ویرایش کن.</p>
+      </div>
+      <NuxtLink class="dzadmin-button ghost" to="/admin/products">بازگشت به محصولات</NuxtLink>
+    </div>
+    <div v-if="error" class="dzadmin-notice" role="alert">{{ error }}</div>
+    <div v-if="success" class="dzadmin-success" role="status">{{ success }}</div>
+    <div v-if="!product" class="dzadmin-card dzadmin-empty">در حال دریافت اطلاعات محصول...</div>
+    <template v-else>
+      <section class="dzadmin-card">
+        <h2>ویرایش اطلاعات اصلی</h2>
+        <form class="dzadmin-stack" @submit.prevent="saveProduct">
+          <div class="dzadmin-form-grid">
+            <div class="dzadmin-field"><label for="edit-name">نام فارسی</label><input id="edit-name" v-model="product.title_fa" required></div>
+            <div class="dzadmin-field"><label for="edit-name-en">نام انگلیسی</label><input id="edit-name-en" v-model="product.title_en" dir="ltr"></div>
+            <div class="dzadmin-field"><label for="edit-slug">آدرس محصول</label><input id="edit-slug" v-model="product.slug" dir="ltr" pattern="[a-z0-9]+(-[a-z0-9]+)*" required></div>
+            <div class="dzadmin-field"><label for="edit-image">آدرس تصویر</label><input id="edit-image" v-model="product.image_url" dir="ltr" type="url"></div>
+            <div class="dzadmin-field"><label for="edit-category">دسته‌بندی</label><select id="edit-category" v-model="product.category_slug"><option v-for="c in categories" :key="c.slug" :value="c.slug">{{ c.name_fa }}</option></select></div>
+            <div class="dzadmin-field"><label for="edit-brand">برند</label><select id="edit-brand" v-model="product.brand_slug"><option :value="null">بدون برند</option><option v-for="b in brands" :key="b.slug" :value="b.slug">{{ b.name }}</option></select></div>
+            <div class="dzadmin-field"><label for="edit-kind">نوع محصول</label><select id="edit-kind" v-model="product.kind"><option value="physical">فیزیکی</option><option value="digital">دیجیتال</option></select></div>
+            <div class="dzadmin-field"><label for="edit-status">وضعیت انتشار</label><select id="edit-status" v-model="product.status"><option value="draft">پیش‌نویس</option><option value="active">فعال</option><option value="archived">آرشیو</option></select></div>
+            <div class="dzadmin-field wide"><label for="edit-description">توضیحات</label><textarea id="edit-description" v-model="product.description_fa" rows="4"></textarea></div>
+            <div class="dzadmin-field wide"><label for="edit-specs">مشخصات فنی (JSON)</label><textarea id="edit-specs" v-model="specsText" dir="ltr" spellcheck="false" rows="4"></textarea></div>
+          </div>
+          <button class="dzadmin-button primary" type="submit" :disabled="loading">ذخیره اطلاعات محصول</button>
+        </form>
+      </section>
+      <div class="dzadmin-spacer" />
+      <section class="dzadmin-card">
+        <div class="dzadmin-section-head">
+          <h2 style="margin:0">مدل‌ها، قیمت و موجودی</h2>
+          <button class="dzadmin-button secondary" type="button" @click="adding = !adding">{{ adding ? 'بستن فرم' : '＋ افزودن مدل (SKU)' }}</button>
+        </div>
+        <form v-if="adding" class="dzadmin-form-grid" style="margin-bottom:26px" @submit.prevent="addVariant">
+          <div class="dzadmin-field"><label for="new-sku">SKU جدید</label><input id="new-sku" v-model="newVariant.sku" dir="ltr" required placeholder="DZ-...-002"></div>
+          <div class="dzadmin-field"><label for="new-variant-title">نام مدل</label><input id="new-variant-title" v-model="newVariant.title" required></div>
+          <div class="dzadmin-field"><label for="new-price">قیمت (تومان)</label><input id="new-price" v-model="newVariant.price_toman" dir="ltr" inputmode="numeric" pattern="[0-9]+" required></div>
+          <div class="dzadmin-field"><label for="new-sale">قیمت تخفیف (تومان)</label><input id="new-sale" v-model="newVariant.sale_price_toman" dir="ltr" inputmode="numeric" pattern="[0-9]*"></div>
+          <div class="dzadmin-field"><label for="new-stock">موجودی</label><input id="new-stock" v-model.number="newVariant.stock_on_hand" type="number" min="0" required></div>
+          <div class="dzadmin-field"><label> </label><button class="dzadmin-button primary" type="submit" :disabled="loading">ثبت مدل جدید</button></div>
+        </form>
+        <div v-for="variant in product.variants" :key="variant.id" style="padding:22px 0;border-top:1px solid #2b3645">
+          <form class="dzadmin-form-grid" @submit.prevent="saveVariant(variant)">
+            <div class="dzadmin-field"><label :for="`sku-${variant.id}`">SKU</label><input :id="`sku-${variant.id}`" v-model="variant.sku" dir="ltr" required></div>
+            <div class="dzadmin-field"><label :for="`title-${variant.id}`">نام مدل</label><input :id="`title-${variant.id}`" v-model="variant.title" required></div>
+            <div class="dzadmin-field"><label :for="`price-${variant.id}`">قیمت (تومان)</label><input :id="`price-${variant.id}`" v-model="variant.price_toman" dir="ltr" inputmode="numeric" required></div>
+            <div class="dzadmin-field"><label :for="`sale-${variant.id}`">قیمت تخفیف (تومان)</label><input :id="`sale-${variant.id}`" v-model="variant.sale_price_toman" dir="ltr" inputmode="numeric"></div>
+            <div class="dzadmin-field"><label :for="`stock-${variant.id}`">موجودی کل (رزروشده: {{ variant.stock_reserved }})</label><input :id="`stock-${variant.id}`" v-model.number="variant.stock_on_hand" type="number" min="0" required></div>
+            <div class="dzadmin-field"><label :for="`active-${variant.id}`">وضعیت مدل</label><select :id="`active-${variant.id}`" v-model="variant.is_active"><option :value="true">فعال</option><option :value="false">غیرفعال</option></select></div>
+            <div class="dzadmin-field wide"><button class="dzadmin-button primary" type="submit" :disabled="loading">ذخیره تغییرات این مدل</button></div>
+          </form>
+        </div>
+      </section>
+    </template>
+  </AdminShell>
+</template>
