@@ -3,26 +3,26 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-surface: #1b2026;
-  --color-danger: #f08c7e;
-  --color-background: #111418;
-  --color-foreground: #e9e6df;
-  --color-muted: #a7adb5;
-  --color-muted-foreground: #a7adb5;
-  --color-border: #39414b;
-  --color-primary: #f5a623;
-  --color-primary-hover: #ffc15a;
-  --color-primary-foreground: #111418;
+  --color-surface: #1d172c;
+  --color-danger: #f08c9c;
+  --color-background: #100d19;
+  --color-foreground: #f3edff;
+  --color-muted: #b7adc8;
+  --color-muted-foreground: #b7adc8;
+  --color-border: #3b3153;
+  --color-primary: #a97af5;
+  --color-primary-hover: #c5a1ff;
+  --color-primary-foreground: #100d19;
   --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
   color-scheme: dark;
-  --ink: #111418;
-  --paper: #e9e6df;
-  --muted: #a7adb5;
-  --line: #39414b;
-  --accent: #f5a623;
+  --ink: #100d19;
+  --paper: #f3edff;
+  --muted: #b7adc8;
+  --line: #3b3153;
+  --accent: #a97af5;
   --font-display: 'Space Grotesk Variable', sans-serif;
   --font-body: 'DM Sans Variable', sans-serif;
   background: var(--ink);
@@ -76,7 +76,7 @@ button {
   justify-content: center;
   gap: 9px;
   padding: 7px 20px;
-  color: #1b2026;
+  color: #1d172c;
   background: var(--accent);
   font-size: 10px;
   font-weight: 700;
@@ -94,7 +94,7 @@ button {
   height: 6px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: #f1634c;
+  background: #b67bff;
 }
 .announcement-divider {
   opacity: 0.5;
@@ -148,7 +148,7 @@ button {
   display: grid;
   height: 100%;
   align-items: center;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 12px;
   font-weight: 600;
   transition: color 0.2s ease;
@@ -178,15 +178,15 @@ button {
   align-items: center;
   gap: 9px;
   padding: 0 10px;
-  border: 1px solid #39414b;
-  background: #1b2026;
+  border: 1px solid #3b3153;
+  background: #1d172c;
 }
 .search-box svg,
 .cart-button svg {
   width: 16px;
   height: 16px;
   fill: none;
-  stroke: #a7adb5;
+  stroke: #b7adc8;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.6;
@@ -201,16 +201,16 @@ button {
   font-size: 11px;
 }
 .search-box input::placeholder {
-  color: #a7adb5;
+  color: #b7adc8;
 }
 .search-box kbd {
   padding: 1px 5px;
-  border: 1px solid #39414b;
-  color: #a7adb5;
+  border: 1px solid #3b3153;
+  color: #b7adc8;
   font: 10px var(--font-body);
 }
 .header-account {
-  color: #e9e6df;
+  color: #f3edff;
   font-size: 10px;
   font-weight: 600;
 }
@@ -260,7 +260,7 @@ button {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -269,7 +269,7 @@ button {
   width: 5px;
   height: 5px;
   background: var(--accent);
-  box-shadow: 0 0 12px rgb(245 166 35 / 0.45);
+  box-shadow: 0 0 12px rgb(169 122 245 / 0.45);
 }
 .hero h1,
 .shop-heading h2,
@@ -288,7 +288,7 @@ button {
 }
 .hero-description {
   margin: 21px 0 0;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 13px;
   line-height: 1.8;
 }
@@ -318,7 +318,7 @@ button {
 .button-primary:hover {
   transform: translateY(-2px);
   background-color: var(--accent);
-  background-image: linear-gradient(105deg, var(--accent), #ffc15a);
+  background-image: linear-gradient(105deg, var(--accent), #c5a1ff);
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
@@ -330,7 +330,7 @@ button {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 10px;
 }
 .social-proof strong {
@@ -346,28 +346,28 @@ button {
   display: grid;
   place-items: center;
   margin-left: -5px;
-  border: 1px solid #111418;
+  border: 1px solid #100d19;
   border-radius: 50%;
   color: var(--ink);
-  background: #d89b6f;
+  background: #a06fd8;
   font-size: 8px;
   font-style: normal;
   font-weight: 700;
 }
 .avatar-stack i:nth-child(2) {
-  color: #1b2026;
-  background: #e9e6df;
+  color: #1d172c;
+  background: #f3edff;
 }
 .avatar-stack i:nth-child(3) {
-  color: #f9f5e8;
-  background: #8e7567;
+  color: #f0e8f9;
+  background: #784ea7;
 }
 .hero-stats {
   display: flex;
   gap: 36px;
   margin-top: 52px;
   padding-top: 17px;
-  border-top: 1px solid #39414b;
+  border-top: 1px solid #3b3153;
 }
 .hero-stats > div {
   display: flex;
@@ -384,7 +384,7 @@ button {
   font-size: 13px;
 }
 .hero-stats small {
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -394,7 +394,7 @@ button {
   min-height: 442px;
   overflow: visible;
   isolation: isolate;
-  background: radial-gradient(ellipse at 53% 51%, rgb(245 166 35 / 0.1), transparent 58%);
+  background: radial-gradient(ellipse at 53% 51%, rgb(169 122 245 / 0.1), transparent 58%);
   animation: reveal-art 0.8s ease both;
 }
 .hero-art::before {
@@ -404,11 +404,11 @@ button {
   right: 5%;
   bottom: 13%;
   left: 5%;
-  border: 1px solid rgb(245 166 35 / 0.08);
+  border: 1px solid rgb(169 122 245 / 0.08);
   border-radius: 50%;
   background: radial-gradient(
     ellipse,
-    rgb(245 166 35 / 0.12),
+    rgb(169 122 245 / 0.12),
     rgb(21 27 22 / 0.16) 48%,
     transparent 72%
   );
@@ -486,7 +486,7 @@ button {
 .drop-card-label,
 .drop-card-bottom {
   display: block;
-  color: #e9e6df;
+  color: #f3edff;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -539,7 +539,7 @@ button {
   left: 5.5%;
   display: flex;
   justify-content: space-between;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -557,15 +557,15 @@ button {
   justify-content: center;
   gap: clamp(20px, 6.2vw, 94px);
   padding: 12px 5%;
-  border-top: 1px solid #39414b;
-  border-bottom: 1px solid #39414b;
-  background: #111418;
+  border-top: 1px solid #3b3153;
+  border-bottom: 1px solid #3b3153;
+  background: #100d19;
 }
 .trust-strip > div {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -588,7 +588,7 @@ button {
   gap: 20px;
 }
 .shop-eyebrow {
-  color: #a7adb5;
+  color: #b7adc8;
 }
 .shop-heading h2 {
   margin-top: 12px;
@@ -602,7 +602,7 @@ button {
   align-items: center;
   gap: 14px;
   padding-bottom: 5px;
-  color: #e9e6df;
+  color: #f3edff;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -618,7 +618,7 @@ button {
   gap: 18px;
   margin: 34px 0 19px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #39414b;
+  border-bottom: 1px solid #3b3153;
 }
 .category-list {
   display: flex;
@@ -633,7 +633,7 @@ button {
   min-height: 30px;
   padding: 0 12px;
   border: 1px solid transparent;
-  color: #a7adb5;
+  color: #b7adc8;
   background: transparent;
   cursor: pointer;
   font-size: 10px;
@@ -649,10 +649,10 @@ button {
 .category-active {
   border-color: var(--accent);
   color: var(--accent);
-  background: rgb(245 166 35 / 0.06);
+  background: rgb(169 122 245 / 0.06);
 }
 .results-count {
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -671,7 +671,7 @@ button {
   position: relative;
   height: 227px;
   overflow: hidden;
-  background-color: #39414b;
+  background-color: #3b3153;
   background-position: center;
   background-size: cover;
   transition: background-size 0.4s ease;
@@ -692,7 +692,7 @@ button {
   background: linear-gradient(135deg, rgb(128 207 124 / 0.22), transparent 60%);
 }
 .tone-amber::after {
-  background: linear-gradient(135deg, rgb(237 169 83 / 0.25), transparent 60%);
+  background: linear-gradient(135deg, rgb(181 137 247 / 0.25), transparent 60%);
 }
 .tone-blue::after {
   background: linear-gradient(135deg, rgb(105 170 222 / 0.24), transparent 60%);
@@ -703,7 +703,7 @@ button {
   top: 11px;
   left: 11px;
   padding: 5px 7px;
-  color: #1b2026;
+  color: #1d172c;
   background: var(--accent);
   font-size: 8px;
   font-weight: 700;
@@ -762,12 +762,12 @@ button {
   justify-content: space-between;
   gap: 8px;
   padding: 13px 0 15px;
-  border-bottom: 1px solid #39414b;
+  border-bottom: 1px solid #3b3153;
 }
 .product-info h3 {
   margin: 0;
   overflow: hidden;
-  color: #e9e6df;
+  color: #f3edff;
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 600;
@@ -777,7 +777,7 @@ button {
 .product-condition {
   display: block;
   margin-top: 6px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 7px;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -805,7 +805,7 @@ button {
   font-size: 13px;
 }
 .price del {
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 9px;
 }
 .add-button {
@@ -813,7 +813,7 @@ button {
   height: 29px;
   display: grid;
   place-items: center;
-  border: 1px solid #39414b;
+  border: 1px solid #3b3153;
   color: var(--accent);
   background: transparent;
   cursor: pointer;
@@ -831,8 +831,8 @@ button {
 }
 .empty-state {
   padding: 46px 10px;
-  border: 1px dashed #39414b;
-  color: #a7adb5;
+  border: 1px dashed #3b3153;
+  color: #b7adc8;
   text-align: center;
   font-size: 13px;
 }
@@ -841,7 +841,7 @@ button {
   align-items: center;
   gap: 15px;
   margin-top: 32px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -849,7 +849,7 @@ button {
 .footer-rule {
   height: 1px;
   flex: 1;
-  background: #39414b;
+  background: #3b3153;
 }
 .shop-footer b {
   margin-left: 5px;
@@ -865,7 +865,7 @@ button {
   justify-content: space-between;
   overflow: hidden;
   padding: 36px max(8%, calc((100vw - 1240px) / 2));
-  color: #1b2026;
+  color: #1d172c;
   background: var(--accent);
 }
 .banner-pattern {
@@ -873,8 +873,8 @@ button {
   inset: 0;
   opacity: 0.12;
   background-image:
-    linear-gradient(135deg, transparent 49.7%, #1b2026 50%, transparent 50.3%),
-    linear-gradient(45deg, transparent 49.7%, #1b2026 50%, transparent 50.3%);
+    linear-gradient(135deg, transparent 49.7%, #1d172c 50%, transparent 50.3%),
+    linear-gradient(45deg, transparent 49.7%, #1d172c 50%, transparent 50.3%);
   background-size: 30px 30px;
   mask-image: linear-gradient(90deg, transparent, black 32%, black 75%, transparent);
 }
@@ -900,7 +900,7 @@ button {
 }
 .button-dark:hover {
   transform: translateY(-2px);
-  background: #39414b;
+  background: #3b3153;
 }
 .banner-star {
   position: absolute;
@@ -916,7 +916,7 @@ button {
   justify-content: space-between;
   gap: 18px;
   padding: 18px 5.5%;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -1324,9 +1324,9 @@ button {
   padding: 76px 7.5% 67px;
   overflow: hidden;
   border-bottom: 1px solid var(--line);
-  background-color: #111418;
+  background-color: #100d19;
   background-image:
-    linear-gradient(90deg, #111418 0%, rgb(23 27 32 / 0.92) 45%, rgb(23 27 32 / 0.58)),
+    linear-gradient(90deg, #100d19 0%, rgb(23 27 32 / 0.92) 45%, rgb(23 27 32 / 0.58)),
     repeating-linear-gradient(
       135deg,
       transparent 0 34px,
@@ -1335,7 +1335,7 @@ button {
     );
 }
 .standard-hero .eyebrow {
-  color: #a7adb5;
+  color: #b7adc8;
 }
 .standard-hero h1 {
   position: relative;
@@ -1357,7 +1357,7 @@ button {
   z-index: 1;
   max-width: 440px;
   margin: 17px 0 0;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -1375,7 +1375,7 @@ button {
   align-items: center;
   justify-content: center;
   margin-right: 5%;
-  border: 1px solid rgb(245 166 35 / 0.45);
+  border: 1px solid rgb(169 122 245 / 0.45);
   color: var(--accent);
   transform: rotate(-8deg);
 }
@@ -1392,7 +1392,7 @@ button {
 }
 .shop-hero-stamp i {
   margin-top: 9px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 7px;
   font-style: normal;
   font-weight: 600;
@@ -1430,7 +1430,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  border-bottom: 1px solid #39414b;
+  border-bottom: 1px solid #3b3153;
 }
 .catalog-search input {
   width: 100%;
@@ -1442,7 +1442,7 @@ button {
   font-size: 10px;
 }
 .catalog-search input::placeholder {
-  color: #a7adb5;
+  color: #b7adc8;
 }
 .catalog-search > span:last-child {
   color: var(--accent);
@@ -1452,7 +1452,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1460,18 +1460,18 @@ button {
 .sort-control select {
   max-width: 145px;
   height: 32px;
-  border: 1px solid #39414b;
+  border: 1px solid #3b3153;
   border-radius: 0;
   padding: 0 8px;
   color: var(--paper);
-  background: #1b2026;
+  background: #1d172c;
   font-size: 10px;
 }
 .catalog-meta {
   display: flex;
   justify-content: space-between;
   margin: 18px 0 14px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -1497,7 +1497,7 @@ button {
   padding: 20px 7.5%;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -1526,9 +1526,9 @@ button {
   position: absolute;
   display: grid;
   place-items: center;
-  border: 1px solid rgb(245 166 35 / 0.25);
+  border: 1px solid rgb(169 122 245 / 0.25);
   border-radius: 50%;
-  color: rgb(245 166 35 / 0.62);
+  color: rgb(169 122 245 / 0.62);
   font-family: var(--font-display);
 }
 .orbit-one {
@@ -1543,7 +1543,7 @@ button {
   bottom: -36px;
   width: 292px;
   height: 292px;
-  color: rgb(245 166 35 / 0.35);
+  color: rgb(169 122 245 / 0.35);
   font-size: 64px;
 }
 .process-section {
@@ -1560,7 +1560,7 @@ button {
 }
 .process-caption {
   align-self: flex-end;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -1588,7 +1588,7 @@ button {
   display: grid;
   place-items: center;
   margin-top: 22px;
-  border: 1px solid #39414b;
+  border: 1px solid #3b3153;
   color: var(--accent);
 }
 .process-step-icon svg {
@@ -1610,7 +1610,7 @@ button {
 .process-step p {
   max-width: 275px;
   margin: 0;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 11px;
   line-height: 1.75;
 }
@@ -1621,14 +1621,14 @@ button {
   align-items: center;
   gap: 40px;
   padding: 45px 9%;
-  color: #111418;
+  color: #100d19;
   background: var(--accent);
 }
 .promise-band .eyebrow {
-  color: #39414b;
+  color: #3b3153;
 }
 .promise-band .eyebrow > span {
-  background: #ed634a;
+  background: #964aed;
   box-shadow: none;
 }
 .promise-band h2 {
@@ -1644,7 +1644,7 @@ button {
 .promise-band > p {
   max-width: 370px;
   margin: 0;
-  color: #39414b;
+  color: #3b3153;
   font-size: 12px;
   line-height: 1.8;
 }
@@ -1689,7 +1689,7 @@ button {
   justify-content: space-between;
   gap: 18px;
   padding: 17px 0;
-  color: #e9e6df;
+  color: #f3edff;
   cursor: pointer;
   list-style: none;
   font-size: 12px;
@@ -1710,7 +1710,7 @@ button {
 .faq-list details p {
   max-width: 620px;
   margin: -3px 0 18px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 11px;
   line-height: 1.8;
 }
@@ -1738,7 +1738,7 @@ button {
 .support-contact > p {
   max-width: 400px;
   margin: 0;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 11px;
   line-height: 1.7;
 }
@@ -1748,7 +1748,7 @@ button {
   justify-content: space-between;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -1764,7 +1764,7 @@ button {
 .support-form label {
   display: grid;
   gap: 7px;
-  color: #e9e6df;
+  color: #f3edff;
   font-size: 10px;
   font-weight: 600;
 }
@@ -1772,12 +1772,12 @@ button {
 .support-form select,
 .support-form textarea {
   width: 100%;
-  border: 1px solid #39414b;
+  border: 1px solid #3b3153;
   border-radius: 0;
   outline: 0;
   padding: 12px;
   color: var(--paper);
-  background: #1b2026;
+  background: #1d172c;
   font-size: 11px;
   resize: vertical;
 }
@@ -1787,7 +1787,7 @@ button {
 }
 .support-form input::placeholder,
 .support-form textarea::placeholder {
-  color: #a7adb5;
+  color: #b7adc8;
 }
 .support-form input:focus,
 .support-form select:focus,
@@ -1795,7 +1795,7 @@ button {
   border-color: var(--accent);
 }
 .support-form select:invalid {
-  color: #a7adb5;
+  color: #b7adc8;
 }
 .support-submit {
   width: 100%;
@@ -1805,7 +1805,7 @@ button {
 }
 .support-status {
   margin: 0;
-  color: #e5bb75;
+  color: #a975e5;
   font-size: 10px;
   line-height: 1.6;
 }
@@ -1825,7 +1825,7 @@ button {
   margin-top: 26px;
   padding: 14px 0;
   border-top: 1px solid var(--line);
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 9px;
 }
 .support-email b {
@@ -1856,7 +1856,7 @@ button {
   gap: 14px;
   padding: 0 0 12px;
   border-bottom: 1px solid var(--line);
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -1879,12 +1879,12 @@ button {
   width: 92px;
   height: 78px;
   flex: 0 0 auto;
-  background-color: #39414b;
+  background-color: #3b3153;
   background-position: center;
   background-size: cover;
 }
 .cart-product-game {
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 7px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -1900,7 +1900,7 @@ button {
   white-space: nowrap;
 }
 .cart-stock {
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 7px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -1914,7 +1914,7 @@ button {
 .quantity-control button {
   width: 25px;
   height: 25px;
-  border: 1px solid #39414b;
+  border: 1px solid #3b3153;
   color: var(--accent);
   background: transparent;
   cursor: pointer;
@@ -1939,7 +1939,7 @@ button {
 .cart-line-price button {
   padding: 0;
   border: 0;
-  color: #a7adb5;
+  color: #b7adc8;
   background: transparent;
   cursor: pointer;
   font-size: 8px;
@@ -1951,7 +1951,7 @@ button {
   align-items: center;
   gap: 8px;
   margin-top: 20px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 10px;
 }
 .continue-shopping span {
@@ -1960,8 +1960,8 @@ button {
 }
 .order-summary {
   padding: 21px;
-  border: 1px solid #39414b;
-  background: #1b2026;
+  border: 1px solid #3b3153;
+  background: #1d172c;
 }
 .order-summary h2 {
   margin: 15px 0 20px;
@@ -1975,12 +1975,12 @@ button {
   justify-content: space-between;
   gap: 10px;
   padding: 11px 0;
-  border-top: 1px solid #39414b;
-  color: #a7adb5;
+  border-top: 1px solid #3b3153;
+  color: #b7adc8;
   font-size: 10px;
 }
 .summary-row i {
-  color: #a7adb5;
+  color: #b7adc8;
   font-style: normal;
 }
 .summary-row strong {
@@ -2011,7 +2011,7 @@ button {
   justify-content: space-between;
   padding: 0 13px;
   border: 0;
-  color: #111418;
+  color: #100d19;
   background: var(--accent);
   cursor: pointer;
   font-size: 10px;
@@ -2022,7 +2022,7 @@ button {
 }
 .checkout-message {
   margin: 10px 0 0;
-  color: #e5bb75;
+  color: #a975e5;
   font-size: 9px;
   line-height: 1.6;
 }
@@ -2032,7 +2032,7 @@ button {
   justify-content: center;
   gap: 6px;
   margin: 15px 0 0;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
 }
 .secure-note span {
@@ -2051,7 +2051,7 @@ button {
   display: grid;
   place-items: center;
   margin-bottom: 19px;
-  border: 1px solid #39414b;
+  border: 1px solid #3b3153;
   color: var(--accent);
   font-size: 25px;
 }
@@ -2064,7 +2064,7 @@ button {
 }
 .cart-empty > p {
   margin: 8px 0 19px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 11px;
 }
 
@@ -2076,7 +2076,7 @@ button {
   gap: 20px;
   padding: 22px 7.5%;
   border-top: 1px solid var(--line);
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.09em;
@@ -2090,7 +2090,7 @@ button {
   gap: 20px;
 }
 .footer-links a {
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 9px;
   letter-spacing: 0;
 }
@@ -2410,7 +2410,7 @@ button {
   min-height: 100svh;
   display: grid;
   grid-template-columns: minmax(0, 1.02fr) minmax(440px, 0.98fr);
-  background: #111418;
+  background: #100d19;
 }
 .auth-visual {
   position: relative;
@@ -2420,7 +2420,7 @@ button {
   justify-content: space-between;
   overflow: hidden;
   padding: 35px 7.5%;
-  background-color: #1b2026;
+  background-color: #1d172c;
   background-image:
     linear-gradient(180deg, rgb(12 15 13 / 0.42), rgb(12 15 13 / 0.12) 42%, rgb(12 15 13 / 0.82)),
     linear-gradient(90deg, rgb(12 15 13 / 0.27), transparent 70%),
@@ -2466,7 +2466,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: #e9e6df;
+  color: #f3edff;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -2476,11 +2476,11 @@ button {
   height: 6px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 12px rgb(245 166 35 / 0.55);
+  box-shadow: 0 0 12px rgb(169 122 245 / 0.55);
 }
 .auth-visual-copy > p {
   margin: 18px 0 45px;
-  color: #e9e6df;
+  color: #f3edff;
   font-family: var(--font-display);
   font-size: 58px;
   font-weight: 600;
@@ -2527,7 +2527,7 @@ button {
   align-items: center;
   justify-content: center;
   padding: 78px 11%;
-  background-color: #111418;
+  background-color: #100d19;
   background-image:
     linear-gradient(rgb(255 255 255 / 0.018) 1px, transparent 1px),
     linear-gradient(90deg, rgb(255 255 255 / 0.018) 1px, transparent 1px);
@@ -2540,7 +2540,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 11px;
   transition: color 0.2s ease;
 }
@@ -2571,7 +2571,7 @@ button {
 .auth-intro {
   max-width: 350px;
   margin: 10px 0 28px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 12px;
   line-height: 1.7;
 }
@@ -2586,7 +2586,7 @@ button {
   gap: 8px;
 }
 .auth-field > span:first-child {
-  color: #e9e6df;
+  color: #f3edff;
   font-size: 10px;
   font-weight: 600;
 }
@@ -2594,22 +2594,22 @@ button {
   width: 100%;
   height: 47px;
   padding: 0 13px;
-  border: 1px solid #39414b;
+  border: 1px solid #3b3153;
   border-radius: 0;
   outline: none;
   color: var(--paper);
-  background: #1b2026;
+  background: #1d172c;
   font-size: 12px;
   transition:
     border-color 0.2s ease,
     background 0.2s ease;
 }
 .auth-field input::placeholder {
-  color: #a7adb5;
+  color: #b7adc8;
 }
 .auth-field input:focus {
   border-color: var(--accent);
-  background: #1b2026;
+  background: #1d172c;
 }
 .auth-password-wrap {
   position: relative;
@@ -2642,7 +2642,7 @@ button {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  color: #a7adb5;
+  color: #b7adc8;
   cursor: pointer;
   font-size: 10px;
   line-height: 1.5;
@@ -2675,7 +2675,7 @@ button {
   margin-top: 2px;
   padding: 0 15px;
   border: 0;
-  color: #1b2026;
+  color: #1d172c;
   background: var(--accent);
   cursor: pointer;
   font-size: 12px;
@@ -2686,19 +2686,19 @@ button {
 }
 .auth-submit:hover {
   transform: translateY(-1px);
-  background: #ffc15a;
+  background: #c5a1ff;
 }
 .auth-submit .ui-button-content > span {
   font-size: 17px;
 }
 .auth-status {
   margin: -6px 0 0;
-  color: #e5bb75;
+  color: #a975e5;
   font-size: 11px;
 }
 .auth-switch {
   margin: 21px 0 0;
-  color: #a7adb5;
+  color: #b7adc8;
   text-align: center;
   font-size: 11px;
 }
@@ -2713,7 +2713,7 @@ button {
   justify-content: center;
   gap: 8px;
   margin-top: 38px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -2729,7 +2729,7 @@ button {
   left: 8%;
   display: flex;
   justify-content: space-between;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 7px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -2802,7 +2802,7 @@ button {
   .auth-back {
     top: -188px;
     right: 22px;
-    color: #e9e6df;
+    color: #f3edff;
   }
   .auth-form-wrap {
     width: min(100%, 430px);
@@ -2862,7 +2862,7 @@ button {
 }
 
 .button-primary {
-  background-image: linear-gradient(105deg, var(--accent), #ffc15a);
+  background-image: linear-gradient(105deg, var(--accent), #c5a1ff);
   background-repeat: no-repeat;
   background-size: 0 100%;
 }
@@ -2892,7 +2892,7 @@ button {
 .auth-field > label,
 .support-field > label {
   margin-bottom: 0;
-  color: #e9e6df;
+  color: #f3edff;
   font-size: 10px;
   font-weight: 600;
 }
@@ -2918,7 +2918,7 @@ button {
 .support-form select:focus-visible,
 .support-form textarea:focus-visible {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgb(245 166 35 / 0.13);
+  box-shadow: 0 0 0 3px rgb(169 122 245 / 0.13);
 }
 
 .faq-list summary {
@@ -2975,9 +2975,9 @@ button {
     display: grid;
     flex: 0 0 auto;
     place-items: center;
-    border: 1px solid #39414b;
+    border: 1px solid #3b3153;
     color: var(--paper);
-    background: #1b2026;
+    background: #1d172c;
     cursor: pointer;
   }
   .mobile-menu-toggle svg {
@@ -2996,7 +2996,7 @@ button {
     z-index: 20;
     display: block;
     padding: 11px 20px 18px;
-    border-bottom: 1px solid #39414b;
+    border-bottom: 1px solid #3b3153;
     background: rgb(23 27 32 / 0.98);
     box-shadow: 0 18px 36px rgb(0 0 0 / 0.34);
     backdrop-filter: blur(16px);
@@ -3009,7 +3009,7 @@ button {
     display: flex;
     align-items: center;
     border-bottom: 1px solid rgb(255 255 255 / 0.07);
-    color: #e9e6df;
+    color: #f3edff;
     font-size: 13px;
     font-weight: 600;
   }
@@ -3024,15 +3024,15 @@ button {
     gap: 10px;
     margin-top: 14px;
     padding: 0 10px;
-    border: 1px solid #39414b;
-    background: #111418;
+    border: 1px solid #3b3153;
+    background: #100d19;
   }
   .mobile-search-box svg {
     width: 17px;
     height: 17px;
     flex: 0 0 auto;
     fill: none;
-    stroke: #a7adb5;
+    stroke: #b7adc8;
     stroke-linecap: round;
     stroke-width: 1.6;
   }
@@ -3209,7 +3209,7 @@ button {
 .header-profile-name {
   max-width: 92px;
   overflow: hidden;
-  color: #e9e6df;
+  color: #f3edff;
   font-size: 10px;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -3227,7 +3227,7 @@ button {
   white-space: nowrap;
 }
 .header-profile-chevron {
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 14px;
 }
 .user-avatar {
@@ -3237,10 +3237,10 @@ button {
   flex: 0 0 auto;
   place-items: center;
   overflow: hidden;
-  border: 1px solid rgb(245 166 35 / 0.46);
+  border: 1px solid rgb(169 122 245 / 0.46);
   border-radius: 50%;
-  color: #1b2026;
-  background: linear-gradient(145deg, #ffd18a, #c67d21);
+  color: #1d172c;
+  background: linear-gradient(145deg, #c193f6, #6e21c6);
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 700;
@@ -3277,8 +3277,8 @@ button {
   z-index: 30;
   width: 246px;
   padding: 10px;
-  border: 1px solid #39414b;
-  background: #1b2026;
+  border: 1px solid #3b3153;
+  background: #1d172c;
   box-shadow: 0 20px 42px rgb(0 0 0 / 0.42);
 }
 .profile-dropdown-heading {
@@ -3286,7 +3286,7 @@ button {
   align-items: center;
   gap: 11px;
   padding: 8px 8px 14px;
-  border-bottom: 1px solid #39414b;
+  border-bottom: 1px solid #3b3153;
 }
 .profile-dropdown-heading > span:last-child {
   display: grid;
@@ -3312,7 +3312,7 @@ button {
   justify-content: space-between;
   padding: 0 9px;
   border: 0;
-  color: #e9e6df;
+  color: #f3edff;
   background: transparent;
   cursor: pointer;
   font: 500 10px var(--font-body);
@@ -3321,15 +3321,15 @@ button {
 .profile-dropdown > a:hover,
 .profile-dropdown > button:hover {
   color: var(--accent);
-  background: #1b2026;
+  background: #1d172c;
 }
 .profile-dropdown > a span,
 .profile-dropdown > button .ui-button-content > span {
-  color: #a7adb5;
+  color: #b7adc8;
 }
 .profile-dropdown > button {
-  border-top: 1px solid #39414b;
-  color: #e28a78;
+  border-top: 1px solid #3b3153;
+  color: #a978e2;
 }
 .profile-menu-enter-active,
 .profile-menu-leave-active {
@@ -3364,7 +3364,7 @@ button {
 }
 .account-heading > p {
   margin: 12px 0 0;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 12px;
 }
 .account-layout {
@@ -3375,8 +3375,8 @@ button {
 }
 .account-sidebar,
 .account-panel {
-  border: 1px solid #39414b;
-  background: #111418;
+  border: 1px solid #3b3153;
+  background: #100d19;
 }
 .account-sidebar {
   padding: 16px 12px;
@@ -3386,7 +3386,7 @@ button {
   align-items: center;
   gap: 11px;
   padding: 5px 6px 17px;
-  border-bottom: 1px solid #39414b;
+  border-bottom: 1px solid #3b3153;
 }
 .account-identity > div {
   display: grid;
@@ -3401,7 +3401,7 @@ button {
 }
 .account-identity span {
   overflow: hidden;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 9px;
   text-overflow: ellipsis;
 }
@@ -3416,7 +3416,7 @@ button {
   align-items: center;
   gap: 10px;
   padding: 0 9px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 10px;
   transition:
     background 0.16s ease,
@@ -3424,7 +3424,7 @@ button {
 }
 .account-sidebar nav a > span {
   width: 17px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 15px;
   text-align: center;
 }
@@ -3437,7 +3437,7 @@ button {
 .account-sidebar nav a:hover,
 .account-sidebar nav a.account-nav-active {
   color: var(--paper);
-  background: #1b2026;
+  background: #1d172c;
 }
 .account-sidebar nav a.account-nav-active > span {
   color: var(--accent);
@@ -3445,11 +3445,11 @@ button {
 .account-sidebar-note {
   margin: 16px 3px 0;
   padding: 12px 8px 3px;
-  border-top: 1px solid #39414b;
+  border-top: 1px solid #3b3153;
 }
 .account-sidebar-note > span,
 .account-overline {
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -3459,7 +3459,7 @@ button {
 }
 .account-sidebar-note p {
   margin: 7px 0 0;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 9px;
   line-height: 1.6;
 }
@@ -3493,7 +3493,7 @@ button {
 }
 .account-welcome-profile p {
   margin: 0;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 9px;
 }
 .account-welcome-profile p i {
@@ -3524,11 +3524,11 @@ button {
   flex-direction: column;
   align-items: flex-start;
   padding: 17px;
-  border: 1px solid #39414b;
-  background: #111418;
+  border: 1px solid #3b3153;
+  background: #100d19;
 }
 .account-stat > span {
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -3556,7 +3556,7 @@ button {
 }
 .account-section-heading p {
   margin: 6px 0 0;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 10px;
 }
 .profile-details {
@@ -3570,13 +3570,13 @@ button {
 }
 .profile-details dt {
   margin-bottom: 6px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 9px;
 }
 .profile-details dd {
   overflow-wrap: anywhere;
   margin: 0;
-  color: #e9e6df;
+  color: #f3edff;
   font-size: 11px;
 }
 .profile-details-wide {
@@ -3591,7 +3591,7 @@ button {
 }
 .account-demo-disclaimer span {
   margin-left: 8px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 9px;
   font-weight: 400;
   letter-spacing: 0;
@@ -3605,8 +3605,8 @@ button {
   gap: 15px;
   margin: 0 0 23px;
   padding: 16px;
-  border: 1px solid #39414b;
-  background: #111418;
+  border: 1px solid #3b3153;
+  background: #100d19;
 }
 .profile-avatar-preview {
   width: 82px;
@@ -3625,7 +3625,7 @@ button {
 }
 .profile-avatar-editor p {
   margin: 5px 0 10px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 9px;
 }
 .avatar-edit-actions {
@@ -3636,9 +3636,9 @@ button {
 .account-small-button {
   min-height: 34px;
   padding: 0 11px;
-  border: 1px solid #39414b;
-  color: #e9e6df;
-  background: #1b2026;
+  border: 1px solid #3b3153;
+  color: #f3edff;
+  background: #1d172c;
   cursor: pointer;
   font-size: 9px;
 }
@@ -3661,13 +3661,13 @@ button {
   flex-direction: column;
   gap: 7px;
   min-width: 0;
-  color: #e9e6df;
+  color: #f3edff;
   font-size: 9px;
   font-weight: 600;
 }
 .account-field small {
   margin-left: 5px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   font-weight: 400;
 }
@@ -3679,11 +3679,11 @@ button {
   width: 100%;
   min-height: 42px;
   padding: 10px 11px;
-  border: 1px solid #39414b;
+  border: 1px solid #3b3153;
   border-radius: 0;
   outline: none;
   color: var(--paper);
-  background: #111418;
+  background: #100d19;
   font: 10px var(--font-body);
 }
 .account-field textarea {
@@ -3696,7 +3696,7 @@ button {
 }
 .account-field input::placeholder,
 .account-field textarea::placeholder {
-  color: #a7adb5;
+  color: #b7adc8;
 }
 .profile-form-footer {
   display: flex;
@@ -3705,10 +3705,10 @@ button {
   gap: 12px;
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid #39414b;
+  border-top: 1px solid #3b3153;
 }
 .profile-form-footer > span {
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 9px;
 }
 .profile-form-footer button {
@@ -3717,7 +3717,7 @@ button {
 }
 .account-form-message {
   margin: 12px 0 0;
-  color: #ddc285;
+  color: #ae85dd;
   font-size: 10px;
   line-height: 1.5;
 }
@@ -3725,7 +3725,7 @@ button {
   color: #b8e87a;
 }
 .account-error {
-  color: #ef9b89;
+  color: #b989ef;
 }
 .wallet-card {
   position: relative;
@@ -3735,13 +3735,13 @@ button {
   overflow: hidden;
   padding: 24px 26px 18px;
   border: 1px solid #607842;
-  background: linear-gradient(120deg, #39414b, #1b2026 60%, #1b2026);
+  background: linear-gradient(120deg, #3b3153, #1d172c 60%, #1d172c);
 }
 .wallet-card-grid {
   position: absolute;
   inset: 0;
   opacity: 0.13;
-  background-image: linear-gradient(135deg, transparent 49.8%, #f5a623 50%, transparent 50.2%);
+  background-image: linear-gradient(135deg, transparent 49.8%, #a97af5 50%, transparent 50.2%);
   background-size: 28px 28px;
   pointer-events: none;
 }
@@ -3777,7 +3777,7 @@ button {
   position: relative;
   z-index: 1;
   margin-top: 24px;
-  color: #e9e6df;
+  color: #f3edff;
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -3809,9 +3809,9 @@ button {
 }
 .fund-amount-options button {
   min-height: 44px;
-  border: 1px solid #39414b;
-  color: #e9e6df;
-  background: #111418;
+  border: 1px solid #3b3153;
+  color: #f3edff;
+  background: #100d19;
   cursor: pointer;
   font: 600 12px var(--font-display);
 }
@@ -3819,17 +3819,17 @@ button {
 .fund-amount-options button.fund-amount-active {
   border-color: var(--accent);
   color: var(--accent);
-  background: #1b2026;
+  background: #1d172c;
 }
 .currency-input {
   display: flex;
   align-items: center;
-  border: 1px solid #39414b;
-  background: #111418;
+  border: 1px solid #3b3153;
+  background: #100d19;
 }
 .currency-input i {
   padding-left: 11px;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 11px;
   font-style: normal;
 }
@@ -3848,8 +3848,8 @@ button {
   justify-content: space-between;
   gap: 20px;
   padding: 16px;
-  border: 1px solid #39414b;
-  background: #111418;
+  border: 1px solid #3b3153;
+  background: #100d19;
 }
 .payment-placeholder > div:first-child {
   max-width: 340px;
@@ -3861,7 +3861,7 @@ button {
 }
 .payment-placeholder p {
   margin: 7px 0 0;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 9px;
   line-height: 1.6;
 }
@@ -3877,7 +3877,7 @@ button {
 }
 .wallet-safety-note {
   margin: 13px 0 0;
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 9px;
   line-height: 1.6;
 }
@@ -3885,7 +3885,7 @@ button {
   padding: 22px;
 }
 .transaction-count {
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
   letter-spacing: 0.08em;
 }
@@ -3898,20 +3898,20 @@ button {
   grid-template-columns: 34px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
-  border-top: 1px solid #39414b;
+  border-top: 1px solid #3b3153;
 }
 .transaction-icon {
   width: 32px;
   height: 32px;
   display: grid;
   place-items: center;
-  border: 1px solid #39414b;
+  border: 1px solid #3b3153;
   color: var(--accent);
-  background: #1b2026;
+  background: #1d172c;
   font-size: 14px;
 }
 .transaction-icon-purchase {
-  color: #e59985;
+  color: #b285e5;
 }
 .transaction-icon-refund {
   color: #a3d4ad;
@@ -3923,36 +3923,36 @@ button {
 }
 .transaction-description strong {
   overflow: hidden;
-  color: #e9e6df;
+  color: #f3edff;
   font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .transaction-description span {
-  color: #a7adb5;
+  color: #b7adc8;
   font-size: 8px;
 }
 .transaction-status {
   padding: 4px 6px;
-  border: 1px solid #39414b;
+  border: 1px solid #3b3153;
   color: #b9e783;
   font-size: 8px;
 }
 .status-pending {
-  border-color: #675b39;
-  color: #e2c576;
+  border-color: #4e336d;
+  color: #a876e2;
 }
 .status-failed {
-  border-color: #68433b;
-  color: #e7907d;
+  border-color: #50346f;
+  color: #ae7de7;
 }
 .status-refunded {
-  border-color: #39414b;
+  border-color: #3b3153;
   color: #a4d7b6;
 }
 .transaction-amount {
   min-width: 62px;
-  color: #e9e6df;
+  color: #f3edff;
   font: 600 11px var(--font-display);
   text-align: right;
 }
@@ -3960,8 +3960,8 @@ button {
   display: grid;
   min-height: 100px;
   place-items: center;
-  border-top: 1px solid #39414b;
-  color: #a7adb5;
+  border-top: 1px solid #3b3153;
+  color: #b7adc8;
   font-size: 10px;
 }
 .transaction-empty span {
@@ -4231,7 +4231,7 @@ button {
 }
 .hero,
 .standard-hero {
-  background-image: radial-gradient(ellipse at 85% 30%, rgb(245 166 35 / 0.09), transparent 60%);
+  background-image: radial-gradient(ellipse at 85% 30%, rgb(169 122 245 / 0.09), transparent 60%);
 }
 .hero h1,
 .standard-hero h1,
@@ -4293,7 +4293,7 @@ textarea:focus-visible {
   min-height: 440px;
   border: 1px solid var(--line);
   overflow: hidden;
-  background: linear-gradient(140deg, #252c34, #111418 75%);
+  background: linear-gradient(140deg, #2e2237, #100d19 75%);
 }
 .tactical-art::before {
   inset: 0;
@@ -4307,7 +4307,7 @@ textarea:focus-visible {
 .tactical-art::after {
   position: absolute;
   inset: 20px;
-  border: 1px solid #f5a62333;
+  border: 1px solid #a97af533;
   clip-path: polygon(
     0 0,
     15% 0,
@@ -4336,7 +4336,7 @@ textarea:focus-visible {
   color: var(--accent);
   font: italic 800 clamp(100px, 13vw, 185px)/1 var(--font-display);
   letter-spacing: -0.1em;
-  text-shadow: 12px 12px 0 #0004;
+  text-shadow: 12px 12px 0 #00000044;
 }
 .tactical-emblem span {
   color: var(--paper);
@@ -4349,13 +4349,13 @@ textarea:focus-visible {
   position: absolute;
   width: 240px;
   height: 240px;
-  border: 1px solid #f5a62326;
+  border: 1px solid #a97af526;
   border-radius: 50%;
 }
 .tactical-crosshair::before,
 .tactical-crosshair::after {
   position: absolute;
-  background: #f5a62326;
+  background: #a97af526;
   content: '';
 }
 .tactical-crosshair::before {
@@ -4390,8 +4390,8 @@ textarea:focus-visible {
 }
 .auth-visual {
   background:
-    radial-gradient(ellipse at 30% 40%, #f5a62322, transparent 65%),
-    repeating-linear-gradient(135deg, transparent 0 70px, #ffffff04 71px 72px), #171b20;
+    radial-gradient(ellipse at 30% 40%, #a97af522, transparent 65%),
+    repeating-linear-gradient(135deg, transparent 0 70px, #ffffff04 71px 72px), #191522;
 }
 @media (max-width: 700px) {
   .tactical-art {
@@ -4427,7 +4427,7 @@ textarea:focus-visible {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #101216;
+  background: #110e18;
 }
 
 /* Main image */
