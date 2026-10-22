@@ -1,7 +1,8 @@
 <script setup lang="ts">
+const { t } = useLocale();
 useSeoMeta({
-  title: 'How it works | Dropzone',
-  description: 'A quick guide to browsing the Dropzone demo gaming store.',
+  title: () => t('How it works | Dropzone'),
+  description: () => t('A quick guide to browsing the Dropzone demo gaming store.'),
 });
 
 const steps = [
@@ -27,19 +28,19 @@ const steps = [
   <main class="storefront">
     <SiteHeader />
     <section class="standard-hero process-hero">
-      <span class="eyebrow"><span /> EASY IN. BACK IN GAME.</span>
-      <h1>From drop to<br ><em>drop-in.</em></h1>
-      <p>From digital essentials to your whole setup. Here’s how to explore the store.</p>
+      <span class="eyebrow"><span /> {{ t('EASY IN. BACK IN GAME.') }}</span>
+      <h1>{{ t('From drop to') }}<br ><em>{{ t('drop-in.') }}</em></h1>
+      <p>{{ t('From digital essentials to your whole setup. Here’s how to explore the store.') }}</p>
       <Button variant="primary" class="button-primary" to="/shop"
-        >Browse the collection <span>↗</span></Button
+        >{{ t('Browse the collection') }} <span>↗</span></Button
       >
       <span class="process-orbit orbit-one">01</span><span class="process-orbit orbit-two">03</span>
     </section>
 
     <section class="process-section">
       <div class="process-section-heading">
-        <span class="eyebrow"><span /> THREE STEPS. ZERO DRAMA.</span
-        ><span class="process-caption">YOUR LOADOUT, ON YOUR TERMS</span>
+        <span class="eyebrow"><span /> {{ t('THREE STEPS. ZERO DRAMA.') }}</span
+        ><span class="process-caption">{{ t('YOUR LOADOUT, ON YOUR TERMS') }}</span>
       </div>
       <div class="process-steps">
         <article v-for="step in steps" :key="step.number" class="process-step">
@@ -58,49 +59,45 @@ const steps = [
               <path d="m19 18 4 4 7-8" />
             </svg>
           </div>
-          <h2>{{ step.title }}</h2>
-          <p>{{ step.text }}</p>
+          <h2>{{ t(step.title) }}</h2>
+          <p>{{ t(step.text) }}</p>
         </article>
       </div>
     </section>
 
     <section class="promise-band">
       <div>
-        <span class="eyebrow"><span /> THE DROPZONE PROMISE</span>
-        <h2>Clear prices.<br ><em>No weird stuff.</em></h2>
+        <span class="eyebrow"><span /> {{ t('THE DROPZONE PROMISE') }}</span>
+        <h2>{{ t('Clear prices.') }}<br ><em>{{ t('No weird stuff.') }}</em></h2>
       </div>
       <p>
-        Every item is listed with its price before you commit. Need a hand at any point? A real
-        person is one message away.
+        {{ t('Every item is listed with its price before you commit. Need a hand at any point? A real person is one message away.') }}
       </p>
-      <NuxtLink to="/support">Meet support <span>↗</span></NuxtLink>
+      <NuxtLink to="/support">{{ t('Meet support') }} <span>↗</span></NuxtLink>
     </section>
 
     <section class="process-faq">
       <div>
-        <span class="eyebrow"><span /> QUICK ANSWERS</span>
-        <h2>Still curious?</h2>
+        <span class="eyebrow"><span /> {{ t('QUICK ANSWERS') }}</span>
+        <h2>{{ t('Still curious?') }}</h2>
       </div>
       <div class="faq-list">
         <details>
-          <summary>How quickly will I get my order?<span>+</span></summary>
+          <summary>{{ t('How quickly will I get my order?') }}<span>+</span></summary>
           <p>
-            Delivery timing depends on the item and game. The listing and order instructions should
-            make the next step clear before you buy.
+            {{ t('Delivery timing depends on the item and game. The listing and order instructions should make the next step clear before you buy.') }}
           </p>
         </details>
         <details>
-          <summary>Which games are supported?<span>+</span></summary>
+          <summary>{{ t('Which games are supported?') }}<span>+</span></summary>
           <p>
-            Each skin listing names its game. We’re starting with a curated selection and adding
-            more as the collection grows.
+            {{ t('Each skin listing names its game. We’re starting with a curated selection and adding more as the collection grows.') }}
           </p>
         </details>
         <details>
-          <summary>Can I get help with an order?<span>+</span></summary>
+          <summary>{{ t('Can I get help with an order?') }}<span>+</span></summary>
           <p>
-            Yes. Visit the support page and send us a note with your order details so we can point
-            you in the right direction.
+            {{ t('Yes. Visit the support page and send us a note with your order details so we can point you in the right direction.') }}
           </p>
         </details>
       </div>

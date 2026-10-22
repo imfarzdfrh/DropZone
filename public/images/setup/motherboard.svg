@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="motherboard conceptual illustration">
+<defs>
+  <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#4c527d"/><stop offset=".5" stop-color="#29314e"/><stop offset="1" stop-color="#131d2d"/>
+  </linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="0" dy="15" stdDeviation="15" flood-color="#020412" flood-opacity=".65"/></filter>
+  <radialGradient id="ambient"><stop stop-color="#bc63e8" stop-opacity=".2"/><stop offset="1" stop-color="#bc63e8" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="240" cy="296" rx="205" ry="40" fill="url(#ambient)"/>
+<g transform="translate(105 38) rotate(-8 140 137)" filter="url(#shadow)">
+<rect x="0" y="0" width="275" height="275" rx="12" fill="#1a2034" stroke="#94a5b9" stroke-width="7"/>
+<path d="M18 22H252V257H18Z" fill="url(#panel)" stroke="#535b85" stroke-width="2"/>
+<g stroke="#765cae" stroke-width="3" opacity=".65" fill="none"><path d="M22 73H81V30M24 124H80V229M188 22V78H248M171 183H241V248M22 245H109V214M130 23V62M234 103H190V144M171 209H244"/><path d="M35 141H89V168H120M197 147H247M50 38V65H73M170 48H232"/></g>
+<rect x="79" y="66" width="111" height="112" rx="7" fill="#56617a" stroke="#a7b2c8" stroke-width="8"/>
+<rect x="96" y="83" width="77" height="77" rx="3" fill="#283248" stroke="#dcbbff" stroke-opacity=".7"/>
+<path d="M114 112l20-18 18 18-18 18z" fill="#bb75ff" opacity=".9"/>
+<g fill="#161b2b" stroke="#9b83c4" stroke-width="2"><rect x="207" y="25" width="12" height="139" rx="3"/><rect x="229" y="25" width="12" height="139" rx="3"/><rect x="36" y="193" width="177" height="18" rx="3"/><rect x="35" y="220" width="168" height="12" rx="3"/></g>
+<g fill="#d1b2fa"><circle cx="40" cy="39" r="5"/><circle cx="229" cy="218" r="5"/><circle cx="244" cy="246" r="4"/></g>
+</g>
+</svg>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { products as skins } from '~/data/catalog';
+const { t } = useLocale();
 const { favorites, toggleFavorite } = useWishlist();
 const { addToCart } = useCart();
 const savedItems = computed(() => skins.filter((skin) => favorites.value.includes(skin.id)));
-useSeoMeta({ title: 'Wishlist | Dropzone', description: 'Your saved Dropzone items.' });
+useSeoMeta({ title: () => t('Wishlist | Dropzone'), description: () => t('Your saved Dropzone items.') });
 </script>
 
 <template>
@@ -11,26 +12,26 @@ useSeoMeta({ title: 'Wishlist | Dropzone', description: 'Your saved Dropzone ite
     <Card as="section" class="account-panel">
       <CardHeader class="account-section-heading">
         <div>
-          <h2>Your wishlist</h2>
-          <p>Items saved in this browser.</p>
+          <h2>{{ t('Your wishlist') }}</h2>
+          <p>{{ t('Items saved in this browser.') }}</p>
         </div>
       </CardHeader>
       <article v-for="skin in savedItems" :key="skin.id" class="transaction-row">
         <div class="transaction-description">
-          <strong>{{ skin.name }}</strong
+          <strong>{{ t(skin.name) }}</strong
           ><span>${{ skin.price.toFixed(2) }}</span>
         </div>
-        <Button size="sm" @click="addToCart(skin.id)">Add to cart</Button>
+        <Button size="sm" @click="addToCart(skin.id)">{{ t('Add to cart') }}</Button>
         <Button
           size="sm"
           variant="ghost"
-          :aria-label="`Remove ${skin.name} from wishlist`"
+          :aria-label="`${t('Remove')} ${t(skin.name)} ${t('from wishlist')}`"
           @click="toggleFavorite(skin.id)"
-          >Remove</Button
+          >{{ t('Remove') }}</Button
         >
       </article>
       <p v-if="!savedItems.length">
-        No saved items yet. <NuxtLink to="/shop">Explore the shop ↗</NuxtLink>
+        {{ t('No saved items yet.') }} <NuxtLink to="/shop">{{ t('Explore the shop ↗') }}</NuxtLink>
       </p>
     </Card>
   </AccountShell>

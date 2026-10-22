@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useLocale();
 const props = defineProps<{
   mode: 'login' | 'signup';
 }>();
@@ -22,24 +23,25 @@ async function handleSubmit(event: SubmitEvent) {
 <template>
   <main class="auth-page" :class="{ 'auth-page-signup': !isLogin }">
     <aside class="auth-visual">
-      <a class="auth-brand" href="/" aria-label="Dropzone home">
+      <a class="auth-brand" href="/" :aria-label="t('Dropzone home')">
         <span class="wordmark-mark">D</span>
         <span>DROPZONE<span class="wordmark-period">.</span></span>
       </a>
 
       <div class="auth-visual-copy">
-        <span class="auth-kicker"><i /> YOUR NEXT ROUND STARTS HERE</span>
-        <p>Make every<br >match <em>yours.</em></p>
+        <span class="auth-kicker"><i /> {{ t('YOUR NEXT ROUND STARTS HERE') }}</span>
+        <p>{{ t('Make every') }}<br >{{ t('match') }} <em>{{ t('yours.') }}</em></p>
         <div class="auth-visual-bottom">
-          <span>THE RIGHT LOOK CHANGES EVERYTHING</span>
+          <span>{{ t('THE RIGHT LOOK CHANGES EVERYTHING') }}</span>
           <span>01 <i /> 04</span>
         </div>
       </div>
-      <span class="auth-image-credit">DROPZONE / PLAYER CULTURE</span>
+      <span class="auth-image-credit">{{ t('DROPZONE / PLAYER CULTURE') }}</span>
     </aside>
 
     <section class="auth-main">
-      <a class="auth-back" href="/"> <span aria-hidden="true">←</span> Back to shop </a>
+      <LocaleSwitcher class="dz-auth-locale" />
+      <a class="auth-back" href="/"> <span aria-hidden="true">←</span> {{ t('Back to shop') }} </a>
 
       <div class="auth-form-wrap">
         <div class="auth-mobile-brand">
@@ -47,18 +49,17 @@ async function handleSubmit(event: SubmitEvent) {
           <span>DROPZONE<span class="wordmark-period">.</span></span>
         </div>
         <span class="auth-kicker auth-form-kicker">{{
-          isLogin ? 'GOOD TO SEE YOU AGAIN' : 'JOIN THE DROP'
+          isLogin ? t('GOOD TO SEE YOU AGAIN') : t('JOIN THE DROP')
         }}</span>
-        <h1>{{ isLogin ? 'Welcome back.' : 'Create your account.' }}</h1>
+        <h1>{{ isLogin ? t('Welcome back.') : t('Create your account.') }}</h1>
         <p class="auth-status" role="note">
-          Demo mode: any valid email opens a local sample account. Passwords are not verified or
-          stored.
+          {{ t('Demo mode: any valid email opens a local sample account. Passwords are not verified or stored.') }}
         </p>
         <p class="auth-intro">
           {{
             isLogin
-              ? 'Your loadout is waiting. Sign in to pick up where you left off.'
-              : 'Keep your games, gear and saved picks in one place. It only takes a minute.'
+              ? t('Your loadout is waiting. Sign in to pick up where you left off.')
+              : t('Keep your games, gear and saved picks in one place. It only takes a minute.')
           }}
         </p>
 
@@ -98,7 +99,7 @@ async function handleSubmit(event: SubmitEvent) {
                 :type="showPassword ? 'text' : 'password'"
                 name="password"
                 :autocomplete="isLogin ? 'current-password' : 'new-password'"
-                :placeholder="isLogin ? 'Enter your password' : 'At least 8 characters'"
+                :placeholder="isLogin ? t('Enter your password') : t('At least 8 characters')"
                 :minlength="isLogin ? undefined : 8"
                 required
               />
@@ -107,10 +108,10 @@ async function handleSubmit(event: SubmitEvent) {
                 size="sm"
                 class="auth-password-toggle"
                 type="button"
-                :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                :aria-label="showPassword ? t('Hide password') : t('Show password')"
                 @click="showPassword = !showPassword"
               >
-                {{ showPassword ? 'Hide' : 'Show' }}
+                {{ showPassword ? t('Hide') : t('Show') }}
               </Button>
             </span>
           </FormField>
@@ -118,38 +119,38 @@ async function handleSubmit(event: SubmitEvent) {
           <div v-if="isLogin" class="auth-form-options">
             <Label class="auth-checkbox">
               <Checkbox name="remember" />
-              <span>Keep me signed in</span>
+              <span>{{ t('Keep me signed in') }}</span>
             </Label>
             <Button
               variant="ghost"
               size="sm"
               class="auth-forgot-password"
               @click.prevent="statusMessage = 'Password recovery is not connected yet.'"
-              >Forgot password?</Button
+              >{{ t('Forgot password?') }}</Button
             >
           </div>
           <Label v-else class="auth-checkbox auth-terms">
             <Checkbox name="terms" required />
-            <span>I agree to the Terms of Service and Privacy Policy.</span>
+            <span>{{ t('I agree to the Terms of Service and Privacy Policy.') }}</span>
           </Label>
 
           <Button class="auth-submit" type="submit" variant="primary" block>
-            {{ isLogin ? 'Sign in' : 'Create account' }} <span aria-hidden="true">↗</span>
+            {{ isLogin ? t('Sign in') : t('Create account') }} <span aria-hidden="true">↗</span>
           </Button>
-          <p v-if="statusMessage" class="auth-status" role="status">{{ statusMessage }}</p>
+          <p v-if="statusMessage" class="auth-status" role="status">{{ t(statusMessage) }}</p>
         </form>
 
         <p class="auth-switch">
-          {{ isLogin ? 'New to Dropzone?' : 'Already have an account?' }}
+          {{ isLogin ? t('New to Dropzone?') : t('Already have an account?') }}
           <NuxtLink :to="isLogin ? '/signup' : '/login'">
-            {{ isLogin ? 'Create an account' : 'Sign in' }}
+            {{ isLogin ? t('Create an account') : t('Sign in') }}
           </NuxtLink>
         </p>
-        <div class="auth-safe-note"><span>✳</span> YOUR ACCOUNT. YOUR LOADOUT. YOUR CALL.</div>
+        <div class="auth-safe-note"><span>✳</span> {{ t('YOUR ACCOUNT. YOUR LOADOUT. YOUR CALL.') }}</div>
       </div>
 
       <footer class="auth-footer">
-        <span>© {{ new Date().getFullYear() }} DROPZONE</span><span>PLAY ON YOUR TERMS.</span>
+        <span>© {{ new Date().getFullYear() }} DROPZONE</span><span>{{ t('PLAY ON YOUR TERMS.') }}</span>
       </footer>
     </section>
   </main>

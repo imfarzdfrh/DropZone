@@ -1,7 +1,8 @@
 <script setup lang="ts">
+const { t } = useLocale();
 useSeoMeta({
-  title: 'Sign in | Dropzone',
-  description: 'Sign in to your Dropzone account and get back to your loadout.',
+  title: () => t('Sign in | Dropzone'),
+  description: () => t('Sign in to your Dropzone account and get back to your loadout.'),
 });
 </script>
 

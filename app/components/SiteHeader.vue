@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useLocale();
 const route = useRoute();
 const search = ref(String(route.query.search || ''));
 const megaOpen = ref(false);
@@ -58,7 +59,7 @@ async function logout() {
 <template>
   <header ref="area" class="dz-header" @keydown.esc="escape">
     <div class="dz-header-main">
-      <NuxtLink class="dz-logo" to="/" aria-label="Dropzone home"
+      <NuxtLink class="dz-logo" to="/" :aria-label="t('Dropzone home')"
         ><span class="dz-logo-mark">D<span /></span>DROPZONE<span class="dz-logo-dot"
           >.</span
         ></NuxtLink
@@ -67,15 +68,16 @@ async function logout() {
         <Input
           v-model="search"
           type="search"
-          aria-label="Search products"
+          :aria-label="t('Search products')"
           placeholder="Search games, gear & more…"
-        /><Button variant="ghost" size="icon" type="submit" aria-label="Search"
+        /><Button variant="ghost" size="icon" type="submit" :aria-label="t('Search')"
           ><StoreIcon name="search"
         /></Button>
       </form>
       <div class="dz-header-actions">
+        <LocaleSwitcher />
         <Button v-if="!account.isAuthenticated.value" variant="ghost" to="/login" class="dz-signin"
-          ><StoreIcon name="user" /><span>Sign in</span></Button
+          ><StoreIcon name="user" /><span>{{ t('Sign in') }}</span></Button
         >
         <div v-else class="dz-profile">
           <Button
@@ -89,7 +91,7 @@ async function logout() {
             "
             ><UserAvatar
               :avatar="account.user.value?.avatar ?? null"
-              :name="account.displayName.value || 'Player'"
+              :name="account.displayName.value || t('Player')"
               size="sm" /><span class="dz-account-summary"
               ><b>{{ account.user.value?.username }}</b
               ><bdi>${{ account.user.value?.walletBalance.toFixed(2) }}</bdi></span
@@ -99,21 +101,21 @@ async function logout() {
             v-if="profileOpen"
             id="account-menu"
             class="dz-profile-menu"
-            aria-label="Account menu"
+            :aria-label="t('Account menu')"
           >
-            <NuxtLink to="/account">Account overview</NuxtLink
-            ><NuxtLink to="/account/profile">Edit profile</NuxtLink
-            ><NuxtLink to="/account/wallet">Wallet</NuxtLink
-            ><NuxtLink to="/account/orders">Orders</NuxtLink
-            ><NuxtLink to="/account/wishlist">Wishlist</NuxtLink
-            ><NuxtLink to="/account/settings">Settings</NuxtLink
+            <NuxtLink to="/account">{{ t('Account overview') }}</NuxtLink
+            ><NuxtLink to="/account/profile">{{ t('Edit profile') }}</NuxtLink
+            ><NuxtLink to="/account/wallet">{{ t('Wallet') }}</NuxtLink
+            ><NuxtLink to="/account/orders">{{ t('Orders') }}</NuxtLink
+            ><NuxtLink to="/account/wishlist">{{ t('Wishlist') }}</NuxtLink
+            ><NuxtLink to="/account/settings">{{ t('Settings') }}</NuxtLink
             ><Button variant="danger" @click="logout"
-              ><StoreIcon name="logout" :size="18" /> Log out</Button
+              ><StoreIcon name="logout" :size="18" /> {{ t('Log out') }}</Button
             >
           </nav>
         </div>
-        <Button variant="ghost" to="/cart" aria-label="Shopping cart" class="dz-cart"
-          ><StoreIcon name="cart" /><span class="dz-cart-label">Cart</span
+        <Button variant="ghost" to="/cart" :aria-label="t('Shopping cart')" class="dz-cart"
+          ><StoreIcon name="cart" /><span class="dz-cart-label">{{ t('Cart') }}</span
           ><b>{{ cart.count.value }}</b></Button
         >
       </div>
@@ -129,34 +131,35 @@ async function logout() {
           megaOpen = !megaOpen;
           profileOpen = false;
         "
-        ><StoreIcon name="grid" :size="20" />Product categories<StoreIcon name="chevron" :size="16"
+        ><StoreIcon name="grid" :size="20" />{{ t('Product categories') }}<StoreIcon name="chevron" :size="16"
       /></Button>
       <Button
         variant="ghost"
         class="dz-mobile-categories"
         :aria-expanded="drawerOpen"
         @click="drawerOpen = true"
-        ><StoreIcon name="menu" />Categories</Button
+        ><StoreIcon name="menu" />{{ t('Categories') }}</Button
       >
-      <nav aria-label="Main navigation">
+      <nav :aria-label="t('Main navigation')">
         <NuxtLink to="/shop" :aria-current="route.path === '/shop' ? 'page' : undefined"
-          >Shop all</NuxtLink
+          >{{ t('Shop all') }}</NuxtLink
         ><NuxtLink
           to="/shop?collection=featured"
           :aria-current="route.query.collection === 'featured' ? 'page' : 'false'"
-          >Featured</NuxtLink
-        ><NuxtLink to="/support">Support</NuxtLink>
+          >{{ t('Featured') }}</NuxtLink
+        ><a href="/setup-builder" class="dz-nav-builder" :aria-current="route.path === '/setup-builder' ? 'page' : undefined">{{ t('Build Setup') }}</a>
+        ><NuxtLink to="/support">{{ t('Support') }}</NuxtLink>
       </nav>
-      <span class="dz-header-note">YOUR GAME. YOUR SETUP.</span>
+      <span class="dz-header-note">{{ t('YOUR GAME. YOUR SETUP.') }}</span>
     </div>
     <div v-if="megaOpen" id="category-mega" class="dz-mega">
       <div class="dz-mega-title">
-        <strong>Find your next upgrade</strong
-        ><NuxtLink to="/shop">Explore all products <StoreIcon name="arrow" :size="18" /></NuxtLink>
+        <strong>{{ t('Find your next upgrade') }}</strong
+        ><NuxtLink to="/shop">{{ t('Explore all products') }} <StoreIcon name="arrow" :size="18" /></NuxtLink>
       </div>
       <CategoryNavigation mode="mega" @select="close" />
     </div>
-    <Drawer :open="drawerOpen" title="Product categories" @close="drawerOpen = false"
+    <Drawer :open="drawerOpen" :title="t('Product categories')" @close="drawerOpen = false"
       ><CategoryNavigation @select="close"
     /></Drawer>
   </header>

@@ -1,0 +1,117 @@
+/* Locale-aware layout and readable bilingual typesetting. */
+html[lang='fa'] body,
+html[lang='fa'] input,
+html[lang='fa'] select,
+html[lang='fa'] textarea,
+html[lang='fa'] button {
+  font-family: Tahoma, 'Segoe UI', Arial, sans-serif;
+  letter-spacing: normal;
+}
+html[lang='fa'] .dz-store h1,
+html[lang='fa'] .dz-store h2,
+html[lang='fa'] .dz-store h3,
+html[lang='fa'] .standard-hero h1,
+html[lang='fa'] .auth-visual-copy > p {
+  font-family: Tahoma, 'Segoe UI', Arial, sans-serif;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+html[lang='fa'] .section-kicker, html[lang='fa'] .eyebrow,
+html[lang='fa'] .account-overline, html[lang='fa'] .dz-header-note,
+html[lang='fa'] .dz-hero-foot, html[lang='fa'] .dz-art-label > span,
+html[lang='fa'] .auth-kicker { font-family: Tahoma, 'Segoe UI', sans-serif; letter-spacing: 0; font-size: 12px; }
+
+.dz-locale-switch {
+  display: inline-flex; align-items: center; flex: none; gap: 2px;
+  padding: 3px; border: 1px solid var(--dz-border, #333d47);
+  border-radius: 9px; background: #0c1118; direction: ltr;
+}
+.dz-locale-option {
+  min-height: 38px; min-width: 42px; padding: 4px 9px; border: 0;
+  border-radius: 6px; background: transparent; color: #adb5bf;
+  font-size: 13px; font-weight: 700; line-height: 1.2; cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+.dz-locale-option[aria-pressed='true'] {
+  background: var(--dz-accent, #efac49); color: #15191e;
+  box-shadow: 0 2px 14px #efac4930;
+}
+.dz-locale-option:focus-visible { outline: 2px solid var(--dz-accent, #efac49); outline-offset: 3px; }
+.dz-auth-locale { position: absolute; inset-block-start: 22px; inset-inline-end: 24px; z-index: 5; }
+/* Keep the existing right sidebar on both languages; localize its content only. */
+html[dir='rtl'] .store-layout { direction: ltr; }
+html[dir='rtl'] .store-main, html[dir='rtl'] .store-sidebar { direction: rtl; }
+html[dir='rtl'] .dz-header-main,
+html[dir='rtl'] .dz-header-nav,
+html[dir='rtl'] .dz-mega,
+html[dir='rtl'] .dz-search,
+html[dir='rtl'] .dz-hero,
+html[dir='rtl'] .dz-section,
+html[dir='rtl'] .dz-footer,
+html[dir='rtl'] .dz-service-strip,
+html[dir='rtl'] .cart-section,
+html[dir='rtl'] .account-page,
+html[dir='rtl'] .support-layout,
+html[dir='rtl'] .process-section,
+html[dir='rtl'] .process-faq,
+html[dir='rtl'] .auth-page {
+  direction: rtl;
+}
+html[dir='rtl'] .dz-hero-copy { padding-inline: 32px 20px; text-align: right; }
+html[dir='rtl'] .dz-logo, html[dir='rtl'] .auth-brand,
+html[dir='rtl'] .auth-mobile-brand { direction: ltr; }
+html[dir='rtl'] .dz-account-summary { text-align: right; }
+html[dir='rtl'] .dz-art-label { left: auto; right: 24px; text-align: right; }
+html[dir='rtl'] .dz-hero-hud { right: auto; left: 22px; }
+html[dir='rtl'] .ui-drawer .drawer-panel { right: auto; left: 0; border-left: 0; border-right: 1px solid var(--dz-border); }
+html[dir='rtl'] .ui-drawer[open] .drawer-panel { animation-name: dz-drawer-in-rtl; }
+@keyframes dz-drawer-in-rtl {
+  from { opacity: .7; transform: translate3d(-100%, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+html[dir='rtl'] .dz-header-nav > button { padding-inline: 0 12px; }
+html[dir='rtl'] .category-children { padding-inline: 33px 0; }
+html[dir='rtl'] .category-all svg:last-child, html[dir='rtl'] .dz-breadcrumb svg,
+html[dir='rtl'] .dz-mega-title a svg { transform: scaleX(-1); }
+html[dir='rtl'] .dz-digital-banner, html[dir='rtl'] .dz-section-heading { text-align: right; }
+html[dir='rtl'] .dz-hero-actions { justify-content: flex-start; }
+html[dir='rtl'] .dz-search > button { inset-inline-end: 3px; }
+html[dir='rtl'] input[type='email'],
+html[dir='rtl'] input[type='password'],
+html[dir='rtl'] input[type='number'],
+html[dir='rtl'] input[type='tel'],
+html[dir='rtl'] .wallet-amount,
+html[dir='rtl'] .transaction-amount,
+html[dir='rtl'] .summary-total strong,
+html[dir='rtl'] .catalog-product-price bdi,
+html[dir='rtl'] .dz-cart b { direction: ltr; unicode-bidi: isolate; }
+html[dir='rtl'] input[type='email'], html[dir='rtl'] input[type='password'] { text-align: left; }
+html[dir='rtl'] .auth-back > span, html[dir='rtl'] .continue-shopping > span { display: inline-block; transform: scaleX(-1); }
+html[dir='rtl'] .auth-visual-copy, html[dir='rtl'] .auth-form-wrap,
+html[dir='rtl'] .support-contact, html[dir='rtl'] .support-faq { text-align: right; }
+html[dir='rtl'] .auth-main { direction: rtl; }
+html[dir='rtl'] .auth-image-credit { right: auto; left: 7.5%; }
+html[dir='rtl'] .dz-footer > span { text-align: end; }
+html[dir='rtl'] .dz-section-heading::after, html[dir='rtl'] .dz-header::after { transform-origin: right; }
+html[dir='rtl'] .dz-category-tiles > a > svg:last-child { transform: scaleX(-1); }
+html[dir='rtl'] .dz-category-tiles > a:hover > svg:last-child { transform: translateX(-4px) scaleX(-1); }
+@media (max-width: 760px) {
+  .dz-locale-switch { padding: 2px; }
+  .dz-locale-option { min-height: 38px; min-width: 34px; padding: 3px 4px; font-size: 12px; }
+  html[dir='rtl'] .dz-hero-copy { padding-inline: 22px; }
+  html[dir='rtl'] .dz-art-label { right: 20px; }
+  html[dir='rtl'] .dz-hero-hud { left: 12px; }
+  .dz-auth-locale { inset-block-start: 16px; inset-inline-end: 18px; }
+  html[lang='fa'] .dz-hero h1 { font-size: clamp(36px, 9vw, 48px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dz-locale-option { transition: none; }
+  html[dir='rtl'] .ui-drawer[open] .drawer-panel { animation: none !important; }
+}
+
+@media (max-width: 760px) {
+  .dz-header-main { padding-inline: 10px; gap: 6px; }
+  .dz-header-actions { gap: 1px; }
+  .dz-logo { font-size: 17px; gap: 5px; }
+  .dz-logo-mark { width: 25px; height: 28px; }
+}

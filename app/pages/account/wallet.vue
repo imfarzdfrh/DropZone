@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { validDeposit } from '~/utils/storeValidation';
+const { t, date } = useLocale();
 const account = useAccount();
 const amount = ref(10);
 const customAmount = ref('');
@@ -8,8 +9,8 @@ const message = ref('');
 const selectedAmount = computed(() =>
   customAmount.value ? Number(customAmount.value) : amount.value,
 );
-const formattedDate = (date: string) =>
-  new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const formattedDate = (value: string) =>
+  date(value, { month: 'short', day: 'numeric', year: 'numeric' });
 
 function continueToPayment() {
   message.value = '';
@@ -34,8 +35,8 @@ function recordPendingRequest() {
 }
 
 useSeoMeta({
-  title: 'Wallet | Dropzone',
-  description: 'View your Dropzone wallet and transaction history.',
+  title: () => t('Wallet | Dropzone'),
+  description: () => t('View your Dropzone wallet and transaction history.'),
 });
 </script>
 
@@ -45,12 +46,12 @@ useSeoMeta({
       <Card as="section" class="wallet-card">
         <Card as="div" class="wallet-card-top">
           <span class="wallet-symbol" aria-hidden="true">◈</span
-          ><span>DROPZONE WALLET <i>DEMO</i></span>
+          ><span>{{ t('DROPZONE WALLET') }} <i>{{ t('DEMO') }}</i></span>
         </Card>
-        <span class="wallet-label">AVAILABLE BALANCE</span>
+        <span class="wallet-label">{{ t('AVAILABLE BALANCE') }}</span>
         <strong class="wallet-amount">${{ account.user.value?.walletBalance.toFixed(2) }}</strong>
         <Card as="div" class="wallet-card-bottom">
-          <span>PLAYER FUNDS</span><span>•••• &nbsp; •••• &nbsp; •••• &nbsp; 2048</span>
+          <span>{{ t('PLAYER FUNDS') }}</span><span>•••• &nbsp; •••• &nbsp; •••• &nbsp; 2048</span>
         </Card>
         <span class="wallet-card-grid" aria-hidden="true" />
       </Card>
@@ -58,13 +59,13 @@ useSeoMeta({
       <Card as="section" class="account-panel add-funds-panel">
         <CardHeader class="account-section-heading">
           <div>
-            <span class="account-overline">LOAD YOUR WALLET</span>
-            <h2>Add funds</h2>
-            <CardDescription>Choose an amount to begin a demo payment request.</CardDescription>
+            <span class="account-overline">{{ t('LOAD YOUR WALLET') }}</span>
+            <h2>{{ t('Add funds') }}</h2>
+            <CardDescription>{{ t('Choose an amount to begin a demo payment request.') }}</CardDescription>
           </div>
         </CardHeader>
         <div v-if="step === 'amount'" class="funds-step">
-          <div class="fund-amount-options" role="group" aria-label="Choose deposit amount">
+          <div class="fund-amount-options" role="group" :aria-label="t('Choose deposit amount')">
             <Button
               v-for="value in [5, 10, 25, 50]"
               :key="value"
@@ -82,7 +83,7 @@ useSeoMeta({
             </Button>
           </div>
           <Label class="account-field"
-            ><span>Custom amount <small>$5 minimum · $500 maximum</small></span
+            ><span>{{ t('Custom amount') }} <small>{{ t('$5 minimum · $500 maximum') }}</small></span
             ><span class="currency-input"
               ><i>$</i
               ><Input
@@ -95,16 +96,15 @@ useSeoMeta({
                 @input="amount = 0" /></span
           ></Label>
           <Button type="button" @click="continueToPayment"
-            >Continue to payment <span aria-hidden="true">↗</span></Button
+            >{{ t('Continue to payment') }} <span aria-hidden="true">↗</span></Button
           >
         </div>
         <div v-else class="payment-placeholder">
           <div>
-            <span class="account-overline">PAYMENT STEP</span
+            <span class="account-overline">{{ t('PAYMENT STEP') }}</span
             ><strong>${{ selectedAmount.toFixed(2) }}</strong>
             <p>
-              No payment provider is connected. Continuing will only record a pending demo request;
-              funds will not be added.
+              {{ t('No payment provider is connected. Continuing will only record a pending demo request; funds will not be added.') }}
             </p>
           </div>
           <div class="payment-step-actions">
@@ -115,26 +115,25 @@ useSeoMeta({
               type="button"
               @click="step = 'amount'"
             >
-              ← Change amount</Button
+              ← {{ t('Change amount') }}</Button
             ><Button type="button" variant="secondary" @click="recordPendingRequest"
-              >Record pending request</Button
+              >{{ t('Record pending request') }}</Button
             >
           </div>
         </div>
-        <p v-if="message" class="account-form-message" role="status">{{ message }}</p>
+        <p v-if="message" class="account-form-message" role="status">{{ t(message) }}</p>
         <p class="wallet-safety-note">
-          No real payments are processed. Your balance changes only after future server-side payment
-          confirmation.
+          {{ t('No real payments are processed. Your balance changes only after future server-side payment confirmation.') }}
         </p>
       </Card>
 
       <Card as="section" class="account-panel transaction-panel">
         <CardHeader class="account-section-heading">
           <div>
-            <span class="account-overline">WALLET ACTIVITY</span>
-            <h2>Transactions</h2>
+            <span class="account-overline">{{ t('WALLET ACTIVITY') }}</span>
+            <h2>{{ t('Transactions') }}</h2>
           </div>
-          <span class="transaction-count">{{ account.transactions.value.length }} RECORDS</span>
+          <span class="transaction-count">{{ account.transactions.value.length }} {{ t('RECORDS') }}</span>
         </CardHeader>
         <div v-if="account.transactions.value.length" class="transaction-list">
           <article
@@ -150,13 +149,13 @@ useSeoMeta({
               }}</span
             >
             <div class="transaction-description">
-              <strong>{{ transaction.description }}</strong
-              ><span>{{ transaction.type }} · {{ formattedDate(transaction.date) }}</span>
+              <strong>{{ t(transaction.description) }}</strong
+              ><span>{{ t(transaction.type) }} · {{ formattedDate(transaction.date) }}</span>
             </div>
             <span
               class="transaction-status"
               :class="`status-${transaction.status.toLowerCase()}`"
-              >{{ transaction.status }}</span
+              >{{ t(transaction.status) }}</span
             >
             <strong class="transaction-amount"
               >{{ transaction.amount < 0 ? '−' : '+' }}${{
@@ -167,7 +166,7 @@ useSeoMeta({
         </div>
         <div v-else class="transaction-empty">
           <span>◈</span>
-          <p>No wallet activity yet.</p>
+          <p>{{ t('No wallet activity yet.') }}</p>
         </div>
       </Card>
     </div>

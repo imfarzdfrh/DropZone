@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import type { Product } from '~/types/product';
-defineProps<{ product: Product }>();
+import { discountPercent, discountSaving, isDiscounted } from '~/utils/discounts';
+const { t } = useLocale();
+const props = defineProps<{ product: Product }>();
+const onSale = computed(() => isDiscounted(props.product));
+const percent = computed(() => discountPercent(props.product));
+const saved = computed(() => discountSaving(props.product));
 const { addToCart } = useCart();
 const { favorites, toggleFavorite } = useWishlist();
 const added = ref(false);
@@ -18,7 +23,7 @@ onBeforeUnmount(() => clearTimeout(timer));
     <div class="catalog-product-visual">
       <span class="product-kind"
         ><StoreIcon :name="product.kind === 'digital' ? 'download' : 'package'" :size="14" />{{
-          product.kind === 'digital' ? 'Digital' : 'Physical'
+          product.kind === 'digital' ? t('Digital') : t('Physical')
         }}</span
       >
       <Button
@@ -27,16 +32,19 @@ onBeforeUnmount(() => clearTimeout(timer));
         class="catalog-save"
         :aria-label="
           favorites.includes(product.id)
-            ? `Remove ${product.name} from favorites`
-            : 'Add to favorites'
+            ? `${t('Remove')} ${t(product.name)} ${t('from favorites')}`
+            : t('Add to favorites')
         "
         :aria-pressed="favorites.includes(product.id)"
         @click="toggleFavorite(product.id)"
         ><StoreIcon name="heart" :size="20"
       /></Button>
+      <span v-if="onSale" class="dz-product-discount" :aria-label="`${percent}% ${t('off')}`">
+        −{{ percent }}% <span>{{ t('OFF') }}</span>
+      </span>
       <img
         :src="product.image"
-        :alt="`${product.name} — illustrative product image`"
+        :alt="`${t(product.name)} — ${t('Illustrative product image')}`"
         width="480"
         height="360"
         loading="lazy"
@@ -46,19 +54,22 @@ onBeforeUnmount(() => clearTimeout(timer));
       <span class="catalog-platform"
         ><bdi>{{ product.platform }}</bdi></span
       >
-      <CardTitle>{{ product.name }}</CardTitle>
-      <CardDescription>{{ product.summary }}</CardDescription>
-      <div class="catalog-product-price">
-        <bdi>${{ product.price.toFixed(2) }}</bdi
-        ><span>Sample price</span>
+      <CardTitle>{{ t(product.name) }}</CardTitle>
+      <CardDescription>{{ t(product.summary) }}</CardDescription>
+      <div class="catalog-product-price" :class="{ 'has-discount': onSale }">
+        <bdi>${{ product.price.toFixed(2) }}</bdi>
+        <del v-if="onSale" class="dz-previous-price"><bdi>${{ product.compareAtPrice!.toFixed(2) }}</bdi></del>
+        <span>{{ onSale ? t('Demo offer') : t('Sample price') }}</span>
       </div>
+      <span v-if="onSale" class="dz-price-saving">{{ t('You save') }} <bdi>${{ saved.toFixed(2) }}</bdi></span>
       <Button
         variant="outline"
         block
-        :aria-label="`Add ${product.name} to cart`"
+        :class="{ 'dz-added-to-cart': added }"
+        :aria-label="`${t('Add')} ${t(product.name)} ${t('to cart')}`"
         @click="add(product.id)"
         ><StoreIcon :name="added ? 'check' : 'cart'" :size="18" /><span aria-live="polite">{{
-          added ? 'Added to cart' : 'Add to cart'
+          added ? t('Added to cart') : t('Add to cart')
         }}</span></Button
       >
     </CardContent>

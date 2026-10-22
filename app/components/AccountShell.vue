@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t, locale } = useLocale();
 const route = useRoute();
 const account = useAccount();
 
@@ -27,16 +28,16 @@ const links = [
     <SiteHeader />
     <section class="account-page">
       <div class="account-heading">
-        <span class="eyebrow"><span /> PLAYER HQ / DEMO ACCOUNT</span>
-        <h1>Your <em>account.</em></h1>
-        <p>One place for your profile, wallet, and loadout history.</p>
+        <span class="eyebrow"><span /> {{ t('PLAYER HQ / DEMO ACCOUNT') }}</span>
+        <h1>{{ locale === 'fa' ? 'حساب' : 'Your' }} <em>{{ t('account.') }}</em></h1>
+        <p>{{ t('One place for your profile, wallet, and loadout history.') }}</p>
       </div>
       <div class="account-layout">
         <aside class="account-sidebar">
           <div class="account-identity">
             <UserAvatar
               :avatar="account.user.value?.avatar ?? null"
-              :name="account.displayName.value || account.user.value?.username || 'Player'"
+              :name="account.displayName.value || account.user.value?.username || t('Player')"
               size="lg"
             />
             <div>
@@ -44,7 +45,7 @@ const links = [
               ><span>@{{ account.user.value?.username }}</span>
             </div>
           </div>
-          <nav aria-label="Account navigation">
+          <nav :aria-label="t('Account navigation')">
             <NuxtLink
               v-for="link in links"
               :key="link.to"
@@ -52,15 +53,15 @@ const links = [
               :class="{ 'account-nav-active': route.path === link.to }"
             >
               <span aria-hidden="true">{{ link.icon }}</span
-              >{{ link.label
+              >{{ t(link.label)
               }}<b v-if="link.to === '/account/wallet'"
                 >${{ account.user.value?.walletBalance.toFixed(2) }}</b
               >
             </NuxtLink>
           </nav>
           <div class="account-sidebar-note">
-            <span>DEMO MODE</span>
-            <p>Profile and wallet data are stored locally in this browser.</p>
+            <span>{{ t('DEMO MODE') }}</span>
+            <p>{{ t('Profile and wallet data are stored locally in this browser.') }}</p>
           </div>
         </aside>
         <div v-if="account.isAuthenticated.value" class="account-content"><slot /></div>

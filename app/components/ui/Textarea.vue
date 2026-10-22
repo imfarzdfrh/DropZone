@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useLocale();
 type TextareaSize = 'sm' | 'md' | 'lg';
 
 interface Props {
@@ -37,7 +38,7 @@ const handleInput = (event: Event) => {
 <template>
   <textarea
     :value="modelValue"
-    :placeholder="placeholder"
+    :placeholder="t(placeholder)"
     :disabled="disabled"
     :rows="rows"
     :class="[

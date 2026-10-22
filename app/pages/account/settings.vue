@@ -1,5 +1,6 @@
 <script setup lang="ts">
-useSeoMeta({ title: 'Settings | Dropzone', description: 'Manage your Dropzone account settings.' });
+const { t } = useLocale();
+useSeoMeta({ title: () => t('Settings | Dropzone'), description: () => t('Manage your Dropzone account settings.') });
 </script>
 
 <template>

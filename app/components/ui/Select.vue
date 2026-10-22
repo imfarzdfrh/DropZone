@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useLocale();
 interface SelectOption {
   label: string;
   value: string | number;
@@ -50,7 +51,7 @@ const handleChange = (event: Event) => {
     @change="handleChange"
   >
     <option v-if="placeholder" value="" disabled>
-      {{ placeholder }}
+      {{ t(placeholder) }}
     </option>
 
     <option
@@ -59,7 +60,7 @@ const handleChange = (event: Event) => {
       :value="option.value"
       :disabled="option.disabled"
     >
-      {{ option.label }}
+      {{ t(option.label) }}
     </option>
   </select>
 </template>

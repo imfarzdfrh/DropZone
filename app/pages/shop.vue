@@ -2,6 +2,7 @@
 import { products } from '~/data/catalog';
 import { resolveCategory, categoryRoute } from '~/data/categories';
 import { filterProducts } from '~/utils/catalog';
+const { t, locale } = useLocale();
 const route = useRoute();
 const router = useRouter();
 const getQuery = (key: string) =>
@@ -14,14 +15,16 @@ const legacyCategory = computed(() =>
 );
 const title = computed(
   () =>
-    selected.value.subcategory?.label ||
-    selected.value.category?.label ||
-    legacyCategory.value ||
+    t(selected.value.subcategory?.label) ||
+    t(selected.value.category?.label) ||
+    t(legacyCategory.value) ||
     (getQuery('collection') === 'featured'
-      ? 'Featured products'
+      ? t('Featured products')
       : getQuery('collection') === 'popular'
-        ? 'Bestsellers — demo selection'
-        : 'The gaming store'),
+        ? t('Bestsellers — demo selection')
+        : getQuery('collection') === 'deals'
+          ? t('Hot deals — demo offers')
+          : t('The gaming store')),
 );
 // Merge in-flight filter edits so quick consecutive selections cannot overwrite each other.
 let pendingFilters: Record<string, string | undefined> = {};
@@ -61,6 +64,9 @@ const visibleProducts = computed(() =>
     budget: budget.value,
     sort: sortBy.value,
     collection: getQuery('collection'),
+    searchIndex: (product) => `${t(product.name)} ${t(product.summary)} ${t(product.platform)}`,
+    nameForSort: (product) => t(product.name),
+    locale: locale.value,
   }),
 );
 const hasFilters = computed(
@@ -74,7 +80,7 @@ function clearFilters() {
 }
 useSeoMeta({
   title: () => `${title.value} | Dropzone`,
-  description: 'Browse games, accounts, digital essentials, gaming gear and complete setups.',
+  description: () => t('Browse games, accounts, digital essentials, gaming gear and complete setups.'),
 });
 </script>
 <template>
@@ -82,47 +88,47 @@ useSeoMeta({
     <SiteHeader />
     <main>
       <StoreLayout>
-        <nav class="dz-breadcrumb" aria-label="Breadcrumb">
-          <NuxtLink to="/">Home</NuxtLink><StoreIcon name="next" :size="14" /><NuxtLink to="/shop"
-            >Shop</NuxtLink
+        <nav class="dz-breadcrumb" :aria-label="t('Breadcrumb')">
+          <NuxtLink to="/">{{ t('Home') }}</NuxtLink><StoreIcon name="next" :size="14" /><NuxtLink to="/shop"
+            >{{ t('Shop') }}</NuxtLink
           ><template v-if="selected.category"
             ><StoreIcon name="next" :size="14" /><NuxtLink
               :to="categoryRoute(selected.category.id)"
-              >{{ selected.category.label }}</NuxtLink
+              >{{ t(selected.category.label) }}</NuxtLink
             ></template
           ><template v-if="selected.subcategory"
-            ><StoreIcon name="next" :size="14" /><span aria-current="page">{{
-              selected.subcategory.label
-            }}</span></template
+            ><StoreIcon name="next" :size="14" /><span aria-current="page">{{ t(selected.subcategory.label) }}</span></template
           >
         </nav>
         <section class="dz-catalog-heading">
-          <span class="section-kicker">GEAR UP FOR WHAT'S NEXT</span>
+          <span class="section-kicker">{{ t('GEAR UP FOR WHAT\'S NEXT') }}</span>
           <h1>{{ title }}</h1>
           <p>
             {{
-              selected.category?.description ||
-              'Games, gear and digital essentials. All in your corner.'
+              t(selected.category?.description) ||
+              (getQuery('collection') === 'deals'
+                ? t('Browse products with sample markdown prices. Offers are not live.')
+                : t('Games, gear and digital essentials. All in your corner.'))
             }}
           </p>
           <div v-if="selected.category" class="dz-subcategory-chips">
             <NuxtLink
               :to="categoryRoute(selected.category.id)"
               :class="{ active: !selected.subcategory }"
-              >All {{ selected.category.label.toLowerCase() }}</NuxtLink
+              >{{ t('All') }} {{ t(selected.category.label) }}</NuxtLink
             ><NuxtLink
               v-for="child in selected.category.children"
               :key="child.id"
               :to="categoryRoute(selected.category.id, child.id)"
               :class="{ active: selected.subcategory?.id === child.id }"
-              >{{ child.label }}</NuxtLink
+              >{{ t(child.label) }}</NuxtLink
             >
           </div>
         </section>
         <div class="dz-catalog-toolbar">
           <span aria-live="polite"
-            ><strong>{{ visibleProducts.length }}</strong> products<span v-if="getQuery('search')">
-              for “{{ getQuery('search') }}”</span
+            ><strong>{{ visibleProducts.length }}</strong> {{ t('products') }}<span v-if="getQuery('search')">
+              {{ t('for') }} “{{ getQuery('search') }}”</span
             ></span
           ><FormField label="Sort by" input-id="catalog-sort"
             ><Select
@@ -171,20 +177,20 @@ useSeoMeta({
                 { label: 'Under $500', value: '500' },
               ]" /></FormField
           ><Button v-if="hasFilters" variant="ghost" @click="clearFilters"
-            >Clear filters<StoreIcon name="close" :size="16" /></Button
+            >{{ t('Clear filters') }}<StoreIcon name="close" :size="16" /></Button
         ></Card>
         <p class="dz-demo-note">
-          Demo catalog · Illustrative products and prices · Checkout is not connected.
+          {{ t('Demo catalog · Illustrative products and prices · Checkout is not connected.') }}
         </p>
         <div v-if="visibleProducts.length" class="dz-product-grid catalog-grid">
           <ProductCard v-for="product in visibleProducts" :key="product.id" :product="product" />
         </div>
         <Card v-else class="dz-empty"
           ><StoreIcon name="search" :size="36" />
-          <h2>No products found</h2>
-          <p>Try another search, category or price range.</p>
-          <Button variant="outline" @click="clearFilters">Reset filters</Button
-          ><Button variant="ghost" to="/shop">Browse all products</Button></Card
+          <h2>{{ t('No products found') }}</h2>
+          <p>{{ t('Try another search, category or price range.') }}</p>
+          <Button variant="outline" @click="clearFilters">{{ t('Reset filters') }}</Button
+          ><Button variant="ghost" to="/shop">{{ t('Browse all products') }}</Button></Card
         >
       </StoreLayout>
     </main>

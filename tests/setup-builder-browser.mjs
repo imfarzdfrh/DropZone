@@ -1,0 +1,158 @@
+import { chromium } from '@playwright/test';
+import { spawn } from 'node:child_process';
+import assert from 'node:assert/strict';
+
+const port = 3114;
+const base = `http://127.0.0.1:${port}`;
+const server = spawn(process.execPath, ['.output/server/index.mjs'], {
+  env: { ...process.env, PORT: String(port), HOST: '127.0.0.1' },
+  stdio: 'ignore',
+});
+let browser;
+try {
+  let ready = false;
+  for (let attempt = 0; attempt < 100; attempt++) {
+    try { if ((await fetch(base)).ok) { ready = true; break; } } catch { /* Booting. */ }
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  assert.ok(ready, 'Run npm run build before browser checks.');
+  browser = await chromium.launch({
+    headless: true,
+    executablePath: process.env.CHROMIUM_EXECUTABLE || undefined,
+    args: process.env.CHROMIUM_EXECUTABLE ? ['--no-sandbox'] : [],
+  });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto(base + '/');
+  const nav = page.getByRole('link', { name: 'Build Setup' });
+  assert.equal(await nav.getAttribute('href'), '/setup-builder');
+  await nav.click();
+  await page.waitForURL('**/setup-builder');
+  const ssr = await page.request.get(base + '/setup-builder');
+  assert.equal(ssr.status(), 200, 'Direct SSR should not produce 500');
+  await page.getByRole('heading', { name: /Build Your Dream Setup/i }).waitFor();
+
+  // Every builder category has an independent brand directory.
+  for (const name of ['Monitor', 'Keyboard', 'Mouse', 'Desk']) {
+    await page.locator('.studio-category-grid').getByRole('button', { name, exact: true }).click();
+    assert.ok(await page.locator('.studio-brand-filter .studio-brand-option').count() >= 2,
+      `Brand options missing for ${name}`);
+  }
+  await page.getByRole('button', { name: 'PC build' }).click();
+  for (const name of ['Case', 'Motherboard', 'Processor', 'Graphics card', 'Memory', 'Power supply', 'CPU cooler', 'Storage']) {
+    await page.locator('.studio-category-grid').getByRole('button', { name, exact: true }).click();
+    assert.ok(await page.locator('.studio-brand-filter .studio-brand-option').count() >= 2,
+      `Brand options missing for ${name}`);
+  }
+  await page.getByRole('button', { name: 'Desk gear' }).click();
+
+  // No room collage: the middle contains ONE selected product with useful specs.
+  assert.equal(await page.locator('.studio-scene-art').count(), 0);
+  assert.equal(await page.locator('.studio-hotspot').count(), 0);
+  assert.equal(await page.locator('.focused-product-image').count(), 1);
+  assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/monitor\.svg$/);
+  await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
+  await page.locator('.focused-product-spec-grid').getByText('180 Hz').waitFor();
+
+  // Unstocked brands are discoverable, but they never fabricate products.
+  const brands = page.locator('.studio-brand-filter');
+  await brands.getByRole('button', { name: /ASUS/ }).click();
+  await page.getByText('No demo models for this brand yet').waitFor();
+  await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
+  await brands.getByRole('button', { name: /All brands/ }).click();
+  assert.equal(await page.locator('.studio-product-tile').count(), 2);
+
+  // Every category changes the SINGLE visible image and the specification block.
+  await page.locator('.studio-category-grid').getByRole('button', { name: 'Keyboard' }).click();
+  await page.locator('.focused-product-name').getByText('Strike 75 Mechanical Keyboard').waitFor();
+  assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/keyboard\.svg$/);
+  await page.locator('.focused-product-spec-grid').getByText(/75% mechanical/i).waitFor();
+  await page.locator('.studio-category-grid').getByRole('button', { name: 'Mouse' }).click();
+  assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/mouse\.svg$/);
+  await page.locator('.focused-product-spec-grid').getByText(/26K optical sensor/i).waitFor();
+  await page.locator('.studio-category-grid').getByRole('button', { name: 'Case' }).click();
+  assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/pc\.svg$/);
+  await page.locator('.focused-product-spec-grid').getByText(/360 mm GPU/i).waitFor();
+
+  // Model changes within the same category must update refresh rate, name and price.
+  await page.getByRole('button', { name: 'Desk gear' }).click();
+  await page.getByRole('button', { name: 'Velocity 24 FHD' }).click();
+  await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
+  await page.locator('.focused-product-spec-grid').getByText('165 Hz').waitFor();
+
+  // Lighting is an ambient CSS accent, not a competing full-room illustration.
+  await page.getByRole('button', { name: 'Cyan' }).click();
+  assert.match(await page.locator('.focused-product-showcase').getAttribute('style'), /#39dce8/);
+  await page.getByRole('button', { name: 'Save my setup' }).click();
+  await page.getByRole('status').getByText(/saved in this browser/i).waitFor();
+  await page.reload();
+  await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
+  assert.match(await page.locator('.focused-product-showcase').getAttribute('style'), /#39dce8/);
+
+  // PC internals retain the old compatibility checks and have their own artwork.
+  await page.getByRole('button', { name: 'PC build' }).click();
+  assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/motherboard\.svg$/);
+  await page.locator('.focused-product-spec-grid').getByText('AM5').waitFor();
+  await page.locator('.studio-category-grid').getByRole('button', { name: 'Processor' }).click();
+  await brands.getByRole('button', { name: /Intel.*Core/ }).click();
+  assert.equal(await page.locator('.studio-product-tile').count(), 1);
+  await page.getByRole('button', { name: 'Intel Core i5-12400F' }).click();
+  await page.getByText(/CPU socket LGA1700 does not match motherboard socket AM5/).waitFor();
+  await brands.getByRole('button', { name: /AMD.*Ryzen/ }).click();
+  assert.equal(await page.locator('.studio-product-tile').count(), 2);
+  await page.getByRole('button', { name: 'AMD Ryzen 5 7600' }).click();
+  assert.equal(await page.locator('.studio-report-issue.critical').count(), 0);
+
+  // GPU facets are chip vendors: NVIDIA / AMD / Intel.
+  await page.locator('.studio-category-grid').getByRole('button', { name: 'Graphics card' }).click();
+  await brands.getByRole('button', { name: /NVIDIA.*GeForce/ }).click();
+  assert.equal(await page.locator('.studio-product-tile').count(), 1);
+  await page.locator('.studio-product-tile').getByText('GeForce RTX 4070 SUPER').waitFor();
+  await brands.getByRole('button', { name: /AMD.*Radeon/ }).click();
+  assert.equal(await page.locator('.studio-product-tile').count(), 2);
+  await brands.getByRole('button', { name: /Intel.*Arc/ }).click();
+  assert.equal(await page.locator('.studio-product-tile').count(), 1);
+  await page.locator('.studio-product-tile').getByText('Intel Arc B580 (Demo)').click();
+  await page.locator('.focused-product-name').getByText('Intel Arc B580 (Demo)').waitFor();
+  await page.reload();
+  await page.getByRole('button', { name: 'PC build' }).click();
+  await page.locator('.studio-category-grid').getByRole('button', { name: 'Graphics card' }).click();
+  await brands.getByRole('button', { name: /Intel.*Arc/ }).waitFor();
+  assert.equal(await brands.getByRole('button', { name: /Intel.*Arc/ }).getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('.studio-product-tile').count(), 1);
+  await page.getByRole('button', { name: 'Reset' }).click();
+  assert.equal(await page.locator('.studio-report-issue.critical').count(), 0);
+  await page.getByRole('button', { name: /Add 4 catalog items to cart/ }).click();
+  await page.getByRole('link', { name: /View shopping cart/i }).click();
+  await page.waitForURL('**/cart');
+  assert.equal(await page.locator('.cart-line').count(), 4);
+
+  await page.goto(base + '/setup-builder');
+  await page.getByRole('button', { name: 'فارسی' }).click();
+  await page.getByRole('heading', { name: /ستاپ رویایی خودتو بساز/ }).waitFor();
+  assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
+  await page.getByText('مشخصات فنی').waitFor();
+  await page.locator('.focused-product-spec-grid').getByText('۱۸۰ هرتز').waitFor();
+  await page.locator('.studio-category-grid').getByRole('button', { name: 'کارت گرافیک' }).click();
+  await brands.getByRole('button', { name: /انویدیا/ }).click();
+  await page.locator('.studio-product-tile').getByText('GeForce RTX 4070 SUPER').waitFor();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(base + '/setup-builder');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
+    'No Persian mobile horizontal overflow');
+  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
+    'No English mobile horizontal overflow');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await page.locator('.focused-product-image').evaluate(el => getComputedStyle(el).transitionDuration),
+    '0s');
+
+  assert.deepEqual(pageErrors, []);
+  console.log('PASS: focus-only hero, category/model switching, specs, saving, compatibility, cart, languages, mobile, reduced-motion');
+} finally {
+  await browser?.close();
+  server.kill();
+}

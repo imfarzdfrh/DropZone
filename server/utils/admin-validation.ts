@@ -1,0 +1,142 @@
+import { createError } from 'h3'
+
+export function invalid(message: string): never {
+  throw createError({ statusCode: 400, statusMessage: message })
+}
+
+export function objectBody(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return invalid('Expected JSON object')
+  return value as Record<string, unknown>
+}
+
+export function requiredText(value: unknown, field: string, max = 200): string {
+  if (typeof value !== 'string' || !value.trim() || value.trim().length > max) {
+    return invalid(`Invalid ${field}`)
+  }
+  return value.trim()
+}
+
+export function optionalText(value: unknown, field: string, max = 3000): string | null {
+  if (value === '' || value === null || value === undefined) return null
+  if (typeof value !== 'string' || value.trim().length > max) return invalid(`Invalid ${field}`)
+  return value.trim() || null
+}
+
+export function slug(value: unknown, field: string): string {
+  const str = requiredText(value, field, 100)
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(str)) return invalid(`Invalid ${field}`)
+  return str
+}
+
+export function uuid(value: unknown, field: string): string {
+  if (typeof value !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) return invalid(`Invalid ${field}`)
+  return value
+}
+
+export function money(value: unknown, field: string, nullable = false): string | null {
+  if (nullable && (value === null || value === '' || value === undefined)) return null
+  const str = typeof value === 'number' && Number.isSafeInteger(value) ? String(value) : value
+  if (typeof str !== 'string' || !/^(0|[1-9][0-9]{0,12})$/.test(str)) return invalid(`Invalid ${field}`)
+  return str
+}
+
+export function stock(value: unknown, field: string): number {
+  if (!Number.isInteger(value) || (value as number) < 0 || (value as number) > 1_000_000) return invalid(`Invalid ${field}`)
+  return value as number
+}
+
+export function boolean(value: unknown, field: string): boolean {
+  if (typeof value !== 'boolean') return invalid(`Invalid ${field}`)
+  return value
+}
+
+export function kind(value: unknown): 'physical' | 'digital' {
+  if (value !== 'physical' && value !== 'digital') return invalid('Invalid product kind')
+  return value
+}
+
+export function status(value: unknown): 'draft' | 'active' | 'archived' {
+  if (value !== 'draft' && value !== 'active' && value !== 'archived') return invalid('Invalid product status')
+  return value
+}
+
+export function record(value: unknown, field: string): Record<string, string | number | boolean | null> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return invalid(`Invalid ${field}`)
+  const obj = value as Record<string, unknown>
+  if (Object.keys(obj).length > 35 || JSON.stringify(value).length > 5000) return invalid(`${field} is too large`)
+  for (const [key, entry] of Object.entries(obj)) {
+    if (key.length > 100 || !/^[a-zA-Z0-9_ -]+$/.test(key) || ['__proto__', 'prototype', 'constructor'].includes(key)) return invalid(`Invalid ${field} key`)
+    if (entry !== null && typeof entry !== 'string' && typeof entry !== 'number' && typeof entry !== 'boolean') return invalid(`Invalid ${field} entry`)
+    if (typeof entry === 'string' && entry.length > 500) return invalid(`Invalid ${field} entry`)
+    if (typeof entry === 'number' && !Number.isFinite(entry)) return invalid(`Invalid ${field} entry`)
+  }
+  return obj as Record<string, string | number | boolean | null>
+}
+
+export function imageUrl(value: unknown): string | null {
+  const valueString = optionalText(value, 'image_url', 1000)
+  if (!valueString) return null
+  try {
+    const url = new URL(valueString)
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return invalid('Image URL must use HTTPS or HTTP')
+    if (url.username || url.password) return invalid('Image URL cannot include credentials')
+  } catch {
+    return invalid('Invalid image URL')
+  }
+  return valueString
+}
+
+export function productPayload(body: unknown) {
+  const obj = objectBody(body)
+  const brandSlug = optionalText(obj.brand_slug, 'brand_slug', 100)
+  if (brandSlug) slug(brandSlug, 'brand_slug')
+  return {
+    slug: slug(obj.slug, 'slug'),
+    category_slug: slug(obj.category_slug, 'category_slug'),
+    brand_slug: brandSlug,
+    title_fa: requiredText(obj.title_fa, 'title_fa', 250),
+    title_en: optionalText(obj.title_en, 'title_en', 250),
+    description_fa: optionalText(obj.description_fa, 'description_fa', 10000),
+    image_url: imageUrl(obj.image_url),
+    kind: kind(obj.kind),
+    status: status(obj.status),
+    specifications: record(obj.specifications ?? {}, 'specifications'),
+  }
+}
+
+export function variantPayload(body: unknown) {
+  const obj = objectBody(body)
+  const price = money(obj.price_toman, 'price_toman')!
+  const sale = money(obj.sale_price_toman, 'sale_price_toman', true)
+  if (sale !== null && BigInt(sale) > BigInt(price)) return invalid('Sale price exceeds regular price')
+  const sku = requiredText(obj.sku, 'sku', 100)
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(sku)) return invalid('Invalid SKU')
+  return {
+    sku,
+    title: requiredText(obj.title, 'variant title', 150),
+    price_toman: price,
+    sale_price_toman: sale,
+    stock_on_hand: stock(obj.stock_on_hand, 'stock_on_hand'),
+    is_active: boolean(obj.is_active, 'is_active'),
+    options: record(obj.options ?? {}, 'options'),
+  }
+}
+
+export function pageArgs(query: Record<string, unknown>) {
+  const pageRaw = typeof query.page === 'string' ? query.page : '1'
+  const limitRaw = typeof query.limit === 'string' ? query.limit : '15'
+  const page = /^[1-9][0-9]{0,4}$/.test(pageRaw) ? Math.min(Number(pageRaw), 10000) : 1
+  const limit = /^[1-9][0-9]{0,2}$/.test(limitRaw) ? Math.min(Number(limitRaw), 50) : 15
+  return { page, limit, offset: (page - 1) * limit }
+}
+
+export function dbError(error: unknown): never {
+  if (error && typeof error === 'object') {
+    if ('statusCode' in error) throw error
+    if ('code' in error && error.code === '23505') throw createError({ statusCode: 409, statusMessage: 'Duplicate slug, SKU or record' })
+    if ('code' in error && error.code === '23514') throw createError({ statusCode: 409, statusMessage: 'Database constraint rejected this change' })
+    if ('code' in error && error.code === '23503') throw createError({ statusCode: 409, statusMessage: 'Referenced record does not exist' })
+  }
+  console.error('[commerce-admin] database operation failed', error)
+  throw createError({ statusCode: 503, statusMessage: 'Admin service temporarily unavailable' })
+}
