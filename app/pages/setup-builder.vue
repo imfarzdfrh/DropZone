@@ -24,6 +24,9 @@ const message = ref('');
 const isBusy = ref(false);
 const productList = ref<HTMLElement | null>(null);
 const lightPresets = [
+  { id: 'ember', color: '#ff7a1a', name: 'Ember Orange', fa: 'نارنجی گرم' },
+  { id: 'amber', color: '#ffbc66', name: 'Golden Amber', fa: 'کهربایی طلایی' },
+  { id: 'copper', color: '#c85c3d', name: 'Burnt Copper', fa: 'مسی' },
   { id: 'violet', color: '#b95cff', name: 'Violet', fa: 'بنفش' },
   { id: 'cyan', color: '#39dce8', name: 'Cyan', fa: 'فیروزه‌ای' },
   { id: 'ice', color: '#a2a7ff', name: 'Ice', fa: 'یخی' },
@@ -31,9 +34,9 @@ const lightPresets = [
   { id: 'lilac', color: '#8e62f8', name: 'Lilac', fa: 'یاسی' },
 ] as const;
 type LightPreset = (typeof lightPresets)[number]['id'];
-const lightPreset = ref<LightPreset>('violet');
+const lightPreset = ref<LightPreset>('ember');
 const accent = computed(() =>
-  lightPresets.find((preset) => preset.id === lightPreset.value)?.color ?? '#b95cff',
+  lightPresets.find((preset) => preset.id === lightPreset.value)?.color ?? '#ff7a1a',
 );
 const isPcArea = computed(() => activeTab.value === 'pc');
 const numberFmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });

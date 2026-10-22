@@ -1,8 +1,8 @@
 /* Dedicated product inspector: exactly one selected object, never the whole room. */
 .focused-product-showcase {
-  --focused-accent: #b95cff;
-  --focused-model-accent: #b95cff;
-  background: #0d1223;
+  --focused-accent: var(--brand-orange);
+  --focused-model-accent: var(--brand-orange);
+  background: #171519;
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
@@ -15,16 +15,16 @@
   min-height: 48px;
   padding: 10px 22px;
   gap: 12px;
-  color: #c1bed5;
-  border-bottom: 1px solid #30304c;
+  color: #D9BCA8;
+  border-bottom: 1px solid #32252B;
   font: 750 10px/1.4 ui-monospace, SFMono-Regular, monospace;
   letter-spacing: .06em;
 }
 .focused-product-category { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.focused-product-category strong { color: #e7dafa; }
+.focused-product-category strong { color: #FFF1DE; }
 .focused-product-category-led { width: 7px; height: 7px; flex: none; background: var(--focused-accent); border-radius: 50%; box-shadow: 0 0 12px var(--focused-accent); }
-.focused-product-header-separator { color: #6a6384; }
-.focused-product-illustration-tag { color: #9b94bb; white-space: nowrap; font-size: 9px; }
+.focused-product-header-separator { color: #8F6965; }
+.focused-product-illustration-tag { color: #B69A8A; white-space: nowrap; font-size: 9px; }
 .focused-product-content { min-width: 0; flex: 1; }
 .focused-product-stage {
   position: relative;
@@ -36,15 +36,15 @@
   place-items: center;
   background:
     radial-gradient(ellipse 46% 42% at 50% 53%, color-mix(in srgb, var(--focused-accent) 24%, transparent), transparent 98%),
-    radial-gradient(ellipse 72% 51% at 50% 62%, #3d28523b, transparent 89%),
-    linear-gradient(153deg, #11172c 4%, #17152d 55%, #090e1f 100%);
+    radial-gradient(ellipse 72% 51% at 50% 62%, #32252B3B, transparent 89%),
+    linear-gradient(153deg, #171519 4%, #231B20 55%, #171519 100%);
 }
 .focused-product-stage::before {
   position: absolute; content: ''; pointer-events: none; z-index: -1;
   inset: 0;
   background-image:
-    linear-gradient(#b49eea0d 1px, transparent 1px),
-    linear-gradient(90deg,#b49eea0c 1px, transparent 1px);
+    linear-gradient(#FFBC660D 1px, transparent 1px),
+    linear-gradient(90deg,#FFBC660C 1px, transparent 1px);
   background-size: 48px 48px;
   opacity: .58;
   mask-image: radial-gradient(ellipse at center, #000 18%, transparent 81%);
@@ -62,7 +62,7 @@
 .focused-product-image {
   position: relative; z-index: 2; display: block; object-fit: contain;
   width: min(92%, 640px); height: min(89%, 510px); max-height: 90%;
-  filter: drop-shadow(0 30px 35px #020413b8) drop-shadow(0 0 24px color-mix(in srgb,var(--focused-model-accent) 36%,transparent));
+  filter: drop-shadow(0 30px 35px #171519B8) drop-shadow(0 0 24px color-mix(in srgb,var(--focused-model-accent) 36%,transparent));
   transition: transform .42s cubic-bezier(.2,.84,.22,1), filter .42s ease;
   transform: translateY(-4px) scale(1.12);
 }
@@ -74,34 +74,34 @@
 .focused-art-case,.focused-art-motherboard,.focused-art-gpu { transform: translateY(-7px) scale(1.04); }
 .focused-product-stage:hover .focused-art-case,.focused-product-stage:hover .focused-art-motherboard,.focused-product-stage:hover .focused-art-gpu { transform: translateY(-14px) scale(1.07); }
 .focused-product-decor-top,.focused-product-decor-side,.focused-product-stage-footer {
-  position: absolute; z-index: 3; color: #9a95b5;
+  position: absolute; z-index: 3; color: #B69A8A;
   font: 700 10px/1.5 ui-monospace, SFMono-Regular, monospace; letter-spacing: .1em;
   pointer-events: none;
 }
 .focused-product-decor-top { top: 18px; left: 20px; }
-.focused-product-decor-side { right: 18px; top: 22px; color: #be9de2; }
+.focused-product-decor-side { right: 18px; top: 22px; color: #FF7A1A; }
 .focused-product-stage-footer { bottom: 18px; left: 20px; right: 20px; display: flex; justify-content: space-between; }
-.focused-product-empty { position: relative; z-index: 3; display: grid; place-items: center; padding: 32px; text-align: center; color: #ac93ce; }
+.focused-product-empty { position: relative; z-index: 3; display: grid; place-items: center; padding: 32px; text-align: center; color: #FF7A1A; }
 .focused-product-empty > span { font-size: 100px; opacity: .6; text-shadow: 0 0 40px var(--focused-accent); }
-.focused-product-empty p { font-size: 13px; color: #b5abc8; }
-.focused-product-details { padding: 24px 25px 27px; background: linear-gradient(160deg,#141b2d,#111526); border-top: 1px solid #35314c; }
+.focused-product-empty p { font-size: 13px; color: #B69A8A; }
+.focused-product-details { padding: 24px 25px 27px; background: linear-gradient(160deg,#231B20,#171519); border-top: 1px solid #32252B; }
 .focused-product-heading { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
-.focused-product-eyebrow { margin: 0 0 8px; color: #c794f9; font: 750 11px/1.45 ui-monospace, monospace; letter-spacing: .08em; }
-.focused-product-name { color: #f1e9ff; margin: 0; font: 760 clamp(21px,2vw,28px)/1.3 system-ui,sans-serif; letter-spacing: -.025em; }
-.focused-product-summary { margin: 9px 0 0; color: #b6b6ce; font-size: 14px; line-height: 1.75; }
+.focused-product-eyebrow { margin: 0 0 8px; color: #FFBC66; font: 750 11px/1.45 ui-monospace, monospace; letter-spacing: .08em; }
+.focused-product-name { color: #FFF1DE; margin: 0; font: 760 clamp(21px,2vw,28px)/1.3 system-ui,sans-serif; letter-spacing: -.025em; }
+.focused-product-summary { margin: 9px 0 0; color: #D9BCA8; font-size: 14px; line-height: 1.75; }
 .focused-product-price { flex: 0 0 auto; display: grid; justify-items: end; gap: 4px; min-width: 100px; margin-top: 5px; }
-.focused-product-price > span { color: #9790ae; font: 720 10px/1.5 ui-monospace,monospace; }
-.focused-product-price strong { color: #dba4ff; font: 800 26px/1.4 system-ui; }
-.focused-product-specification { margin-top: 21px; padding-top: 20px; border-top: 1px solid #35334e; }
+.focused-product-price > span { color: #B69A8A; font: 720 10px/1.5 ui-monospace,monospace; }
+.focused-product-price strong { color: #FFBC66; font: 800 26px/1.4 system-ui; }
+.focused-product-specification { margin-top: 21px; padding-top: 20px; border-top: 1px solid #32252B; }
 .focused-product-spec-title { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 13px; }
-.focused-product-spec-title strong { font-size: 15px; color: #eee5fc; }
-.focused-product-spec-title > span { color: #9185ac; font: 700 10px ui-monospace,monospace; }
+.focused-product-spec-title strong { font-size: 15px; color: #FFF1DE; }
+.focused-product-spec-title > span { color: #B69A8A; font: 700 10px ui-monospace,monospace; }
 .focused-product-spec-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
-.focused-product-spec { display: grid; align-content: start; gap: 9px; min-height: 84px; padding: 12px; border: 1px solid #37304f; border-radius: 10px; background: #241e39a8; min-width: 0; }
-.focused-product-spec > span { color: #a9a3c1; font-size: 11px; line-height: 1.4; }
-.focused-product-spec strong { color: #e9dbfc; font-size: 14px; font-weight: 760; line-height: 1.4; overflow-wrap: anywhere; }
-.focused-product-no-specs { color: #aea7c7; font-size: 13px; }
-.focused-product-disclaimer { margin: 13px 0 0; font-size: 11px; line-height: 1.65; color: #8d89a7; }
+.focused-product-spec { display: grid; align-content: start; gap: 9px; min-height: 84px; padding: 12px; border: 1px solid #32252B; border-radius: 10px; background: #231B20A8; min-width: 0; }
+.focused-product-spec > span { color: #B69A8A; font-size: 11px; line-height: 1.4; }
+.focused-product-spec strong { color: #FFF1DE; font-size: 14px; font-weight: 760; line-height: 1.4; overflow-wrap: anywhere; }
+.focused-product-no-specs { color: #B69A8A; font-size: 13px; }
+.focused-product-disclaimer { margin: 13px 0 0; font-size: 11px; line-height: 1.65; color: #B69A8A; }
 .focused-product-swap-enter-active { transition: opacity .24s ease, transform .3s cubic-bezier(.2,.84,.22,1); }
 .focused-product-swap-leave-active { transition: opacity .15s ease, transform .17s ease; }
 .focused-product-swap-enter-from { opacity: 0; transform: translateY(12px) scale(.986); }
@@ -158,4 +158,4 @@ html[lang='fa'] .focused-product-illustration-tag {
   .focused-product-stage:hover .focused-product-image { transform: translateY(-4px) scale(1.12); }
 }
 
-.focused-product-brand-chip { display: inline-block; margin-bottom: 8px; padding: 4px 9px; border: 1px solid #7c569a; border-radius: 7px; color: #e5c4ff; background: #b668de16; font-size: 11px; font-weight: 750; line-height: 1.45; }
+.focused-product-brand-chip { display: inline-block; margin-bottom: 8px; padding: 4px 9px; border: 1px solid #995750; border-radius: 7px; color: #FFBC66; background: #FF7A1A16; font-size: 11px; font-weight: 750; line-height: 1.45; }
