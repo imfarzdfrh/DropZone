@@ -3,7 +3,7 @@
    Keep amber commerce signals, add cyan/violet accents and accessible focus states. */
 :root {
   --dz-neon-cyan: #5bf5e5;
-  --dz-neon-violet: #ab8cff;
+  --dz-neon-violet: #4cc9f0;
   --dz-neon-hot: #ff7bb6;
   --dz-neon-cyan-dim: rgb(91 245 229 / 21%);
   --dz-neon-violet-dim: rgb(171 140 255 / 16%);
@@ -20,14 +20,22 @@
 .storefront .dz-header {
   background: rgb(13 19 29 / 95%);
   border-bottom-color: rgb(91 245 229 / 22%);
-  box-shadow: 0 12px 38px rgb(0 0 0 / 33%), 0 1px 16px rgb(91 245 229 / 7%);
+  box-shadow:
+    0 12px 38px rgb(0 0 0 / 33%),
+    0 1px 16px rgb(91 245 229 / 7%);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
 .storefront .dz-header::after {
-  background: linear-gradient(90deg, transparent 4%, var(--dz-neon-violet) 34%, var(--dz-neon-cyan) 60%, transparent 96%);
+  background: linear-gradient(
+    90deg,
+    transparent 4%,
+    var(--dz-neon-violet) 34%,
+    var(--dz-neon-cyan) 60%,
+    transparent 96%
+  );
   box-shadow: 0 0 12px var(--dz-neon-cyan-dim);
-  opacity: .75;
+  opacity: 0.75;
 }
 .storefront .dz-logo-mark {
   background: linear-gradient(145deg, #ffca6d 5%, #f39f41 70%, #e88055);
@@ -47,7 +55,9 @@
   box-shadow: 0 0 9px rgb(91 245 229 / 50%);
 }
 .storefront .dz-search:focus-within {
-  box-shadow: 0 0 0 2px rgb(91 245 229 / 20%), 0 0 24px rgb(91 245 229 / 12%);
+  box-shadow:
+    0 0 0 2px rgb(91 245 229 / 20%),
+    0 0 24px rgb(91 245 229 / 12%);
 }
 .storefront .dz-search:focus-within input {
   border-color: rgb(91 245 229 / 65%);
@@ -55,7 +65,9 @@
 .storefront .dz-mega,
 .storefront .dz-profile-menu {
   border-color: rgb(91 245 229 / 22%);
-  box-shadow: 0 22px 60px rgb(0 0 0 / 55%), 0 0 24px rgb(91 245 229 / 8%);
+  box-shadow:
+    0 22px 60px rgb(0 0 0 / 55%),
+    0 0 24px rgb(91 245 229 / 8%);
 }
 
 /* Home hero: atmospheric lights, not a full-bleed bright background. */
@@ -63,36 +75,55 @@
   border-color: rgb(91 245 229 / 37%);
   background:
     radial-gradient(ellipse at 90% 5%, rgb(91 245 229 / 13%), transparent 48%),
-    radial-gradient(ellipse at 4% 100%, rgb(171 140 255 / 12%), transparent 62%),
-    #171f2a;
-  box-shadow: 0 26px 70px rgb(0 0 0 / 38%), 0 0 0 1px rgb(91 245 229 / 7%), 0 0 38px rgb(91 245 229 / 10%);
+    radial-gradient(ellipse at 4% 100%, rgb(171 140 255 / 12%), transparent 62%), #171f2a;
+  box-shadow:
+    0 26px 70px rgb(0 0 0 / 38%),
+    0 0 0 1px rgb(91 245 229 / 7%),
+    0 0 38px rgb(91 245 229 / 10%);
 }
 .storefront .dz-hero::before {
   background:
-    radial-gradient(450px circle at var(--dz-pointer-x, 25%) var(--dz-pointer-y, 40%), rgb(91 245 229 / 16%), transparent 75%),
+    radial-gradient(
+      450px circle at var(--dz-pointer-x, 25%) var(--dz-pointer-y, 40%),
+      rgb(91 245 229 / 16%),
+      transparent 75%
+    ),
     repeating-linear-gradient(0deg, transparent 0 41px, rgb(91 245 229 / 5%) 42px),
     repeating-linear-gradient(90deg, transparent 0 41px, rgb(171 140 255 / 5%) 42px);
 }
 .storefront .dz-hero::after {
-  background: linear-gradient(90deg, transparent, rgb(171 140 255 / 25%), rgb(91 245 229 / 72%), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(171 140 255 / 25%),
+    rgb(91 245 229 / 72%),
+    transparent
+  );
   box-shadow: 0 0 18px rgb(91 245 229 / 27%);
 }
 .storefront .dz-hero h1 em {
   color: var(--dz-neon-cyan);
-  text-shadow: 0 0 22px rgb(91 245 229 / 30%), 0 0 48px rgb(171 140 255 / 15%);
+  text-shadow:
+    0 0 22px rgb(91 245 229 / 30%),
+    0 0 48px rgb(171 140 255 / 15%);
 }
 .storefront .dz-hero-art {
   background: radial-gradient(circle at 55% 43%, #384553, #1a2230 80%);
 }
 .storefront .dz-hero-art::after {
   border-color: rgb(91 245 229 / 31%);
-  box-shadow: 0 0 0 25px rgb(91 245 229 / 5%), 0 0 0 60px rgb(171 140 255 / 5%), 0 0 70px rgb(91 245 229 / 16%);
+  box-shadow:
+    0 0 0 25px rgb(91 245 229 / 5%),
+    0 0 0 60px rgb(171 140 255 / 5%),
+    0 0 70px rgb(91 245 229 / 16%);
 }
 .storefront .dz-hero-hud {
   color: #d4fffa;
   border-color: rgb(91 245 229 / 55%);
   background: rgb(10 20 27 / 88%);
-  box-shadow: 0 6px 25px rgb(0 0 0 / 48%), 0 0 14px rgb(91 245 229 / 12%);
+  box-shadow:
+    0 6px 25px rgb(0 0 0 / 48%),
+    0 0 14px rgb(91 245 229 / 12%);
 }
 .storefront .dz-hero-hud-dot {
   background: var(--dz-neon-cyan);
@@ -102,8 +133,19 @@
   background: linear-gradient(90deg, var(--dz-neon-cyan) 68%, rgb(91 245 229 / 24%) 68%);
 }
 @keyframes dz-neon-led {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgb(91 245 229 / 45%), 0 0 12px rgb(91 245 229 / 72%); }
-  50% { opacity: .7; box-shadow: 0 0 0 6px rgb(91 245 229 / 0%), 0 0 5px rgb(91 245 229 / 34%); }
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow:
+      0 0 0 0 rgb(91 245 229 / 45%),
+      0 0 12px rgb(91 245 229 / 72%);
+  }
+  50% {
+    opacity: 0.7;
+    box-shadow:
+      0 0 0 6px rgb(91 245 229 / 0%),
+      0 0 5px rgb(91 245 229 / 34%);
+  }
 }
 
 /* Interactive sections: quiet by default, illuminated when selected. */
@@ -111,7 +153,12 @@
   text-shadow: 0 0 18px rgb(239 172 73 / 27%);
 }
 .storefront .dz-section-heading::after {
-  background: linear-gradient(90deg, rgb(91 245 229 / 68%), rgb(171 140 255 / 30%) 43%, transparent 85%);
+  background: linear-gradient(
+    90deg,
+    rgb(91 245 229 / 68%),
+    rgb(171 140 255 / 30%) 43%,
+    transparent 85%
+  );
 }
 .storefront .dz-service-strip {
   border-bottom-color: rgb(91 245 229 / 18%);
@@ -127,7 +174,9 @@
 }
 .storefront .store-sidebar:hover {
   border-color: rgb(91 245 229 / 46%);
-  box-shadow: 0 8px 30px rgb(0 0 0 / 33%), 0 0 22px rgb(91 245 229 / 8%);
+  box-shadow:
+    0 8px 30px rgb(0 0 0 / 33%),
+    0 0 22px rgb(91 245 229 / 8%);
 }
 .storefront .dz-category-tiles > a {
   position: relative;
@@ -135,7 +184,11 @@
   background: linear-gradient(150deg, #1c2530, #171d27);
   border-color: rgb(91 245 229 / 19%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
-  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease, background 220ms ease;
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    background 220ms ease;
 }
 .storefront .dz-category-tiles > a::before {
   content: '';
@@ -144,7 +197,7 @@
   width: 38%;
   height: 2px;
   background: linear-gradient(90deg, var(--dz-neon-violet), var(--dz-neon-cyan), transparent);
-  opacity: .55;
+  opacity: 0.55;
   pointer-events: none;
 }
 .storefront .dz-category-tiles > a:hover,
@@ -152,7 +205,9 @@
   transform: translateY(-3px);
   background: linear-gradient(145deg, #213240, #1c2330);
   border-color: rgb(91 245 229 / 68%);
-  box-shadow: 0 12px 28px rgb(0 0 0 / 26%), 0 0 20px rgb(91 245 229 / 14%);
+  box-shadow:
+    0 12px 28px rgb(0 0 0 / 26%),
+    0 0 20px rgb(91 245 229 / 14%);
 }
 .storefront .dz-category-tiles > a > svg:first-child {
   color: var(--dz-neon-cyan);
@@ -164,12 +219,17 @@
   border-color: rgb(91 245 229 / 16%);
   background: #1a222c;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
-  transition: transform 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
+  transition:
+    transform 260ms ease,
+    border-color 260ms ease,
+    box-shadow 260ms ease;
 }
 .storefront .catalog-product:hover,
 .storefront .catalog-product:focus-within {
   border-color: rgb(91 245 229 / 57%);
-  box-shadow: 0 14px 34px rgb(0 0 0 / 39%), 0 0 24px rgb(91 245 229 / 10%);
+  box-shadow:
+    0 14px 34px rgb(0 0 0 / 39%),
+    0 0 24px rgb(91 245 229 / 10%);
 }
 .storefront .catalog-product-visual {
   background: radial-gradient(ellipse at 50% 35%, #334754, #222b37 76%);
@@ -202,7 +262,9 @@
 }
 .storefront .dz-hero-actions > .ui-button:first-child:hover,
 .storefront .ui-button.bg-primary:hover {
-  box-shadow: 0 9px 28px rgb(239 172 73 / 20%), 0 0 23px rgb(91 245 229 / 13%);
+  box-shadow:
+    0 9px 28px rgb(239 172 73 / 20%),
+    0 0 23px rgb(91 245 229 / 13%);
 }
 .storefront .dz-digital-banner {
   border-color: rgb(171 140 255 / 46%);
@@ -210,15 +272,22 @@
     radial-gradient(ellipse at 92% 10%, rgb(91 245 229 / 17%), transparent 48%),
     radial-gradient(ellipse at 8% 96%, rgb(171 140 255 / 23%), transparent 64%),
     linear-gradient(115deg, #262337, #172932);
-  box-shadow: 0 18px 42px rgb(0 0 0 / 25%), 0 0 24px rgb(171 140 255 / 9%);
+  box-shadow:
+    0 18px 42px rgb(0 0 0 / 25%),
+    0 0 24px rgb(171 140 255 / 9%);
 }
 .storefront .dz-hot-deals {
-  box-shadow: 0 17px 54px rgb(0 0 0 / 38%), inset 0 1px 0 rgb(255 185 116 / 14%), 0 0 28px rgb(255 123 182 / 9%);
+  box-shadow:
+    0 17px 54px rgb(0 0 0 / 38%),
+    inset 0 1px 0 rgb(255 185 116 / 14%),
+    0 0 28px rgb(255 123 182 / 9%);
 }
 .storefront .dz-hot-deals-grid .catalog-product:hover,
 .storefront .dz-hot-deals-grid .catalog-product:focus-within {
   border-color: rgb(255 172 123 / 66%);
-  box-shadow: 0 12px 26px rgb(0 0 0 / 33%), 0 0 18px rgb(255 123 182 / 14%);
+  box-shadow:
+    0 12px 26px rgb(0 0 0 / 33%),
+    0 0 18px rgb(255 123 182 / 14%);
 }
 .storefront .dz-subcategory-chips a:hover,
 .storefront .dz-subcategory-chips a:focus-visible,
@@ -242,21 +311,31 @@
     backdrop-filter: none;
   }
   .storefront .dz-hero {
-    box-shadow: 0 14px 35px rgb(0 0 0 / 30%), 0 0 18px rgb(91 245 229 / 8%);
+    box-shadow:
+      0 14px 35px rgb(0 0 0 / 30%),
+      0 0 18px rgb(91 245 229 / 8%);
   }
   .storefront .catalog-product:hover {
     box-shadow: 0 8px 22px rgb(0 0 0 / 25%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .storefront .dz-hero-hud-dot { animation: none; }
+  .storefront .dz-hero-hud-dot {
+    animation: none;
+  }
   .storefront .dz-category-tiles > a,
-  .storefront .catalog-product { transition: none; }
+  .storefront .catalog-product {
+    transition: none;
+  }
   .storefront .dz-category-tiles > a:hover,
-  .storefront .dz-category-tiles > a:focus-visible { transform: none; }
+  .storefront .dz-category-tiles > a:focus-visible {
+    transform: none;
+  }
 }
 @media (forced-colors: active) {
   .storefront .dz-category-tiles > a,
   .storefront .catalog-product,
-  .storefront .dz-hero { border-color: CanvasText; }
+  .storefront .dz-hero {
+    border-color: CanvasText;
+  }
 }
