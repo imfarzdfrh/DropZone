@@ -1,5 +1,5 @@
 /* DropZone immersive purple setup studio.
- * Intentionally separate from the storefront's amber palette.
+ * Aligned with the storefront's violet palette.
  * Accessible clickable controls, responsive layout and reduced-motion behavior. */
 
 .studio-page { --studio-bg: #0a0d19; --studio-panel: #12172a; --studio-stroke: #2b3047; --studio-muted: #999eb7; background: radial-gradient(ellipse 60% 24% at 46% 12%, #53267b1c, transparent 95%), #080b17; color: #f4f1fc; min-height: 100vh; overflow-x: clip; }
