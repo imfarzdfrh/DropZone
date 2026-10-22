@@ -23,20 +23,20 @@ html[lang='fa'] .auth-kicker { font-family: Tahoma, 'Segoe UI', sans-serif; lett
 
 .dz-locale-switch {
   display: inline-flex; align-items: center; flex: none; gap: 2px;
-  padding: 3px; border: 1px solid var(--dz-border, #3e3358);
-  border-radius: 9px; background: #100c18; direction: ltr;
+  padding: 3px; border: 1px solid var(--dz-border, #333d47);
+  border-radius: 9px; background: #0c1118; direction: ltr;
 }
 .dz-locale-option {
   min-height: 38px; min-width: 42px; padding: 4px 9px; border: 0;
-  border-radius: 6px; background: transparent; color: #b9afd0;
+  border-radius: 6px; background: transparent; color: #adb5bf;
   font-size: 13px; font-weight: 700; line-height: 1.2; cursor: pointer;
   transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
 }
 .dz-locale-option[aria-pressed='true'] {
-  background: var(--dz-accent, #b38aff); color: #171320;
-  box-shadow: 0 2px 14px #b38aff30;
+  background: var(--dz-accent, #efac49); color: #15191e;
+  box-shadow: 0 2px 14px #efac4930;
 }
-.dz-locale-option:focus-visible { outline: 2px solid var(--dz-accent, #b38aff); outline-offset: 3px; }
+.dz-locale-option:focus-visible { outline: 2px solid var(--dz-accent, #efac49); outline-offset: 3px; }
 .dz-auth-locale { position: absolute; inset-block-start: 22px; inset-inline-end: 24px; z-index: 5; }
 /* Keep the existing right sidebar on both languages; localize its content only. */
 html[dir='rtl'] .store-layout { direction: ltr; }
