@@ -76,9 +76,9 @@ useSeoMeta({
           <section v-if="specs.length" class="dz-live-specs">
             <h2>{{ fa ? 'مشخصات فنی' : 'Specifications' }}</h2>
             <dl>
-              <div v-for="[key, value] in specs" :key="key">
-                <dt>{{ key }}</dt>
-                <dd>{{ typeof value === 'object' ? JSON.stringify(value) : String(value) }}</dd>
+              <div v-for="spec in specs" :key="spec[0]">
+                <dt>{{ spec[0] }}</dt>
+                <dd>{{ typeof spec[1] === 'object' ? JSON.stringify(spec[1]) : String(spec[1]) }}</dd>
               </div>
             </dl>
           </section>
