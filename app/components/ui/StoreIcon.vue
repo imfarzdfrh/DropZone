@@ -33,8 +33,8 @@ import {
   Share2,
 } from '@lucide/vue';
 const props = withDefaults(defineProps<{ name: string; size?: number }>(), { size: 22 });
+const { locale } = useLocale();
 const icons = {
-  arrow: ChevronLeft,
   right: ChevronRight,
   left: ArrowLeft,
   check: Check,
@@ -67,7 +67,11 @@ const icons = {
   help: HelpCircle,
   share: Share2,
 };
-const icon = computed(() => icons[props.name as keyof typeof icons] || Package);
+const icon = computed(() =>
+  props.name === 'arrow'
+    ? locale.value === 'fa' ? ChevronLeft : ChevronRight
+    : icons[props.name as keyof typeof icons] || Package,
+);
 </script>
 <template>
   <component :is="icon" :size="size" :stroke-width="name === 'arrow' ? 3.4 : 1.7" aria-hidden="true" class="store-icon" />
