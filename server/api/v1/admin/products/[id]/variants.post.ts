@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
       INSERT INTO commerce_product_variants
         (product_id, sku, title, options, price_toman, sale_price_toman, stock_on_hand, is_active)
       VALUES (${id}::uuid, ${variant.sku}, ${variant.title},
-        ${JSON.stringify(variant.options)}::jsonb, ${variant.price_toman}::bigint,
+        ${sql.json(variant.options)}, ${variant.price_toman}::bigint,
         ${variant.sale_price_toman}::bigint, ${variant.stock_on_hand}, ${variant.is_active})
       RETURNING id::text AS id
     `
