@@ -49,13 +49,13 @@ async function logout() {
           <strong>{{ admin?.name || 'مدیر فروشگاه' }}</strong>
           <small>{{ admin?.email || 'پنل امن مدیریت' }}</small>
         </div>
-        <button class="dzadmin-button ghost" type="button" :disabled="leaving" @click="logout">خروج از حساب ↗</button>
+        <button class="dzadmin-button ghost" type="button" :disabled="leaving" @click="logout">خروج از حساب <StoreIcon name="arrow" :size="16" /></button>
       </div>
     </aside>
     <main class="dzadmin-main">
       <header class="dzadmin-topline">
         <p>پنل مدیریت / فروشگاه آنلاین گیمینگ</p>
-        <div class="dzadmin-actions"><NuxtLink to="/" target="_blank">مشاهده سایت ↗</NuxtLink><button class="dzadmin-mobile-logout" type="button" :disabled="leaving" @click="logout">خروج</button></div>
+        <div class="dzadmin-actions"><NuxtLink to="/" target="_blank">مشاهده سایت <StoreIcon name="arrow" :size="16" /></NuxtLink><button class="dzadmin-mobile-logout" type="button" :disabled="leaving" @click="logout">خروج</button></div>
       </header>
       <slot />
     </main>
