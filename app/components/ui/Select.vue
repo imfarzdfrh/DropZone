@@ -41,10 +41,10 @@ const handleChange = (event: Event) => {
       'min-h-11 w-full rounded-sm border border-border bg-surface px-4 text-base text-foreground',
       'outline-none transition-[border-color,box-shadow,background-color] duration-200',
       'disabled:cursor-not-allowed disabled:opacity-50',
-      'focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20',
+      'focus-visible:outline-none',
 
       {
-        'border-red-400 focus-visible:border-red-400 focus-visible:ring-red-400/20': error,
+        'border-red-400': error,
       },
     ]"
     :aria-invalid="error ? 'true' : undefined"
