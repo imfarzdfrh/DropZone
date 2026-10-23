@@ -7,6 +7,7 @@ import {
   analyzeSetup, recommendParts, catalogReadyIds, estimatedPowerRequirement, selectedParts,
 } from '~/utils/setupCompatibility';
 import { setupShowcaseArtwork } from '~/utils/setupShowcase';
+import { brandsForSlot, filterByBrand, setupBrandLabel } from '~/data/setup/brands';
 
 const { locale } = useLocale();
 const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
@@ -37,9 +38,33 @@ const accent = computed(() =>
 const isPcArea = computed(() => activeTab.value === 'pc');
 const numberFmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
 const studioPicture = (slot: SetupSlot) => setupShowcaseArtwork[slot];
-const availableSlotParts = computed(() => candidates.value.length);
+const availableSlotParts = computed(() => visibleCandidates.value.length);
 
 const STORAGE_KEY = 'dropzone-setup-builder-v1';
+const BRAND_FILTER_KEY = 'dropzone-setup-brand-filters-v1';
+const brandFilters = ref<Partial<Record<SetupSlot, string>>>({});
+const activeBrand = computed(() => brandFilters.value[activeSlot.value] ?? 'all');
+const activeBrandList = computed(() => brandsForSlot(activeSlot.value));
+const brandCounts = computed<Record<string, number>>(() => {
+  const result: Record<string, number> = {};
+  for (const item of candidates.value) {
+    result[item.part.brand] = (result[item.part.brand] ?? 0) + 1;
+  }
+  return result;
+});
+const visibleCandidates = computed(() => filterByBrand(candidates.value, activeBrand.value));
+const recommendedVisible = computed(() =>
+  visibleCandidates.value.find((item) => item.compatible),
+);
+function setBrand(slot: SetupSlot, brandId: string) {
+  if (brandId !== 'all' && !brandsForSlot(slot).some((item) => item.id === brandId)) return;
+  brandFilters.value = { ...brandFilters.value, [slot]: brandId };
+  // A brand facet only filters available models. It never silently changes
+  // the already selected PC component or bypasses compatibility checks.
+  message.value = '';
+}
+const partBrand = (slot: SetupSlot, brand: string) =>
+  setupBrandLabel(slot, brand, locale.value === 'fa');
 const selected = (slot: SetupSlot) => getSetupPart(selection.value[slot]);
 const titleFor = (slot: SetupSlot) =>
   locale.value === 'fa' ? slotLabels[slot].fa : slotLabels[slot].en;
@@ -94,7 +119,7 @@ function choosePart(slot: SetupSlot, id: string) {
 }
 function removePart(slot: SetupSlot) {
   const next = { ...selection.value };
-  delete next[slot];
+  Reflect.deleteProperty(next, slot);
   selection.value = next;
   message.value = L('Item removed.', 'آیتم حذف شد.');
 }
@@ -118,6 +143,21 @@ onMounted(() => {
       const id = url.searchParams.get(slot);
       if (id) shared[slot] = id;
     }
+    const savedBrands = localStorage.getItem(BRAND_FILTER_KEY);
+    if (savedBrands) {
+      const parsed: unknown = JSON.parse(savedBrands);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        const source = parsed as Record<string, unknown>;
+        const safe: Partial<Record<SetupSlot, string>> = {};
+        for (const slot of setupSlots) {
+          const id = source[slot];
+          if (typeof id === 'string' && (id === 'all' || brandsForSlot(slot).some((brand) => brand.id === id))) {
+            safe[slot] = id;
+          }
+        }
+        brandFilters.value = safe;
+      }
+    }
     const savedLight = localStorage.getItem('dropzone-studio-light-v1');
     if (lightPresets.some((preset) => preset.id === savedLight)) {
       lightPreset.value = savedLight as LightPreset;
@@ -137,6 +177,10 @@ watch(selection, (value) => {
   if (!hydrated.value) return;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(value)); } catch { /* Storage disabled. */ }
 }, { deep: true });
+watch(brandFilters, (value) => {
+  if (!hydrated.value) return;
+  try { localStorage.setItem(BRAND_FILTER_KEY, JSON.stringify(value)); } catch { /* Storage disabled. */ }
+}, { deep: true });
 
 function setLight(preset: LightPreset) {
   lightPreset.value = preset;
@@ -155,6 +199,7 @@ function saveBuild() {
   }
 }
 function reset() {
+  brandFilters.value = {};
   selection.value = {
     desk: 'desk-carbon', monitor: 'monitor-horizon', keyboard: 'keyboard-strike',
     mouse: 'mouse-vector', case: 'case-flow', motherboard: 'mb-asus-b650',
@@ -232,12 +277,24 @@ function addAvailable() {
           </div>
 
           <div class="studio-library-products">
+            <SetupBrandFilter
+              :key="activeSlot"
+              :brands="activeBrandList"
+              :selected="activeBrand"
+              :counts="brandCounts"
+              :total="candidates.length"
+              @select="(brandId) => setBrand(activeSlot, brandId)"
+            />
+            <p v-if="activeBrand !== 'all' && selected(activeSlot) && selected(activeSlot)?.brand !== activeBrand"
+              class="studio-brand-selection-note">
+              {{ L('Filter active. Your previously selected model remains in the setup until you choose another.', 'فیلتر فعال است. مدل قبلی تا وقتی مدل تازه‌ای انتخاب نکنید در ستاپ حفظ می‌شود.') }}
+            </p>
             <div class="studio-library-heading">
               <span>{{ titleFor(activeSlot) }}</span>
               <small>{{ L(`${availableSlotParts} options`, `${availableSlotParts} انتخاب`) }}</small>
             </div>
             <div ref="productList" class="studio-library-scroll">
-              <button v-for="(option, index) in candidates" :key="option.part.id" type="button"
+              <button v-for="(option, index) in visibleCandidates" :key="option.part.id" type="button"
                 class="studio-product-tile"
                 :class="{ selected: selection[activeSlot] === option.part.id, conflict: !option.compatible }"
                 :aria-pressed="selection[activeSlot] === option.part.id"
@@ -249,11 +306,17 @@ function addAvailable() {
                   <span v-else class="studio-product-art-symbol" aria-hidden="true">{{ slotLabels[activeSlot].icon }}</span>
                   <span v-if="selection[activeSlot] === option.part.id" class="studio-product-selected" aria-hidden="true">✓</span>
                 </span>
+                <span class="studio-product-brand">{{ partBrand(activeSlot, option.part.brand) }}</span>
                 <span class="studio-product-name">{{ L(option.part.name, option.part.faName) }}</span>
                 <span class="studio-product-cost"><bdi>${{ numberFmt(option.part.price) }}</bdi></span>
                 <span v-if="!option.compatible" class="studio-tile-warning">{{ L('CONFLICT', 'ناسازگار') }}</span>
                 <span v-else-if="index === 0 && isPcArea" class="studio-tile-recommended">✦ {{ L('RECOMMENDED', 'پیشنهادی') }}</span>
               </button>
+              <div v-if="!visibleCandidates.length" class="studio-brand-empty" role="status">
+                <strong>{{ L('No demo models for this brand yet', 'هنوز مدل نمایشی از این برند نداریم') }}</strong>
+                <p>{{ L('This brand is supported as a filter, but no matching product is in the demo catalog. Your existing selection stays saved.', 'این برند قابل انتخاب است اما هنوز مدلی از آن در کاتالوگ نمونه نیست. انتخاب قبلی شما حفظ می‌شود.') }}</p>
+                <button type="button" @click="setBrand(activeSlot, 'all')">{{ L('Show all brands', 'نمایش همه برندها') }}</button>
+              </div>
             </div>
           </div>
         </aside>
@@ -264,7 +327,7 @@ function addAvailable() {
             <div class="studio-stage-mode"><span class="studio-stage-mode-led" />{{ L('PRODUCT PREVIEW', 'پیش‌نمایش محصول') }}</div>
           </div>
 
-          <SetupProductShowcase :slot="activeSlot" :part="selected(activeSlot)" :accent="accent" />
+          <SetupProductShowcase :setup-slot="activeSlot" :part="selected(activeSlot)" :accent="accent" />
 
           <div class="studio-stage-bottom">
             <div class="studio-stage-bottom-selection">
@@ -333,7 +396,7 @@ function addAvailable() {
                 <span v-else>{{ slotLabels[activeSlot].icon }}</span>
               </span>
               <span class="studio-selected-copy">
-                <small>{{ titleFor(activeSlot) }}</small>
+                <small>{{ titleFor(activeSlot) }} · {{ selected(activeSlot) ? partBrand(activeSlot, selected(activeSlot)!.brand) : L('Not selected', 'انتخاب نشده') }}</small>
                 <strong>{{ partName(activeSlot) }}</strong>
                 <span v-if="selected(activeSlot)" class="studio-selected-price"><bdi>${{ numberFmt((selected(activeSlot)?.price ?? 0)) }}</bdi></span>
               </span>
@@ -342,11 +405,11 @@ function addAvailable() {
               <button type="button" @click="focusChoices"><StoreIcon name="filter" :size="16" />{{ L('Change model', 'تغییر مدل') }}</button>
               <button type="button" :disabled="!selected(activeSlot)" @click="removePart(activeSlot)">{{ L('Remove', 'حذف') }}</button>
             </div>
-            <div v-if="isPcArea" class="studio-smart-tip">
+            <div v-if="isPcArea && visibleCandidates.length" class="studio-smart-tip">
               <span>✦ {{ L('SMART RECOMMENDATIONS', 'پیشنهاد هوشمند') }}</span>
-              <p>{{ L(candidates[0]?.reasonEn ?? 'Select your motherboard first.', candidates[0]?.reasonFa ?? 'ابتدا مادربرد را انتخاب کن.') }}</p>
-              <button v-if="candidates[0]?.compatible && selection[activeSlot] !== candidates[0]?.part.id" type="button"
-                @click="choosePart(activeSlot, candidates[0]!.part.id)">{{ L('Use recommended part', 'انتخاب قطعه پیشنهادی') }} ↗</button>
+              <p>{{ L(recommendedVisible?.reasonEn ?? 'No compatible model from this brand for your current build.', recommendedVisible?.reasonFa ?? 'فعلاً مدل سازگاری از این برند برای ترکیب فعلی شما وجود ندارد.') }}</p>
+              <button v-if="recommendedVisible && selection[activeSlot] !== recommendedVisible.part.id" type="button"
+                @click="choosePart(activeSlot, recommendedVisible!.part.id)">{{ L('Use recommended part', 'انتخاب قطعه پیشنهادی') }} ↗</button>
             </div>
           </div>
 

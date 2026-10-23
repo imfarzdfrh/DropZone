@@ -1,6 +1,6 @@
 import type { Product } from '~/types/product';
 
-// Illustrative catalog only. Prices, specifications and selection are not live inventory.
+// Illustrative catalog only. Prices, specifications and sample markdowns are not live inventory or real promotions.
 export const demoProducts: Product[] = [
   {
     id: 101,
@@ -9,6 +9,7 @@ export const demoProducts: Product[] = [
     subcategory: 'headsets',
     kind: 'physical',
     price: 89,
+    compareAtPrice: 119,
     image: 'headset',
     summary: '50 mm drivers · 30-hour battery',
     platform: 'PC / Console',
@@ -22,6 +23,7 @@ export const demoProducts: Product[] = [
     subcategory: 'keyboards',
     kind: 'physical',
     price: 119,
+    compareAtPrice: 149,
     image: 'keyboard',
     summary: '75% layout · Hot-swappable switches',
     platform: 'PC',
@@ -47,6 +49,7 @@ export const demoProducts: Product[] = [
     subcategory: 'gaming-monitors',
     kind: 'physical',
     price: 279,
+    compareAtPrice: 349,
     image: 'monitor',
     summary: '27-inch QHD · 180 Hz · IPS panel',
     platform: 'PC / Console',
@@ -60,6 +63,7 @@ export const demoProducts: Product[] = [
     subcategory: 'mice',
     kind: 'physical',
     price: 59,
+    compareAtPrice: 79,
     image: 'mouse',
     summary: '58 g · 26K optical sensor · Wireless',
     platform: 'PC',
@@ -94,6 +98,7 @@ export const demoProducts: Product[] = [
     subcategory: 'chairs',
     kind: 'physical',
     price: 229,
+    compareAtPrice: 279,
     image: 'chair',
     summary: 'Adjustable lumbar support · Fabric finish',
     platform: 'Setup',
@@ -226,6 +231,7 @@ export const demoProducts: Product[] = [
     subcategory: 'laptops',
     kind: 'physical',
     price: 1199,
+    compareAtPrice: 1399,
     image: 'laptop',
     summary: '16-inch 165 Hz · 16 GB RAM · 1 TB SSD',
     platform: 'PC',
@@ -270,6 +276,7 @@ export const demoProducts: Product[] = [
     subcategory: 'desks',
     kind: 'physical',
     price: 199,
+    compareAtPrice: 249,
     image: 'desk',
     summary: '140 × 70 cm · Cable management',
     platform: 'Setup',

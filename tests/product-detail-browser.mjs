@@ -6,7 +6,7 @@ const port = 3112;
 const base = 'http://127.0.0.1:' + port;
 const slug = 'forge-gaming-desktop-109';
 const server = spawn(process.execPath, ['.output/server/index.mjs'], {
-  env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', NUXT_PUBLIC_SITE_URL: 'https://dropzone.example' },
+  env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', NUXT_PUBLIC_SITE_URL: 'https://dropzone.example', NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED: 'false', DATABASE_URL: '' },
   stdio: 'ignore',
 });
 let browser;

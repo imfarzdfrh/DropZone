@@ -1,6 +1,6 @@
-# DROPZONE product details and SEO groundwork
+# DROPZONE product detail and SEO integration
 
-## Scope (branch feat/product-detail-seo)
+## Scope (integrated from feat/product-detail-seo into the modern storefront)
 
 - Every sample product links from its image and title to a stable slug plus numeric ID. Example: /product/forge-gaming-desktop-109
 - Persian product pages are separately addressable: /fa/product/forge-gaming-desktop-109. The primary product content is server rendered in the requested language regardless of cookie preference. The switcher preserves the same product.
@@ -10,8 +10,8 @@
 
 ## Search indexing and demo restrictions
 
-Every existing catalog entry is an illustrative example with unverified prices and no stock. The app shell and product pages deliberately use robots noindex,follow. Review the app-wide gate before launch, and keep noindex on internal account/checkout routes. Do NOT remove noindex globally.
-When verified inventory, server-side prices, real images, checkout and policies are ready, remove the temporary app-wide noindex gate in app/app.vue, and index only published products with correct canonical URLs. At that time add valid Merchant listing Offer metadata and actual, moderated customer reviews.
+The old demo catalogue uses unverified USD prices and demo cart, so demo detail URLs return 404 when the real PostgreSQL catalogue is enabled. The real catalog uses /products/:slug and server-owned toman prices, variants and stock. Both kinds of detail pages stay noindex,follow until launch readiness. Do not apply noindex globally: indexability must be reviewed per page and authenticated account/admin pages must remain private.
+When verified inventory, server-side prices, real images, checkout and policies are ready, remove the temporary app-wide noindex gate in app/app.vue, and index only published products with correct canonical URLs. When real checkout, pricing and seller data are verified, evaluate truthful Offer metadata and actual moderated customer reviews.
 
 ## Production SEO checklist
 
@@ -34,6 +34,8 @@ npm run typecheck
 npm test
 npm run build
 npx playwright install chromium
+npm run test:product:ssr
+# Optional local Chromium UI test:
 npm run test:product
 
 The browser script starts a production server on port 3112 and sets a test-only .example origin to verify canonical and structured data. Existing tests remain relevant: npm run test:e2e, npm run test:storefront.

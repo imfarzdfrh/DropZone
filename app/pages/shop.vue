@@ -3,6 +3,7 @@ import { products } from '~/data/catalog';
 import { resolveCategory, categoryRoute } from '~/data/categories';
 import { filterProducts } from '~/utils/catalog';
 const { t, locale } = useLocale();
+const commerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
 const route = useRoute();
 const router = useRouter();
 const getQuery = (key: string) =>
@@ -22,7 +23,9 @@ const title = computed(
       ? t('Featured products')
       : getQuery('collection') === 'popular'
         ? t('Bestsellers — demo selection')
-        : t('The gaming store')),
+        : getQuery('collection') === 'deals'
+          ? t('Hot deals — demo offers')
+          : t('The gaming store')),
 );
 // Merge in-flight filter edits so quick consecutive selections cannot overwrite each other.
 let pendingFilters: Record<string, string | undefined> = {};
@@ -86,6 +89,8 @@ useSeoMeta({
     <SiteHeader />
     <main>
       <StoreLayout>
+        <CommerceCatalog v-if="commerceEnabled" />
+        <template v-else>
         <nav class="dz-breadcrumb" :aria-label="t('Breadcrumb')">
           <NuxtLink to="/">{{ t('Home') }}</NuxtLink><StoreIcon name="next" :size="14" /><NuxtLink to="/shop"
             >{{ t('Shop') }}</NuxtLink
@@ -104,7 +109,9 @@ useSeoMeta({
           <p>
             {{
               t(selected.category?.description) ||
-              t('Games, gear and digital essentials. All in your corner.')
+              (getQuery('collection') === 'deals'
+                ? t('Browse products with sample markdown prices. Offers are not live.')
+                : t('Games, gear and digital essentials. All in your corner.'))
             }}
           </p>
           <div v-if="selected.category" class="dz-subcategory-chips">
@@ -188,6 +195,7 @@ useSeoMeta({
           <Button variant="outline" @click="clearFilters">{{ t('Reset filters') }}</Button
           ><Button variant="ghost" to="/shop">{{ t('Browse all products') }}</Button></Card
         >
+        </template>
       </StoreLayout>
     </main>
     <SiteFooter />

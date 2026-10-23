@@ -9,7 +9,8 @@ export type SiteLocale = 'en' | 'fa';
  */
 export function useLocale() {
   const route = useRoute();
-  const routeLocale = (): SiteLocale | null => route.path.startsWith('/fa/product/') ? 'fa' : route.path.startsWith('/product/') ? 'en' : null;
+  const routeLocale = (): SiteLocale | null =>
+    route.path.startsWith('/fa/product/') ? 'fa' : route.path.startsWith('/product/') ? 'en' : null;
   const cookie = useCookie<SiteLocale>('dropzone-locale', {
     default: () => 'en',
     sameSite: 'lax',

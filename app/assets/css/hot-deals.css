@@ -1,0 +1,191 @@
+/* DropZone hot deals: genuine markdown-data driven styling, demo offers only. */
+.dz-hot-deals {
+  position: relative;
+  isolation: isolate;
+  margin-block: 42px 48px;
+  padding: 27px 26px 22px;
+  overflow: hidden;
+  border: 1px solid #a4553977;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse 57% 45% at 88% 0%, #ed672127, transparent 100%),
+    radial-gradient(ellipse 65% 67% at 0% 99%, #efac4911, transparent 100%),
+    linear-gradient(136deg, #271b1c 0%, #1c1e25 40%, #191e25 100%);
+  box-shadow: 0 17px 54px #0005, inset 0 1px 0 #ffb97420;
+}
+.dz-hot-deals-aura {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  height: 210px;
+  width: 420px;
+  inset-block-start: -155px;
+  inset-inline-end: 13%;
+  transform: rotate(-13deg);
+  background: #ff6b2440;
+  filter: blur(72px);
+}
+.dz-hot-deals-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+.dz-hot-deals-copy { min-width: 0; }
+.dz-hot-deals-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffb180 !important;
+  font: 800 11px/1.4 ui-monospace, monospace !important;
+  letter-spacing: .11em;
+  margin: 0 0 9px !important;
+}
+.dz-hot-deals-pulse {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: #ff7652;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px #ff76522a, 0 0 18px #ff7652a0;
+  animation: dz-deal-glow 2.9s ease-in-out infinite;
+}
+.dz-hot-deals-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 0 10px;
+  color: #fff4e8;
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 750;
+}
+.dz-hot-deals-header h2 > span { font-size: .8em; }
+.dz-hot-deals-copy > p:last-child {
+  color: #c5b4b2;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+.dz-hot-deals-view-all.ui-button {
+  display: inline-flex;
+  gap: 9px;
+  flex: none;
+  min-height: 46px;
+  padding: 10px 15px;
+  background: #ffab6220;
+  border: 1px solid #ed9b64a2;
+  color: #ffe2c8;
+}
+.dz-hot-deals-view-all.ui-button:hover { background: #ed9b6438; }
+.dz-hot-deals-demo-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  margin: 0 0 18px !important;
+  border-radius: 7px;
+  border: 1px solid #bc98674c;
+  color: #d5b4a4 !important;
+  font-size: 11px !important;
+  line-height: 1.55;
+  background: #f7a4630d;
+}
+.dz-hot-deals-demo-note svg { color: #e6ae85; }
+.dz-hot-deals-grid { gap: 13px; }
+.dz-hot-deals-grid .catalog-product {
+  border-color: #72504b;
+  background: #1c2029;
+  box-shadow: 0 5px 19px #0003;
+}
+.dz-hot-deals-grid .catalog-product:hover {
+  border-color: #c4845b;
+  box-shadow: 0 6px 25px #ec7d3421;
+}
+.dz-hot-deals-grid .catalog-product-visual {
+  background: radial-gradient(ellipse at 44% 42%, #634034, #2c2c36 56%, #1b232b 100%);
+}
+.dz-hot-deals-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  color: #ad8d7e;
+  font: 700 10px/1.3 ui-monospace, monospace;
+  letter-spacing: .07em;
+}
+.dz-hot-deals-footer-bar {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #e7925a55, #ffffff0a);
+}
+
+/* Markdown visuals are shared by home + filtered shop cards. */
+.catalog-product-visual .dz-product-discount {
+  position: absolute;
+  inset-block-end: 11px;
+  inset-inline-start: 11px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  color: #fff7ee;
+  background: #d35433;
+  border: 1px solid #ffb18b;
+  border-radius: 6px;
+  box-shadow: 0 3px 15px #d44c3750;
+  font: 800 14px/1.1 var(--font-display, system-ui);
+  letter-spacing: -.025em;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.catalog-product-visual .dz-product-discount span {
+  font: 800 10px/1.1 var(--font-body, system-ui);
+  letter-spacing: .08em;
+}
+.catalog-product-price.has-discount > bdi {
+  color: #ffd092;
+}
+.catalog-product-price .dz-previous-price {
+  color: #a7aab2;
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration-color: #d6907a;
+  text-decoration-thickness: 1.5px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.catalog-product-price.has-discount > span { color: #f2b992; }
+.dz-price-saving {
+  display: block;
+  margin: -10px 0 15px;
+  color: #a7dabc;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.dz-price-saving bdi { color: #b6e8c7; font-weight: 750; }
+html[dir='rtl'] .dz-hot-deals { direction: rtl; }
+html[lang='fa'] .dz-hot-deals-kicker, html[lang='fa'] .dz-hot-deals-footer,
+html[lang='fa'] .dz-hot-deals-header h2 { font-family: Tahoma, 'Segoe UI', sans-serif !important; letter-spacing: 0; }
+@keyframes dz-deal-glow {
+  50% { opacity: .5; box-shadow: 0 0 0 10px #ff765200, 0 0 8px #ff765280; }
+}
+@media (max-width: 760px) {
+  .dz-hot-deals { padding: 21px 14px 17px; margin-block: 30px 36px; }
+  .dz-hot-deals-header { align-items: start; flex-wrap: wrap; }
+  .dz-hot-deals-view-all.ui-button { width: 100%; justify-content: center; }
+  .dz-hot-deals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .dz-hot-deals-grid .catalog-product-content { padding: 12px !important; }
+  .dz-hot-deals-grid .catalog-product-content h3 { font-size: 15px; }
+  .dz-product-discount { font-size: 12px; }
+  .dz-hot-deals-footer { font-size: 9px; }
+}
+@media (max-width: 370px) {
+  .dz-hot-deals-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dz-hot-deals-pulse { animation: none; }
+}
