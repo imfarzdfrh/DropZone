@@ -144,10 +144,12 @@ useSeoMeta({
             <span
               class="transaction-icon"
               :class="`transaction-icon-${transaction.type.toLowerCase()}`"
-              >{{
-                transaction.type === 'Purchase' ? '↗' : transaction.type === 'Refund' ? '↙' : '+'
-              }}</span
+              aria-hidden="true"
             >
+              <StoreIcon v-if="transaction.type === 'Purchase'" name="card" :size="18" />
+              <StoreIcon v-else-if="transaction.type === 'Refund'" name="wallet" :size="18" />
+              <template v-else>+</template>
+            </span>
             <div class="transaction-description">
               <strong>{{ t(transaction.description) }}</strong
               ><span>{{ t(transaction.type) }} · {{ formattedDate(transaction.date) }}</span>
