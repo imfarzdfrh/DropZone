@@ -19,15 +19,11 @@ const variant = reactive({
   sku: '', title: 'مدل پیش‌فرض', price_toman: '', sale_price_toman: '',
   stock_on_hand: 0, is_active: true, options: {},
 })
-const specRows = ref<SpecificationRow[]>([{ key: '', value: '' }])
+const specRows = ref<SpecificationRow[]>([])
 const imageUrls = ref<string[]>([])
-function addSpec() {
-  if (specRows.value.length < 35) specRows.value.push({ key: '', value: '' })
-}
-function removeSpec(index: number) {
-  specRows.value.splice(index, 1)
-  if (!specRows.value.length) specRows.value.push({ key: '', value: '' })
-}
+const categoryName = computed(() =>
+  categories.value.find((category) => category.slug === product.category_slug)?.name_fa || '',
+)
 
 onMounted(async () => {
   try {
@@ -117,24 +113,11 @@ async function submit() {
             <select id="status" v-model="product.status"><option value="draft">پیش‌نویس (پیشنهادی)</option><option value="active">فعال</option><option value="archived">آرشیو</option></select>
           </div>
           <div class="dzadmin-field wide"><label for="description">توضیحات محصول</label><textarea id="description" v-model="product.description_fa" rows="5" placeholder="اطلاعات فنی و توضیحات محصول..."></textarea></div>
-          <div class="dzadmin-field wide">
-            <label>مشخصات فنی محصول (اختیاری)</label>
-            <small class="dzadmin-note">نیازی به نوشتن JSON نیست؛ هر ویژگی را با نام انگلیسی و مقدارش وارد کن. مثلاً refreshRateHz برابر 180.</small>
-            <div v-for="(spec, index) in specRows" :key="index" class="dzadmin-actions" style="align-items:flex-end">
-              <div class="dzadmin-field" style="flex:1 1 180px">
-                <label :for="'spec-key-' + index">نام ویژگی</label>
-                <input :id="'spec-key-' + index" v-model="spec.key" dir="ltr" placeholder="refreshRateHz" maxlength="100" autocomplete="off">
-              </div>
-              <div class="dzadmin-field" style="flex:1 1 180px">
-                <label :for="'spec-value-' + index">مقدار</label>
-                <input :id="'spec-value-' + index" v-model="spec.value" dir="ltr" placeholder="180" maxlength="500" autocomplete="off">
-              </div>
-              <button class="dzadmin-button ghost" type="button" :disabled="specRows.length === 1 && !spec.key && !spec.value" :aria-label="'حذف ویژگی ' + (index + 1)" @click="removeSpec(index)">حذف</button>
-            </div>
-            <div class="dzadmin-actions">
-              <button class="dzadmin-button secondary" type="button" :disabled="specRows.length >= 35" @click="addSpec">＋ افزودن ویژگی</button>
-            </div>
-          </div>
+          <AdminProductSpecifications
+            v-model="specRows"
+            :category-slug="product.category_slug"
+            :category-name="categoryName"
+          />
         </div>
       </section>
       <section class="dzadmin-card">

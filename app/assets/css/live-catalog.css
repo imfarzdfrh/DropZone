@@ -123,3 +123,27 @@
 .dzadmin-gallery-link input { min-width: 0; flex: 1; background: #17202a; border: 1px solid #465063; border-radius: 8px; padding: 10px; color: white; }
 .dzadmin-media-file { display: none; }
 @media(max-width:620px) { .dzadmin-gallery-link { flex-basis: 100%; } }
+
+/* Admin specification presets: all fields optional and bilingual-key safe. */
+.dz-smart-specs { display: grid; gap: 18px; min-width: 0; padding: 20px; border: 1px solid #334152; border-radius: 14px; background: linear-gradient(135deg, #222a37, #181f2a); }
+.dz-smart-specs-heading { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+.dz-smart-specs-heading h3 { margin: 0 0 8px; font-size: 19px; }
+.dz-smart-specs-heading p { margin: 0; max-width: 650px; }
+.dz-smart-specs-pill { padding: 7px 12px; border-radius: 20px; border: 1px solid #c99755; color: #ffd297; background: #c9975514; font-size: 12px; white-space: nowrap; }
+.dz-smart-specs-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+.dz-smart-spec-field { min-width: 0; }
+.dz-smart-spec-field small { color: #c1c8d5; }
+.dz-smart-specs-key { direction: ltr; text-align: start; opacity: .65; font-size: 11px; }
+.dz-smart-specs-custom { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid #3b4555; }
+.dz-smart-specs-custom h4 { margin: 0; font-size: 16px; }
+.dz-smart-specs-custom p { margin: 0; }
+.dz-smart-specs-custom > button { justify-self: start; }
+.dz-smart-specs-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+.dz-smart-specs-row .dzadmin-field { min-width: 0; }
+@media(max-width:960px) { .dz-smart-specs-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) {
+  .dz-smart-specs { padding: 14px; }
+  .dz-smart-specs-grid, .dz-smart-specs-row { grid-template-columns: minmax(0,1fr); }
+  .dz-smart-specs-row { padding-bottom: 12px; border-bottom: 1px solid #364352; }
+  .dz-smart-specs-row > button { justify-self: start; }
+}
