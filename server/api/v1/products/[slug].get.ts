@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
         p.title_fa,
         p.title_en,
         p.description_fa,
-        p.image_url,
+        p.image_url, p.image_urls,
         p.kind,
         p.specifications,
         c.slug AS category_slug,

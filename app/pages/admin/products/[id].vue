@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AdminShell from '~/components/admin/AdminShell.vue'
+import { percentFromPrice, priceFromPercent } from '~/utils/discountEditor'
 
 definePageMeta({ layout: false, middleware: ['commerce-admin'] })
 useHead({ title: 'ویرایش محصول | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
@@ -12,7 +13,7 @@ interface Variant {
 }
 interface Product {
   id: string; slug: string; title_fa: string; title_en: string | null;
-  description_fa: string | null; image_url: string | null; category_slug: string;
+  description_fa: string | null; image_url: string | null; image_urls: string[]; category_slug: string;
   brand_slug: string | null; kind: string; status: string;
   specifications: Record<string, unknown>; variants: Variant[];
 }
@@ -21,6 +22,7 @@ const product = ref<Product | null>(null)
 const categories = ref<Category[]>([])
 const brands = ref<Brand[]>([])
 const specsText = ref('{}')
+const imageUrls = ref<string[]>([])
 const loading = ref(false)
 const error = ref('')
 const success = ref('')
@@ -29,11 +31,24 @@ const newVariant = reactive({
   sku: '', title: '', price_toman: '', sale_price_toman: '',
   stock_on_hand: 0, is_active: true, options: {},
 })
+function applyPercent(target: { price_toman: string; sale_price_toman: string | null }, event: Event) {
+  const input = event.target as HTMLInputElement
+  if (!input.value.trim()) return
+  const computed = priceFromPercent(target.price_toman, Number(input.value))
+  if (computed === null) {
+    error.value = 'درصد تخفیف باید بین ۱ تا ۹۹ و قیمت اصلی معتبر باشد.'
+    return
+  }
+  error.value = ''
+  target.sale_price_toman = computed
+}
+
 const id = String(route.params.id)
 
 async function loadProduct() {
   const response = await $fetch<{ data: Product }>(`/api/v1/admin/products/${id}`)
   product.value = response.data
+  imageUrls.value = response.data.image_urls?.length ? [...response.data.image_urls] : response.data.image_url ? [response.data.image_url] : []
   specsText.value = JSON.stringify(response.data.specifications || {}, null, 2)
 }
 onMounted(async () => {
@@ -60,7 +75,7 @@ async function saveProduct() {
   loading.value = true
   try {
     const { variants: _variants, id: _id, ...payload } = product.value
-    await $fetch(`/api/v1/admin/products/${id}`, { method: 'PUT', body: { ...payload, specifications } })
+    await $fetch(`/api/v1/admin/products/${id}`, { method: 'PUT', body: { ...payload, image_url: imageUrls.value[0] || null, image_urls: imageUrls.value, specifications } })
     success.value = 'اطلاعات محصول ذخیره شد.'
     await loadProduct()
   } catch (err: unknown) { error.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'ذخیره محصول ناموفق بود.' }
@@ -121,7 +136,7 @@ async function addVariant() {
             <div class="dzadmin-field"><label for="edit-name">نام فارسی</label><input id="edit-name" v-model="product.title_fa" required></div>
             <div class="dzadmin-field"><label for="edit-name-en">نام انگلیسی</label><input id="edit-name-en" v-model="product.title_en" dir="ltr"></div>
             <div class="dzadmin-field"><label for="edit-slug">آدرس محصول</label><input id="edit-slug" v-model="product.slug" dir="ltr" pattern="[a-z0-9]+(-[a-z0-9]+)*" required></div>
-            <div class="dzadmin-field"><label for="edit-image">آدرس تصویر</label><input id="edit-image" v-model="product.image_url" dir="ltr" type="url"></div>
+            <div class="dzadmin-field wide"><AdminProductGallery v-model="imageUrls" /></div>
             <div class="dzadmin-field"><label for="edit-category">دسته‌بندی</label><select id="edit-category" v-model="product.category_slug"><option v-for="c in categories" :key="c.slug" :value="c.slug">{{ c.name_fa }}</option></select></div>
             <div class="dzadmin-field"><label for="edit-brand">برند</label><select id="edit-brand" v-model="product.brand_slug"><option :value="null">بدون برند</option><option v-for="b in brands" :key="b.slug" :value="b.slug">{{ b.name }}</option></select></div>
             <div class="dzadmin-field"><label for="edit-kind">نوع محصول</label><select id="edit-kind" v-model="product.kind"><option value="physical">فیزیکی</option><option value="digital">دیجیتال</option></select></div>
@@ -142,6 +157,7 @@ async function addVariant() {
           <div class="dzadmin-field"><label for="new-sku">SKU جدید</label><input id="new-sku" v-model="newVariant.sku" dir="ltr" required placeholder="DZ-...-002"></div>
           <div class="dzadmin-field"><label for="new-variant-title">نام مدل</label><input id="new-variant-title" v-model="newVariant.title" required></div>
           <div class="dzadmin-field"><label for="new-price">قیمت (تومان)</label><input id="new-price" v-model="newVariant.price_toman" dir="ltr" inputmode="numeric" pattern="[0-9]+" required></div>
+          <div class="dzadmin-field"><label for="new-discount-percent">تخفیف درصدی (اختیاری)</label><input id="new-discount-percent" type="number" min="1" max="99" step="1" placeholder="8" @change="applyPercent(newVariant, $event)"><small class="dzadmin-note">قیمت تخفیف خودکار بر حسب تومان محاسبه می‌شود.</small></div>
           <div class="dzadmin-field"><label for="new-sale">قیمت تخفیف (تومان)</label><input id="new-sale" v-model="newVariant.sale_price_toman" dir="ltr" inputmode="numeric" pattern="[0-9]*"></div>
           <div class="dzadmin-field"><label for="new-stock">موجودی</label><input id="new-stock" v-model.number="newVariant.stock_on_hand" type="number" min="0" required></div>
           <div class="dzadmin-field"><label> </label><button class="dzadmin-button primary" type="submit" :disabled="loading">ثبت مدل جدید</button></div>
@@ -151,7 +167,8 @@ async function addVariant() {
             <div class="dzadmin-field"><label :for="`sku-${variant.id}`">SKU</label><input :id="`sku-${variant.id}`" v-model="variant.sku" dir="ltr" required></div>
             <div class="dzadmin-field"><label :for="`title-${variant.id}`">نام مدل</label><input :id="`title-${variant.id}`" v-model="variant.title" required></div>
             <div class="dzadmin-field"><label :for="`price-${variant.id}`">قیمت (تومان)</label><input :id="`price-${variant.id}`" v-model="variant.price_toman" dir="ltr" inputmode="numeric" required></div>
-            <div class="dzadmin-field"><label :for="`sale-${variant.id}`">قیمت تخفیف (تومان)</label><input :id="`sale-${variant.id}`" v-model="variant.sale_price_toman" dir="ltr" inputmode="numeric"></div>
+            <div class="dzadmin-field"><label :for="`discount-${variant.id}`">تخفیف درصدی</label><input :id="`discount-${variant.id}`" type="number" min="1" max="99" step="1" placeholder="مثلاً ۸" :value="percentFromPrice(variant.price_toman, variant.sale_price_toman) ?? ''" @change="applyPercent(variant, $event)"></div>
+            <div class="dzadmin-field"><label :for="`sale-${variant.id}`">قیمت تخفیف (تومان)</label><input :id="`sale-${variant.id}`" v-model="variant.sale_price_toman" dir="ltr" inputmode="numeric" pattern="[0-9]*"><small v-if="percentFromPrice(variant.price_toman, variant.sale_price_toman) !== null" class="dzadmin-note">تخفیف: {{ percentFromPrice(variant.price_toman, variant.sale_price_toman) }}٪ — در صورت موجودی و فعال بودن، در Hot Deals نمایش داده می‌شود.</small></div>
             <div class="dzadmin-field"><label :for="`stock-${variant.id}`">موجودی کل (رزروشده: {{ variant.stock_reserved }})</label><input :id="`stock-${variant.id}`" v-model.number="variant.stock_on_hand" type="number" min="0" required></div>
             <div class="dzadmin-field"><label :for="`active-${variant.id}`">وضعیت مدل</label><select :id="`active-${variant.id}`" v-model="variant.is_active"><option :value="true">فعال</option><option :value="false">غیرفعال</option></select></div>
             <div class="dzadmin-field wide"><button class="dzadmin-button primary" type="submit" :disabled="loading">ذخیره تغییرات این مدل</button></div>

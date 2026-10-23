@@ -4,6 +4,10 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import postgres from 'postgres'
+import { createHash } from 'node:crypto'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 const connection = process.env.DROPZONE_TEST_DATABASE_URL
 if (!connection || new URL(connection).pathname !== '/dropzone_ci') {
@@ -13,6 +17,7 @@ const sql = postgres(connection, { max: 1, prepare: false, connect_timeout: 5 })
 const port = 3119
 const base = 'http://127.0.0.1:' + port
 let server
+const uploadDir = await mkdtemp(join(tmpdir(), 'dz-ci-media-'))
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 try {
   await sql.unsafe(readFileSync('server/db/migrations/001_commerce_foundation.sql', 'utf8'))
@@ -27,6 +32,23 @@ try {
     VALUES ('homepage-smoke-monitor', ${category.id}, 'مانیتور تستی', 'Homepage Smoke Monitor', 'physical', 'active')
     ON CONFLICT (slug) DO UPDATE SET status = EXCLUDED.status
     RETURNING id
+  `
+  // Simulate an existing single-image product before the forward-only gallery migration.
+  await sql`
+    UPDATE commerce_products SET image_url = 'https://example.com/legacy-monitor.jpg'
+    WHERE id = ${product.id}::uuid
+  `
+  await sql.unsafe(readFileSync('server/db/migrations/003_product_media_gallery.sql', 'utf8'))
+  await sql.unsafe(readFileSync('server/db/migrations/002_commerce_admin.sql', 'utf8'))
+  const [migrated] = await sql`
+    SELECT image_urls FROM commerce_products WHERE id = ${product.id}::uuid
+  `
+  assert.deepEqual(migrated.image_urls, ['https://example.com/legacy-monitor.jpg'])
+  // Admin can publish and reorder a multi-image gallery, keeping cover in sync.
+  const urls = ['https://example.com/front.webp', 'https://example.com/back.webp']
+  await sql`
+    UPDATE commerce_products SET image_urls = ${sql.json(urls)}, image_url = ${urls[0]}
+    WHERE id = ${product.id}::uuid
   `
   await sql`
     INSERT INTO commerce_product_variants
@@ -59,11 +81,23 @@ try {
       (product_id, sku, title, price_toman, sale_price_toman, stock_on_hand)
     VALUES (${soldOut.id}, 'DZ-HOMEPAGE-OUT-001', 'Zero inventory', 10000000, 1000000, 0)
   `
+  const token = 'a'.repeat(43)
+  const [admin] = await sql`
+    INSERT INTO commerce_admins (email, name, password_hash)
+    VALUES ('media-ci@dropzone.example', 'Media CI', 'ci-not-a-login')
+    RETURNING id
+  `
+  await sql`
+    INSERT INTO commerce_admin_sessions (admin_id, token_hash, expires_at)
+    VALUES (${admin.id}, ${createHash('sha256').update(token).digest('hex')}, now() + interval '1 hour')
+  `
   server = spawn(process.execPath, ['.output/server/index.mjs'], {
     env: {
       ...process.env,
       PORT: String(port), HOST: '127.0.0.1',
       DATABASE_URL: connection,
+      DROPZONE_ADMIN_ORIGIN: base,
+      DROPZONE_UPLOAD_DIR: uploadDir,
       NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED: 'true',
     },
     stdio: 'ignore',
@@ -76,6 +110,30 @@ try {
     await sleep(150)
   }
   assert.ok(ready, 'Commerce server failed to start')
+  // Real authenticated multipart upload; reject unauthenticated and invalid image content.
+  const media = '/api/v1/admin/media'
+  const png = Uint8Array.from([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,1])
+  const file = new FormData()
+  file.append('file', new Blob([png], { type: 'image/png' }), 'monitor.png')
+  assert.equal((await fetch(base + media, { method: 'POST', body: file, headers: { Origin: base } })).status, 401)
+  const badForm = new FormData()
+  badForm.append('file', new Blob(['<svg>fake</svg>'], { type: 'image/png' }), 'fake.png')
+  const cookie = 'dz_admin_session=' + token
+  assert.equal((await fetch(base + media, {
+    method: 'POST', body: badForm, headers: { Origin: base, Cookie: cookie }
+  })).status, 415)
+  const upload = await fetch(base + media, {
+    method: 'POST', body: file, headers: { Origin: base, Cookie: cookie }
+  })
+  assert.equal(upload.status, 200)
+  const uploadedUrl = (await upload.json()).data.url
+  assert.match(uploadedUrl, /^\/api\/v1\/product-media\/[0-9a-f-]+\.png$/)
+  const served = await fetch(base + uploadedUrl)
+  assert.equal(served.status, 200)
+  assert.equal(served.headers.get('content-type'), 'image/png')
+  assert.equal(served.headers.get('x-content-type-options'), 'nosniff')
+  assert.deepEqual(new Uint8Array(await served.arrayBuffer()), png)
+  assert.equal((await fetch(base + '/api/v1/product-media/invalid.png')).status, 404)
   const homeResponse = await fetch(base + '/')
   assert.equal(homeResponse.status, 200)
   const home = await homeResponse.text()
@@ -132,8 +190,16 @@ try {
   const liveDetails = await fetch(base + '/products/homepage-smoke-monitor')
   assert.equal(liveDetails.status, 200)
   assert.match(await liveDetails.text(), /12[,.]?500[,.]?000|۱۲[٬,.]?۵۰۰[٬,.]?۰۰۰/)
+  const detailJSON = await (await fetch(base + '/api/v1/products/homepage-smoke-monitor')).json()
+  assert.deepEqual(detailJSON.data.image_urls, ['https://example.com/front.webp', 'https://example.com/back.webp'])
+  // Already consumed the original response above; request again for gallery SSR.
+  const galleryHtml = await (await fetch(base + '/products/homepage-smoke-monitor')).text()
+  assert.match(galleryHtml, /dz-product-gallery-thumbs/)
+  assert.match(galleryHtml, /front.webp/)
+  assert.match(galleryHtml, /back.webp/)
   console.log('PASS: live deals, same-variant prices, exclusions, admin updates, homepage and shop.')
 } finally {
   server?.kill('SIGTERM')
   await sql.end({ timeout: 1 })
+  await rm(uploadDir, { recursive: true, force: true })
 }

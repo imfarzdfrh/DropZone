@@ -86,9 +86,29 @@ export function imageUrl(value: unknown): string | null {
   return valueString
 }
 
+export function productImages(value: unknown, legacyCover: unknown): string[] {
+  const entries = value === undefined
+    ? (legacyCover ? [legacyCover] : [])
+    : value
+  if (!Array.isArray(entries) || entries.length > 6) return invalid('A product may have at most 6 images')
+  const results: string[] = []
+  for (const entry of entries) {
+    if (typeof entry !== 'string' || entry.length > 1000 || !entry.trim()) return invalid('Invalid product image')
+    const url = entry.trim()
+    // Image URLs from the authenticated uploader are served by the media endpoint.
+    if (!/^\/api\/v1\/product-media\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(jpg|png|webp)$/.test(url)) {
+      imageUrl(url)
+    }
+    if (results.includes(url)) return invalid('Duplicate product image')
+    results.push(url)
+  }
+  return results
+}
+
 export function productPayload(body: unknown) {
   const obj = objectBody(body)
   const brandSlug = optionalText(obj.brand_slug, 'brand_slug', 100)
+  const images = productImages(obj.image_urls, obj.image_url)
   if (brandSlug) slug(brandSlug, 'brand_slug')
   return {
     slug: slug(obj.slug, 'slug'),
@@ -97,7 +117,8 @@ export function productPayload(body: unknown) {
     title_fa: requiredText(obj.title_fa, 'title_fa', 250),
     title_en: optionalText(obj.title_en, 'title_en', 250),
     description_fa: optionalText(obj.description_fa, 'description_fa', 10000),
-    image_url: imageUrl(obj.image_url),
+    image_url: images[0] || null,
+    image_urls: images,
     kind: kind(obj.kind),
     status: status(obj.status),
     specifications: record(obj.specifications ?? {}, 'specifications'),

@@ -89,9 +89,7 @@ useSeoMeta({
           </div>
         </section>
         <div v-else-if="product" class="dz-live-detail">
-          <div class="dz-live-detail-visual">
-            <img :src="product.image_url || '/images/catalog/setup.svg'" :alt="title" width="800" height="640">
-          </div>
+          <CommerceProductGallery :images="product.image_urls" :cover="product.image_url" :title="title" />
           <div class="dz-live-detail-info">
             <span class="section-kicker">DROPZONE / PRODUCT</span>
             <p class="dz-live-brand">{{ product.brand_name || product.category_name_fa }}</p>
