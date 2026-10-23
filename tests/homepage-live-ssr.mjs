@@ -29,9 +29,35 @@ try {
     RETURNING id
   `
   await sql`
+    INSERT INTO commerce_product_variants
+      (product_id, sku, title, price_toman, sale_price_toman, stock_on_hand)
+    VALUES (${product.id}, 'DZ-HOMEPAGE-SMOKE-001', 'Discounted model', 12500000, 11500000, 9)
+    ON CONFLICT (sku) DO UPDATE SET sale_price_toman = EXCLUDED.sale_price_toman
+  `
+  // The cheaper non-discounted variant must never be used as a fake original price.
+  await sql`
     INSERT INTO commerce_product_variants (product_id, sku, title, price_toman, stock_on_hand)
-    VALUES (${product.id}, 'DZ-HOMEPAGE-SMOKE-001', 'Default', 12500000, 9)
-    ON CONFLICT (sku) DO NOTHING
+    VALUES (${product.id}, 'DZ-HOMEPAGE-SMOKE-002', 'Cheaper full-price model', 1000000, 9)
+  `
+  const [draft] = await sql`
+    INSERT INTO commerce_products (slug, category_id, title_fa, title_en, kind, status)
+    VALUES ('homepage-draft-deal', ${category.id}, 'محصول پیش نویس', 'Draft Deal Hidden', 'physical', 'draft')
+    RETURNING id
+  `
+  await sql`
+    INSERT INTO commerce_product_variants
+      (product_id, sku, title, price_toman, sale_price_toman, stock_on_hand)
+    VALUES (${draft.id}, 'DZ-HOMEPAGE-DRAFT-001', 'Hidden', 10000000, 1000000, 8)
+  `
+  const [soldOut] = await sql`
+    INSERT INTO commerce_products (slug, category_id, title_fa, title_en, kind, status)
+    VALUES ('homepage-soldout-deal', ${category.id}, 'محصول ناموجود', 'Out of Stock Hidden', 'physical', 'active')
+    RETURNING id
+  `
+  await sql`
+    INSERT INTO commerce_product_variants
+      (product_id, sku, title, price_toman, sale_price_toman, stock_on_hand)
+    VALUES (${soldOut.id}, 'DZ-HOMEPAGE-OUT-001', 'Zero inventory', 10000000, 1000000, 0)
   `
   server = spawn(process.execPath, ['.output/server/index.mjs'], {
     env: {
@@ -58,7 +84,31 @@ try {
     'dz-live-home', 'THE EDIT', 'dz-digital-banner', 'Bestsellers',
   ]) assert.ok(home.includes(marker), 'Missing homepage section: ' + marker)
   assert.match(home, /Homepage Smoke Monitor/)
-  assert.match(home, /shop\?catalog=demo(?:&amp;|&)collection=deals/)
+  assert.match(home, /shop\?collection=deals/)
+  assert.match(home, /11[,.]500[,.]000/)
+  assert.match(home, /12[,.]500[,.]000/)
+  // Sold-out products may legitimately appear in Latest Products, but never Hot Deals.
+  const liveDealsSection = home.match(/<section[^>]*dz-live-hot-deals[\s\S]*?<\/section>/)?.[0] || ''
+  assert.ok(liveDealsSection, 'Live deals section should be rendered')
+  assert.ok(!liveDealsSection.includes('Draft Deal Hidden'))
+  assert.ok(!liveDealsSection.includes('Out of Stock Hidden'))
+  const dealResponse = await fetch(base + '/api/v1/products/deals?limit=4')
+  assert.equal(dealResponse.status, 200)
+  const deals = await dealResponse.json()
+  assert.equal(deals.currency, 'IRT')
+  assert.equal(deals.amountUnit, 'toman')
+  assert.equal(deals.pagination.total, 1)
+  assert.equal(deals.data.length, 1)
+  assert.equal(deals.data[0].slug, 'homepage-smoke-monitor')
+  assert.equal(deals.data[0].regular_price_toman, '12500000')
+  assert.equal(deals.data[0].sale_price_toman, '11500000')
+  assert.equal(deals.data[0].saved_amount_toman, '1000000')
+  assert.equal(deals.data[0].discount_percent, 8)
+  assert.equal(deals.data[0].starting_price_toman, '11500000')
+  const allDeals = await fetch(base + '/shop?collection=deals')
+  assert.equal(allDeals.status, 200)
+  assert.match(await allDeals.text(), /Homepage Smoke Monitor/)
+  assert.equal((await (await fetch(base + '/api/v1/products/deals?page=2&limit=1')).json()).data.length, 0)
   const sampleShop = await fetch(base + '/shop?catalog=demo&collection=deals')
   assert.equal(sampleShop.status, 200)
   assert.match(await sampleShop.text(), /Pulse Wireless Headset/)
@@ -68,10 +118,21 @@ try {
   const liveShop = await fetch(base + '/shop')
   assert.equal(liveShop.status, 200)
   assert.match(await liveShop.text(), /Homepage Smoke Monitor/)
+  // Updating the admin-managed sale price removes this deal immediately.
+  await sql`
+    UPDATE commerce_product_variants SET sale_price_toman = NULL
+    WHERE sku = 'DZ-HOMEPAGE-SMOKE-001'
+  `
+  const afterRemove = await (await fetch(base + '/api/v1/products/deals')).json()
+  assert.equal(afterRemove.pagination.total, 0)
+  assert.deepEqual(afterRemove.data, [])
+  const homeAfter = await (await fetch(base + '/')).text()
+  assert.match(homeAfter, /No in-stock active products with a real discount/)
+  assert.match(homeAfter, /dz-live-home/)
   const liveDetails = await fetch(base + '/products/homepage-smoke-monitor')
   assert.equal(liveDetails.status, 200)
   assert.match(await liveDetails.text(), /12[,.]?500[,.]?000|۱۲[٬,.]?۵۰۰[٬,.]?۰۰۰/)
-  console.log('PASS: real PostgreSQL homepage includes live latest + restored sections + separate demo links.')
+  console.log('PASS: live deals, same-variant prices, exclusions, admin updates, homepage and shop.')
 } finally {
   server?.kill('SIGTERM')
   await sql.end({ timeout: 1 })

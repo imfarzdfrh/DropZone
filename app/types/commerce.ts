@@ -22,6 +22,23 @@ export interface CommerceProductsResponse {
   currency: 'IRT'
 }
 
+/** Sale and list price must come from the same active and in-stock variant. */
+export interface CommerceDeal extends CommerceProduct {
+  variant_id: string
+  variant_sku: string
+  regular_price_toman: string
+  sale_price_toman: string
+  saved_amount_toman: string
+  discount_percent: number
+}
+
+export interface CommerceDealsResponse {
+  data: CommerceDeal[]
+  pagination: { page: number; limit: number; total: number; totalPages: number }
+  amountUnit: 'toman'
+  currency: 'IRT'
+}
+
 export interface CommerceCategory {
   slug: string
   name_fa: string

@@ -109,7 +109,8 @@ useSeoMeta({
             /></NuxtLink>
           </div>
         </section>
-        <HomeHotDeals :products="products" :demo-catalog="commerceEnabled" />
+        <CommerceHotDeals v-if="commerceEnabled" />
+        <HomeHotDeals v-else :products="products" />
         <CommerceHome v-if="commerceEnabled" />
         <section class="dz-section">
           <div class="dz-section-heading">

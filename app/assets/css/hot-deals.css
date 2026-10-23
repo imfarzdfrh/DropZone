@@ -189,3 +189,32 @@ html[lang='fa'] .dz-hot-deals-header h2 { font-family: Tahoma, 'Segoe UI', sans-
 @media (prefers-reduced-motion: reduce) {
   .dz-hot-deals-pulse { animation: none; }
 }
+
+/* Real PostgreSQL deal cards reuse Hot Deals artwork; amounts are always Toman. */
+.dz-live-hot-deals .dz-live-deals-grid { margin-top: 22px; gap: 14px; }
+.dz-live-hot-deals .dz-live-deal-card {
+  border-color: #82534c; background: linear-gradient(135deg,#25242c,#19222c);
+}
+.dz-live-hot-deals .dz-live-deal-card:hover { border-color: #e9aa71; }
+.dz-live-deal-card .dz-live-card-image {
+  background: radial-gradient(ellipse at 40% 40%,#65433a,#292832 60%,#1b232b);
+}
+.dz-live-deal-badge {
+  position: absolute; z-index: 2; inset-inline-start: 12px; inset-block-start: 12px;
+  padding: 7px 11px; background: #d35433; border: 1px solid #ffb18b;
+  color: #fff; font: 800 14px/1.1 system-ui,sans-serif; border-radius: 7px;
+  direction: ltr; unicode-bidi: isolate;
+}
+.dz-live-deal-pricing { display: grid; gap: 6px; margin-top: auto; }
+.dz-live-deal-old-price { font-size: 14px; color: #c3b5b6; }
+.dz-live-deal-pricing .dz-live-price { color: #ffcf89; font-size: 22px; }
+.dz-live-deal-saving { color: #a7e4bf; font-size: 13px; font-weight: 650; }
+.dz-live-deals-back { display: inline-block; margin-top: 14px; color: #f0ac5b; font-weight: 700; }
+.dz-live-hot-deals .dz-live-empty { color: #e5ccd0; background: #27232a; }
+@media (max-width: 720px) {
+  .dz-live-hot-deals .dz-live-deals-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dz-live-deal-pricing .dz-live-price { font-size: 18px; }
+}
+@media (max-width: 430px) {
+  .dz-live-hot-deals .dz-live-deals-grid { grid-template-columns: minmax(0,1fr); }
+}
