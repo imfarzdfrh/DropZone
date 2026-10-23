@@ -31,9 +31,9 @@ function useFallbackArtwork() {
       </p>
 
       <h1 id="dz-neo-title" class="dz-neo-title">
-        <span>{{ t('Your game.') }}</span>
-        <span>{{ t('Your rules.') }}</span>
-        <em>{{ t('Your setup.') }}</em>
+        <span>{{ t('Your game') }}</span>
+        <span>{{ t('Your rules') }}</span>
+        <em>{{ t('Your setup') }}</em>
       </h1>
 
       <p class="dz-neo-description">
