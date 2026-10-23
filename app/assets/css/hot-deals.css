@@ -125,7 +125,8 @@
 .catalog-product-visual .dz-product-discount {
   position: absolute;
   inset-block-end: 11px;
-  inset-inline-start: 11px;
+  left: 11px;
+  right: auto;
   z-index: 2;
   display: inline-flex;
   align-items: center;
@@ -200,7 +201,7 @@ html[lang='fa'] .dz-hot-deals-header h2 { font-family: Tahoma, 'Segoe UI', sans-
   background: radial-gradient(ellipse at 40% 40%,#65433a,#292832 60%,#1b232b);
 }
 .dz-live-deal-badge {
-  position: absolute; z-index: 2; inset-inline-start: 12px; inset-block-start: 12px;
+  position: absolute; z-index: 2; left: 12px; right: auto; bottom: 12px; top: auto;
   padding: 7px 11px; background: #d35433; border: 1px solid #ffb18b;
   color: #fff; font: 800 14px/1.1 system-ui,sans-serif; border-radius: 7px;
   direction: ltr; unicode-bidi: isolate;
