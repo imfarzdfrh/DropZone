@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { createError, getCookie, getHeader, getRequestURL, setCookie, setHeader, type H3Event } from 'h3'
+import type postgres from 'postgres'
 import { useCommerceDb } from './commerce-db'
 
 const COOKIE = 'dz_commerce_cart'
@@ -9,8 +10,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export const CART_MAX_QUANTITY = 20
 export const CART_MAX_LINES = 30
-type Sql = ReturnType<typeof useCommerceDb>
-type CartSql = Sql | Parameters<Parameters<Sql['begin']>[0]>[0]
+type CartSql = postgres.Sql | postgres.TransactionSql
 
 export function validCartVariantId(value: unknown): string {
   if (typeof value !== 'string' || !UUID_RE.test(value)) {
@@ -55,6 +55,7 @@ export async function cartSession(event: H3Event, sql: CartSql, create = false):
     VALUES (${tokenHash(token)}, now() + interval '30 days')
     RETURNING id::text AS id
   `
+  if (!session) throw createError({ statusCode: 503, statusMessage: 'Could not start cart session' })
   setCookie(event, COOKIE, token, {
     path: '/',
     httpOnly: true,
