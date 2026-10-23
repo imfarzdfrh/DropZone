@@ -372,7 +372,7 @@
 }
 
 /* Preserve obvious keyboard focus, legibility and reduced-motion preferences. */
-.storefront :is(a, button, input, select, textarea):focus-visible {
+.storefront :is(a, button):focus-visible {
   outline: 2px solid var(--dz-neon-cyan);
   outline-offset: 3px;
 }
