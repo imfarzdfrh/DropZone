@@ -321,7 +321,7 @@
   box-shadow: 0 0 18px rgb(91 245 229 / 12%);
 }
 .storefront .catalog-save[aria-pressed='true'] {
-  color: var(--dz-neon-hot);
+  color: #ff425e;
 }
 
 /* CTA and promotional areas: retain warm prices/discounts for meaning. */
