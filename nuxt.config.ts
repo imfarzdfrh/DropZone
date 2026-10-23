@@ -15,6 +15,15 @@ export default defineNuxtConfig({
     enabled: true,
   },
 
+  app: {
+    head: {
+      link: [
+        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico?v=dropzone-1' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=dropzone-1' },
+      ],
+    },
+  },
+
   // Auto-enable the database-backed catalog when DATABASE_URL is configured.
   // Set NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED=false to preview the legacy demo.
   runtimeConfig: {
