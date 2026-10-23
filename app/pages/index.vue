@@ -35,16 +35,12 @@ useSeoMeta({
                 t('Find the games, gear and essentials that make it yours.')
               }}
             </p>
-            <div class="dz-hero-actions">
+            <div class="dz-hero-actions mt-6">
               <Button size="lg" to="/shop"
                 >{{ t('Explore the store') }} <StoreIcon name="arrow" /></Button
-              ><Button variant="ghost"  :to="demoShop({ category: 'digital' })"
-                >{{ t('Go digital') }} <StoreIcon name="right" :size="18"
-              /></Button>
-            </div>
-            <div class="dz-hero-foot">
-              <span>{{ t('01 / THE SETUP COLLECTION') }}</span
-              ><span>{{ t('PLAY YOUR WAY') }}</span>
+              ><Button variant="ghost" :to="demoShop({ category: 'digital' })"
+                >{{ t('Go digital') }}
+              </Button>
             </div>
           </div>
           <div class="dz-hero-art">
@@ -62,11 +58,6 @@ useSeoMeta({
             <div class="dz-art-label">
               <span>{{ t('BUILD YOUR BATTLESTATION') }}</span
               ><strong>{{ t('Made for your') }}<br />{{ t('next great game.') }}</strong>
-            </div>
-            <div class="dz-hero-hud" aria-hidden="true">
-              <span class="dz-hero-hud-dot" />
-              <span>{{ t('DROPZONE // SYSTEM ONLINE') }}</span>
-              <span class="dz-hero-hud-bar" />
             </div>
           </div>
         </section>
@@ -103,7 +94,7 @@ useSeoMeta({
             <NuxtLink
               v-for="category in storeCategories"
               :key="category.id"
-               :to="demoShop({ category: category.id })"
+              :to="demoShop({ category: category.id })"
               ><StoreIcon :name="category.icon" :size="28" /><strong>{{ t(category.label) }}</strong
               ><StoreIcon name="arrow" :size="18"
             /></NuxtLink>
@@ -118,7 +109,7 @@ useSeoMeta({
               <span class="section-kicker">{{ t('THE EDIT') }}</span>
               <h2>{{ t('Upgrade your everyday.') }}</h2>
             </div>
-            <Button variant="ghost"  :to="demoShop({ collection: 'featured' })"
+            <Button variant="ghost" :to="demoShop({ collection: 'featured' })"
               >{{ t('All featured') }} <StoreIcon name="arrow" :size="18"
             /></Button>
           </div>
@@ -158,7 +149,7 @@ useSeoMeta({
                 {{ t('Bestsellers') }} <span class="dz-demo-badge">{{ t('Demo selection') }}</span>
               </h2>
             </div>
-            <Button variant="ghost"  :to="demoShop({ collection: 'popular' })"
+            <Button variant="ghost" :to="demoShop({ collection: 'popular' })"
               >{{ t('View selection') }} <StoreIcon name="arrow" :size="18"
             /></Button>
           </div>

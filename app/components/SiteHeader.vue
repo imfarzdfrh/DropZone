@@ -131,7 +131,8 @@ async function logout() {
           megaOpen = !megaOpen;
           profileOpen = false;
         "
-        ><StoreIcon name="grid" :size="20" />{{ t('Product categories') }}<StoreIcon name="chevron" :size="16"
+        ><StoreIcon name="grid" :size="20" />{{ t('Product categories')
+        }}<StoreIcon name="chevron" :size="16"
       /></Button>
       <Button
         variant="ghost"
@@ -141,21 +142,28 @@ async function logout() {
         ><StoreIcon name="menu" />{{ t('Categories') }}</Button
       >
       <nav :aria-label="t('Main navigation')">
-        <NuxtLink to="/shop" :aria-current="route.path === '/shop' ? 'page' : undefined"
-          >{{ t('Shop all') }}</NuxtLink
+        <NuxtLink to="/shop" :aria-current="route.path === '/shop' ? 'page' : undefined">{{
+          t('Shop all')
+        }}</NuxtLink
         ><NuxtLink
           to="/shop?collection=featured"
           :aria-current="route.query.collection === 'featured' ? 'page' : 'false'"
           >{{ t('Featured') }}</NuxtLink
-        ><a href="/setup-builder" class="dz-nav-builder" :aria-current="route.path === '/setup-builder' ? 'page' : undefined">{{ t('Build Setup') }}</a>
-        ><NuxtLink to="/support">{{ t('Support') }}</NuxtLink>
+        ><a
+          href="/setup-builder"
+          class="dz-nav-builder"
+          :aria-current="route.path === '/setup-builder' ? 'page' : undefined"
+          >{{ t('Build Setup') }}</a
+        >
+        <NuxtLink to="/support">{{ t('Support') }}</NuxtLink>
       </nav>
-      <span class="dz-header-note">{{ t('YOUR GAME. YOUR SETUP.') }}</span>
     </div>
     <div v-if="megaOpen" id="category-mega" class="dz-mega">
       <div class="dz-mega-title">
         <strong>{{ t('Find your next upgrade') }}</strong
-        ><NuxtLink to="/shop">{{ t('Explore all products') }} <StoreIcon name="arrow" :size="18" /></NuxtLink>
+        ><NuxtLink to="/shop"
+          >{{ t('Explore all products') }} <StoreIcon name="arrow" :size="18"
+        /></NuxtLink>
       </div>
       <CategoryNavigation mode="mega" @select="close" />
     </div>
