@@ -132,7 +132,7 @@ useHead(() => {
       </div>
       <section class="dz-pdp-related">
         <div class="dz-pdp-related-heading"><div><span class="dz-pdp-kicker">{{ txt('DISCOVER MORE','محصولات بیشتر') }}</span><h2>{{ txt('Related products','محصولات مرتبط') }}</h2></div>
-          <NuxtLink :to="demoShop({ category: product.category })">{{ txt('Browse category','مشاهده دسته‌بندی') }} ↗</NuxtLink>
+          <NuxtLink :to="demoShop({ category: product.category })">{{ txt('Browse category','مشاهده دسته‌بندی') }} <StoreIcon name="arrow" :size="17" /></NuxtLink>
         </div>
         <div class="dz-product-grid catalog-grid"><ProductCard v-for="item in related" :key="item.id" :product="item" /></div>
       </section>
