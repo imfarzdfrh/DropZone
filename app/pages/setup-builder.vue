@@ -336,7 +336,7 @@ function addAvailable() {
               <span class="studio-current-name">{{ partName(activeSlot) }}</span>
             </div>
             <button type="button" @click="changeSlot(activeTab === 'pc' ? 'monitor' : 'motherboard')">
-              {{ activeTab === 'pc' ? L('Back to desk', 'بازگشت به میز') : L('Configure PC', 'تنظیم قطعات کیس') }} <span aria-hidden="true">↗</span>
+              {{ activeTab === 'pc' ? L('Back to desk', 'بازگشت به میز') : L('Configure PC', 'تنظیم قطعات کیس') }} <StoreIcon name="arrow" :size="17" />
             </button>
           </div>
 
@@ -354,7 +354,7 @@ function addAvailable() {
             <div v-for="issue in issues" :key="issue.key" class="studio-report-issue" :class="{ critical: issue.severity === 'error' }">
               <span aria-hidden="true">{{ issue.severity === 'error' ? '!' : 'i' }}</span>
               <p>{{ L(issue.en, issue.fa) }}</p>
-              <button type="button" @click="changeSlot(issue.slots[0]!)">{{ L('Fix', 'اصلاح') }} ↗</button>
+              <button type="button" @click="changeSlot(issue.slots[0]!)">{{ L('Fix', 'اصلاح') }} <StoreIcon name="arrow" :size="16" /></button>
             </div>
             <p class="studio-verify-note">{{ L('Illustrative prices and hardware data. Check real manufacturer specifications before purchasing.', 'قیمت‌ها و مشخصات نمونه‌اند؛ پیش از خرید، سازگاری واقعی را از سازنده استعلام کن.') }}</p>
           </div>
@@ -409,7 +409,7 @@ function addAvailable() {
               <span>✦ {{ L('SMART RECOMMENDATIONS', 'پیشنهاد هوشمند') }}</span>
               <p>{{ L(recommendedVisible?.reasonEn ?? 'No compatible model from this brand for your current build.', recommendedVisible?.reasonFa ?? 'فعلاً مدل سازگاری از این برند برای ترکیب فعلی شما وجود ندارد.') }}</p>
               <button v-if="recommendedVisible && selection[activeSlot] !== recommendedVisible.part.id" type="button"
-                @click="choosePart(activeSlot, recommendedVisible!.part.id)">{{ L('Use recommended part', 'انتخاب قطعه پیشنهادی') }} ↗</button>
+                @click="choosePart(activeSlot, recommendedVisible!.part.id)">{{ L('Use recommended part', 'انتخاب قطعه پیشنهادی') }} <StoreIcon name="arrow" :size="16" /></button>
             </div>
           </div>
 
@@ -426,14 +426,14 @@ function addAvailable() {
             </div>
             <div class="studio-inspector-actions">
               <button class="studio-save-btn" type="button" @click="saveBuild"><StoreIcon name="check" :size="17" />{{ L('Save my setup', 'ذخیره ستاپ من') }}</button>
-              <button type="button" class="studio-share-btn" @click="share"><StoreIcon name="arrow" :size="17" />{{ L('Share', 'اشتراک‌گذاری') }}</button>
+              <button type="button" class="studio-share-btn" @click="share"><StoreIcon name="share" :size="17" />{{ L('Share', 'اشتراک‌گذاری') }}</button>
             </div>
             <button class="studio-add-cart" type="button" :disabled="!readyToCart.length || isBusy" @click="addAvailable">
               <StoreIcon name="cart" :size="17" />{{ L(`Add ${readyToCart.length} catalog items to cart`, `افزودن ${readyToCart.length} محصول به سبد`) }}
             </button>
             <p v-if="previewOnlyCount" class="studio-summary-note">{{ L(`${previewOnlyCount} preview-only components cannot be purchased yet.`, `${previewOnlyCount} قطعه صرفاً نمایشی است و فعلاً قابل خرید نیست.`) }}</p>
             <p v-if="message" class="studio-message" role="status">{{ message }}</p>
-            <NuxtLink class="studio-cart-link" to="/cart">{{ L('View shopping cart', 'مشاهده سبد خرید') }} ↗</NuxtLink>
+            <NuxtLink class="studio-cart-link" to="/cart">{{ L('View shopping cart', 'مشاهده سبد خرید') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
           </div>
         </aside>
       </div>
