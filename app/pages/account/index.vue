@@ -31,24 +31,24 @@ useSeoMeta({
           </div>
         </div>
         <Button variant="ghost" class="account-edit-link" to="/account/profile"
-          >{{ t('Edit profile') }} <span>↗</span></Button
+          >{{ t('Edit profile') }} <StoreIcon name="arrow" :size="18" /></Button
         >
       </Card>
 
       <section class="account-stat-grid" aria-label="Account statistics">
         <Card as="article" class="account-stat">
           <span>{{ t('WALLET BALANCE') }}</span><strong>${{ user.walletBalance.toFixed(2) }}</strong
-          ><NuxtLink to="/account/wallet">{{ t('View wallet ↗') }}</NuxtLink>
+          ><NuxtLink to="/account/wallet">{{ t('View wallet') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
         </Card>
         <Card as="article" class="account-stat">
           <span>{{ t('ORDERS') }}</span
           ><strong>{{ account.orderCount.value.toString().padStart(2, '0') }}</strong
-          ><NuxtLink to="/account/orders">{{ t('Order history ↗') }}</NuxtLink>
+          ><NuxtLink to="/account/orders">{{ t('Order history') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
         </Card>
         <Card as="article" class="account-stat">
           <span>{{ t('WISHLIST') }}</span
           ><strong>{{ account.wishlistCount.value.toString().padStart(2, '0') }}</strong
-          ><NuxtLink to="/account/wishlist">{{ t('Saved items ↗') }}</NuxtLink>
+          ><NuxtLink to="/account/wishlist">{{ t('Saved items') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
         </Card>
       </section>
 
@@ -58,7 +58,7 @@ useSeoMeta({
             <span class="account-overline">{{ t('ACCOUNT DETAILS') }}</span>
             <h2>{{ t('Player information') }}</h2>
           </div>
-          <NuxtLink to="/account/profile">{{ t('Edit details ↗') }}</NuxtLink>
+          <NuxtLink to="/account/profile">{{ t('Edit details') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
         </CardHeader>
         <dl class="profile-details">
           <div>
