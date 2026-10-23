@@ -49,7 +49,7 @@ useSeoMeta({
   robots: 'noindex,follow',
 });
 useHead(() => {
-  const links = base.value ? [
+  const links: Array<{ rel: 'canonical' | 'alternate'; href: string; hreflang?: string }> = base.value ? [
     { rel: 'canonical', href: canonical.value },
     { rel: 'alternate', hreflang: 'fa', href: base.value + productHref(props.product, 'fa') },
     { rel: 'alternate', hreflang: 'en', href: base.value + productHref(props.product, 'en') },
