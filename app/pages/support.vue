@@ -75,7 +75,7 @@ function submitSupportRequest() {
             />
           </FormField>
           <Button class="button-primary support-submit" type="submit" variant="primary" block>
-            {{ t('Send a message') }} <span>↗</span>
+            {{ t('Send a message') }} <StoreIcon name="arrow" :size="18" />
           </Button>
           <p v-if="statusMessage" class="support-status" role="status">{{ t(statusMessage) }}</p>
         </form>
@@ -113,7 +113,7 @@ function submitSupportRequest() {
           </details>
         </div>
         <a class="support-email" href="mailto:support@dropzone.gg"
-          ><span>{{ t('Still stuck? Email us') }}</span><b>support@dropzone.gg ↗</b></a
+          ><span>{{ t('Still stuck? Email us') }}</span><b>support@dropzone.gg <StoreIcon name="arrow" :size="16" /></b></a
         >
       </div>
     </section>
