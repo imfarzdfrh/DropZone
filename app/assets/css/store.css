@@ -275,6 +275,11 @@ bdi {
   margin-bottom: 18px;
   border-bottom: 1px solid var(--dz-border);
 }
+.dz-mega-title strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
 .dz-mega-title a {
   display: flex;
   align-items: center;
