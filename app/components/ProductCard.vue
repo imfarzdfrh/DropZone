@@ -22,11 +22,6 @@ onBeforeUnmount(() => clearTimeout(timer));
 <template>
   <Card as="article" class="catalog-product product-card">
     <div class="catalog-product-visual">
-      <span class="product-kind"
-        ><StoreIcon :name="product.kind === 'digital' ? 'download' : 'package'" :size="14" />{{
-          product.kind === 'digital' ? t('Digital') : t('Physical')
-        }}</span
-      >
       <Button
         variant="ghost"
         size="icon"
