@@ -26,6 +26,7 @@ export const faTranslations: Record<string, string> = {
   "Shop all": "همه محصولات",
   "Featured": "ویژه",
   "Support": "پشتیبانی",
+  "Social media": "شبکه‌های اجتماعی",
   "YOUR GAME. YOUR SETUP.": "بازی تو، تجهیزات تو.",
   "Find your next upgrade": "ارتقای بعدی‌ات را پیدا کن",
   "Explore all products": "مشاهده همه محصولات",
