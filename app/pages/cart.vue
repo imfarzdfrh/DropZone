@@ -123,7 +123,7 @@ function beginCheckout() {
             <small>{{ t('Preview only. Funds are not deducted until secure checkout is connected.') }}</small>
           </div>
           <Button v-else variant="ghost" class="cart-wallet-signin" to="/login"
-            >{{ t('Sign in to use wallet funds') }} <span>↗</span></Button
+            >{{ t('Sign in to use wallet funds') }} <StoreIcon name="arrow" :size="18" /></Button
           >
           <div class="summary-total">
             <span>{{ useWalletFunds ? t('Remaining due') : t('Estimated total') }}</span
@@ -134,7 +134,7 @@ function beginCheckout() {
             >
           </div>
           <Button variant="primary" size="lg" class="checkout-button" @click="beginCheckout">
-            {{ t('Continue to checkout') }} <span>↗</span>
+            {{ t('Continue to checkout') }} <StoreIcon name="arrow" :size="18" />
           </Button>
           <p v-if="checkoutMessage" class="checkout-message" role="status">{{ t(checkoutMessage) }}</p>
           <p class="secure-note"><span>◈</span> {{ t('Your order details stay private.') }}</p>
@@ -146,7 +146,7 @@ function beginCheckout() {
         <h2>{{ t('Your cart is taking a breather.') }}</h2>
         <p>{{ t('There are plenty of good looks still waiting to be found.') }}</p>
         <Button variant="primary" class="button-primary" to="/shop"
-          >{{ t('Explore the shop') }} <span>↗</span></Button
+          >{{ t('Explore the shop') }} <StoreIcon name="arrow" :size="18" /></Button
         >
       </div>
     </section>
