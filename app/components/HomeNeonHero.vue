@@ -4,12 +4,17 @@ import type { RouteLocationRaw } from 'vue-router';
 defineProps<{ digitalTo: RouteLocationRaw }>();
 
 const { t, direction } = useLocale();
-const artSrc = ref(
-  'https://images.unsplash.com/photo-1636489953081-c4ebbd50fa3a?auto=format&fit=crop&w=1300&q=85',
-);
+// Prefer the approved, locally provided hero artwork. Until it is installed,
+// show a freely licensed photo instead, followed by the bundled illustration.
+const artSrc = ref('/images/hero/dropzone-neon-battlestation.webp');
 
 function useFallbackArtwork() {
-  artSrc.value = '/images/catalog/setup.svg';
+  if (artSrc.value.startsWith('/images/hero/')) {
+    artSrc.value =
+      'https://images.unsplash.com/photo-1636489953081-c4ebbd50fa3a?auto=format&fit=crop&w=1300&q=85';
+  } else if (artSrc.value.startsWith('https://')) {
+    artSrc.value = '/images/catalog/setup.svg';
+  }
 }
 </script>
 
