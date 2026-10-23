@@ -26,9 +26,11 @@ const favorited = computed(() => isFavorite(props.product.id))
           ? (fa ? 'حذف از علاقه‌مندی‌ها' : 'Remove from favorites')
           : (fa ? 'افزودن به علاقه‌مندی‌ها' : 'Add to favorites')"
         @click="toggleFavorite(product)"
-      ><StoreIcon name="heart" :size="20" /></Button>
+      >
+        <StoreIcon name="heart" :size="20" />
+      </Button>
       <NuxtLink class="dz-live-card-image" :to="'/products/' + product.slug" :aria-label="name">
-      <img :src="product.image_url || '/images/catalog/setup.svg'" :alt="name" width="480" height="360" loading="lazy">
+        <img :src="product.image_url || '/images/catalog/setup.svg'" :alt="name" width="480" height="360" loading="lazy">
       </NuxtLink>
     </div>
     <div class="dz-live-card-body">
