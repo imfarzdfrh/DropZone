@@ -620,6 +620,9 @@ bdi {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .catalog-product {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   overflow: hidden;
   min-width: 0;
   border: 1px solid var(--dz-border);
@@ -688,6 +691,8 @@ bdi {
 .catalog-product-content {
   padding: 17px !important;
   display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
   flex-direction: column;
 }
 .catalog-platform {
@@ -729,6 +734,8 @@ bdi {
   color: #96a0ab;
 }
 .catalog-product-content > .ui-button {
+  margin-top: auto;
+  flex-shrink: 0;
   min-height: 44px;
   font-size: 13px;
   border-color: #62605a;
