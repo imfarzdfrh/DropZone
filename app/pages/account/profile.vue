@@ -201,7 +201,7 @@ useSeoMeta({
           <span
             >{{ t('Account created') }} {{ user ? date(user.createdAt) : '' }}</span
           ><Button type="submit" :loading="saving"
-            >{{ t('Save changes') }} <span aria-hidden="true">↗</span></Button
+            >{{ t('Save changes') }} <StoreIcon name="arrow" :size="18" /></Button
           >
         </CardFooter>
       </form>
