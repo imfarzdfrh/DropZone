@@ -4,17 +4,17 @@ import { setupSpecsFor, setupShowcaseArtwork } from '~/utils/setupShowcase';
 import { setupBrandLabel } from '~/data/setup/brands';
 
 const props = defineProps<{
-  slot: SetupSlot;
+  setupSlot: SetupSlot;
   part?: SetupPart;
   accent: string;
 }>();
 
 const { locale } = useLocale();
 const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
-const category = computed(() => L(slotLabels[props.slot].en, slotLabels[props.slot].fa));
+const category = computed(() => L(slotLabels[props.setupSlot].en, slotLabels[props.setupSlot].fa));
 const specs = computed(() => setupSpecsFor(props.part));
-const brandName = computed(() => props.part ? setupBrandLabel(props.slot, props.part.brand, locale.value === 'fa') : '');
-const image = computed(() => setupShowcaseArtwork[props.slot]);
+const brandName = computed(() => props.part ? setupBrandLabel(props.setupSlot, props.part.brand, locale.value === 'fa') : '');
+const image = computed(() => setupShowcaseArtwork[props.setupSlot]);
 const model = computed(() => props.part ? L(props.part.name, props.part.faName) : L('No model selected', 'مدلی انتخاب نشده'));
 const summary = computed(() => props.part
   ? L(props.part.detail, props.part.faDetail)
@@ -38,27 +38,27 @@ const summary = computed(() => props.part
     </div>
 
     <Transition name="focused-product-swap" mode="out-in">
-      <div :key="part?.id ?? `empty-${slot}`" class="focused-product-content">
+      <div :key="part?.id ?? `empty-${setupSlot}`" class="focused-product-content">
         <div class="focused-product-stage">
           <div class="focused-product-orbit focused-product-orbit-one" aria-hidden="true" />
           <div class="focused-product-orbit focused-product-orbit-two" aria-hidden="true" />
           <div class="focused-product-glow" aria-hidden="true" />
           <span class="focused-product-decor-top" aria-hidden="true">DROPZONE // 01</span>
-          <span class="focused-product-decor-side" aria-hidden="true">{{ slot.toUpperCase() }}</span>
+          <span class="focused-product-decor-side" aria-hidden="true">{{ setupSlot.toUpperCase() }}</span>
 
           <img
             v-if="part"
             :src="image"
             :alt="L(`Illustration of ${part.name}`, `تصویر نمایشی ${part.faName}`)"
             class="focused-product-image"
-            :class="`focused-art-${slot}`"
+            :class="`focused-art-${setupSlot}`"
             width="480"
             height="360"
             loading="eager"
             fetchpriority="high"
           >
           <div v-else class="focused-product-empty">
-            <span aria-hidden="true">{{ slotLabels[slot].icon }}</span>
+            <span aria-hidden="true">{{ slotLabels[setupSlot].icon }}</span>
             <p>{{ L('Select a model to begin', 'برای شروع یک مدل انتخاب کن') }}</p>
           </div>
           <div class="focused-product-stage-footer" aria-hidden="true">

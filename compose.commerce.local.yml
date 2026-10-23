@@ -19,3 +19,11 @@ services:
 
 volumes:
   dropzone_commerce_pgdata:
+
+# Prevent collisions with Xray TUN (172.18.0.0/30) on the local development host.
+networks:
+  default:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.240.0/24
