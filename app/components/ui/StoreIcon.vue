@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
-  ArrowUpRight,
-  ArrowRight,
+  ChevronLeft,
   ArrowLeft,
   Check,
   ChevronDown,
@@ -34,8 +33,8 @@ import {
 } from '@lucide/vue';
 const props = withDefaults(defineProps<{ name: string; size?: number }>(), { size: 22 });
 const icons = {
-  arrow: ArrowUpRight,
-  right: ArrowRight,
+  arrow: ChevronLeft,
+  right: ChevronRight,
   left: ArrowLeft,
   check: Check,
   chevron: ChevronDown,
@@ -69,5 +68,5 @@ const icons = {
 const icon = computed(() => icons[props.name as keyof typeof icons] || Package);
 </script>
 <template>
-  <component :is="icon" :size="size" :stroke-width="1.7" aria-hidden="true" class="store-icon" />
+  <component :is="icon" :size="size" :stroke-width="name === 'arrow' ? 3.4 : 1.7" aria-hidden="true" class="store-icon" />
 </template>
