@@ -28,6 +28,22 @@ try {
     ON CONFLICT (slug) DO UPDATE SET status = EXCLUDED.status
     RETURNING id
   `
+  // Simulate an existing single-image product before the forward-only gallery migration.
+  await sql`
+    UPDATE commerce_products SET image_url = 'https://example.com/legacy-monitor.jpg'
+    WHERE id = ${product.id}::uuid
+  `
+  await sql.unsafe(readFileSync('server/db/migrations/003_product_media_gallery.sql', 'utf8'))
+  const [migrated] = await sql`
+    SELECT image_urls FROM commerce_products WHERE id = ${product.id}::uuid
+  `
+  assert.deepEqual(migrated.image_urls, ['https://example.com/legacy-monitor.jpg'])
+  // Admin can publish and reorder a multi-image gallery, keeping cover in sync.
+  const urls = ['https://example.com/front.webp', 'https://example.com/back.webp']
+  await sql`
+    UPDATE commerce_products SET image_urls = ${sql.json(urls)}, image_url = ${urls[0]}
+    WHERE id = ${product.id}::uuid
+  `
   await sql`
     INSERT INTO commerce_product_variants
       (product_id, sku, title, price_toman, sale_price_toman, stock_on_hand)
@@ -132,6 +148,13 @@ try {
   const liveDetails = await fetch(base + '/products/homepage-smoke-monitor')
   assert.equal(liveDetails.status, 200)
   assert.match(await liveDetails.text(), /12[,.]?500[,.]?000|۱۲[٬,.]?۵۰۰[٬,.]?۰۰۰/)
+  const detailJSON = await (await fetch(base + '/api/v1/products/homepage-smoke-monitor')).json()
+  assert.deepEqual(detailJSON.data.image_urls, ['https://example.com/front.webp', 'https://example.com/back.webp'])
+  // Already consumed the original response above; request again for gallery SSR.
+  const galleryHtml = await (await fetch(base + '/products/homepage-smoke-monitor')).text()
+  assert.match(galleryHtml, /dz-product-gallery-thumbs/)
+  assert.match(galleryHtml, /front.webp/)
+  assert.match(galleryHtml, /back.webp/)
   console.log('PASS: live deals, same-variant prices, exclusions, admin updates, homepage and shop.')
 } finally {
   server?.kill('SIGTERM')

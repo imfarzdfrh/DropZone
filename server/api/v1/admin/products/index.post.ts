@@ -36,11 +36,11 @@ export default defineEventHandler(async (event) => {
       const [created] = await tx`
         INSERT INTO commerce_products
           (category_id, brand_id, slug, title_fa, title_en, description_fa, image_url,
-           kind, status, specifications)
+           kind, status, specifications, image_urls)
         VALUES
           (${category.id}::uuid, ${brandId}::uuid, ${product.slug}, ${product.title_fa},
            ${product.title_en}, ${product.description_fa}, ${product.image_url},
-           ${product.kind}, ${product.status}, ${tx.json(product.specifications)})
+           ${product.kind}, ${product.status}, ${tx.json(product.specifications)}, ${tx.json(product.image_urls)})
         RETURNING id::text AS id
       `;
       if (!created) {

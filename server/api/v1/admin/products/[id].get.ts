@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
     const sql = useCommerceDb()
     const [product] = await sql`
       SELECT p.id::text AS id, p.slug, p.title_fa, p.title_en, p.description_fa,
-        p.image_url, p.kind, p.status, p.specifications,
+        p.image_url, p.image_urls, p.kind, p.status, p.specifications,
         c.slug AS category_slug, b.slug AS brand_slug
       FROM commerce_products p
       JOIN commerce_categories c ON c.id = p.category_id

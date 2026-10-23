@@ -6,6 +6,7 @@ export interface CommerceProduct {
   title_en: string | null
   description_fa: string | null
   image_url: string | null
+  image_urls?: string[]
   kind: 'physical' | 'digital'
   category_slug: string
   category_name_fa: string

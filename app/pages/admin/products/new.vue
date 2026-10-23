@@ -20,6 +20,7 @@ const variant = reactive({
   stock_on_hand: 0, is_active: true, options: {},
 })
 const specRows = ref<SpecificationRow[]>([{ key: '', value: '' }])
+const imageUrls = ref<string[]>([])
 function addSpec() {
   if (specRows.value.length < 35) specRows.value.push({ key: '', value: '' })
 }
@@ -66,7 +67,7 @@ async function submit() {
   try {
     const response = await $fetch<{ data: { id: string } }>('/api/v1/admin/products', {
       method: 'POST',
-      body: { ...product, brand_slug: product.brand_slug || null, specifications,
+      body: { ...product, image_url: imageUrls.value[0] || null, image_urls: imageUrls.value, brand_slug: product.brand_slug || null, specifications,
         variant: { ...variant, sale_price_toman: variant.sale_price_toman || null } },
     })
     await navigateTo(`/admin/products/${response.data.id}`)
@@ -99,7 +100,7 @@ async function submit() {
           <div class="dzadmin-field"><label for="title-fa">نام فارسی *</label><input id="title-fa" v-model="product.title_fa" required placeholder="مانیتور گیمینگ ASUS"></div>
           <div class="dzadmin-field"><label for="title-en">نام انگلیسی</label><input id="title-en" v-model="product.title_en" dir="ltr" placeholder="ASUS Gaming Monitor"></div>
           <div class="dzadmin-field"><label for="product-slug">آدرس انگلیسی (slug) *</label><input id="product-slug" v-model="product.slug" dir="ltr" pattern="[a-z0-9]+(-[a-z0-9]+)*" required placeholder="asus-gaming-monitor"></div>
-          <div class="dzadmin-field"><label for="product-image">لینک تصویر محصول</label><input id="product-image" v-model="product.image_url" type="url" dir="ltr" placeholder="https://.../monitor.webp"></div>
+          <div class="dzadmin-field wide"><AdminProductGallery v-model="imageUrls" /></div>
           <div class="dzadmin-field"><label for="category">دسته‌بندی *</label>
             <select id="category" v-model="product.category_slug" required>
               <option disabled value="">انتخاب دسته‌بندی</option>

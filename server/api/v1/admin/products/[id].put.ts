@@ -31,6 +31,7 @@ export default defineEventHandler(async (event) => {
         brand_id = ${brandId}::uuid,
         slug = ${product.slug}, title_fa = ${product.title_fa}, title_en = ${product.title_en},
         description_fa = ${product.description_fa}, image_url = ${product.image_url},
+        image_urls = ${sql.json(product.image_urls)},
         kind = ${product.kind}, status = ${product.status},
         specifications = ${sql.json(product.specifications)},
         updated_at = now()
