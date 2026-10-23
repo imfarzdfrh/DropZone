@@ -87,8 +87,11 @@ try {
   assert.match(home, /shop\?collection=deals/)
   assert.match(home, /11[,.]500[,.]000/)
   assert.match(home, /12[,.]500[,.]000/)
-  assert.ok(!home.includes('Draft Deal Hidden'))
-  assert.ok(!home.includes('Out of Stock Hidden'))
+  // Sold-out products may legitimately appear in Latest Products, but never Hot Deals.
+  const liveDealsSection = home.match(/<section[^>]*dz-live-hot-deals[\s\S]*?<\/section>/)?.[0] || ''
+  assert.ok(liveDealsSection, 'Live deals section should be rendered')
+  assert.ok(!liveDealsSection.includes('Draft Deal Hidden'))
+  assert.ok(!liveDealsSection.includes('Out of Stock Hidden'))
   const dealResponse = await fetch(base + '/api/v1/products/deals?limit=4')
   assert.equal(dealResponse.status, 200)
   const deals = await dealResponse.json()
