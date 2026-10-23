@@ -54,13 +54,84 @@
   background: linear-gradient(90deg, var(--dz-neon-violet), var(--dz-neon-cyan));
   box-shadow: 0 0 9px rgb(91 245 229 / 50%);
 }
-.storefront .dz-search:focus-within {
-  box-shadow:
-    0 0 0 2px rgb(91 245 229 / 20%),
-    0 0 24px rgb(91 245 229 / 12%);
+/* Search focus: keep the input neutral; only a fine neon beam traces its edge.
+   The form pseudo-element handles the visual focus without obscuring text/clicks. */
+@property --dz-search-sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
 }
-.storefront .dz-search:focus-within input {
-  border-color: rgb(91 245 229 / 65%);
+
+.storefront .dz-search,
+.storefront .dz-search:focus-within {
+  isolation: isolate;
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.storefront .dz-search::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: -1px;
+  padding: 1px;
+  border-radius: 9px;
+  background: conic-gradient(
+    from var(--dz-search-sweep),
+    transparent 0deg 245deg,
+    rgb(76 201 240 / 20%) 280deg,
+    rgb(91 245 229 / 90%) 318deg,
+    rgb(76 201 240 / 42%) 338deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.storefront .dz-search:focus-within::after {
+  opacity: 1;
+  animation: dz-search-neon-trace 3s linear infinite;
+}
+
+@keyframes dz-search-neon-trace {
+  to {
+    --dz-search-sweep: 360deg;
+  }
+}
+
+/* Override the generic input's focus ring and border, only inside navbar search. */
+.storefront .dz-search input:is(:focus, :focus-visible) {
+  outline: none;
+  border-color: #343d47;
+  box-shadow: none;
+}
+
+/* Motion-sensitive visitors still see a thin, non-animated focus indicator. */
+@media (prefers-reduced-motion: reduce) {
+  .storefront .dz-search::after {
+    transition: none;
+  }
+  .storefront .dz-search:focus-within::after {
+    animation: none;
+    background: linear-gradient(90deg, rgb(76 201 240 / 65%), rgb(91 245 229 / 75%));
+  }
+}
+
+/* Honor high-contrast focus visibility without relying on masked gradients. */
+@media (forced-colors: active) {
+  .storefront .dz-search::after {
+    display: none;
+  }
+  .storefront .dz-search input:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+    border-color: Highlight;
+  }
 }
 .storefront .dz-mega,
 .storefront .dz-profile-menu {
