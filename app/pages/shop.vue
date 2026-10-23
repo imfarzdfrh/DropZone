@@ -93,7 +93,8 @@ useSeoMeta({
     <SiteHeader />
     <main>
       <StoreLayout>
-        <CommerceCatalog v-if="commerceEnabled" />
+        <CommerceDealsCatalog v-if="commerceEnabled && getQuery('collection') === 'deals'" />
+        <CommerceCatalog v-else-if="commerceEnabled" />
         <template v-else>
         <nav class="dz-breadcrumb" :aria-label="t('Breadcrumb')">
           <NuxtLink to="/">{{ t('Home') }}</NuxtLink><StoreIcon name="next" :size="14" /><NuxtLink to="/shop"
