@@ -1,0 +1,59 @@
+name: Live storefront validation
+
+on:
+  push:
+    branches:
+      - feat/admin-product-live-catalog
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'server/**'
+      - 'nuxt.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tests/**'
+      - '.github/workflows/live-storefront.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: dropzone_ci
+          POSTGRES_PASSWORD: ci_only_disposable
+          POSTGRES_DB: dropzone_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dropzone_ci -d dropzone_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - name: Install
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: PostgreSQL JSONB regression
+        env:
+          DROPZONE_TEST_DATABASE_URL: postgres://dropzone_ci:ci_only_disposable@127.0.0.1:5432/dropzone_ci
+        run: node tests/jsonb-postgres.integration.mjs
+      - name: Production build
+        run: npm run build

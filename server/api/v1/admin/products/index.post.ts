@@ -40,7 +40,7 @@ export default defineEventHandler(async (event) => {
         VALUES
           (${category.id}::uuid, ${brandId}::uuid, ${product.slug}, ${product.title_fa},
            ${product.title_en}, ${product.description_fa}, ${product.image_url},
-           ${product.kind}, ${product.status}, ${JSON.stringify(product.specifications)}::jsonb)
+           ${product.kind}, ${product.status}, ${tx.json(product.specifications)})
         RETURNING id::text AS id
       `;
       if (!created) {
@@ -50,7 +50,7 @@ export default defineEventHandler(async (event) => {
         INSERT INTO commerce_product_variants
           (product_id, sku, title, options, price_toman, sale_price_toman, stock_on_hand, is_active)
         VALUES (${created.id}::uuid, ${variant.sku}, ${variant.title},
-          ${JSON.stringify(variant.options)}::jsonb, ${variant.price_toman}::bigint,
+          ${tx.json(variant.options)}, ${variant.price_toman}::bigint,
           ${variant.sale_price_toman}::bigint, ${variant.stock_on_hand}, ${variant.is_active})
       `;
       return String(created.id);

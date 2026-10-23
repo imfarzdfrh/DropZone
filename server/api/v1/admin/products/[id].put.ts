@@ -32,7 +32,7 @@ export default defineEventHandler(async (event) => {
         slug = ${product.slug}, title_fa = ${product.title_fa}, title_en = ${product.title_en},
         description_fa = ${product.description_fa}, image_url = ${product.image_url},
         kind = ${product.kind}, status = ${product.status},
-        specifications = ${JSON.stringify(product.specifications)}::jsonb,
+        specifications = ${sql.json(product.specifications)},
         updated_at = now()
       WHERE id = ${id}::uuid
       RETURNING id::text AS id

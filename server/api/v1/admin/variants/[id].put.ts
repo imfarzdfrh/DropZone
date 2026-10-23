@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
     const updated = await sql`
       UPDATE commerce_product_variants SET
         sku = ${variant.sku}, title = ${variant.title},
-        options = ${JSON.stringify(variant.options)}::jsonb,
+        options = ${sql.json(variant.options)},
         price_toman = ${variant.price_toman}::bigint,
         sale_price_toman = ${variant.sale_price_toman}::bigint,
         stock_on_hand = ${variant.stock_on_hand},

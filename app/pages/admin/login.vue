@@ -20,8 +20,9 @@ async function login() {
     const redirect = typeof route.query.redirect === 'string' && /^\/admin(?:\/|$)/.test(route.query.redirect) && !route.query.redirect.startsWith('//')
       ? route.query.redirect : '/admin'
     await navigateTo(redirect)
-  } catch (err: any) {
-    if (err?.statusCode === 429 || err?.response?.status === 429) error.value = 'تلاش‌های ورود زیاد بوده؛ بعداً دوباره امتحان کنید.'
+  } catch (err: unknown) {
+    const failure = err as { statusCode?: number; response?: { status?: number } }
+    if (failure?.statusCode === 429 || failure?.response?.status === 429) error.value = 'تلاش‌های ورود زیاد بوده؛ بعداً دوباره امتحان کنید.'
     else error.value = 'ایمیل یا رمز عبور مدیر صحیح نیست یا سرویس در دسترس نیست.'
   } finally {
     loading.value = false
