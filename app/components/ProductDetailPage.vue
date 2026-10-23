@@ -4,7 +4,7 @@ import type { ProductLanguage } from '~/utils/productRoutes';
 import { productHref } from '~/utils/productRoutes';
 import { productDisplayName, productDescription, productSpecifications } from '~/data/productContent';
 import { products } from '~/data/catalog';
-import { categoryRoute, storeCategories } from '~/data/categories';
+import { storeCategories } from '~/data/categories';
 import { faTranslations } from '~/i18n/fa';
 
 const props = defineProps<{ product: Product; language: ProductLanguage }>();
@@ -17,6 +17,10 @@ const category = computed(() => storeCategories.find((c) => c.id === props.produ
 const categoryName = computed(() => {
   const label = category.value?.label || 'Gaming';
   return fa.value ? faTranslations[label] || label : label;
+});
+// Demo product links must remain within the sample catalog even if PostgreSQL is active.
+const demoShop = (query: Record<string, string> = {}) => ({
+  path: '/shop', query: { catalog: 'demo', ...query },
 });
 const related = computed(() => [...products.filter((p) => p.id !== props.product.id && p.category === props.product.category), ...products.filter((p) => p.id !== props.product.id && p.category !== props.product.category)].slice(0, 4));
 const cart = useCart();
@@ -78,8 +82,8 @@ useHead(() => {
     <main class="dz-pdp-container">
       <nav class="dz-pdp-breadcrumb" :aria-label="txt('Breadcrumb','مسیر صفحه')">
         <NuxtLink to="/">{{ txt('Home','خانه') }}</NuxtLink> /
-        <NuxtLink to="/shop">{{ txt('Shop','فروشگاه') }}</NuxtLink> /
-        <NuxtLink :to="categoryRoute(product.category)">{{ categoryName }}</NuxtLink> /
+        <NuxtLink  :to="demoShop()">{{ txt('Shop','فروشگاه') }}</NuxtLink> /
+        <NuxtLink :to="demoShop({ category: product.category })">{{ categoryName }}</NuxtLink> /
         <span aria-current="page">{{ name }}</span>
       </nav>
       <div class="dz-pdp-hero">
@@ -128,7 +132,7 @@ useHead(() => {
       </div>
       <section class="dz-pdp-related">
         <div class="dz-pdp-related-heading"><div><span class="dz-pdp-kicker">{{ txt('DISCOVER MORE','محصولات بیشتر') }}</span><h2>{{ txt('Related products','محصولات مرتبط') }}</h2></div>
-          <NuxtLink :to="categoryRoute(product.category)">{{ txt('Browse category','مشاهده دسته‌بندی') }} ↗</NuxtLink>
+          <NuxtLink :to="demoShop({ category: product.category })">{{ txt('Browse category','مشاهده دسته‌بندی') }} ↗</NuxtLink>
         </div>
         <div class="dz-product-grid catalog-grid"><ProductCard v-for="item in related" :key="item.id" :product="item" /></div>
       </section>

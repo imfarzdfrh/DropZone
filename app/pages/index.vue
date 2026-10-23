@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { products } from '~/data/catalog';
-import { storeCategories, categoryRoute } from '~/data/categories';
+import { storeCategories } from '~/data/categories';
 const { t } = useLocale();
+// Keep existing homepage showcases when the real catalog is connected.
+// Demo tiles link to an explicitly labeled preview, never a live checkout.
+const demoShop = (query: Record<string, string> = {}) => ({
+  path: '/shop',
+  query: { ...(commerceEnabled ? { catalog: 'demo' } : {}), ...query },
+});
 const commerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
 const featured = products.filter((product) => product.featured);
 const popular = products.filter((product) => product.demoPopular);
@@ -32,7 +38,7 @@ useSeoMeta({
             <div class="dz-hero-actions">
               <Button size="lg" to="/shop"
                 >{{ t('Explore the store') }} <StoreIcon name="arrow" /></Button
-              ><Button variant="ghost" to="/shop?category=digital"
+              ><Button variant="ghost"  :to="demoShop({ category: 'digital' })"
                 >{{ t('Go digital') }} <StoreIcon name="right" :size="18"
               /></Button>
             </div>
@@ -86,7 +92,7 @@ useSeoMeta({
             >
           </div>
         </div>
-        <section v-if="!commerceEnabled" class="dz-section">
+        <section class="dz-section">
           <div class="dz-section-heading">
             <div>
               <span class="section-kicker">{{ t('PICK YOUR NEXT UPGRADE') }}</span>
@@ -97,21 +103,21 @@ useSeoMeta({
             <NuxtLink
               v-for="category in storeCategories"
               :key="category.id"
-              :to="categoryRoute(category.id)"
+               :to="demoShop({ category: category.id })"
               ><StoreIcon :name="category.icon" :size="28" /><strong>{{ t(category.label) }}</strong
               ><StoreIcon name="arrow" :size="18"
             /></NuxtLink>
           </div>
         </section>
+        <HomeHotDeals :products="products" :demo-catalog="commerceEnabled" />
         <CommerceHome v-if="commerceEnabled" />
-        <HomeHotDeals v-else :products="products" />
-        <section v-if="!commerceEnabled" class="dz-section">
+        <section class="dz-section">
           <div class="dz-section-heading">
             <div>
               <span class="section-kicker">{{ t('THE EDIT') }}</span>
               <h2>{{ t('Upgrade your everyday.') }}</h2>
             </div>
-            <Button variant="ghost" to="/shop?collection=featured"
+            <Button variant="ghost"  :to="demoShop({ collection: 'featured' })"
               >{{ t('All featured') }} <StoreIcon name="arrow" :size="18"
             /></Button>
           </div>
@@ -126,7 +132,7 @@ useSeoMeta({
             <ProductCard v-for="product in featured" :key="product.id" :product="product" />
           </div>
         </section>
-        <section v-if="!commerceEnabled" class="dz-digital-banner">
+        <section class="dz-digital-banner">
           <div>
             <span class="section-kicker">{{ t('LESS WAITING. MORE PLAYING.') }}</span>
             <h2>{{ t('Your next adventure,') }}<br />{{ t('one top-up away.') }}</h2>
@@ -143,7 +149,7 @@ useSeoMeta({
             loading="lazy"
           />
         </section>
-        <section v-if="!commerceEnabled" class="dz-section">
+        <section class="dz-section">
           <div class="dz-section-heading">
             <div>
               <span class="section-kicker">{{ t('DISCOVER MORE') }}</span>
@@ -151,7 +157,7 @@ useSeoMeta({
                 {{ t('Bestsellers') }} <span class="dz-demo-badge">{{ t('Demo selection') }}</span>
               </h2>
             </div>
-            <Button variant="ghost" to="/shop?collection=popular"
+            <Button variant="ghost"  :to="demoShop({ collection: 'popular' })"
               >{{ t('View selection') }} <StoreIcon name="arrow" :size="18"
             /></Button>
           </div>

@@ -3,8 +3,12 @@ import { products } from '~/data/catalog';
 import { resolveCategory, categoryRoute } from '~/data/categories';
 import { filterProducts } from '~/utils/catalog';
 const { t, locale } = useLocale();
-const commerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
 const route = useRoute();
+// Explicit opt-in to the sample inventory. Live products remain the default.
+const commerceEnabled = computed(() =>
+  String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true'
+  && route.query.catalog !== 'demo',
+);
 const router = useRouter();
 const getQuery = (key: string) =>
   typeof route.query[key] === 'string' ? (route.query[key] as string) : '';
