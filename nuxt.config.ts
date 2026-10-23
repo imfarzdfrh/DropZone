@@ -15,9 +15,17 @@ export default defineNuxtConfig({
     enabled: true,
   },
 
+  // Auto-enable the database-backed catalog when DATABASE_URL is configured.
+  // Set NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED=false to preview the legacy demo.
+  runtimeConfig: {
+    public: {
+      commerceCatalogEnabled: Boolean(process.env.DATABASE_URL) && process.env.NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED !== 'false',
+    },
+  },
+
   modules: ['@nuxt/eslint'],
 
-  css: ['~/assets/css/main.css', '~/assets/css/store.css', '~/assets/css/motion.css', '~/assets/css/locale.css', '~/assets/css/setup-studio.css', '~/assets/css/setup-product-focus.css', '~/assets/css/setup-brand-filter.css', '~/assets/css/hot-deals.css', '~/assets/css/fa-font.css', '~/assets/css/neon.css'],
+  css: ['~/assets/css/main.css', '~/assets/css/store.css', '~/assets/css/motion.css', '~/assets/css/locale.css', '~/assets/css/setup-studio.css', '~/assets/css/setup-product-focus.css', '~/assets/css/setup-brand-filter.css', '~/assets/css/hot-deals.css', '~/assets/css/fa-font.css', '~/assets/css/neon.css', '~/assets/css/live-catalog.css'],
 
   vite: {
     plugins: [tailwindcss()],

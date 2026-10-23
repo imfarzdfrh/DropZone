@@ -2,6 +2,7 @@
 import { products } from '~/data/catalog';
 import { storeCategories, categoryRoute } from '~/data/categories';
 const { t } = useLocale();
+const commerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
 const featured = products.filter((product) => product.featured);
 const popular = products.filter((product) => product.demoPopular);
 useSeoMeta({
@@ -71,7 +72,7 @@ useSeoMeta({
             >
           </div>
         </div>
-        <section class="dz-section">
+        <section v-if="!commerceEnabled" class="dz-section">
           <div class="dz-section-heading">
             <div>
               <span class="section-kicker">{{ t('PICK YOUR NEXT UPGRADE') }}</span>
@@ -88,8 +89,9 @@ useSeoMeta({
             /></NuxtLink>
           </div>
         </section>
-        <HomeHotDeals :products="products" />
-        <section class="dz-section">
+        <CommerceHome v-if="commerceEnabled" />
+        <HomeHotDeals v-else :products="products" />
+        <section v-if="!commerceEnabled" class="dz-section">
           <div class="dz-section-heading">
             <div>
               <span class="section-kicker">{{ t('THE EDIT') }}</span>
@@ -106,7 +108,7 @@ useSeoMeta({
             <ProductCard v-for="product in featured" :key="product.id" :product="product" />
           </div>
         </section>
-        <section class="dz-digital-banner">
+        <section v-if="!commerceEnabled" class="dz-digital-banner">
           <div>
             <span class="section-kicker">{{ t('LESS WAITING. MORE PLAYING.') }}</span>
             <h2>{{ t('Your next adventure,') }}<br >{{ t('one top-up away.') }}</h2>
@@ -123,7 +125,7 @@ useSeoMeta({
             loading="lazy"
           >
         </section>
-        <section class="dz-section">
+        <section v-if="!commerceEnabled" class="dz-section">
           <div class="dz-section-heading">
             <div>
               <span class="section-kicker">{{ t('DISCOVER MORE') }}</span>
