@@ -21,46 +21,61 @@ useSeoMeta({
   <div class="storefront dz-store">
     <SiteHeader />
     <main>
+      <section class="dz-hero dz-showcase-hero" aria-labelledby="dz-showcase-title">
+        <div class="dz-hero-copy">
+          <span class="dz-showcase-eyebrow">
+            <StoreIcon name="gamepad" :size="18" />
+            {{ t('THE DROPZONE GAMING UNIVERSE') }}
+            <span class="dz-showcase-eyebrow-dot" aria-hidden="true" />
+          </span>
+          <h1 id="dz-showcase-title">
+            <span>{{ t('Gear up.') }}</span><br />
+            <em>{{ t('Game on.') }}</em>
+          </h1>
+          <p>{{ t('Games, gear, consoles and digital essentials. Everything you need to build your perfect gaming world, all in one place.') }}</p>
+          <div class="dz-hero-actions dz-showcase-actions">
+            <Button size="lg" to="/shop">
+              {{ t('Explore the store') }}
+              <StoreIcon name="arrow" :size="20" />
+            </Button>
+            <Button size="lg" variant="outline" to="/setup-builder">
+              <StoreIcon name="cpu" :size="19" />
+              {{ t('Build your setup') }}
+            </Button>
+          </div>
+          <div class="dz-showcase-browse">
+            <span>{{ t('Explore your next upgrade') }}</span>
+            <div class="dz-showcase-chips">
+              <NuxtLink v-for="category in storeCategories.slice(0, 6)" :key="category.id" :to="demoShop({ category: category.id })">
+                <StoreIcon :name="category.icon" :size="16" />
+                {{ t(category.label) }}
+              </NuxtLink>
+            </div>
+          </div>
+        </div>
+        <div class="dz-hero-art dz-showcase-art" aria-hidden="true">
+          <div class="dz-showcase-glow" />
+          <div class="dz-showcase-orbit dz-showcase-orbit-one" />
+          <div class="dz-showcase-orbit dz-showcase-orbit-two" />
+          <div class="dz-showcase-spark dz-showcase-spark-one" />
+          <div class="dz-showcase-spark dz-showcase-spark-two" />
+          <div class="dz-showcase-spark dz-showcase-spark-three" />
+          <div class="dz-showcase-island">
+            <div class="dz-showcase-island-top" />
+            <div class="dz-showcase-island-edge" />
+            <div class="dz-showcase-island-core" />
+            <div class="dz-showcase-island-light" />
+          </div>
+          <img class="dz-showcase-product dz-showcase-pc" src="/images/catalog/pc.svg" alt="" width="480" height="360" fetchpriority="high" />
+          <img class="dz-showcase-product dz-showcase-monitor" src="/images/catalog/monitor.svg" alt="" width="480" height="360" fetchpriority="high" />
+          <img class="dz-showcase-product dz-showcase-keyboard" src="/images/catalog/keyboard.svg" alt="" width="480" height="360" loading="eager" />
+          <img class="dz-showcase-product dz-showcase-controller" src="/images/catalog/controller.svg" alt="" width="480" height="360" loading="eager" />
+          <img class="dz-showcase-product dz-showcase-headset" src="/images/catalog/headset.svg" alt="" width="480" height="360" loading="eager" />
+          <div class="dz-showcase-art-tag"><span class="dz-showcase-status-dot" /> {{ t('YOUR NEXT LEVEL') }}</div>
+          <div class="dz-showcase-art-code">DZ // PLAY WITHOUT LIMITS</div>
+        </div>
+      </section>
       <StoreLayout>
-        <section class="dz-hero">
-          <div class="dz-hero-copy">
-            <span class="section-kicker"
-              ><span class="accent-dash" /> {{ t('THE NEXT LEVEL STARTS HERE') }}</span
-            >
-            <h1>
-              {{ t('Your game.') }}<br />{{ t('Your rules.') }}<br /><em>{{ t('Your setup.') }}</em>
-            </h1>
-            <p>
-              {{ t('From your first login to your final upgrade.') }}<br />{{
-                t('Find the games, gear and essentials that make it yours.')
-              }}
-            </p>
-            <div class="dz-hero-actions mt-6">
-              <Button size="lg" to="/shop"
-                >{{ t('Explore the store') }} <StoreIcon name="arrow" /></Button
-              ><Button variant="ghost" :to="demoShop({ category: 'digital' })"
-                >{{ t('Go digital') }}
-              </Button>
-            </div>
-          </div>
-          <div class="dz-hero-art">
-            <img
-              src="/images/catalog/setup.svg"
-              :alt="
-                t(
-                  'Illustration of a gaming monitor, desktop, keyboard and headset in a warm amber setup',
-                )
-              "
-              width="700"
-              height="620"
-              fetchpriority="high"
-            />
-            <div class="dz-art-label">
-              <span>{{ t('BUILD YOUR BATTLESTATION') }}</span
-              ><strong>{{ t('Made for your') }}<br />{{ t('next great game.') }}</strong>
-            </div>
-          </div>
-        </section>
         <div class="dz-service-strip">
           <div>
             <StoreIcon name="gamepad" /><span
