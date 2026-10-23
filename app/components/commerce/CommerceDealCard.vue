@@ -10,16 +10,31 @@ const regularPrice = computed(() => formatToman(props.product.regular_price_toma
 const salePrice = computed(() => formatToman(props.product.sale_price_toman, fa.value ? 'fa' : 'en'))
 const saved = computed(() => formatToman(props.product.saved_amount_toman, fa.value ? 'fa' : 'en'))
 const percent = computed(() => new Intl.NumberFormat(fa.value ? 'fa-IR' : 'en-US').format(props.product.discount_percent))
+
+const { isFavorite, toggleFavorite } = useCommerceWishlist()
+const favorited = computed(() => isFavorite(props.product.id))
 </script>
 
 <template>
   <article class="dz-live-card dz-live-deal-card">
-    <NuxtLink :to="'/products/' + product.slug" class="dz-live-card-image" :aria-label="name">
+    <div class="dz-live-card-visual">
+      <Button
+        variant="ghost"
+        size="icon"
+        class="catalog-save"
+        :aria-pressed="favorited"
+        :aria-label="favorited
+          ? (fa ? 'حذف از علاقه‌مندی‌ها' : 'Remove from favorites')
+          : (fa ? 'افزودن به علاقه‌مندی‌ها' : 'Add to favorites')"
+        @click="toggleFavorite(product)"
+      ><StoreIcon name="heart" :size="20" /></Button>
+      <NuxtLink :to="'/products/' + product.slug" class="dz-live-card-image" :aria-label="name">
       <span class="dz-live-deal-badge" :aria-label="fa ? percent + ' درصد تخفیف' : percent + ' percent off'">
         {{ percent }}% OFF
       </span>
       <img :src="product.image_url || '/images/catalog/setup.svg'" :alt="name" width="480" height="360" loading="lazy">
-    </NuxtLink>
+      </NuxtLink>
+    </div>
     <div class="dz-live-card-body">
       <span class="dz-live-brand">{{ product.brand_name || product.category_name_fa }}</span>
       <h3><NuxtLink :to="'/products/' + product.slug">{{ name }}</NuxtLink></h3>
@@ -30,7 +45,7 @@ const percent = computed(() => new Intl.NumberFormat(fa.value ? 'fa-IR' : 'en-US
         <span class="dz-live-deal-saving">{{ fa ? 'سود شما:' : 'You save:' }} <bdi>{{ saved }}</bdi> {{ fa ? 'تومان' : 'Toman' }}</span>
       </div>
       <NuxtLink class="dz-live-card-action" :to="'/products/' + product.slug">
-        {{ fa ? 'مشاهده محصول' : 'View product' }} <span aria-hidden="true">←</span>
+        {{ fa ? 'مشاهده محصول' : 'View product' }}
       </NuxtLink>
     </div>
   </article>

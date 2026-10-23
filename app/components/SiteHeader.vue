@@ -160,7 +160,7 @@ async function logout() {
     </div>
     <div v-if="megaOpen" id="category-mega" class="dz-mega">
       <div class="dz-mega-title">
-        <strong>{{ t('Find your next upgrade') }}</strong
+        <strong><StoreIcon name="menu" :size="20" />{{ t('Categories') }}</strong
         ><NuxtLink to="/shop"
           >{{ t('Explore all products') }} <StoreIcon name="arrow" :size="18"
         /></NuxtLink>

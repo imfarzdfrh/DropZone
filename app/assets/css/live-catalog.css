@@ -31,6 +31,23 @@
   border-radius: 15px; background: var(--dz-surface); transition: border-color .2s ease, transform .2s ease;
 }
 .dz-live-card:hover { transform: translateY(-3px); border-color: #e2a34d; }
+.dz-live-card-visual { position: relative; }
+.dz-live-heart {
+  position: absolute; z-index: 3; inset-block-start: 12px; inset-inline-end: 12px;
+  display: grid; place-items: center; width: 42px; height: 42px; padding: 0;
+  border: 1px solid #ffffff55; border-radius: 50%; background: #101722c7;
+  color: #fff; cursor: pointer; backdrop-filter: blur(8px);
+  transition: transform .2s ease, background .2s ease, border-color .2s ease;
+}
+.dz-live-heart svg { overflow: visible; fill: transparent; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: fill .2s ease, stroke .2s ease; }
+.dz-live-heart:hover { transform: scale(1.12); border-color: #fff; }
+.dz-live-heart:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.dz-live-heart.is-active { color: #ff425e; border-color: #ff425e77; }
+.dz-live-heart.is-active svg { fill: currentColor; animation: dz-heart-pop .33s ease-out; }
+@keyframes dz-heart-pop { 0% { transform: scale(.72); } 55% { transform: scale(1.26); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .dz-live-heart, .dz-live-heart svg { transition: none; animation: none !important; }
+}
 .dz-live-card-image {
   display: grid; place-items: center; position: relative; min-height: 215px; aspect-ratio: 4 / 3;
   padding: 18px; background: radial-gradient(circle at 50% 32%, #3a303f, #1b222d 70%);
