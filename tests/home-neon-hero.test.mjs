@@ -27,9 +27,9 @@ test('neon hero includes real bilingual text, links and accessible artwork', () 
   assert.match(vue, /aria-labelledby="dz-neo-title"/);
   assert.match(vue, /<h1 id="dz-neo-title"/);
   assert.match(vue, /:dir="direction"/);
-  assert.match(vue, /'Your game\.'/);
-  assert.match(vue, /'Your rules\.'/);
-  assert.match(vue, /'Your setup\.'/);
+  assert.match(vue, /'Your game'/);
+  assert.match(vue, /'Your rules'/);
+  assert.match(vue, /'Your setup'/);
   assert.match(vue, /<NuxtLink to="\/shop"/);
   assert.match(vue, /:to="digitalTo"/);
   assert.match(vue, /@error="useFallbackArtwork"/);
