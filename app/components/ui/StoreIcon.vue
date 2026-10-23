@@ -30,6 +30,7 @@ import {
   Keyboard,
   Mouse,
   HelpCircle,
+  Share2,
 } from '@lucide/vue';
 const props = withDefaults(defineProps<{ name: string; size?: number }>(), { size: 22 });
 const icons = {
@@ -64,6 +65,7 @@ const icons = {
   keyboard: Keyboard,
   mouse: Mouse,
   help: HelpCircle,
+  share: Share2,
 };
 const icon = computed(() => icons[props.name as keyof typeof icons] || Package);
 </script>
