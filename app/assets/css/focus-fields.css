@@ -1,0 +1,117 @@
+/* DROPZONE — shared, one-pixel neon focus for form fields.
+   This file must load after main/store/neon styles to avoid stacked outlines.
+   The existing navbar search has its own outer tracing rail. */
+@property --dz-field-trace-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  --dz-field-surface: #191f26;
+  --dz-field-edge: #475564;
+}
+
+.auth-page,
+.support-form {
+  --dz-field-surface: #1b2026;
+}
+
+.account-field {
+  --dz-field-surface: #111418;
+}
+
+.dz-chat-compose {
+  --dz-field-surface: #111b25;
+}
+
+.dzadmin-field,
+.dzadmin-toolbar,
+.dzadmin-login {
+  --dz-field-surface: #0b1119;
+}
+
+.dz-search {
+  /* Search already draws the same fine tracing effect on its own wrapper. */
+  --dz-field-surface: #20262e;
+}
+
+/* Never change the visible borders on product cards, buttons or checkboxes.
+   This affects only editable/choosable form controls. */
+:where(
+  input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']),
+  select,
+  textarea
+):focus:not(
+  .dz-search input,
+  .search-box input,
+  .mobile-search-box input,
+  .catalog-search input
+) {
+  border: 1px solid transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  background-image:
+    linear-gradient(var(--dz-field-surface), var(--dz-field-surface)),
+    conic-gradient(
+      from var(--dz-field-trace-angle),
+      var(--dz-field-edge) 0deg,
+      var(--dz-field-edge) 205deg,
+      #468496 270deg,
+      #5bf5e5 305deg,
+      #4cc9f0 320deg,
+      var(--dz-field-edge) 352deg,
+      var(--dz-field-edge) 360deg
+    ) !important;
+  background-origin: padding-box, border-box !important;
+  background-clip: padding-box, border-box !important;
+  animation: dz-field-neon-trace 3s linear infinite;
+}
+
+@keyframes dz-field-neon-trace {
+  to {
+    --dz-field-trace-angle: 360deg;
+  }
+}
+
+/* Validation stays distinct from decorative cyan focus. */
+:where(input, select, textarea)[aria-invalid='true']:focus {
+  animation: none !important;
+  background-image: none !important;
+  border: 1px solid #fb7185 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* An unmoving fine edge still indicates focus to motion-sensitive users. */
+@media (prefers-reduced-motion: reduce) {
+  :where(
+    input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']),
+    select,
+    textarea
+  ):focus:not(
+    .dz-search input,
+    .search-box input,
+    .mobile-search-box input,
+    .catalog-search input
+  ) {
+    animation: none;
+    border-color: #5bf5e5 !important;
+    background-image: none !important;
+  }
+}
+
+/* In forced color/high contrast modes, a system outline is more reliable
+   than masked or gradient-only focus effects. */
+@media (forced-colors: active) {
+  :where(input, select, textarea):focus {
+    animation: none !important;
+    background-image: none !important;
+    border: 1px solid Highlight !important;
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+  }
+}
