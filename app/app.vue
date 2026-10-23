@@ -1,5 +1,7 @@
 <script setup lang="ts">
 const { locale, direction } = useLocale();
+const route = useRoute();
+const showSupportChat = computed(() => !route.path.startsWith('/admin') && !['/login', '/signup'].includes(route.path));
 useHead({ htmlAttrs: { lang: locale, dir: direction } });
 </script>
 
@@ -7,4 +9,5 @@ useHead({ htmlAttrs: { lang: locale, dir: direction } });
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
+  <SupportChatWidget v-if="showSupportChat" />
 </template>
