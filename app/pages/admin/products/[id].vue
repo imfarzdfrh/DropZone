@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AdminShell from '~/components/admin/AdminShell.vue'
 import { percentFromPrice, priceFromPercent } from '~/utils/discountEditor'
+import { collectSpecifications, rowsFromSpecifications, type SpecificationRow } from '~/utils/productSpecifications'
 
 definePageMeta({ layout: false, middleware: ['commerce-admin'] })
 useHead({ title: 'ویرایش محصول | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
@@ -21,7 +22,10 @@ const route = useRoute()
 const product = ref<Product | null>(null)
 const categories = ref<Category[]>([])
 const brands = ref<Brand[]>([])
-const specsText = ref('{}')
+const specRows = ref<SpecificationRow[]>([])
+const categoryName = computed(() =>
+  categories.value.find((category) => category.slug === product.value?.category_slug)?.name_fa || '',
+)
 const imageUrls = ref<string[]>([])
 const loading = ref(false)
 const error = ref('')
@@ -49,7 +53,7 @@ async function loadProduct() {
   const response = await $fetch<{ data: Product }>(`/api/v1/admin/products/${id}`)
   product.value = response.data
   imageUrls.value = response.data.image_urls?.length ? [...response.data.image_urls] : response.data.image_url ? [response.data.image_url] : []
-  specsText.value = JSON.stringify(response.data.specifications || {}, null, 2)
+  specRows.value = rowsFromSpecifications(response.data.specifications || {})
 }
 onMounted(async () => {
   try {
@@ -66,12 +70,9 @@ onMounted(async () => {
 async function saveProduct() {
   if (!product.value) return
   error.value = ''; success.value = ''
-  let specifications: Record<string, unknown>
-  try {
-    const parsed = JSON.parse(specsText.value)
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid')
-    specifications = parsed
-  } catch { error.value = 'مشخصات فنی باید JSON object معتبر باشد.'; return }
+  const result = collectSpecifications(specRows.value)
+  if (result.error) { error.value = result.error; return }
+  const specifications = result.data
   loading.value = true
   try {
     const { variants: _variants, id: _id, ...payload } = product.value
@@ -142,7 +143,11 @@ async function addVariant() {
             <div class="dzadmin-field"><label for="edit-kind">نوع محصول</label><select id="edit-kind" v-model="product.kind"><option value="physical">فیزیکی</option><option value="digital">دیجیتال</option></select></div>
             <div class="dzadmin-field"><label for="edit-status">وضعیت انتشار</label><select id="edit-status" v-model="product.status"><option value="draft">پیش‌نویس</option><option value="active">فعال</option><option value="archived">آرشیو</option></select></div>
             <div class="dzadmin-field wide"><label for="edit-description">توضیحات</label><textarea id="edit-description" v-model="product.description_fa" rows="4"></textarea></div>
-            <div class="dzadmin-field wide"><label for="edit-specs">مشخصات فنی (JSON)</label><textarea id="edit-specs" v-model="specsText" dir="ltr" spellcheck="false" rows="4"></textarea></div>
+            <AdminProductSpecifications
+              v-model="specRows"
+              :category-slug="product.category_slug"
+              :category-name="categoryName"
+            />
           </div>
           <button class="dzadmin-button primary" type="submit" :disabled="loading">ذخیره اطلاعات محصول</button>
         </form>
