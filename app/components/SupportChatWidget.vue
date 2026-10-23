@@ -200,7 +200,7 @@ watch(
   border-color: #5bf5e5;
 }
 .dz-chat-launcher:focus-visible,
-.dz-chat-panel :is(button, a, textarea):focus-visible {
+.dz-chat-panel :is(button, a):focus-visible {
   outline: 2px solid #5bf5e5;
   outline-offset: 3px;
 }
@@ -392,10 +392,6 @@ watch(
 }
 .dz-chat-compose textarea::placeholder {
   color: #899eab;
-}
-.dz-chat-compose textarea:focus {
-  border-color: #5bf5e5;
-  box-shadow: 0 0 0 1px rgb(91 245 229 / 25%);
 }
 .dz-chat-compose-actions {
   display: flex;
