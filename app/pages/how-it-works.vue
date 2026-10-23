@@ -32,7 +32,7 @@ const steps = [
       <h1>{{ t('From drop to') }}<br ><em>{{ t('drop-in.') }}</em></h1>
       <p>{{ t('From digital essentials to your whole setup. Here’s how to explore the store.') }}</p>
       <Button variant="primary" class="button-primary" to="/shop"
-        >{{ t('Browse the collection') }} <span>↗</span></Button
+        >{{ t('Browse the collection') }} <StoreIcon name="arrow" :size="18" /></Button
       >
       <span class="process-orbit orbit-one">01</span><span class="process-orbit orbit-two">03</span>
     </section>
@@ -73,7 +73,7 @@ const steps = [
       <p>
         {{ t('Every item is listed with its price before you commit. Need a hand at any point? A real person is one message away.') }}
       </p>
-      <NuxtLink to="/support">{{ t('Meet support') }} <span>↗</span></NuxtLink>
+      <NuxtLink to="/support">{{ t('Meet support') }} <StoreIcon name="arrow" :size="18" /></NuxtLink>
     </section>
 
     <section class="process-faq">
