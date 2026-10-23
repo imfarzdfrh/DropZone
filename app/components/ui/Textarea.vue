@@ -47,10 +47,10 @@ const handleInput = (event: Event) => {
       'outline-none',
       'transition-[border-color,box-shadow,background-color] duration-200',
       'disabled:cursor-not-allowed disabled:opacity-50',
-      'focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20',
+      'focus-visible:outline-none',
 
       {
-        'border-red-400 focus-visible:border-red-400 focus-visible:ring-red-400/20': error,
+        'border-red-400': error,
         'resize-y': resize,
         'resize-none': !resize,
       },
