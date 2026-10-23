@@ -146,7 +146,7 @@ async function handleSubmit(event: SubmitEvent) {
           </Label>
 
           <Button class="auth-submit" type="submit" variant="primary" block>
-            {{ isLogin ? t('Sign in') : t('Create account') }} <span aria-hidden="true">↗</span>
+            {{ isLogin ? t('Sign in') : t('Create account') }} <StoreIcon name="arrow" :size="18" />
           </Button>
           <p v-if="statusMessage" class="auth-status" role="status">{{ t(statusMessage) }}</p>
         </form>
