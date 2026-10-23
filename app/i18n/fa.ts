@@ -66,6 +66,8 @@ export const faTranslations: Record<string, string> = {
   "Demo storefront": "فروشگاه آزمایشی",
   "Demo mode": "حالت آزمایشی",
   "THE NEXT LEVEL STARTS HERE": "مرحله بعدی از همین‌جا شروع می‌شود",
+  "NEXT LEVEL OF EXCITEMENT": "مرحله بعدی از هیجان شروع می‌شود",
+  "A glowing gaming desk with PC, monitor, keyboard and headset": "ستاپ گیمینگ نورپردازی‌شده با کیس، مانیتور، کیبورد و هدست",
   "Your game.": "بازی تو.",
   "Your rules.": "قوانین تو.",
   "Your setup.": "ستاپ تو.",
