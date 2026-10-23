@@ -130,12 +130,57 @@ export function pageArgs(query: Record<string, unknown>) {
   return { page, limit, offset: (page - 1) * limit }
 }
 
+/**
+ * Product/database CHECK errors are expected validation failures, not outages.
+ * Never echo raw SQL, values or database error details to the browser.
+ * Constraint names are shown only through authenticated admin endpoints.
+ */
+export function adminCheckMessage(constraint: unknown): string {
+  const name = typeof constraint === 'string' && /^[a-z][a-z0-9_]{0,90}$/.test(constraint)
+    ? constraint : null
+  switch (name) {
+    case 'commerce_product_variants_sale_price_toman_check':
+      return 'Discounted price must be zero or greater and cannot exceed regular price.'
+    case 'commerce_product_variants_price_toman_check':
+      return 'Regular price cannot be negative.'
+    case 'commerce_product_variants_stock_on_hand_check':
+    case 'commerce_product_variants_stock_reserved_check':
+      return 'Stock must be valid; reserved stock cannot exceed on-hand stock.'
+    case 'commerce_products_specifications_check':
+    case 'commerce_product_variants_options_check':
+      return 'Specifications and variant options must be JSON objects.'
+    case 'commerce_products_slug_check':
+    case 'commerce_categories_slug_check':
+    case 'commerce_brands_slug_check':
+      return 'Product, brand and category slugs must be lowercase English with hyphens only.'
+    case 'commerce_products_kind_check':
+      return 'Product kind must be physical or digital.'
+    case 'commerce_products_status_check':
+      return 'Product status must be draft, active or archived.'
+    default:
+      return name ? `Database rule failed: ${name}` : 'Database rule failed; inspect server logs for the constraint name.'
+  }
+}
+
 export function dbError(error: unknown): never {
   if (error && typeof error === 'object') {
     if ('statusCode' in error) throw error
-    if ('code' in error && error.code === '23505') throw createError({ statusCode: 409, statusMessage: 'Duplicate slug, SKU or record' })
-    if ('code' in error && error.code === '23514') throw createError({ statusCode: 409, statusMessage: 'Database constraint rejected this change' })
-    if ('code' in error && error.code === '23503') throw createError({ statusCode: 409, statusMessage: 'Referenced record does not exist' })
+    if ('code' in error && error.code === '23505') {
+      throw createError({ statusCode: 409, statusMessage: 'Duplicate slug, SKU or record' })
+    }
+    if ('code' in error && error.code === '23514') {
+      const info = error as { constraint_name?: unknown; table_name?: unknown }
+      const constraint = info.constraint_name
+      // Only non-sensitive identifiers in logs. PostgreSQL error.detail may contain submitted data.
+      console.error('[commerce-admin] check constraint rejected request', {
+        constraint: typeof constraint === 'string' ? constraint : 'unknown',
+        table: typeof info.table_name === 'string' ? info.table_name : 'unknown',
+      })
+      throw createError({ statusCode: 422, statusMessage: adminCheckMessage(constraint) })
+    }
+    if ('code' in error && error.code === '23503') {
+      throw createError({ statusCode: 409, statusMessage: 'Referenced record does not exist' })
+    }
   }
   console.error('[commerce-admin] database operation failed', error)
   throw createError({ statusCode: 503, statusMessage: 'Admin service temporarily unavailable' })

@@ -48,6 +48,20 @@ async function submit() {
     return
   }
   const specifications = result.data
+  const regularPrice = variant.price_toman.trim()
+  const discountPrice = variant.sale_price_toman.trim()
+  if (!/^(0|[1-9][0-9]{0,12})$/.test(regularPrice)) {
+    error.value = 'قیمت اصلی را با اعداد انگلیسی، بدون جداکننده و بزرگ‌تر یا مساوی صفر وارد کن.'
+    return
+  }
+  if (discountPrice && !/^(0|[1-9][0-9]{0,12})$/.test(discountPrice)) {
+    error.value = 'قیمت تخفیف باید فقط شامل اعداد انگلیسی و بدون جداکننده باشد.'
+    return
+  }
+  if (discountPrice && BigInt(discountPrice) > BigInt(regularPrice)) {
+    error.value = 'قیمت با تخفیف نباید بیشتر از قیمت اصلی باشد.'
+    return
+  }
   loading.value = true
   try {
     const response = await $fetch<{ data: { id: string } }>('/api/v1/admin/products', {
@@ -57,7 +71,12 @@ async function submit() {
     })
     await navigateTo(`/admin/products/${response.data.id}`)
   } catch (err: unknown) {
-    error.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'ثبت محصول ناموفق بود؛ SKU، اسلاگ و اطلاعات را بررسی کنید.'
+    const response = err as { data?: { statusMessage?: string } }
+    const message = response?.data?.statusMessage || ''
+    if (message.includes('Discounted price')) error.value = 'قیمت تخفیف نمی‌تواند بیشتر از قیمت اصلی باشد.'
+    else if (message.includes('Stock must be valid')) error.value = 'موجودی انبار نامعتبر است.'
+    else if (message.includes('JSON objects')) error.value = 'مشخصات فنی یا مدل نامعتبر است.'
+    else error.value = message || 'ثبت محصول ناموفق بود؛ SKU، اسلاگ و اطلاعات را بررسی کنید.'
   } finally { loading.value = false }
 }
 </script>
