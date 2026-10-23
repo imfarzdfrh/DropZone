@@ -22,7 +22,7 @@ defineProps<{
       </CardHeader>
       <p>{{ t(description) }}</p>
       <Button variant="ghost" class="account-placeholder-link" :to="actionTo"
-        >{{ t(actionLabel) }} <span>↗</span></Button
+        >{{ t(actionLabel) }} <StoreIcon name="arrow" :size="18" /></Button
       >
       <span class="account-placeholder-note"
         >{{ t('DEMO ACCOUNT · CONNECTED DATA IS NOT AVAILABLE YET') }}</span
