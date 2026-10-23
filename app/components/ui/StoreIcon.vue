@@ -67,11 +67,10 @@ const icons = {
   help: HelpCircle,
   share: Share2,
 };
-const icon = computed(() =>
-  props.name === 'arrow'
-    ? locale.value === 'fa' ? ChevronLeft : ChevronRight
-    : icons[props.name as keyof typeof icons] || Package,
-);
+const icon = computed(() => {
+  if (props.name === 'arrow') return locale.value === 'fa' ? ChevronLeft : ChevronRight;
+  return icons[props.name as keyof typeof icons] || Package;
+});
 </script>
 <template>
   <component :is="icon" :size="size" :stroke-width="name === 'arrow' ? 3.4 : 1.7" aria-hidden="true" class="store-icon" />
