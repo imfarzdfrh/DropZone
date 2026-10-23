@@ -644,30 +644,46 @@ bdi {
 .catalog-product:hover .catalog-product-visual > img {
   transform: scale(1.035);
 }
-.product-kind {
-  position: absolute;
-  left: 10px;
-  top: 12px;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 10px;
-  color: #ccd3db;
-}
+/* One accessible wishlist control shared by demo and commerce product cards. */
 .catalog-save {
   position: absolute;
-  right: 3px;
-  top: 0;
-  z-index: 2;
+  right: 5px;
+  top: 5px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.storefront .catalog-save,
+.storefront .catalog-save:hover {
   border: 0;
   background: transparent;
+  box-shadow: none;
 }
-.catalog-save[aria-pressed='true'] {
-  color: var(--dz-accent);
+.catalog-save .store-icon { fill: none; }
+.catalog-save[aria-pressed='true'],
+.storefront .catalog-save[aria-pressed='true'] {
+  color: #ff425e;
 }
-.catalog-save[aria-pressed='true'] svg {
-  fill: #efac4933;
+.catalog-save[aria-pressed='true'] svg { fill: #ff425e; }
+.catalog-save[aria-pressed='true'] .store-icon { animation: dz-favorite-pop 340ms ease-out; }
+@keyframes dz-favorite-pop {
+  0% { transform: scale(.78); }
+  60% { transform: scale(1.24); }
+  100% { transform: scale(1); }
+}
+.catalog-save:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .catalog-save[aria-pressed='true'] .store-icon { animation: none; }
 }
 .catalog-product-content {
   padding: 17px !important;
@@ -1255,11 +1271,7 @@ bdi {
   .catalog-product-visual > img {
     padding-top: 24px;
   }
-  .product-kind {
-    font-size: 9px;
-    left: 8px;
-  }
-  .dz-digital-banner {
+    .dz-digital-banner {
     padding: 26px;
     display: block;
     margin-top: 32px;
