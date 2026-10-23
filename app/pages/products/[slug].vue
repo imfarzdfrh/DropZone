@@ -145,7 +145,7 @@ useSeoMeta({
         <section v-if="product && relatedProducts.length" class="dz-pdp-related">
           <div class="dz-pdp-related-heading">
             <div><span class="dz-pdp-kicker">DISCOVER MORE</span><h2>{{ fa ? 'محصولات مرتبط' : 'Related products' }}</h2></div>
-            <NuxtLink :to="'/shop?category=' + product.category_slug">{{ fa ? 'مشاهده دسته‌بندی' : 'Browse category' }} ↗</NuxtLink>
+            <NuxtLink :to="'/shop?category=' + product.category_slug">{{ fa ? 'مشاهده دسته‌بندی' : 'Browse category' }} <StoreIcon name="arrow" :size="17" /></NuxtLink>
           </div>
           <div class="dz-live-grid">
             <CommerceProductCard v-for="item in relatedProducts" :key="item.id" :product="item" />
