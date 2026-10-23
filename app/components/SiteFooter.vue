@@ -1,16 +1,260 @@
 <script setup lang="ts">
 const { t } = useLocale();
+
+// Replace these platform homepages with DropZone's official profile/invite links before launch.
+const socialLinks = [
+  { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/' },
+  { id: 'telegram', label: 'Telegram', href: 'https://t.me/' },
+  { id: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/' },
+  { id: 'discord', label: 'Discord', href: 'https://discord.com/' },
+  { id: 'twitch', label: 'Twitch', href: 'https://www.twitch.tv/' },
+] as const;
 </script>
+
 <template>
   <footer class="dz-footer">
-    <div>
+    <div class="dz-footer-brand">
       <NuxtLink class="dz-logo" to="/">DROPZONE<span class="dz-logo-dot">.</span></NuxtLink>
-      <p>{{ t("Your game. Your setup. Your next level.") }}</p>
+      <p>{{ t('Your game. Your setup. Your next level.') }}</p>
     </div>
+
     <nav aria-label="Footer navigation">
-      <NuxtLink to="/shop">{{ t("Shop all") }}</NuxtLink><NuxtLink to="/how-it-works">{{ t("How it works") }}</NuxtLink
-      ><NuxtLink to="/support">{{ t("Support") }}</NuxtLink>
+      <NuxtLink to="/shop">{{ t('Shop all') }}</NuxtLink>
+      <NuxtLink to="/how-it-works">{{ t('How it works') }}</NuxtLink>
+      <NuxtLink to="/support">{{ t('Support') }}</NuxtLink>
     </nav>
-    <span>{{ t("Demo storefront") }}<br >© {{ new Date().getFullYear() }} Dropzone</span>
+
+    <div class="dz-footer-social">
+      <span id="dz-footer-social-heading" class="dz-footer-social-heading">
+        {{ t('Social media') }}
+      </span>
+      <div class="dz-footer-social-links" role="group" aria-labelledby="dz-footer-social-heading">
+        <a
+          v-for="social in socialLinks"
+          :key="social.id"
+          :href="social.href"
+          :class="['dz-social-link', 'dz-social-link--' + social.id]"
+          :aria-label="social.label"
+          :title="social.label"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg
+            v-if="social.id === 'instagram'"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.85"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="5.5" />
+            <circle cx="12" cy="12" r="4.1" />
+            <circle cx="17.5" cy="6.6" r="1" fill="currentColor" stroke="none" />
+          </svg>
+
+          <svg
+            v-else-if="social.id === 'telegram'"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21.7 3.6 18.4 20.2 12 15.8l-3.1 2.8.5-4.6 12.3-10.4Z" />
+            <path d="m9.4 14 12.3-10.4L2.8 10.9a.8.8 0 0 0 .1 1.5L9.4 14Z" />
+            <path d="m12 15.8-2.6-1.8" />
+          </svg>
+
+          <svg
+            v-else-if="social.id === 'youtube'"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.85"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="2" y="5.2" width="20" height="13.6" rx="4.3" />
+            <path d="m10 9 5.6 3-5.6 3V9Z" fill="currentColor" stroke="none" />
+          </svg>
+
+          <svg
+            v-else-if="social.id === 'discord'"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M19.3 5.2a16 16 0 0 0-3.6-1.1l-.5 1.1a13 13 0 0 0-6.4 0l-.5-1.1a16 16 0 0 0-3.6 1.1C2.5 8.2 1.9 11.6 2.3 15a15 15 0 0 0 4.6 2.3l1-1.6-1.5-.7.4-.3c3.2 1.5 7.2 1.5 10.4 0l.4.3-1.5.7 1 1.6a15 15 0 0 0 4.6-2.3c.4-3.4-.2-6.8-2.4-9.8ZM9.1 13.5c-.9 0-1.5-.8-1.5-1.8s.6-1.8 1.5-1.8 1.5.8 1.5 1.8-.6 1.8-1.5 1.8Zm5.8 0c-.9 0-1.5-.8-1.5-1.8s.6-1.8 1.5-1.8 1.5.8 1.5 1.8-.6 1.8-1.5 1.8Z" />
+          </svg>
+
+          <svg
+            v-else
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path fill-rule="evenodd" d="M3 2h19v13l-5 5h-5l-3 3v-3H3V2Zm3 3v12h5v2l2-2h3l3-3V5H6Z" />
+            <path d="M10 8v5M15 8v5" fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <span class="dz-footer-legal">
+      {{ t('Demo storefront') }}<br />
+      © {{ new Date().getFullYear() }} Dropzone
+    </span>
   </footer>
 </template>
+
+<style scoped>
+.dz-footer {
+  flex-wrap: wrap;
+  gap: 24px 36px;
+}
+
+.dz-footer-brand {
+  max-width: 270px;
+}
+
+.dz-footer-social {
+  display: grid;
+  gap: 12px;
+}
+
+.dz-footer-social-heading {
+  color: #aeb8c4;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+.dz-footer-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.dz-social-link {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid !important;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  height: 48px;
+  overflow: hidden;
+  color: #eceff3;
+  background: linear-gradient(145deg, #2b323d, #171c24);
+  border: 1px solid #46505b;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+  transform: translateY(0) scale(1);
+  transition:
+    transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1.15),
+    border-color 250ms ease,
+    box-shadow 300ms ease;
+}
+
+.dz-social-link::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--dz-social-brand);
+  opacity: 0;
+  transform: scale(0.78) rotate(-9deg);
+  transition:
+    opacity 270ms ease,
+    transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dz-social-link svg {
+  position: relative;
+  z-index: 1;
+  width: 23px;
+  height: 23px;
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1.15);
+}
+
+.dz-social-link:hover,
+.dz-social-link:focus-visible {
+  color: #fff;
+  border-color: rgb(255 255 255 / 30%);
+  box-shadow:
+    0 10px 26px var(--dz-social-glow),
+    inset 0 1px 0 rgb(255 255 255 / 18%);
+  transform: translateY(-4px) scale(1.07);
+}
+
+.dz-social-link:hover::before,
+.dz-social-link:focus-visible::before {
+  opacity: 1;
+  transform: scale(1) rotate(0);
+}
+
+.dz-social-link:hover svg,
+.dz-social-link:focus-visible svg {
+  transform: scale(1.13) rotate(-4deg);
+}
+
+.dz-social-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.dz-social-link--instagram {
+  --dz-social-brand: radial-gradient(circle at 25% 110%, #feda75 0%, #fa7e1e 29%, #d62976 58%, #962fbf 81%, #4f5bd5 100%);
+  --dz-social-glow: rgb(225 48 108 / 42%);
+}
+
+.dz-social-link--telegram {
+  --dz-social-brand: linear-gradient(135deg, #40b9ed, #168ac4);
+  --dz-social-glow: rgb(34 158 217 / 42%);
+}
+
+.dz-social-link--youtube {
+  --dz-social-brand: linear-gradient(135deg, #ff4444, #e60023);
+  --dz-social-glow: rgb(255 0 51 / 40%);
+}
+
+.dz-social-link--discord {
+  --dz-social-brand: linear-gradient(135deg, #7786ff, #5865f2);
+  --dz-social-glow: rgb(88 101 242 / 43%);
+}
+
+.dz-social-link--twitch {
+  --dz-social-brand: linear-gradient(135deg, #ad70ff, #9146ff);
+  --dz-social-glow: rgb(145 70 255 / 43%);
+}
+
+@media (max-width: 760px) {
+  .dz-footer-social-links {
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dz-social-link,
+  .dz-social-link::before,
+  .dz-social-link svg {
+    transition: none;
+  }
+
+  .dz-social-link:hover,
+  .dz-social-link:focus-visible,
+  .dz-social-link:hover svg,
+  .dz-social-link:focus-visible svg {
+    transform: none;
+  }
+}
+</style>
