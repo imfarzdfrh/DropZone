@@ -2,10 +2,7 @@
 import { products } from '~/data/catalog';
 import { getProductBySlug } from '~/utils/productRoutes';
 
-// Keep illustrative USD/demo listings out of the live catalog.
-if (String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true') {
-  throw createError({ statusCode: 404, statusMessage: 'Demo listing not available in the live catalog' });
-}
+// This is a noindex demonstration listing and uses an explicitly illustrative price.
 const slug = String(useRoute().params.slug || '');
 const product = getProductBySlug(slug, products);
 if (!product) throw createError({ statusCode: 404, statusMessage: 'محصول پیدا نشد' });

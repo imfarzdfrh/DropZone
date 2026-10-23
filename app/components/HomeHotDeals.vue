@@ -2,9 +2,10 @@
 import type { Product } from '~/types/product';
 import { discountedProducts } from '~/utils/discounts';
 
-const props = defineProps<{ products: Product[] }>();
+const props = defineProps<{ products: Product[]; demoCatalog?: boolean }>();
 const { t } = useLocale();
 const deals = computed(() => discountedProducts(props.products).slice(0, 4));
+const dealsHref = computed(() => props.demoCatalog ? '/shop?catalog=demo&collection=deals' : '/shop?collection=deals');
 </script>
 
 <template>
@@ -19,7 +20,7 @@ const deals = computed(() => discountedProducts(props.products).slice(0, 4));
         <h2 id="dz-hot-deals-title"><span aria-hidden="true">🔥</span> {{ t('Hot deals') }}</h2>
         <p>{{ t('Marked-down demo picks across the gaming store.') }}</p>
       </div>
-      <Button variant="outline" to="/shop?collection=deals" class="dz-hot-deals-view-all">
+      <Button variant="outline"  :to="dealsHref" class="dz-hot-deals-view-all">
         {{ t('View all deals') }}
         <StoreIcon name="arrow" :size="18" />
       </Button>
