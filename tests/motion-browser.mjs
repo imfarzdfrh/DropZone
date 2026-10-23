@@ -36,10 +36,10 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
 
   await page.goto(origin + '/');
-  await page.locator('.dz-hero-hud').waitFor({ state: 'visible' });
+  await page.locator('.dz-neo-hero').waitFor({ state: 'visible' });
   assert.match(
-    await page.locator('.dz-hero-art > img').evaluate((el) => getComputedStyle(el).animationName),
-    /dz-hero-float/,
+    await page.locator('.dz-neo-led').evaluate((el) => getComputedStyle(el).animationName),
+    /dz-neo-led-pulse/,
   );
 
   await page.locator('.dz-category-tiles > a').first().scrollIntoViewIfNeeded();
@@ -77,10 +77,10 @@ try {
   const reduced = await browser.newPage({ reducedMotion: 'reduce' });
   await reduced.goto(origin + '/');
   const heroAnimation = await reduced
-    .locator('.dz-hero-art > img')
+    .locator('.dz-neo-led')
     .evaluate((el) => getComputedStyle(el).animationName);
   assert.equal(heroAnimation, 'none');
-  assert.equal(await reduced.locator('.dz-hero-hud').isVisible(), true);
+  assert.equal(await reduced.locator('.dz-neo-hero').isVisible(), true);
   await reduced.close();
 
   assert.deepEqual(errors, []);
