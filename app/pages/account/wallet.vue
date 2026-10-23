@@ -96,7 +96,7 @@ useSeoMeta({
                 @input="amount = 0" /></span
           ></Label>
           <Button type="button" @click="continueToPayment"
-            >{{ t('Continue to payment') }} <span aria-hidden="true">↗</span></Button
+            >{{ t('Continue to payment') }} <StoreIcon name="arrow" :size="18" /></Button
           >
         </div>
         <div v-else class="payment-placeholder">
