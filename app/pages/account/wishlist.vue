@@ -39,7 +39,7 @@ useSeoMeta({ title: () => t('Wishlist | Dropzone'), description: () => t('Your s
         <Button size="sm" variant="ghost" :aria-label="`${t('Remove')} ${item.title_fa}`" @click="removeCommerceFavorite(item.id)">{{ t('Remove') }}</Button>
       </article>
       <p v-if="!savedItems.length && !commerceItems.length">
-        {{ t('No saved items yet.') }} <NuxtLink to="/shop">{{ t('Explore the shop ↗') }}</NuxtLink>
+        {{ t('No saved items yet.') }} <NuxtLink to="/shop">{{ t('Explore the shop') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
       </p>
     </Card>
   </AccountShell>
