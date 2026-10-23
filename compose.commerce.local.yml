@@ -8,14 +8,21 @@ services:
       POSTGRES_USER: dropzone_dev
       POSTGRES_PASSWORD: dropzone_dev_local_only
     ports:
-      - "127.0.0.1:5434:5432"
+      - '127.0.0.1:5434:5432'
     volumes:
       - dropzone_commerce_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U dropzone_dev -d dropzone_dev"]
+      test: ['CMD-SHELL', 'pg_isready -U dropzone_dev -d dropzone_dev']
       interval: 5s
       timeout: 3s
       retries: 15
 
 volumes:
   dropzone_commerce_pgdata:
+
+networks:
+  default:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.240.0/24
