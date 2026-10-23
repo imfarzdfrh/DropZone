@@ -22,45 +22,7 @@ useSeoMeta({
     <SiteHeader />
     <main>
       <StoreLayout>
-        <section class="dz-hero">
-          <div class="dz-hero-copy">
-            <span class="section-kicker"
-              ><span class="accent-dash" /> {{ t('THE NEXT LEVEL STARTS HERE') }}</span
-            >
-            <h1>
-              {{ t('Your game.') }}<br />{{ t('Your rules.') }}<br /><em>{{ t('Your setup.') }}</em>
-            </h1>
-            <p>
-              {{ t('From your first login to your final upgrade.') }}<br />{{
-                t('Find the games, gear and essentials that make it yours.')
-              }}
-            </p>
-            <div class="dz-hero-actions mt-6">
-              <Button size="lg" to="/shop"
-                >{{ t('Explore the store') }} <StoreIcon name="arrow" /></Button
-              ><Button variant="ghost" :to="demoShop({ category: 'digital' })"
-                >{{ t('Go digital') }}
-              </Button>
-            </div>
-          </div>
-          <div class="dz-hero-art">
-            <img
-              src="/images/catalog/setup.svg"
-              :alt="
-                t(
-                  'Illustration of a gaming monitor, desktop, keyboard and headset in a warm amber setup',
-                )
-              "
-              width="700"
-              height="620"
-              fetchpriority="high"
-            />
-            <div class="dz-art-label">
-              <span>{{ t('BUILD YOUR BATTLESTATION') }}</span
-              ><strong>{{ t('Made for your') }}<br />{{ t('next great game.') }}</strong>
-            </div>
-          </div>
-        </section>
+        <HomeNeonHero :digital-to="demoShop({ category: 'digital' })" />
         <div class="dz-service-strip">
           <div>
             <StoreIcon name="gamepad" /><span
