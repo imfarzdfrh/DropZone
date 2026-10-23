@@ -57,3 +57,5 @@ jobs:
         run: node tests/jsonb-postgres.integration.mjs
       - name: Production build
         run: npm run build
+      - name: Demo product SEO SSR smoke
+        run: npm run test:product:ssr

@@ -1,5 +1,11 @@
 <script setup lang="ts">
 const { locale, setLocale } = useLocale();
+const route = useRoute();
+function chooseLanguage(value: 'en' | 'fa') {
+  setLocale(value);
+  const match = route.path.match(/^\/(?:fa\/)?product\/([^/]+)$/);
+  if (match) void navigateTo((value === 'fa' ? '/fa' : '') + '/product/' + match[1]);
+}
 </script>
 
 <template>
@@ -10,7 +16,7 @@ const { locale, setLocale } = useLocale();
       :aria-pressed="locale === 'fa'"
       lang="fa"
       dir="rtl"
-      @click="setLocale('fa')"
+      @click="chooseLanguage('fa')"
     >فارسی</button>
     <button
       type="button"
@@ -18,7 +24,7 @@ const { locale, setLocale } = useLocale();
       :aria-pressed="locale === 'en'"
       lang="en"
       dir="ltr"
-      @click="setLocale('en')"
+      @click="chooseLanguage('en')"
     >EN</button>
   </div>
 </template>

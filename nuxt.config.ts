@@ -20,12 +20,13 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       commerceCatalogEnabled: Boolean(process.env.DATABASE_URL) && process.env.NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED !== 'false',
+      siteUrl: '', // Set NUXT_PUBLIC_SITE_URL to verified public HTTPS origin before enabling SEO.
     },
   },
 
   modules: ['@nuxt/eslint'],
 
-  css: ['~/assets/css/main.css', '~/assets/css/store.css', '~/assets/css/motion.css', '~/assets/css/locale.css', '~/assets/css/setup-studio.css', '~/assets/css/setup-product-focus.css', '~/assets/css/setup-brand-filter.css', '~/assets/css/hot-deals.css', '~/assets/css/fa-font.css', '~/assets/css/neon.css', '~/assets/css/live-catalog.css'],
+  css: ['~/assets/css/main.css', '~/assets/css/store.css', '~/assets/css/motion.css', '~/assets/css/locale.css', '~/assets/css/setup-studio.css', '~/assets/css/setup-product-focus.css', '~/assets/css/setup-brand-filter.css', '~/assets/css/hot-deals.css', '~/assets/css/fa-font.css', '~/assets/css/neon.css', '~/assets/css/live-catalog.css', '~/assets/css/product-detail.css'],
 
   vite: {
     plugins: [tailwindcss()],

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Product } from '~/types/product';
+import { productHref } from '~/utils/productRoutes';
 import { discountPercent, discountSaving, isDiscounted } from '~/utils/discounts';
-const { t } = useLocale();
+const { t, locale } = useLocale();
 const props = defineProps<{ product: Product }>();
 const onSale = computed(() => isDiscounted(props.product));
 const percent = computed(() => discountPercent(props.product));
@@ -42,19 +43,21 @@ onBeforeUnmount(() => clearTimeout(timer));
       <span v-if="onSale" class="dz-product-discount" :aria-label="`${percent}% ${t('off')}`">
         −{{ percent }}% <span>{{ t('OFF') }}</span>
       </span>
-      <img
-        :src="product.image"
-        :alt="`${t(product.name)} — ${t('Illustrative product image')}`"
-        width="480"
-        height="360"
-        loading="lazy"
-      >
+      <NuxtLink :to="productHref(product, locale)" class="catalog-product-image-link" :aria-label="t(product.name)">
+        <img
+          :src="product.image"
+          :alt="`${t(product.name)} — ${t('Illustrative product image')}`"
+          width="480"
+          height="360"
+          loading="lazy"
+        >
+      </NuxtLink>
     </div>
     <CardContent class="catalog-product-content">
       <span class="catalog-platform"
         ><bdi>{{ product.platform }}</bdi></span
       >
-      <CardTitle>{{ t(product.name) }}</CardTitle>
+      <CardTitle><NuxtLink :to="productHref(product, locale)">{{ t(product.name) }}</NuxtLink></CardTitle>
       <CardDescription>{{ t(product.summary) }}</CardDescription>
       <div class="catalog-product-price" :class="{ 'has-discount': onSale }">
         <bdi>${{ product.price.toFixed(2) }}</bdi>

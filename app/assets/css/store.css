@@ -1415,3 +1415,17 @@ bdi {
     padding-inline: 22px;
   }
 }
+
+/* Product cards link to stable details without disturbing their existing layout. */
+.catalog-product-image-link { display: block; width: 100%; height: 100%; }
+.catalog-product-visual .catalog-product-image-link img {
+  width: 100%; height: 100%; object-fit: contain; padding: 18px 0 0;
+  transition: transform .25s ease;
+}
+.catalog-product:hover .catalog-product-visual .catalog-product-image-link img { transform: scale(1.035); }
+.catalog-product-content h3 a:hover { color: var(--dz-accent); }
+@media (max-width: 760px) { .catalog-product-visual .catalog-product-image-link img { padding-top: 24px; } }
+@media (prefers-reduced-motion: reduce) {
+  .catalog-product-visual .catalog-product-image-link img { transition: none; }
+  .catalog-product:hover .catalog-product-visual .catalog-product-image-link img { transform: none; }
+}

@@ -8,6 +8,9 @@ export type SiteLocale = 'en' | 'fa';
  * Existing routes and query parameters stay unchanged on locale switches.
  */
 export function useLocale() {
+  const route = useRoute();
+  const routeLocale = (): SiteLocale | null =>
+    route.path.startsWith('/fa/product/') ? 'fa' : route.path.startsWith('/product/') ? 'en' : null;
   const cookie = useCookie<SiteLocale>('dropzone-locale', {
     default: () => 'en',
     sameSite: 'lax',
@@ -15,8 +18,12 @@ export function useLocale() {
     maxAge: 60 * 60 * 24 * 365,
   });
   const locale = useState<SiteLocale>('dropzone-site-locale', () =>
-    cookie.value === 'fa' ? 'fa' : 'en',
+    routeLocale() || (cookie.value === 'fa' ? 'fa' : 'en'),
   );
+  watch(() => route.path, () => {
+    const requested = routeLocale();
+    if (requested) { locale.value = requested; cookie.value = requested; }
+  }, { immediate: true });
   const direction = computed(() => (locale.value === 'fa' ? 'rtl' : 'ltr'));
   const t = (source: string | null | undefined): string => {
     if (!source) return '';

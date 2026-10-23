@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CommerceProductDetailResponse } from '~/types/commerce'
+import type { CommerceProductDetailResponse, CommerceProductsResponse } from '~/types/commerce'
 import { formatToman, isValidDiscount } from '~/utils/commerce'
 
 const route = useRoute()
@@ -16,14 +16,60 @@ const description = computed(() => product.value?.description_fa || '')
 const specs = computed(() => Object.entries(product.value?.specifications || {}))
 const money = (price: string | null | undefined) => formatToman(price, fa.value ? 'fa' : 'en')
 const discounted = isValidDiscount
+
+// Live products keep PostgreSQL prices/stock and never reuse the demo catalog.
+const relatedParams = computed(() => ({ category: product.value?.category_slug || '__none__', limit: '5' }))
+const { data: suggestions } = await useFetch<CommerceProductsResponse>('/api/v1/products', { query: relatedParams })
+const relatedProducts = computed(() => (suggestions.value?.data || []).filter((item) => item.id !== product.value?.id).slice(0, 4))
+const { public: publicConfig } = useRuntimeConfig()
+const siteOrigin = computed(() => {
+  try {
+    const url = new URL(String(publicConfig.siteUrl || ''))
+    return ['https:', 'http:'].includes(url.protocol) ? url.origin : ''
+  } catch { return '' }
+})
+const canonical = computed(() => siteOrigin.value && product.value
+  ? siteOrigin.value + '/products/' + encodeURIComponent(product.value.slug)
+  : '')
+const productImage = computed(() => {
+  if (!product.value) return ''
+  const raw = product.value.image_url || '/images/catalog/setup.svg'
+  if (!siteOrigin.value) return raw
+  try { return new URL(raw, siteOrigin.value).href } catch { return '' }
+})
+useHead(() => {
+  if (!canonical.value || !product.value) return {}
+  const schema = [
+    { '@context': 'https://schema.org', '@type': 'Product', name: title.value,
+      description: description.value || title.value, image: [productImage.value], url: canonical.value },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin.value + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Shop', item: siteOrigin.value + '/shop' },
+      { '@type': 'ListItem', position: 3, name: title.value, item: canonical.value },
+    ] },
+  ]
+  return {
+    link: [{ rel: 'canonical', href: canonical.value }],
+    script: schema.map((value) => ({
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify(value).replace(/</g, '\\u003c'),
+    })),
+  }
+})
 useSeoMeta({
   title: () => title.value + ' | DROPZONE',
   description: () => description.value || title.value,
+  ogTitle: () => title.value + ' | DROPZONE',
+  ogDescription: () => description.value || title.value,
+  ogImage: () => productImage.value || undefined,
+  twitterCard: 'summary_large_image',
+  // No verified checkout, offers or moderated reviews yet: never index prematurely.
+  robots: 'noindex,follow',
 })
 </script>
 
 <template>
-  <div class="storefront dz-store">
+  <div class="storefront dz-store dz-product-page">
     <SiteHeader />
     <main>
       <StoreLayout>
@@ -83,6 +129,30 @@ useSeoMeta({
             </dl>
           </section>
         </div>
+        <section v-if="product" class="dz-pdp-content">
+          <div class="dz-pdp-panel">
+            <span class="dz-pdp-kicker">PRODUCT / DETAILS</span>
+            <h2>{{ fa ? 'درباره محصول' : 'About this product' }}</h2>
+            <p>{{ description || (fa ? 'جزئیات بیشتر این محصول به‌زودی تکمیل می‌شود.' : 'More product details are coming soon.') }}</p>
+          </div>
+          <div class="dz-pdp-panel">
+            <span class="dz-pdp-kicker">COMMUNITY</span>
+            <h2>{{ fa ? 'نظرات خریداران' : 'Customer reviews' }}</h2>
+            <div class="dz-pdp-no-reviews">
+              <h3>{{ fa ? 'هنوز نظر تأییدشده‌ای وجود ندارد' : 'No verified reviews yet' }}</h3>
+              <p>{{ fa ? 'ثبت و تأیید نظرات بعد از راه‌اندازی سفارش‌های واقعی فعال می‌شود.' : 'Reviews from verified orders will be available after checkout launches.' }}</p>
+            </div>
+          </div>
+        </section>
+        <section v-if="product && relatedProducts.length" class="dz-pdp-related">
+          <div class="dz-pdp-related-heading">
+            <div><span class="dz-pdp-kicker">DISCOVER MORE</span><h2>{{ fa ? 'محصولات مرتبط' : 'Related products' }}</h2></div>
+            <NuxtLink :to="'/shop?category=' + product.category_slug">{{ fa ? 'مشاهده دسته‌بندی' : 'Browse category' }} ↗</NuxtLink>
+          </div>
+          <div class="dz-live-grid">
+            <CommerceProductCard v-for="item in relatedProducts" :key="item.id" :product="item" />
+          </div>
+        </section>
         <div v-else-if="status === 'pending'" class="dz-live-empty">{{ fa ? 'در حال دریافت محصول...' : 'Loading product...' }}</div>
       </StoreLayout>
     </main>
