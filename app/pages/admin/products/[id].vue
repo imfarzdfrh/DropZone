@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AdminShell from '~/components/admin/AdminShell.vue'
+import { percentFromPrice, priceFromPercent } from '~/utils/discountEditor'
 
 definePageMeta({ layout: false, middleware: ['commerce-admin'] })
 useHead({ title: 'ویرایش محصول | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
@@ -30,11 +31,18 @@ const newVariant = reactive({
   sku: '', title: '', price_toman: '', sale_price_toman: '',
   stock_on_hand: 0, is_active: true, options: {},
 })
-function discountPercent(regular: string, sale: string | null) {
-  if (!sale || !/^\d+$/.test(regular) || !/^\d+$/.test(sale) || BigInt(regular) <= 0n) return null
-  if (BigInt(sale) >= BigInt(regular)) return null
-  return Number((BigInt(regular) - BigInt(sale)) * 100n / BigInt(regular))
+function applyPercent(target: { price_toman: string; sale_price_toman: string | null }, event: Event) {
+  const input = event.target as HTMLInputElement
+  if (!input.value.trim()) return
+  const computed = priceFromPercent(target.price_toman, Number(input.value))
+  if (computed === null) {
+    error.value = 'درصد تخفیف باید بین ۱ تا ۹۹ و قیمت اصلی معتبر باشد.'
+    return
+  }
+  error.value = ''
+  target.sale_price_toman = computed
 }
+
 const id = String(route.params.id)
 
 async function loadProduct() {
@@ -149,6 +157,7 @@ async function addVariant() {
           <div class="dzadmin-field"><label for="new-sku">SKU جدید</label><input id="new-sku" v-model="newVariant.sku" dir="ltr" required placeholder="DZ-...-002"></div>
           <div class="dzadmin-field"><label for="new-variant-title">نام مدل</label><input id="new-variant-title" v-model="newVariant.title" required></div>
           <div class="dzadmin-field"><label for="new-price">قیمت (تومان)</label><input id="new-price" v-model="newVariant.price_toman" dir="ltr" inputmode="numeric" pattern="[0-9]+" required></div>
+          <div class="dzadmin-field"><label for="new-discount-percent">تخفیف درصدی (اختیاری)</label><input id="new-discount-percent" type="number" min="1" max="99" step="1" placeholder="8" @change="applyPercent(newVariant, $event)"><small class="dzadmin-note">قیمت تخفیف خودکار بر حسب تومان محاسبه می‌شود.</small></div>
           <div class="dzadmin-field"><label for="new-sale">قیمت تخفیف (تومان)</label><input id="new-sale" v-model="newVariant.sale_price_toman" dir="ltr" inputmode="numeric" pattern="[0-9]*"></div>
           <div class="dzadmin-field"><label for="new-stock">موجودی</label><input id="new-stock" v-model.number="newVariant.stock_on_hand" type="number" min="0" required></div>
           <div class="dzadmin-field"><label> </label><button class="dzadmin-button primary" type="submit" :disabled="loading">ثبت مدل جدید</button></div>
@@ -158,7 +167,8 @@ async function addVariant() {
             <div class="dzadmin-field"><label :for="`sku-${variant.id}`">SKU</label><input :id="`sku-${variant.id}`" v-model="variant.sku" dir="ltr" required></div>
             <div class="dzadmin-field"><label :for="`title-${variant.id}`">نام مدل</label><input :id="`title-${variant.id}`" v-model="variant.title" required></div>
             <div class="dzadmin-field"><label :for="`price-${variant.id}`">قیمت (تومان)</label><input :id="`price-${variant.id}`" v-model="variant.price_toman" dir="ltr" inputmode="numeric" required></div>
-            <div class="dzadmin-field"><label :for="`sale-${variant.id}`">قیمت تخفیف (تومان)</label><input :id="`sale-${variant.id}`" v-model="variant.sale_price_toman" dir="ltr" inputmode="numeric" pattern="[0-9]*"><small v-if="discountPercent(variant.price_toman, variant.sale_price_toman) !== null" class="dzadmin-note">تخفیف: {{ discountPercent(variant.price_toman, variant.sale_price_toman) }}٪ — در صورت موجودی و فعال بودن، در Hot Deals نمایش داده می‌شود.</small></div>
+            <div class="dzadmin-field"><label :for="`discount-${variant.id}`">تخفیف درصدی</label><input :id="`discount-${variant.id}`" type="number" min="1" max="99" step="1" placeholder="مثلاً ۸" :value="percentFromPrice(variant.price_toman, variant.sale_price_toman) ?? ''" @change="applyPercent(variant, $event)"></div>
+            <div class="dzadmin-field"><label :for="`sale-${variant.id}`">قیمت تخفیف (تومان)</label><input :id="`sale-${variant.id}`" v-model="variant.sale_price_toman" dir="ltr" inputmode="numeric" pattern="[0-9]*"><small v-if="percentFromPrice(variant.price_toman, variant.sale_price_toman) !== null" class="dzadmin-note">تخفیف: {{ percentFromPrice(variant.price_toman, variant.sale_price_toman) }}٪ — در صورت موجودی و فعال بودن، در Hot Deals نمایش داده می‌شود.</small></div>
             <div class="dzadmin-field"><label :for="`stock-${variant.id}`">موجودی کل (رزروشده: {{ variant.stock_reserved }})</label><input :id="`stock-${variant.id}`" v-model.number="variant.stock_on_hand" type="number" min="0" required></div>
             <div class="dzadmin-field"><label :for="`active-${variant.id}`">وضعیت مدل</label><select :id="`active-${variant.id}`" v-model="variant.is_active"><option :value="true">فعال</option><option :value="false">غیرفعال</option></select></div>
             <div class="dzadmin-field wide"><button class="dzadmin-button primary" type="submit" :disabled="loading">ذخیره تغییرات این مدل</button></div>

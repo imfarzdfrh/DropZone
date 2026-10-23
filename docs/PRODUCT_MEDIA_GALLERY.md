@@ -23,3 +23,6 @@ The cover image is the **first gallery entry**. Reorder with arrows, or paste an
 
 ## Price and Hot Deals
 The price/sale-price editor still operates on each SKU. Only active in-stock variants with a lower sale price appear in live Hot Deals. Editing a gallery does not affect the discount calculation, and changes require saving the product or variant in the admin panel.
+
+## Percentage discount editor
+In the SKU editor, enter a whole-number percentage between 1 and 99 to automatically calculate the discounted Toman amount from the regular price, or directly edit the discounted amount. This is a convenience preview; the existing backend constraint still rejects a sale price greater than the regular price. Setting or clearing a sale price takes effect in Hot Deals only after saving that SKU.
