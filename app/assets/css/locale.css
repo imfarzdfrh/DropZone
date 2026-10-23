@@ -71,8 +71,7 @@ html[dir='rtl'] .ui-drawer[open] .drawer-panel { animation-name: dz-drawer-in-rt
 }
 html[dir='rtl'] .dz-header-nav > button { padding-inline: 0 12px; }
 html[dir='rtl'] .category-children { padding-inline: 33px 0; }
-html[dir='rtl'] .category-all svg:last-child, html[dir='rtl'] .dz-breadcrumb svg,
-html[dir='rtl'] .dz-mega-title a svg { transform: scaleX(-1); }
+html[dir='rtl'] .category-all svg:last-child, html[dir='rtl'] .dz-breadcrumb svg { transform: scaleX(-1); }
 html[dir='rtl'] .dz-digital-banner, html[dir='rtl'] .dz-section-heading { text-align: right; }
 html[dir='rtl'] .dz-hero-actions { justify-content: flex-start; }
 html[dir='rtl'] .dz-search > button { inset-inline-end: 3px; }
