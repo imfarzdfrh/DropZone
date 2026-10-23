@@ -185,12 +185,16 @@
     display: grid; grid-template-columns: minmax(0, 1fr) auto;
     align-items: center; gap: 12px; padding: 16px 0;
   }
-  .dzc-page .dzc-product { grid-column: 1 / -1; }
+  .dzc-page .dzc-line { position: relative; }
+  .dzc-page .dzc-product { grid-column: 1 / -1; padding-inline-end: 46px; }
   .dzc-page .dzc-thumb { width: 78px; height: 75px; }
   .dzc-page .dzc-product h3 { font-size: 15px; }
   .dzc-page .dzc-quantity { grid-column: 1; grid-row: 2; }
   .dzc-page .dzc-line-price { grid-column: 2; grid-row: 2; justify-items: end; }
-  .dzc-page .dzc-remove.ui-button { grid-column: 2; grid-row: 1; justify-self: end; }
+  .dzc-page .dzc-remove.ui-button {
+    position: absolute; inset-block-start: 16px; inset-inline-end: 0;
+    grid-column: auto; grid-row: auto;
+  }
   .dzc-page .dzc-rec-grid { grid-template-columns: 1fr; }
   .dzc-page .dzc-benefits > div { min-height: 78px; padding: 6px; }
 }
