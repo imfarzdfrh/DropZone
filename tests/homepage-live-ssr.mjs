@@ -80,7 +80,7 @@ try {
   assert.equal(homeResponse.status, 200)
   const home = await homeResponse.text()
   for (const marker of [
-    'dz-hero', 'dz-service-strip', 'dz-category-tiles', 'dz-hot-deals',
+    'dz-neo-hero', 'dz-service-strip', 'dz-category-tiles', 'dz-hot-deals',
     'dz-live-home', 'THE EDIT', 'dz-digital-banner', 'Bestsellers',
   ]) assert.ok(home.includes(marker), 'Missing homepage section: ' + marker)
   assert.match(home, /Homepage Smoke Monitor/)
