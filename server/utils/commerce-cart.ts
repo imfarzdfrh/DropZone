@@ -1,0 +1,124 @@
+import { createHash, randomBytes } from 'node:crypto'
+import { createError, getCookie, getHeader, getRequestURL, setCookie, setHeader, type H3Event } from 'h3'
+import { useCommerceDb } from './commerce-db'
+
+const COOKIE = 'dz_commerce_cart'
+const MAX_AGE = 30 * 24 * 60 * 60
+const TOKEN_RE = /^[a-zA-Z0-9_-]{43}$/
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export const CART_MAX_QUANTITY = 20
+export const CART_MAX_LINES = 30
+type Sql = ReturnType<typeof useCommerceDb>
+type CartSql = Sql | Parameters<Parameters<Sql['begin']>[0]>[0]
+
+export function validCartVariantId(value: unknown): string {
+  if (typeof value !== 'string' || !UUID_RE.test(value)) {
+    throw createError({ statusCode: 400, statusMessage: 'Invalid variant ID' })
+  }
+  return value
+}
+export function cartQuantity(value: unknown, allowZero = false): number {
+  if (typeof value !== 'number' || !Number.isInteger(value) ||
+    value < (allowZero ? 0 : 1) || value > CART_MAX_QUANTITY) {
+    throw createError({ statusCode: 400, statusMessage: 'Quantity must be between 1 and 20' })
+  }
+  return value
+}
+export function noStore(event: H3Event) {
+  setHeader(event, 'Cache-Control', 'private, no-store')
+}
+export function requireCartOrigin(event: H3Event) {
+  const origin = getHeader(event, 'origin')
+  const expected = getRequestURL(event).origin
+  if (!origin || origin !== expected) {
+    throw createError({ statusCode: 403, statusMessage: 'Cross-origin cart mutation rejected' })
+  }
+}
+function tokenHash(value: string) {
+  return createHash('sha256').update(value).digest('hex')
+}
+export async function cartSession(event: H3Event, sql: CartSql, create = false): Promise<string | null> {
+  const cookie = getCookie(event, COOKIE)
+  if (cookie && TOKEN_RE.test(cookie)) {
+    const [existing] = await sql`
+      SELECT id::text AS id FROM commerce_cart_sessions
+      WHERE token_hash = ${tokenHash(cookie)} AND expires_at > now() LIMIT 1
+    `
+    if (existing) return String(existing.id)
+  }
+  if (!create) return null
+
+  const token = randomBytes(32).toString('base64url')
+  const [session] = await sql`
+    INSERT INTO commerce_cart_sessions (token_hash, expires_at)
+    VALUES (${tokenHash(token)}, now() + interval '30 days')
+    RETURNING id::text AS id
+  `
+  setCookie(event, COOKIE, token, {
+    path: '/',
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: MAX_AGE,
+  })
+  return String(session.id)
+}
+
+/** All prices and stock are recalculated from Postgres. Cart never reserves inventory or creates orders. */
+export async function cartSnapshot(sql: CartSql, cartId: string | null) {
+  const data = cartId
+    ? await sql`
+      SELECT ci.variant_id::text AS variant_id, ci.quantity,
+        p.id::text AS product_id, p.slug, p.title_fa, p.title_en, p.image_url,
+        v.sku, v.title AS variant_title,
+        v.price_toman::text AS regular_price_toman,
+        v.sale_price_toman::text AS sale_price_toman,
+        GREATEST(v.stock_on_hand - v.stock_reserved, 0)::integer AS available_units,
+        (p.status = 'active' AND v.is_active = true AND c.is_active = true) AS is_active
+      FROM commerce_cart_items ci
+      JOIN commerce_product_variants v ON v.id = ci.variant_id
+      JOIN commerce_products p ON p.id = v.product_id
+      JOIN commerce_categories c ON c.id = p.category_id
+      WHERE ci.cart_id = ${cartId}::uuid
+      ORDER BY ci.created_at, ci.variant_id
+    `
+    : []
+  const items = data.map((row) => {
+    const listPrice = String(row.regular_price_toman)
+    const salePrice = row.sale_price_toman === null ? null : String(row.sale_price_toman)
+    const unitPrice = salePrice !== null && BigInt(salePrice) < BigInt(listPrice) ? salePrice : listPrice
+    const quantity = Number(row.quantity)
+    const availableUnits = Number(row.available_units)
+    return {
+      variant_id: String(row.variant_id),
+      quantity,
+      product_id: String(row.product_id),
+      slug: String(row.slug),
+      title_fa: String(row.title_fa),
+      title_en: row.title_en === null ? null : String(row.title_en),
+      image_url: row.image_url === null ? null : String(row.image_url),
+      sku: String(row.sku),
+      variant_title: String(row.variant_title),
+      regular_price_toman: listPrice,
+      sale_price_toman: salePrice,
+      unit_price_toman: unitPrice,
+      line_total_toman: (BigInt(unitPrice) * BigInt(quantity)).toString(),
+      available_units: availableUnits,
+      is_available: Boolean(row.is_active) && quantity <= availableUnits,
+    }
+  })
+  const subtotal = items.reduce((sum, item) => sum + BigInt(item.line_total_toman), 0n)
+  return {
+    data: {
+      items,
+      count: items.reduce((sum, item) => sum + item.quantity, 0),
+      subtotal_toman: subtotal.toString(),
+      has_inventory_issues: items.some((item) => !item.is_available),
+      can_checkout: false as const,
+    },
+    amountUnit: 'toman' as const,
+    currency: 'IRT' as const,
+  }
+}
+export function cartDb() { return useCommerceDb() }

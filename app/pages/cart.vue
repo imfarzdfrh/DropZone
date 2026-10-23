@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { products as skins } from '~/data/catalog';
 const { t } = useLocale();
+const commerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
 
 useSeoMeta({
   title: () => t('Your cart | Dropzone'),
@@ -38,7 +39,8 @@ function beginCheckout() {
 </script>
 
 <template>
-  <main class="storefront">
+  <CommerceCart v-if="commerceEnabled" />
+  <main v-else class="storefront">
     <SiteHeader />
     <section class="standard-hero cart-page-hero">
       <span class="eyebrow"><span /> {{ t('YOUR PICKS, ALL IN ONE PLACE') }}</span>

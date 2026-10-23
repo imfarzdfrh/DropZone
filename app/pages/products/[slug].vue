@@ -16,6 +16,20 @@ const description = computed(() => product.value?.description_fa || '')
 const specs = computed(() => Object.entries(product.value?.specifications || {}))
 const money = (price: string | null | undefined) => formatToman(price, fa.value ? 'fa' : 'en')
 const discounted = isValidDiscount
+const commerceCart = useCommerceCart()
+const cartFeedback = ref('')
+const cartFailure = ref('')
+async function addToCart(id: string) {
+  cartFeedback.value = ''
+  cartFailure.value = ''
+  try {
+    await commerceCart.add(id)
+    cartFeedback.value = fa.value ? 'به سبد خرید اضافه شد.' : 'Added to cart.'
+  } catch (error: unknown) {
+    cartFailure.value = (error as { data?: { statusMessage?: string } })?.data?.statusMessage ||
+      (fa.value ? 'افزودن به سبد خرید ناموفق بود.' : 'Could not add to cart.')
+  }
+}
 
 // Live products keep PostgreSQL prices/stock and never reuse the demo catalog.
 const relatedParams = computed(() => ({ category: product.value?.category_slug || '__none__', limit: '5' }))
@@ -109,12 +123,21 @@ useSeoMeta({
                   <div class="dz-live-variant-price">
                     <del v-if="discounted(variant.price_toman, variant.sale_price_toman)"><bdi>{{ money(variant.price_toman) }}</bdi></del>
                     <strong><bdi>{{ money(variant.sale_price_toman || variant.price_toman) }}</bdi> {{ fa ? 'تومان' : 'Toman' }}</strong>
+                    <button type="button" class="dz-live-card-action" :disabled="commerceCart.busy.value || variant.available_units < 1"
+                      @click="addToCart(variant.id)">
+                      {{ variant.available_units > 0 ? (fa ? 'افزودن به سبد' : 'Add to cart') : (fa ? 'ناموجود' : 'Out of stock') }}
+                    </button>
                   </div>
                 </div>
               </div>
               <p v-else>{{ fa ? 'مدل فعالی برای این محصول ثبت نشده است.' : 'There are no active variants for this product.' }}</p>
             </div>
-            <div class="dz-live-checkout-note">{{ fa ? 'امکان خرید آنلاین به‌زودی فعال می‌شود؛ فعلاً پرداخت یا ثبت سفارش انجام نمی‌شود.' : 'Online checkout is coming later. No payment or order is taken yet.' }}</div>
+            <div v-if="cartFailure" class="dz-live-cart-warning" role="alert">{{ cartFailure }}</div>
+            <div v-if="cartFeedback" class="dz-live-cart-success" role="status">
+              {{ cartFeedback }} <NuxtLink to="/cart">{{ fa ? 'مشاهده سبد خرید' : 'View cart' }} ↗</NuxtLink>
+            </div>
+            <div class="dz-live-checkout-note">{{ fa ? 'می‌توانی کالاها را در سبد خرید ذخیره کنی، ولی فعلاً سفارش و پرداخت آنلاین فعال نیست.' :
+              'You can save items to your cart, but checkout and payments are not enabled yet.' }}</div>
             <NuxtLink class="dz-live-card-action" to="/shop">{{ fa ? 'محصولات دیگر' : 'More products' }} ←</NuxtLink>
           </div>
           <section v-if="specs.length" class="dz-live-specs">

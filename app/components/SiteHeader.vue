@@ -8,6 +8,8 @@ const profileOpen = ref(false);
 const area = ref<HTMLElement | null>(null);
 const menuTrigger = ref<{ focus: () => void } | null>(null);
 const cart = useCart();
+const commerceCart = useCommerceCart();
+const commerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
 const account = useAccount();
 function close() {
   megaOpen.value = false;
@@ -116,7 +118,7 @@ async function logout() {
         </div>
         <Button variant="ghost" to="/cart" :aria-label="t('Shopping cart')" class="dz-cart"
           ><StoreIcon name="cart" /><span class="dz-cart-label">{{ t('Cart') }}</span
-          ><b>{{ cart.count.value }}</b></Button
+          ><b>{{ commerceEnabled ? commerceCart.count.value : cart.count.value }}</b></Button
         >
       </div>
     </div>

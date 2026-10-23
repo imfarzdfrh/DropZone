@@ -73,3 +73,34 @@ export interface CommerceProductDetailResponse {
   currency: 'IRT'
   amountUnit: 'toman'
 }
+
+/** Server-side anonymous cart. All money fields are exact integer Toman strings. */
+export interface CommerceCartLine {
+  variant_id: string
+  product_id: string
+  slug: string
+  title_fa: string
+  title_en: string | null
+  image_url: string | null
+  sku: string
+  variant_title: string
+  quantity: number
+  regular_price_toman: string
+  sale_price_toman: string | null
+  unit_price_toman: string
+  line_total_toman: string
+  available_units: number
+  is_available: boolean
+}
+export interface CommerceCartResponse {
+  data: {
+    items: CommerceCartLine[]
+    count: number
+    subtotal_toman: string
+    has_inventory_issues: boolean
+    /** False until authenticated order processing and verified payment ship. */
+    can_checkout: false
+  }
+  currency: 'IRT'
+  amountUnit: 'toman'
+}
