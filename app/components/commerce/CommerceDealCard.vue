@@ -17,12 +17,24 @@ const favorited = computed(() => isFavorite(props.product.id))
 
 <template>
   <article class="dz-live-card dz-live-deal-card">
-    <div class="dz-live-card-visual"><button type="button" class="dz-live-heart" :class="{ 'is-active': favorited }" :aria-pressed="favorited" :aria-label="favorited ? (fa ? 'حذف از علاقه‌مندی‌ها' : 'Remove from favorites') : (fa ? 'افزودن به علاقه‌مندی‌ها' : 'Add to favorites')" @click="toggleFavorite(product)"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button><NuxtLink :to="'/products/' + product.slug" class="dz-live-card-image" :aria-label="name">
+    <div class="dz-live-card-visual">
+      <Button
+        variant="ghost"
+        size="icon"
+        class="catalog-save"
+        :aria-pressed="favorited"
+        :aria-label="favorited
+          ? (fa ? 'حذف از علاقه‌مندی‌ها' : 'Remove from favorites')
+          : (fa ? 'افزودن به علاقه‌مندی‌ها' : 'Add to favorites')"
+        @click="toggleFavorite(product)"
+      ><StoreIcon name="heart" :size="20" /></Button>
+      <NuxtLink :to="'/products/' + product.slug" class="dz-live-card-image" :aria-label="name">
       <span class="dz-live-deal-badge" :aria-label="fa ? percent + ' درصد تخفیف' : percent + ' percent off'">
         {{ percent }}% OFF
       </span>
       <img :src="product.image_url || '/images/catalog/setup.svg'" :alt="name" width="480" height="360" loading="lazy">
-    </NuxtLink></div>
+      </NuxtLink>
+    </div>
     <div class="dz-live-card-body">
       <span class="dz-live-brand">{{ product.brand_name || product.category_name_fa }}</span>
       <h3><NuxtLink :to="'/products/' + product.slug">{{ name }}</NuxtLink></h3>
