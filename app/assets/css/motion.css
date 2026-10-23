@@ -176,7 +176,7 @@
 .storefront .ui-button:focus-visible { outline: 2px solid var(--dz-motion-accent); outline-offset: 3px; }
 .ui-button-liquid { pointer-events: none; }
 .dz-added-to-cart { animation: dz-cart-pop 460ms var(--dz-ease-pop) both; border-color: #efac49 !important; }
-.catalog-save[aria-pressed='true'] .store-icon { fill: #efac4940; filter: drop-shadow(0 0 6px #efac4980); }
+.catalog-save[aria-pressed='true'] .store-icon { fill: #ff425e; filter: drop-shadow(0 0 6px #ff425e70); }
 .catalog-save:hover .store-icon { transform: scale(1.18); }
 .catalog-save .store-icon { transition: transform 180ms var(--dz-ease-pop), filter 180ms; }
 .dz-category-tiles > a { position: relative; overflow: hidden; transition: transform 230ms var(--dz-ease-out), background-color 200ms, border-color 200ms, box-shadow 230ms; }
