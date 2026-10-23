@@ -34,6 +34,10 @@ test('neon hero includes real bilingual text, links and accessible artwork', () 
   assert.match(vue, /:to="digitalTo"/);
   assert.match(vue, /@error="useFallbackArtwork"/);
   assert.match(vue, /fetchpriority="high"/);
+  for (const hud of ['dz-neo-divider', 'dz-neo-hud-wheel', 'dz-neo-panel-grid', 'dz-neo-hud-tracks']) {
+    assert.ok(vue.includes(hud), `Missing neon visual layer: ${hud}`);
+  }
+  assert.match(vue, /class="dz-neo-scene"/);
   const fa = read('app/i18n/fa.ts');
   assert.match(fa, /"NEXT LEVEL OF EXCITEMENT": "مرحله بعدی از هیجان شروع می‌شود"/);
 });
@@ -48,5 +52,10 @@ test('neon styles are isolated from old hero and respect responsive motion setti
   assert.match(css, /forced-colors: active/);
   assert.match(css, /\[dir='ltr'\]/);
   assert.match(css, /focus-visible/);
+  assert.match(css, /57\.5fr/);
+  assert.match(css, /dz-neo-wheel-spin/);
+  assert.match(css, /\.storefront \.dz-neo-hud-wheel/);
+  assert.match(css, /\.storefront \.dz-neo-divider/);
+  assert.match(css, /\.storefront \.dz-neo-actions a/);
   assert.doesNotMatch(css, /\.storefront \.dz-hero\s*\{/);
 });
