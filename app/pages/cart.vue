@@ -106,11 +106,11 @@ function beginCheckout() {
                 <StoreIcon :name="account.user.value ? 'wallet' : 'user'" :size="18" />
                 {{ account.user.value ? L('Top up wallet', 'افزایش موجودی') : t('Sign in') }}
               </Button>
-              <Button v-if="account.user.value" class="dzc-use" variant="outline" :aria-pressed="useWalletFunds" @click="toggleWallet">
+              <Button v-if="account.user.value" class="dzc-use" variant="outline" :disabled="cart.subtotal.value === 0 || walletBalance === 0" :aria-pressed="useWalletFunds" @click="toggleWallet">
                 <StoreIcon name="check" :size="18" />
                 {{ useWalletFunds ? L('Wallet enabled', 'کیف پول فعال شد') : t('Use wallet funds') }}
               </Button>
-              <Button v-else class="dzc-use" variant="outline" to="/account/wallet">
+              <Button v-else class="dzc-use" variant="outline" to="/login">
                 <StoreIcon name="wallet" :size="18" />
                 {{ L('About the wallet', 'درباره کیف پول') }}
               </Button>
@@ -149,7 +149,7 @@ function beginCheckout() {
               <span>{{ L('Line total', 'قیمت کل') }}</span>
               <span></span>
             </div>
-            <article v-for="line in cartLines" :key="line.id" class="dzc-line">
+            <article v-for="line in cartLines" :key="line.id" class="cart-line dzc-line">
               <div class="dzc-product">
                 <NuxtLink :to="productHref(line, locale)" class="dzc-thumb" :aria-label="t(line.name)">
                   <img :src="line.image" :alt="t(line.name)" width="100" height="100" loading="lazy">
@@ -187,7 +187,8 @@ function beginCheckout() {
                 class="dzc-remove"
                 variant="outline"
                 size="icon"
-                :aria-label="t('Remove') + ' ' + t(line.name)"
+                :aria-label="t('Remove')"
+                :title="t('Remove') + ' ' + t(line.name)"
                 @click="cart.removeFromCart(line.id)"
               ><StoreIcon name="close" :size="19" /></Button>
             </article>
