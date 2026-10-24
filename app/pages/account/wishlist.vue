@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { products as skins } from '~/data/catalog';
-const { t } = useLocale();
+const { t, locale } = useLocale();
 const { favorites, toggleFavorite } = useWishlist();
 const { addToCart } = useCart();
 const { items: commerceItems, removeFavorite: removeCommerceFavorite } = useCommerceWishlist();
@@ -22,7 +22,14 @@ useSeoMeta({ title: () => t('Wishlist | Dropzone'), description: () => t('Your s
           <strong>{{ t(skin.name) }}</strong
           ><span>${{ skin.price.toFixed(2) }}</span>
         </div>
-        <Button size="sm" @click="addToCart(skin.id)">{{ t('Add to cart') }}</Button>
+        <AddToCartMotionButton
+          tone="primary"
+          size="sm"
+          :action="() => addToCart(skin.id)"
+          :label="t('Add to cart')"
+          :success-label="t('Added to cart')"
+          :error-label="locale === 'fa' ? 'افزودن ناموفق بود' : 'Could not add to cart'"
+        />
         <Button
           size="sm"
           variant="ghost"

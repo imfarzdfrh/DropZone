@@ -28,6 +28,8 @@ async function addToCart(id: string) {
   } catch (error: unknown) {
     cartFailure.value = (error as { data?: { statusMessage?: string } })?.data?.statusMessage ||
       (fa.value ? 'افزودن به سبد خرید ناموفق بود.' : 'Could not add to cart.')
+    // Let the button show an error rather than a false successful animation.
+    throw error
   }
 }
 
@@ -123,10 +125,16 @@ useSeoMeta({
                   <div class="dz-live-variant-price">
                     <del v-if="discounted(variant.price_toman, variant.sale_price_toman)"><bdi>{{ money(variant.price_toman) }}</bdi></del>
                     <strong><bdi>{{ money(variant.sale_price_toman || variant.price_toman) }}</bdi> {{ fa ? 'تومان' : 'Toman' }}</strong>
-                    <button type="button" class="dz-live-card-action" :disabled="commerceCart.busy.value || variant.available_units < 1"
-                      @click="addToCart(variant.id)">
-                      {{ variant.available_units > 0 ? (fa ? 'افزودن به سبد' : 'Add to cart') : (fa ? 'ناموجود' : 'Out of stock') }}
-                    </button>
+                    <AddToCartMotionButton
+                      class="mt-2"
+                      tone="primary"
+                      size="sm"
+                      :disabled="commerceCart.busy.value || variant.available_units < 1"
+                      :action="() => addToCart(variant.id)"
+                      :label="variant.available_units > 0 ? (fa ? 'افزودن به سبد' : 'Add to cart') : (fa ? 'ناموجود' : 'Out of stock')"
+                      :success-label="fa ? 'به سبد اضافه شد' : 'Added to cart'"
+                      :error-label="fa ? 'افزودن ناموفق بود' : 'Could not add'"
+                    />
                   </div>
                 </div>
               </div>
