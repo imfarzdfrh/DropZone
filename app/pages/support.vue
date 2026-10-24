@@ -1,5 +1,8 @@
 <script setup lang="ts">
-const { t } = useLocale();
+const { t, locale } = useLocale();
+const supportEmail = computed(() => String(useRuntimeConfig().public.supportEmail || '').trim());
+const supportAvailable = computed(() => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(supportEmail.value));
+const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
 useSeoMeta({
   title: () => t('Support | Dropzone'),
   description: () => t('Get help with your Dropzone order or account.'),
@@ -12,8 +15,26 @@ const supportTopics = [
   { label: 'Something else', value: 'other' },
 ];
 
-function submitSupportRequest() {
-  statusMessage.value = 'This demo form is not connected yet. Email support@dropzone.gg for help.';
+function submitSupportRequest(event: Event) {
+  if (!supportAvailable.value) {
+    statusMessage.value = L('Support contact is not configured yet.', 'راه ارتباطی پشتیبانی هنوز تنظیم نشده است.');
+    return;
+  }
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement)) return;
+  const data = new FormData(form);
+  const name = String(data.get('name') || '').trim().slice(0, 120);
+  const email = String(data.get('email') || '').trim().slice(0, 254);
+  const topic = String(data.get('topic') || 'other').trim().slice(0, 80);
+  const message = String(data.get('message') || '').trim().slice(0, 5000);
+  if (!name || !email || !message) {
+    statusMessage.value = L('Please complete all fields.', 'لطفاً تمام فیلدها را کامل کنید.');
+    return;
+  }
+  const subject = 'DropZone support - ' + topic;
+  const body = ['Name: ' + name, 'Email: ' + email, 'Topic: ' + topic, '', message].join('\\n');
+  window.location.href = `mailto:${supportEmail.value}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  statusMessage.value = L('Your email application will open; press Send there to deliver your request.', 'برنامه ایمیل باز می‌شود؛ برای ارسال درخواست، دکمه ارسال را در آن بزنید.');
 }
 </script>
 
@@ -77,7 +98,7 @@ function submitSupportRequest() {
           <Button class="button-primary support-submit" type="submit" variant="primary" block>
             {{ t('Send a message') }} <StoreIcon name="arrow" :size="18" />
           </Button>
-          <p v-if="statusMessage" class="support-status" role="status">{{ t(statusMessage) }}</p>
+          <p v-if="statusMessage" class="support-status" role="status">{{ statusMessage }}</p>
         </form>
       </div>
 
@@ -112,9 +133,10 @@ function submitSupportRequest() {
             </p>
           </details>
         </div>
-        <a class="support-email" href="mailto:support@dropzone.gg"
-          ><span>{{ t('Still stuck? Email us') }}</span><b>support@dropzone.gg <StoreIcon name="arrow" :size="16" /></b></a
+        <a v-if="supportAvailable" class="support-email" :href="'mailto:' + supportEmail"
+          ><span>{{ t('Still stuck? Email us') }}</span><b>{{ supportEmail }} <StoreIcon name="arrow" :size="16" /></b></a
         >
+        <p v-else class="support-status" role="status">{{ L('Support contact is not configured yet.', 'راه ارتباطی پشتیبانی هنوز تنظیم نشده است.') }}</p>
       </div>
     </section>
     <SiteFooter />
