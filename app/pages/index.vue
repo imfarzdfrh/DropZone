@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { products } from '~/data/catalog';
 import { storeCategories } from '~/data/categories';
-const { t } = useLocale();
+const { t, locale } = useLocale();
 // Keep existing homepage showcases when the real catalog is connected.
 // Demo tiles link to an explicitly labeled preview, never a live checkout.
 const demoShop = (query: Record<string, string> = {}) => ({
