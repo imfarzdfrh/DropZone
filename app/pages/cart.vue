@@ -81,7 +81,7 @@ function beginCheckout() {
     <div class="dzc-shell">
       <section class="dzc-hero" :dir="fa ? 'rtl' : 'ltr'" :aria-label="L('Your wallet and cart', 'کیف پول و سبد خرید')">
         <div class="dzc-hero-copy">
-          <span class="dzc-eyebrow">DROPZONE / {{ L('CART CONTROL', 'مرکز خرید شما') }}</span>
+          <span class="dzc-eyebrow">{{ L('DROPZONE / CART CONTROL', 'دراپ‌زون / مرکز خرید شما') }}</span>
           <h1>
             {{ account.user.value ? L('Welcome back,', 'خوش برگشتی،') : L('Ready for your next upgrade?', 'آماده ارتقای بعدی هستی؟') }}
             <em v-if="account.user.value">{{ account.displayName.value }}</em>
@@ -120,7 +120,7 @@ function beginCheckout() {
           </div>
         </div>
         <div class="dzc-hero-art" aria-hidden="true">
-          <div class="dzc-art-copy"><span>DROPZONE / CHECKOUT</span><strong>PLAY<br>MORE<br>PAY LESS</strong></div>
+          <div class="dzc-art-copy"><span>{{ L('DROPZONE / CHECKOUT', 'دراپ‌زون / سبد خرید') }}</span><strong v-if="fa">بیشتر بازی کن<br>هوشمندانه‌تر خرید کن</strong><strong v-else>PLAY<br>MORE<br>PAY LESS</strong></div>
         </div>
         <div class="dzc-preview-tag">{{ L('DEMO CHECKOUT', 'پرداخت آزمایشی') }}</div>
       </section>
