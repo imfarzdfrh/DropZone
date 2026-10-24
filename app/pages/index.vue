@@ -143,7 +143,6 @@ const heroShortcuts = [
           <div class="dz-showcase-art-tag">
             <span class="dz-showcase-status-dot" /> {{ t('YOUR NEXT LEVEL') }}
           </div>
-          <div class="dz-showcase-art-code">DZ // PLAY WITHOUT LIMITS</div>
         </div>
       </section>
       <!-- Outside hero: does not affect the original hero width or height. -->

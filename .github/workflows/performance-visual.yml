@@ -48,8 +48,8 @@ jobs:
       - name: Build and capture frozen main baseline on the same runner
         run: |
           kill "$(cat /tmp/dropzone-performance-server.pid)" || true
-          git fetch --depth=1 origin e07da45c60f1540ef05436299ee19e36624bf374
-          git worktree add --detach "$RUNNER_TEMP/dropzone-perf-baseline" e07da45c60f1540ef05436299ee19e36624bf374
+          git fetch --depth=1 origin 3a369fe88daf00bb6e8f6723fdc23e7a0c8d9f37
+          git worktree add --detach "$RUNNER_TEMP/dropzone-perf-baseline" 3a369fe88daf00bb6e8f6723fdc23e7a0c8d9f37
           cd "$RUNNER_TEMP/dropzone-perf-baseline"
           npm ci
           npm run build
