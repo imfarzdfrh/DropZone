@@ -15,7 +15,7 @@
     flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
-    width: min(calc(100% - 36px), 1720px);
+    width: min(calc(100% - 36px), 2300px);
     padding: 12px 0;
     margin-inline: auto;
     overflow: hidden;
@@ -163,7 +163,7 @@
     height: 100%;
   }
   .focused-product-image {
-    width: min(94%, 510px);
+    width: min(94%, 700px);
     height: 85%;
     max-height: 100%;
   }
