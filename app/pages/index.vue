@@ -16,11 +16,34 @@ useSeoMeta({
   description: () =>
     t('Explore gaming gear, digital essentials, games, PCs and more in the Dropzone demo store.'),
 });
+const heroShortcuts = [
+  {
+    id: 'faceit',
+    label: 'FACEIT Premium',
+    caption: 'Buy premium accounts',
+    icon: '/images/brands/faceit.svg',
+    to: '/shop?category=accounts&subcategory=game-accounts',
+  },
+  {
+    id: 'psplus',
+    label: 'PlayStation Plus',
+    caption: 'Buy membership accounts',
+    icon: '/images/brands/playstation-plus.svg',
+    to: '/shop?category=digital',
+  },
+  {
+    id: 'steam',
+    label: 'Steam',
+    caption: 'Buy Steam accounts',
+    icon: '/images/brands/steam.svg',
+    to: '/shop?category=accounts&subcategory=steam-accounts',
+  },
+];
 </script>
 <template>
   <div class="storefront dz-store">
     <SiteHeader />
-    <main>
+    <main class="dz-home-main">
       <section class="dz-hero dz-showcase-hero" aria-labelledby="dz-showcase-title">
         <div class="dz-hero-copy">
           <span class="dz-showcase-eyebrow">
@@ -29,10 +52,17 @@ useSeoMeta({
             <span class="dz-showcase-eyebrow-dot" aria-hidden="true" />
           </span>
           <h1 id="dz-showcase-title">
-            <span>{{ t('Gear up.') }}</span><br />
+            <span>{{ t('Gear up.') }}</span
+            ><br />
             <em>{{ t('Game on.') }}</em>
           </h1>
-          <p>{{ t('Games, gear, consoles and digital essentials. Everything you need to build your perfect gaming world, all in one place.') }}</p>
+          <p>
+            {{
+              t(
+                'Games, gear, consoles and digital essentials. Everything you need to build your perfect gaming world, all in one place.',
+              )
+            }}
+          </p>
           <div class="dz-hero-actions dz-showcase-actions">
             <Button size="lg" to="/shop">
               {{ t('Explore the store') }}
@@ -46,7 +76,11 @@ useSeoMeta({
           <div class="dz-showcase-browse">
             <span>{{ t('Explore your next upgrade') }}</span>
             <div class="dz-showcase-chips">
-              <NuxtLink v-for="category in storeCategories.slice(0, 6)" :key="category.id" :to="demoShop({ category: category.id })">
+              <NuxtLink
+                v-for="category in storeCategories.slice(0, 6)"
+                :key="category.id"
+                :to="demoShop({ category: category.id })"
+              >
                 <StoreIcon :name="category.icon" :size="16" />
                 {{ t(category.label) }}
               </NuxtLink>
@@ -66,15 +100,74 @@ useSeoMeta({
             <div class="dz-showcase-island-core" />
             <div class="dz-showcase-island-light" />
           </div>
-          <img class="dz-showcase-product dz-showcase-pc" src="/images/catalog/pc.svg" alt="" width="480" height="360" fetchpriority="high" />
-          <img class="dz-showcase-product dz-showcase-monitor" src="/images/catalog/monitor.svg" alt="" width="480" height="360" fetchpriority="high" />
-          <img class="dz-showcase-product dz-showcase-keyboard" src="/images/catalog/keyboard.svg" alt="" width="480" height="360" loading="eager" />
-          <img class="dz-showcase-product dz-showcase-controller" src="/images/catalog/controller.svg" alt="" width="480" height="360" loading="eager" />
-          <img class="dz-showcase-product dz-showcase-headset" src="/images/catalog/headset.svg" alt="" width="480" height="360" loading="eager" />
-          <div class="dz-showcase-art-tag"><span class="dz-showcase-status-dot" /> {{ t('YOUR NEXT LEVEL') }}</div>
+          <img
+            class="dz-showcase-product dz-showcase-pc"
+            src="/images/catalog/pc.svg"
+            alt=""
+            width="480"
+            height="360"
+            fetchpriority="high"
+          />
+          <img
+            class="dz-showcase-product dz-showcase-monitor"
+            src="/images/catalog/monitor.svg"
+            alt=""
+            width="480"
+            height="360"
+            fetchpriority="high"
+          />
+          <img
+            class="dz-showcase-product dz-showcase-keyboard"
+            src="/images/catalog/keyboard.svg"
+            alt=""
+            width="480"
+            height="360"
+            loading="eager"
+          />
+          <img
+            class="dz-showcase-product dz-showcase-controller"
+            src="/images/catalog/controller.svg"
+            alt=""
+            width="480"
+            height="360"
+            loading="eager"
+          />
+          <img
+            class="dz-showcase-product dz-showcase-headset"
+            src="/images/catalog/headset.svg"
+            alt=""
+            width="480"
+            height="360"
+            loading="eager"
+          />
+          <div class="dz-showcase-art-tag">
+            <span class="dz-showcase-status-dot" /> {{ t('YOUR NEXT LEVEL') }}
+          </div>
           <div class="dz-showcase-art-code">DZ // PLAY WITHOUT LIMITS</div>
         </div>
       </section>
+      <!-- Outside hero: does not affect the original hero width or height. -->
+      <aside class="dz-home-sidecar" :aria-label="t('Quick shortcuts')">
+        <NuxtLink
+          v-for="item in heroShortcuts"
+          :key="item.id"
+          :to="item.to"
+          class="dz-home-sidecar-item"
+          :class="'dz-home-sidecar-' + item.id"
+        >
+          <span class="dz-home-sidecar-logo" aria-hidden="true">
+            <span class="dz-home-sidecar-letter">{{
+              item.id === 'faceit' ? 'F' : item.id === 'psplus' ? '+' : 'S'
+            }}</span>
+            <img :src="item.icon" alt="" width="30" height="30" loading="lazy" />
+          </span>
+          <span class="dz-home-sidecar-copy">
+            <strong>{{ t(item.label) }}</strong>
+            <small>{{ t(item.caption) }}</small>
+          </span>
+          <StoreIcon name="arrow" :size="14" />
+        </NuxtLink>
+      </aside>
       <StoreLayout>
         <div class="dz-service-strip">
           <div>
