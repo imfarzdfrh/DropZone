@@ -24,9 +24,9 @@ test('chat widget supports accessible controls and truthful email fallback', () 
   assert.match(widget, /role="dialog"/);
   assert.match(widget, /:aria-expanded="isOpen"/);
   assert.match(widget, /@keydown\.esc\.stop\.prevent="closePanel"/);
-  assert.match(widget, /mailto:\\$\\{supportEmail\\.value\\}/);
+  assert.match(widget, /mailto:\$\{supportEmail\.value\}/);
   assert.match(widget, /supportAvailable/);
-  assert.doesNotMatch(widget, /mailto:support@dropzone\\.gg/);
+  assert.doesNotMatch(widget, /mailto:support@dropzone\.gg/);
   assert.match(widget, /Your message is only sent after you confirm it in your email app/);
   assert.match(widget, /prefers-reduced-motion/);
   assert.match(widget, /inset-inline-end/);

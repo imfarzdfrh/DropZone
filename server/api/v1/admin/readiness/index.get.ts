@@ -51,7 +51,7 @@ export default defineEventHandler(async (event) => {
       { key: 'public_origin', label: 'آدرس عمومی HTTPS', ready: publicOriginReady },
       { key: 'admin_origin', label: 'Origin امن پنل مدیریت', ready: adminOriginReady },
       { key: 'media_storage', label: 'فضای دائمی تصاویر محصول', ready: Boolean(process.env.DROPZONE_UPLOAD_DIR) },
-      { key: 'support', label: 'ایمیل واقعی پشتیبانی', ready: /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(process.env.NUXT_PUBLIC_SUPPORT_EMAIL || '') },
+      { key: 'support', label: 'ایمیل واقعی پشتیبانی', ready: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(process.env.NUXT_PUBLIC_SUPPORT_EMAIL || '') },
       { key: 'customer_auth', label: 'حساب واقعی مشتری', ready: false },
       { key: 'order_placement', label: 'ثبت اتمیک سفارش و کنترل موجودی', ready: false },
       { key: 'verified_payment', label: 'درگاه و تأیید سمت سرور پرداخت', ready: false },

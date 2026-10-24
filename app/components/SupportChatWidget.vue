@@ -3,7 +3,7 @@ import { Headphones, Mail, MessageCircle, Send, X } from '@lucide/vue';
 
 const { t, locale } = useLocale();
 const supportEmail = computed(() => String(useRuntimeConfig().public.supportEmail || '').trim());
-const supportAvailable = computed(() => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(supportEmail.value));
+const supportAvailable = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail.value));
 const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
 const route = useRoute();
 const isOpen = ref(false);

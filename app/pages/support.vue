@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { t, locale } = useLocale();
 const supportEmail = computed(() => String(useRuntimeConfig().public.supportEmail || '').trim());
-const supportAvailable = computed(() => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(supportEmail.value));
+const supportAvailable = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail.value));
 const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
 useSeoMeta({
   title: () => t('Support | Dropzone'),
@@ -32,7 +32,7 @@ function submitSupportRequest(event: Event) {
     return;
   }
   const subject = 'DropZone support - ' + topic;
-  const body = ['Name: ' + name, 'Email: ' + email, 'Topic: ' + topic, '', message].join('\\n');
+  const body = ['Name: ' + name, 'Email: ' + email, 'Topic: ' + topic, '', message].join('\n');
   window.location.href = `mailto:${supportEmail.value}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   statusMessage.value = L('Your email application will open; press Send there to deliver your request.', 'برنامه ایمیل باز می‌شود؛ برای ارسال درخواست، دکمه ارسال را در آن بزنید.');
 }
