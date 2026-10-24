@@ -1,0 +1,79 @@
+name: DZ-PERF-001 browser and visual smoke
+
+on:
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'nuxt.config.ts'
+      - 'tests/motion-browser.mjs'
+      - 'scripts/profile-performance.mjs'
+      - '.github/workflows/performance-visual.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-visual:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'work/performance-deep-audit-20261024'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Production build
+        run: npm run build
+      - name: Current floating hero, mobile, reduced-motion browser regression
+        run: node tests/motion-browser.mjs
+      - name: Launch production server for browser measurements
+        run: |
+          PORT=3020 HOST=127.0.0.1 node .output/server/index.mjs > /tmp/dropzone-performance-server.log 2>&1 &
+          echo $! > /tmp/dropzone-performance-server.pid
+          for i in $(seq 1 80); do
+            if curl --fail --silent http://127.0.0.1:3020/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/dropzone-performance-server.log
+          exit 1
+      - name: Capture desktop/mobile FA/EN screens and diagnostic traces
+        run: node scripts/profile-performance.mjs http://127.0.0.1:3020 .perf-results/ci
+      - name: Build and capture frozen main baseline on the same runner
+        run: |
+          kill "$(cat /tmp/dropzone-performance-server.pid)" || true
+          git fetch --depth=1 origin 3a369fe88daf00bb6e8f6723fdc23e7a0c8d9f37
+          git worktree add --detach "$RUNNER_TEMP/dropzone-perf-baseline" 3a369fe88daf00bb6e8f6723fdc23e7a0c8d9f37
+          cd "$RUNNER_TEMP/dropzone-perf-baseline"
+          npm ci
+          npm run build
+          PORT=3021 HOST=127.0.0.1 node .output/server/index.mjs > /tmp/dropzone-performance-baseline-server.log 2>&1 &
+          echo $! > /tmp/dropzone-performance-baseline-server.pid
+          for i in $(seq 1 80); do
+            if curl --fail --silent http://127.0.0.1:3021/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:3021/ > /dev/null
+          cd "$GITHUB_WORKSPACE"
+          node scripts/profile-performance.mjs http://127.0.0.1:3021 .perf-results/baseline
+          kill "$(cat /tmp/dropzone-performance-baseline-server.pid)" || true
+      - name: Compare before and after metrics
+        run: node scripts/compare-performance.mjs .perf-results/baseline/metrics.json .perf-results/ci/metrics.json
+      - name: Upload browser screenshots and metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dz-perf-001-visual-metrics
+          path: |
+            .perf-results/ci/
+            .perf-results/baseline/
+            /tmp/dropzone-performance-server.log
+            /tmp/dropzone-performance-baseline-server.log
+          if-no-files-found: ignore
+          retention-days: 14
