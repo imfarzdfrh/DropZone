@@ -522,4 +522,8 @@ export const faTranslations: Record<string, string> = {
   "off": "تخفیف",
   "Demo offer": "تخفیف نمونه",
   "You save": "میزان صرفه‌جویی",
+  "Buy premium accounts": "خرید اکانت پریمیوم",
+  "Buy membership accounts": "خرید اشتراک پلی‌استیشن پلاس",
+  "Buy Steam accounts": "خرید اکانت استیم",
+  "DROPZONE // OFFER SHOWCASE": "دراپ‌زون // محصولات تخفیف‌دار",
 };
