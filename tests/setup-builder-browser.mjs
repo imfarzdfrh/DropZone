@@ -33,6 +33,28 @@ try {
   const ssr = await page.request.get(base + '/setup-builder');
   assert.equal(ssr.status(), 200, 'Direct SSR should not produce 500');
   await page.getByRole('heading', { name: /Build Your Dream Setup/i }).waitFor();
+  // Desktop builder is one screen: no document-level vertical overflow.
+  // Extra model/brand results may scroll inside their own bounded controls.
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    const dimensions = await page.evaluate(() => ({
+      pageHeight: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
+      viewportHeight: window.innerHeight,
+      horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth,
+    }));
+    assert.ok(dimensions.pageHeight <= dimensions.viewportHeight + 2,
+      `Desktop builder must fit in one viewport at ${viewport.width}x${viewport.height}: ${JSON.stringify(dimensions)}`);
+    assert.equal(dimensions.horizontalOverflow, false, 'Desktop builder must not overflow horizontally');
+    const visiblePanels = await page.locator('.studio-library, .studio-stage, .studio-inspector').evaluateAll(
+      panels => panels.every(panel => {
+        const rect = panel.getBoundingClientRect();
+        return rect.top >= -2 && rect.bottom <= innerHeight + 2;
+      }),
+    );
+    assert.ok(visiblePanels, 'Desktop library, preview and action bar must remain on-screen');
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+
 
   // Every builder category has an independent brand directory.
   for (const name of ['Monitor', 'Keyboard', 'Mouse', 'Desk']) {
