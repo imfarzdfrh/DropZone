@@ -279,4 +279,4 @@ const heroShortcuts = [
 </template>
 
 <!-- Intentionally unscoped: existing selectors and RTL styling remain unchanged. -->
-<style src="~/assets/css/home-showcase-hero.css"></style>
+<style src="../assets/css/home-showcase-hero.css"></style>

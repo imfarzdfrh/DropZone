@@ -303,4 +303,4 @@ function beginCheckout() {
 </template>
 
 <!-- Intentionally unscoped: existing selectors and RTL styling remain unchanged. -->
-<style src="~/assets/css/cart-premium.css"></style>
+<style src="../assets/css/cart-premium.css"></style>

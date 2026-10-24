@@ -443,6 +443,6 @@ function addAvailable() {
 </template>
 
 <!-- Intentionally unscoped: existing selectors and RTL styling remain unchanged. -->
-<style src="~/assets/css/setup-studio.css"></style>
-<style src="~/assets/css/setup-product-focus.css"></style>
-<style src="~/assets/css/setup-brand-filter.css"></style>
+<style src="../assets/css/setup-studio.css"></style>
+<style src="../assets/css/setup-product-focus.css"></style>
+<style src="../assets/css/setup-brand-filter.css"></style>

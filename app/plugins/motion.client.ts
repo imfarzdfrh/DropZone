@@ -90,9 +90,15 @@ export default defineNuxtPlugin((nuxtApp) => {
         // IntersectionObserver over repeated product-filter/page transitions.
         for (const node of record.removedNodes) {
           if (!(node instanceof Element)) continue;
-          if (node instanceof HTMLElement && watched.has(node)) reveal.unobserve(node);
+          if (node instanceof HTMLElement && watched.has(node)) {
+            reveal.unobserve(node);
+            if (!node.classList.contains('dz-revealed')) watched.delete(node);
+          }
           node.querySelectorAll<HTMLElement>(selectors).forEach((element) => {
-            if (watched.has(element)) reveal.unobserve(element);
+            if (watched.has(element)) {
+              reveal.unobserve(element);
+              if (!element.classList.contains('dz-revealed')) watched.delete(element);
+            }
           });
         }
       }
