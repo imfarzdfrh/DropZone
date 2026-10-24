@@ -1434,3 +1434,84 @@ bdi {
   .catalog-product-visual .catalog-product-image-link img { transition: none; }
   .catalog-product:hover .catalog-product-visual .catalog-product-image-link img { transform: none; }
 }
+
+/*
+ * Spacing polish: use existing component boundaries, not global element margins.
+ * Keep the hero dimensions, grids' column counts, colors and effects unchanged.
+ */
+.dz-store {
+  --dz-space-2: 8px;
+  --dz-space-3: 12px;
+  --dz-space-4: 16px;
+  --dz-space-5: 20px;
+  --dz-space-6: 24px;
+}
+.dz-section-heading {
+  column-gap: var(--dz-space-6);
+  row-gap: var(--dz-space-3);
+}
+.dz-category-tiles {
+  gap: var(--dz-space-4);
+}
+.dz-category-tiles > a {
+  gap: var(--dz-space-3);
+}
+.dz-product-grid {
+  gap: var(--dz-space-5);
+}
+.catalog-product-content {
+  gap: var(--dz-space-2);
+}
+.catalog-product-content h3,
+.catalog-product-content > p,
+.catalog-platform {
+  margin-block: 0;
+}
+.catalog-product-price {
+  column-gap: var(--dz-space-3);
+  row-gap: var(--dz-space-2);
+  margin-top: auto;
+  margin-bottom: var(--dz-space-3);
+}
+.dz-service-strip > div {
+  min-width: 0;
+  gap: var(--dz-space-3);
+}
+.dz-hero-actions {
+  gap: var(--dz-space-3);
+}
+.dz-catalog-toolbar,
+.dz-filters {
+  column-gap: var(--dz-space-5);
+  row-gap: var(--dz-space-3);
+}
+.dz-footer nav {
+  flex-wrap: wrap;
+  column-gap: var(--dz-space-6);
+  row-gap: var(--dz-space-2);
+}
+@media (max-width: 760px) {
+  .dz-section-heading {
+    gap: var(--dz-space-3);
+  }
+  .dz-category-tiles,
+  .dz-product-grid,
+  .dz-product-grid.catalog-grid {
+    gap: var(--dz-space-3);
+  }
+  .dz-category-tiles > a {
+    gap: var(--dz-space-2);
+  }
+  .catalog-product-content {
+    gap: var(--dz-space-2);
+  }
+  .dz-hero-actions {
+    gap: var(--dz-space-2);
+  }
+  .dz-header-actions {
+    gap: 6px;
+  }
+  .dz-footer nav {
+    gap: var(--dz-space-3) var(--dz-space-5);
+  }
+}
