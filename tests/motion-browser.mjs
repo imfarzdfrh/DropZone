@@ -56,6 +56,25 @@ try {
   );
   assert.equal(await page.locator('.dz-category-tiles > a').count(), 8);
 
+  // The floating Hero stops consuming animation frames when offscreen,
+  // while its original animation resumes on return.
+  await page.locator('.dz-digital-banner').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() =>
+    document.querySelector('.dz-showcase-hero')?.classList.contains('dz-ambient-offscreen'),
+  );
+  assert.equal(
+    await page.locator('.dz-showcase-island').evaluate((el) => getComputedStyle(el).animationPlayState),
+    'paused',
+  );
+  await page.locator('.dz-showcase-hero').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() =>
+    !document.querySelector('.dz-showcase-hero')?.classList.contains('dz-ambient-offscreen'),
+  );
+  assert.equal(
+    await page.locator('.dz-showcase-island').evaluate((el) => getComputedStyle(el).animationPlayState),
+    'running',
+  );
+
   // Opening animation must not delay close/removal or break keyboard focus.
   const trigger = page.getByRole('button', { name: 'Product categories', exact: true });
   await trigger.focus();
