@@ -1,5 +1,6 @@
-/** Scroll entrances and pointer lighting, loaded only in the browser.
- * Static content is never hidden before hydration. No animation dependencies. */
+/** Route-aware entrance effects and pointer lighting.
+ * Reveals use IntersectionObserver. Mutations inspect only inserted subtrees;
+ * moving the pointer does not repeatedly measure the same card. */
 export default defineNuxtPlugin((nuxtApp) => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -28,8 +29,12 @@ export default defineNuxtPlugin((nuxtApp) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         const element = entry.target as HTMLElement;
+        // A disconnected element may still have a pending observer notification.
+        if (!element.isConnected) {
+          reveal.unobserve(element);
+          continue;
+        }
         element.classList.add('dz-revealed', 'dz-reveal-play');
-        // Remove fill-mode after the entrance so card hover transforms remain interactive.
         const finish = (event: AnimationEvent) => {
           if (event.target !== element) return;
           element.classList.remove('dz-reveal-play');
@@ -42,40 +47,82 @@ export default defineNuxtPlugin((nuxtApp) => {
     { threshold: 0.06, rootMargin: '0px 0px -12px 0px' },
   );
 
-  let frame = 0;
-  const scan = () => {
-    frame = 0;
-    document.querySelectorAll<HTMLElement>(selectors).forEach((element) => {
-      if (watched.has(element)) return;
-      watched.add(element);
-      const siblings = element.parentElement?.children;
-      const index = siblings ? Array.from(siblings).indexOf(element) : 0;
-      element.style.setProperty('--dz-stagger', `${Math.min(index % 5, 4) * 65}ms`);
-      reveal.observe(element);
-    });
+  const observe = (element: HTMLElement) => {
+    if (watched.has(element)) return;
+    watched.add(element);
+    const siblings = element.parentElement?.children;
+    const index = siblings
+      ? Array.prototype.indexOf.call(siblings, element) as number
+      : 0;
+    element.style.setProperty('--dz-stagger', `${Math.min(index % 5, 4) * 65}ms`);
+    reveal.observe(element);
   };
-  const scheduleScan = () => {
-    if (!frame) frame = requestAnimationFrame(scan);
+
+  // Full-page scanning is performed only on mount and completed route changes.
+  // Ordinary Vue child updates are limited to the newly inserted subtrees.
+  const pending = new Set<ParentNode>();
+  let scanFrame = 0;
+  const scanRoot = (root: ParentNode) => {
+    if (root instanceof HTMLElement && root.matches(selectors)) observe(root);
+    root.querySelectorAll<HTMLElement>(selectors).forEach(observe);
+  };
+  const flush = () => {
+    scanFrame = 0;
+    for (const root of pending) {
+      if (root instanceof Element && !root.isConnected) continue;
+      scanRoot(root);
+    }
+    pending.clear();
+  };
+  const enqueue = (root: ParentNode) => {
+    pending.add(root);
+    if (!scanFrame) scanFrame = requestAnimationFrame(flush);
   };
 
   nuxtApp.hook('app:mounted', () => {
-    scan();
-    const mutations = new MutationObserver(scheduleScan);
+    enqueue(document);
+    const mutations = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node instanceof Element) enqueue(node);
+        }
+        // Prevent detached, never-revealed elements from accumulating in the
+        // IntersectionObserver over repeated product-filter/page transitions.
+        for (const node of record.removedNodes) {
+          if (!(node instanceof Element)) continue;
+          if (node instanceof HTMLElement && watched.has(node)) reveal.unobserve(node);
+          node.querySelectorAll<HTMLElement>(selectors).forEach((element) => {
+            if (watched.has(element)) reveal.unobserve(element);
+          });
+        }
+      }
+    });
     mutations.observe(document.body, { childList: true, subtree: true });
-    nuxtApp.hook('page:finish', scheduleScan);
+    nuxtApp.hook('page:finish', () => enqueue(document));
 
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       let pointerFrame = 0;
       let hovered: HTMLElement | null = null;
+      let measured: HTMLElement | null = null;
+      let bounds: DOMRect | null = null;
       let x = 0;
       let y = 0;
+      const invalidateBounds = () => { bounds = null; };
+      window.addEventListener('resize', invalidateBounds, { passive: true });
+      window.addEventListener('scroll', invalidateBounds, { passive: true, capture: true });
+
       document.addEventListener(
         'pointermove',
         (event) => {
+          // The current showcase hero has static background lighting. Its old
+          // pointer variables are no longer consumed, so don't update them.
           const target = (event.target as Element | null)?.closest<HTMLElement>(
-            '.dz-hero, .catalog-product',
+            '.catalog-product, .dz-hero:not(.dz-showcase-hero)',
           );
-          if (!target) return;
+          if (!target) {
+            hovered = null;
+            return;
+          }
           hovered = target;
           x = event.clientX;
           y = event.clientY;
@@ -83,9 +130,12 @@ export default defineNuxtPlugin((nuxtApp) => {
           pointerFrame = requestAnimationFrame(() => {
             pointerFrame = 0;
             if (!hovered?.isConnected) return;
-            const rect = hovered.getBoundingClientRect();
-            hovered.style.setProperty('--dz-pointer-x', `${x - rect.left}px`);
-            hovered.style.setProperty('--dz-pointer-y', `${y - rect.top}px`);
+            if (measured !== hovered || !bounds) {
+              bounds = hovered.getBoundingClientRect();
+              measured = hovered;
+            }
+            hovered.style.setProperty('--dz-pointer-x', `${x - bounds.left}px`);
+            hovered.style.setProperty('--dz-pointer-y', `${y - bounds.top}px`);
           });
         },
         { passive: true },

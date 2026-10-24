@@ -36,11 +36,19 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
 
   await page.goto(origin + '/');
-  await page.locator('.dz-hero-hud').waitFor({ state: 'visible' });
+  // The present hero is the floating gaming world, not the retired HUD.
+  await page.locator('.dz-showcase-hero').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('.dz-showcase-art > .dz-showcase-product').count(), 5);
   assert.match(
-    await page.locator('.dz-hero-art > img').evaluate((el) => getComputedStyle(el).animationName),
-    /dz-hero-float/,
+    await page.locator('.dz-showcase-island').evaluate((el) => getComputedStyle(el).animationName),
+    /dz-showcase-platform-float/,
   );
+  assert.equal(await page.locator('.dz-home-sidecar-item').count(), 3);
+  const hero = page.locator('.dz-showcase-hero');
+  await hero.hover();
+  await page.mouse.move(480, 240);
+  // No obsolete pointer variables should be written to the new hero.
+  assert.equal(await hero.evaluate((el) => el.style.getPropertyValue('--dz-pointer-x')), '');
 
   await page.locator('.dz-category-tiles > a').first().scrollIntoViewIfNeeded();
   await page.waitForFunction(() =>
@@ -77,14 +85,14 @@ try {
   const reduced = await browser.newPage({ reducedMotion: 'reduce' });
   await reduced.goto(origin + '/');
   const heroAnimation = await reduced
-    .locator('.dz-hero-art > img')
+    .locator('.dz-showcase-island')
     .evaluate((el) => getComputedStyle(el).animationName);
   assert.equal(heroAnimation, 'none');
-  assert.equal(await reduced.locator('.dz-hero-hud').isVisible(), true);
+  assert.equal(await reduced.locator('.dz-showcase-art').isVisible(), true);
   await reduced.close();
 
   assert.deepEqual(errors, []);
-  console.log('PASS: hero motion, scroll reveals, menu keyboard, cart feedback, mobile overflow, reduced motion');
+  console.log('PASS: current floating hero, scroll reveals, menu keyboard, cart feedback, mobile overflow, reduced motion');
 } finally {
   await browser?.close();
   server.kill();

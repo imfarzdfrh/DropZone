@@ -35,7 +35,20 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/eslint'],
 
-  css: ['~/assets/css/main.css', '~/assets/css/store.css', '~/assets/css/motion.css', '~/assets/css/locale.css', '~/assets/css/setup-studio.css', '~/assets/css/setup-product-focus.css', '~/assets/css/setup-brand-filter.css', '~/assets/css/hot-deals.css', '~/assets/css/fa-font.css', '~/assets/css/neon.css', '~/assets/css/home-showcase-hero.css', '~/assets/css/live-catalog.css', '~/assets/css/product-detail.css', '~/assets/css/focus-fields.css', '~/assets/css/cart-premium.css'],
+  // Only cross-page styles are global. Large page-specific styles are loaded by
+  // their respective route components to keep first-visit CSS smaller.
+  css: [
+    '~/assets/css/main.css',
+    '~/assets/css/store.css',
+    '~/assets/css/motion.css',
+    '~/assets/css/locale.css',
+    '~/assets/css/hot-deals.css',
+    '~/assets/css/fa-font.css',
+    '~/assets/css/neon.css',
+    '~/assets/css/live-catalog.css',
+    '~/assets/css/product-detail.css',
+    '~/assets/css/focus-fields.css',
+  ],
 
   vite: {
     plugins: [tailwindcss()],

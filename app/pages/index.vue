@@ -277,3 +277,6 @@ const heroShortcuts = [
     <SiteFooter />
   </div>
 </template>
+
+<!-- Intentionally unscoped: existing selectors and RTL styling remain unchanged. -->
+<style src="~/assets/css/home-showcase-hero.css"></style>
