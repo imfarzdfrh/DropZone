@@ -100,8 +100,8 @@ onBeforeUnmount(clearTimers)
     @click="add"
   >
     <span class="dz-cart-motion-copy" aria-live="polite" aria-atomic="true">
-      <template v-if="phase === 'idle'">
-        <span v-if="!pending" class="dz-cart-motion-plus" aria-hidden="true">+</span>
+      <template v-if="phase === 'idle' || phase === 'moving'">
+        <span v-if="!pending && !disabled && phase === 'idle'" class="dz-cart-motion-plus" aria-hidden="true">+</span>
         <span>{{ label }}</span>
         <span v-if="pending" class="dz-cart-motion-spinner" aria-hidden="true" />
       </template>
