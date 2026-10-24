@@ -22,7 +22,7 @@ function movePage(next: number) {
 <template>
   <section class="dz-live-catalog dz-live-deals-catalog" aria-labelledby="dz-deals-catalog-title">
     <div class="dz-live-heading">
-      <span class="section-kicker">DROPZONE / LIVE DISCOUNTS</span>
+      <span class="section-kicker">{{ fa ? 'دراپ‌زون / تخفیف‌های فروشگاه' : 'DROPZONE / LIVE DISCOUNTS' }}</span>
       <h1 id="dz-deals-catalog-title">{{ fa ? 'همه تخفیف‌های داغ' : 'All hot deals' }}</h1>
       <p>{{ fa ? 'قیمت‌های اصلی و تخفیف‌خورده از محصولات فعال فروشگاه دریافت می‌شوند.' : 'Original and sale prices come from live, active in-stock products.' }}</p>
       <NuxtLink to="/shop" class="dz-live-deals-back">{{ fa ? 'بازگشت به فروشگاه' : 'Back to shop' }} <StoreIcon name="arrow" :size="17" /></NuxtLink>
