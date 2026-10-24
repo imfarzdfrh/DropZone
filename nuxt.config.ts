@@ -42,7 +42,6 @@ export default defineNuxtConfig({
     '~/assets/css/store.css',
     '~/assets/css/motion.css',
     '~/assets/css/locale.css',
-    '~/assets/css/hot-deals.css',
     '~/assets/css/fa-font.css',
     '~/assets/css/neon.css',
     '~/assets/css/live-catalog.css',
