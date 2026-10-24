@@ -140,9 +140,7 @@ const heroShortcuts = [
             height="360"
             loading="eager"
           />
-          <div class="dz-showcase-art-tag">
-            <span class="dz-showcase-status-dot" /> {{ t('YOUR NEXT LEVEL') }}
-          </div>
+
         </div>
       </section>
       <!-- Outside hero: does not affect the original hero width or height. -->
