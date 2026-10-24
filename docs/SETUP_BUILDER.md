@@ -34,7 +34,10 @@ manufacturer model, BIOS version, RAM QVL, connectors, measured clearance, and c
 - `app/pages/setup-builder.vue`: page, interactions, validation of persisted data and share links
 - `app/data/setup/parts.ts`: sample products and typed hardware facts
 - `app/utils/setupCompatibility.ts`: pure compatibility analysis
-- `app/assets/css/setup-builder.css`: game-like artwork + reduced motion + RTL/mobile
+- `app/assets/css/setup-studio.css`: current studio layout and interaction artwork
+- `app/assets/css/setup-product-focus.css`: focused product showcase styling
+- `app/assets/css/setup-brand-filter.css`: current brand selection styles
+- These styles are now loaded by `app/pages/setup-builder.vue`, not from the global Nuxt stylesheet. The earlier unused `setup-builder.css` prototype was removed by DZ-PERF-001.
 - `tests/setup-builder-browser.mjs`: Playwright smoke/regression test
 
 ## Checks before PR merge
