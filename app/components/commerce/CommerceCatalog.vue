@@ -57,7 +57,7 @@ function clearFilters() {
 <template>
   <section class="dz-live-catalog" aria-labelledby="dz-live-catalog-title">
     <div class="dz-live-heading">
-      <span class="section-kicker">DROPZONE / LIVE CATALOG</span>
+      <span class="section-kicker">{{ fa ? 'دراپ‌زون / محصولات فروشگاه' : 'DROPZONE / LIVE CATALOG' }}</span>
       <h1 id="dz-live-catalog-title">{{ fa ? 'محصولات فروشگاه' : 'Shop gaming gear' }}</h1>
       <p>{{ fa ? 'محصولات منتشرشده در پنل مدیریت؛ قیمت‌ها به تومان و موجودی از دیتابیس دریافت می‌شوند.' : 'Published products from our store catalog. Prices in Toman and availability from the database.' }}</p>
     </div>
