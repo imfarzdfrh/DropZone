@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { Headphones, Mail, MessageCircle, Send, X } from '@lucide/vue';
 
-const { t } = useLocale();
+const { t, locale } = useLocale();
+const supportEmail = computed(() => String(useRuntimeConfig().public.supportEmail || '').trim());
+const supportAvailable = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail.value));
+const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
 const route = useRoute();
 const isOpen = ref(false);
 const message = ref('');
@@ -47,9 +50,13 @@ function openEmail() {
     inputRef.value?.focus();
     return;
   }
+  if (!supportAvailable.value) {
+    statusMessage.value = L('Support email is not configured yet.', 'ایمیل پشتیبانی هنوز تنظیم نشده است.');
+    return;
+  }
   const subject = `DropZone Support — ${topic.value ? t(topic.value) : t('General inquiry')}`;
   const body = [t('Hello DropZone team,'), '', text].join('\n');
-  const href = `mailto:support@dropzone.gg?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const href = `mailto:${supportEmail.value}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
   // No chat service is connected yet. Only the user's email client can send this.
   statusMessage.value = t('Your email app will open. Press Send there to deliver your message.');
@@ -97,7 +104,7 @@ watch(
 
         <div class="dz-chat-content">
           <p id="dz-chat-availability" class="dz-chat-availability">
-            {{ t('Live chat is not connected yet. We can help you by email.') }}
+            {{ supportAvailable ? t('Live chat is not connected yet. We can help you by email.') : L('Support email is not configured yet.', 'ایمیل پشتیبانی هنوز تنظیم نشده است.') }}
           </p>
 
           <div class="dz-chat-greeting">
@@ -136,7 +143,7 @@ watch(
             <NuxtLink to="/support" class="dz-chat-help-link" @click="isOpen = false">
               {{ t('Help center') }}
             </NuxtLink>
-            <button class="dz-chat-send" type="submit" :disabled="!message.trim()">
+            <button class="dz-chat-send" type="submit" :disabled="!message.trim() || !supportAvailable">
               <Mail :size="17" aria-hidden="true" />
               {{ t('Open email') }}
               <Send :size="15" aria-hidden="true" />

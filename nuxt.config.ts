@@ -30,6 +30,7 @@ export default defineNuxtConfig({
     public: {
       commerceCatalogEnabled: Boolean(process.env.DATABASE_URL) && process.env.NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED !== 'false',
       siteUrl: '', // Set NUXT_PUBLIC_SITE_URL to verified public HTTPS origin before enabling SEO.
+      supportEmail: '', // Set NUXT_PUBLIC_SUPPORT_EMAIL to a verified support inbox.
     },
   },
 
