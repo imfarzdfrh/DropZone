@@ -334,6 +334,9 @@
   object-fit: contain;
   pointer-events: none;
   animation: none;
+  /* Override the legacy hero's blanket will-change on all five static SVGs.
+     Only the two actually animated accessories may need a compositor hint. */
+  will-change: auto;
   filter: drop-shadow(0 20px 14px rgb(0 0 0 / 48%)) drop-shadow(0 0 15px rgb(86 167 235 / 15%));
 }
 .dz-store .dz-showcase-art > .dz-showcase-pc {
@@ -407,6 +410,14 @@
     monospace;
   letter-spacing: 0.19em;
 }
+/* Stop invisible ambient motion during long storefront scrolls. The visual
+   design and animation timing are unchanged whenever the hero is visible. */
+.dz-showcase-hero.dz-ambient-offscreen .dz-showcase-island,
+.dz-showcase-hero.dz-ambient-offscreen .dz-showcase-controller,
+.dz-showcase-hero.dz-ambient-offscreen .dz-showcase-headset {
+  animation-play-state: paused;
+}
+
 @keyframes dz-showcase-platform-float {
   0%,
   100% {

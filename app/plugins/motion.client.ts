@@ -62,9 +62,32 @@ export default defineNuxtPlugin((nuxtApp) => {
   // Ordinary Vue child updates are limited to the newly inserted subtrees.
   const pending = new Set<ParentNode>();
   let scanFrame = 0;
+  // Decorative 3D layers need not consume animation frames when the
+  // entire hero is out of view; restore the same animations before re-entry.
+  const ambientObserved = new WeakSet<HTMLElement>();
+  const ambient = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        (entry.target as HTMLElement).classList.toggle(
+          'dz-ambient-offscreen',
+          !entry.isIntersecting,
+        );
+      }
+    },
+    { rootMargin: '80px 0px 80px 0px' },
+  );
+  const observeAmbient = (element: HTMLElement) => {
+    if (ambientObserved.has(element)) return;
+    ambientObserved.add(element);
+    ambient.observe(element);
+  };
   const scanRoot = (root: ParentNode) => {
-    if (root instanceof HTMLElement && root.matches(selectors)) observe(root);
+    if (root instanceof HTMLElement) {
+      if (root.matches(selectors)) observe(root);
+      if (root.matches('.dz-showcase-hero')) observeAmbient(root);
+    }
     root.querySelectorAll<HTMLElement>(selectors).forEach(observe);
+    root.querySelectorAll<HTMLElement>('.dz-showcase-hero').forEach(observeAmbient);
   };
   const flush = () => {
     scanFrame = 0;
@@ -90,6 +113,16 @@ export default defineNuxtPlugin((nuxtApp) => {
         // IntersectionObserver over repeated product-filter/page transitions.
         for (const node of record.removedNodes) {
           if (!(node instanceof Element)) continue;
+          if (node instanceof HTMLElement && ambientObserved.has(node)) {
+            ambient.unobserve(node);
+            ambientObserved.delete(node);
+          }
+          node.querySelectorAll<HTMLElement>('.dz-showcase-hero').forEach((el) => {
+            if (ambientObserved.has(el)) {
+              ambient.unobserve(el);
+              ambientObserved.delete(el);
+            }
+          });
           if (node instanceof HTMLElement && watched.has(node)) {
             reveal.unobserve(node);
             if (!node.classList.contains('dz-revealed')) watched.delete(node);
