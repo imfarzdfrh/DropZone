@@ -153,8 +153,8 @@ const heroShortcuts = [
           :class="'dz-home-sidecar-' + item.id"
         >
           <span class="dz-home-sidecar-logo" aria-hidden="true">
-            <span class="dz-home-sidecar-letter">{{
-              item.id === 'faceit' ? 'F' : item.id === 'psplus' ? '+' : 'S'
+            <span v-if="item.id !== 'faceit'" class="dz-home-sidecar-letter">{{
+              item.id === 'psplus' ? '+' : 'S'
             }}</span>
             <img :src="item.icon" alt="" width="30" height="30" loading="lazy" />
           </span>
