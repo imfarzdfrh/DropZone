@@ -1,5 +1,5 @@
 <script setup lang="ts">
-type CartAction = () => void | Promise<unknown>
+type CartAction = () => unknown
 type MotionPhase = 'idle' | 'moving' | 'success' | 'error'
 
 interface Props {
