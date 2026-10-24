@@ -17,7 +17,7 @@ const { data, error, status, refresh } = await useFetch<CommerceDealsResponse>(
     <header class="dz-hot-deals-header">
       <div class="dz-hot-deals-copy">
         <p class="dz-hot-deals-kicker">
-          <span class="dz-hot-deals-pulse" aria-hidden="true" />HOT DEALS / REAL OFFERS
+          <span class="dz-hot-deals-pulse" aria-hidden="true" />{{ fa ? 'تخفیف‌های داغ / پیشنهادهای واقعی' : 'HOT DEALS / REAL OFFERS' }}
         </p>
         <h2 id="dz-hot-deals-title">
           <span aria-hidden="true">🔥</span> {{ fa ? 'تخفیف‌های داغ' : 'Hot deals' }}
