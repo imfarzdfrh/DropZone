@@ -405,12 +405,12 @@ function addAvailable() {
               <button type="button" @click="focusChoices"><StoreIcon name="filter" :size="16" />{{ L('Change model', 'تغییر مدل') }}</button>
               <button type="button" :disabled="!selected(activeSlot)" @click="removePart(activeSlot)">{{ L('Remove', 'حذف') }}</button>
             </div>
-            <div v-if="isPcArea && visibleCandidates.length" class="studio-smart-tip">
-              <span>✦ {{ L('SMART RECOMMENDATIONS', 'پیشنهاد هوشمند') }}</span>
+            <details v-if="isPcArea && visibleCandidates.length" class="studio-smart-tip">
+              <summary>✦ {{ L('Smart part suggestion', 'پیشنهاد قطعه سازگار') }}</summary>
               <p>{{ L(recommendedVisible?.reasonEn ?? 'No compatible model from this brand for your current build.', recommendedVisible?.reasonFa ?? 'فعلاً مدل سازگاری از این برند برای ترکیب فعلی شما وجود ندارد.') }}</p>
               <button v-if="recommendedVisible && selection[activeSlot] !== recommendedVisible.part.id" type="button"
                 @click="choosePart(activeSlot, recommendedVisible!.part.id)">{{ L('Use recommended part', 'انتخاب قطعه پیشنهادی') }} <StoreIcon name="arrow" :size="16" /></button>
-            </div>
+            </details>
           </div>
 
           <div class="studio-inspector-section studio-build-details">
