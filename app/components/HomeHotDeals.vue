@@ -33,7 +33,7 @@ const dealsHref = computed(() => props.demoCatalog ? '/shop?catalog=demo&collect
       <ProductCard v-for="product in deals" :key="product.id" :product="product" />
     </div>
     <div class="dz-hot-deals-footer" aria-hidden="true">
-      <span>DROPZONE // OFFER SHOWCASE</span>
+      <span>{{ t('DROPZONE // OFFER SHOWCASE') }}</span>
       <span class="dz-hot-deals-footer-bar" />
       <span>01 / {{ String(deals.length).padStart(2, '0') }}</span>
     </div>
