@@ -22,7 +22,14 @@ useSeoMeta({ title: () => t('Wishlist | Dropzone'), description: () => t('Your s
           <strong>{{ t(skin.name) }}</strong
           ><span>${{ skin.price.toFixed(2) }}</span>
         </div>
-        <Button size="sm" @click="addToCart(skin.id)">{{ t('Add to cart') }}</Button>
+        <AddToCartMotionButton
+          tone="primary"
+          size="sm"
+          :action="() => addToCart(skin.id)"
+          :label="t('Add to cart')"
+          :success-label="t('Added to cart')"
+          :error-label="t('Could not add to cart')"
+        />
         <Button
           size="sm"
           variant="ghost"
