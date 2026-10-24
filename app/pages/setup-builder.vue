@@ -251,7 +251,7 @@ function addAvailable() {
         <div class="studio-toolbar-title">
           <span class="studio-eyebrow"><span class="studio-symbol">✦</span> DROPZONE LAB / {{ L('INTERACTIVE BUILDER', 'سازنده تعاملی') }}</span>
           <h1>{{ L('Build Your', 'ستاپ رویایی') }} <em>{{ L('Dream Setup', 'خودتو بساز') }}</em></h1>
-          <p>{{ L('Pick a product to see its image and specifications, then build a compatible PC.', 'روی مانیتور، کیبورد یا کیس بزن تا تصویر بزرگ و مشخصات همون محصول وسط صفحه نمایش داده بشه.') }}</p>
+          <p>{{ L('Choose a category, pick a model, and review your setup—all in one place.', 'اول دسته‌بندی رو انتخاب کن، بعد مدل دلخواهت رو بزن و همون‌جا نتیجه رو ببین.') }}</p>
         </div>
         <div class="studio-toolbar-actions">
           <span class="studio-live-tag"><span />{{ L('STUDIO ONLINE', 'استودیو فعال') }}</span>
@@ -260,9 +260,9 @@ function addAvailable() {
       </header>
 
       <div class="studio-layout">
-        <aside class="studio-library" :aria-label="L('Setup components', 'تجهیزات ستاپ')">
+        <aside class="studio-library" :aria-label="L('Choose equipment and models', 'انتخاب تجهیزات و مدل‌ها')">
           <div class="studio-library-top">
-            <div class="studio-mini-title"><span>{{ L('PARTS LIBRARY', 'کتابخانه قطعات') }}</span><span class="studio-dot-menu">•••</span></div>
+            <div class="studio-mini-title"><span>{{ L('1 · SELECT A PART', '۱ · انتخاب قطعه') }}</span><span class="studio-dot-menu">•••</span></div>
             <div class="studio-mini-tabs" role="group" :aria-label="L('Setup area', 'بخش ستاپ')">
               <button type="button" :class="{ active: !isPcArea }" :aria-pressed="!isPcArea" @click="changeSlot('monitor')">{{ L('Desk gear', 'تجهیزات میز') }}</button>
               <button type="button" :class="{ active: isPcArea }" :aria-pressed="isPcArea" @click="changeSlot('motherboard')">{{ L('PC build', 'قطعات کیس') }}</button>
@@ -321,9 +321,9 @@ function addAvailable() {
           </div>
         </aside>
 
-        <section class="studio-stage" :aria-label="L('Interactive gaming room', 'اتاق گیمینگ تعاملی')">
+        <section class="studio-stage" :aria-label="L('Selected product preview and specifications', 'پیش‌نمایش و مشخصات محصول انتخابی')">
           <div class="studio-stage-top">
-            <div class="studio-stage-breadcrumb"><span>01</span> / {{ L('SELECTED PRODUCT', 'محصول انتخابی') }} <span class="studio-separator">/</span> <strong>{{ L('DETAILED VIEW', 'نمایش جزئیات') }}</strong></div>
+            <div class="studio-stage-breadcrumb"><span>01</span> / {{ L('2 · YOUR CHOICE', '۲ · انتخاب شما') }} <span class="studio-separator">/</span> <strong>{{ L('PREVIEW & SPECS', 'تصویر و مشخصات') }}</strong></div>
             <div class="studio-stage-mode"><span class="studio-stage-mode-led" />{{ L('PRODUCT PREVIEW', 'پیش‌نمایش محصول') }}</div>
           </div>
 
@@ -446,3 +446,4 @@ function addAvailable() {
 <style src="../assets/css/setup-studio.css"></style>
 <style src="../assets/css/setup-product-focus.css"></style>
 <style src="../assets/css/setup-brand-filter.css"></style>
+<style src="../assets/css/setup-one-screen.css"></style>
