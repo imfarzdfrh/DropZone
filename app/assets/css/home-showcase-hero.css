@@ -756,3 +756,21 @@ html[lang='fa'] .dz-store .dz-home-sidecar-copy {
     transform: none;
   }
 }
+
+
+/* Short desktop viewports: keep breathing room below the hero at 100% zoom.
+   Adapt the hero rather than adding margin that pushes the following section offscreen. */
+@media (min-width: 1100px) and (max-height: 960px) {
+  .dz-store .dz-showcase-hero {
+    min-height: clamp(500px, calc(100dvh - 385px), 590px);
+    margin-top: 22px;
+    margin-bottom: 40px;
+  }
+  .dz-showcase-hero .dz-hero-copy {
+    padding-top: clamp(24px, 4vh, 48px);
+    padding-bottom: clamp(24px, 4vh, 42px);
+  }
+  .dz-showcase-hero .dz-hero-copy h1 {
+    font-size: clamp(50px, 5vw, 82px);
+  }
+}
