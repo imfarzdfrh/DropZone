@@ -181,3 +181,34 @@
   .dz-live-cart-line-body h2 { font-size: 17px; }
   .dz-live-cart-pricing { grid-column: 1/-1; text-align: start; padding: 10px 0 0; border-top: 1px solid var(--dz-border); }
 }
+
+
+/* Neon fill on shopping CTAs: dark labels remain legible on amber. */
+.catalog-product-content > .ui-button:not(:disabled),
+.dz-live-card-action:not(:disabled) {
+  transition: color .25s ease, border-color .25s ease, box-shadow .25s ease,
+    background .25s ease, transform .2s ease;
+}
+.catalog-product-content > .ui-button:not(:disabled):is(:hover, :focus-visible),
+.dz-live-card-action:not(:disabled):is(:hover, :focus-visible) {
+  color: #101923 !important;
+  border-color: #63f5fc !important;
+  background: linear-gradient(120deg, #ffce68 0%, #ffac35 54%, #ffbd53 100%) !important;
+  box-shadow: 0 0 0 1px #56f5ff66, 0 0 16px #51f1ff50,
+    0 0 27px #ffab3566, inset 0 1px #fff8 !important;
+  transform: translateY(-1px);
+}
+.catalog-product-content > .ui-button:not(:disabled):is(:hover, :focus-visible) .ui-button-content,
+.catalog-product-content > .ui-button:not(:disabled):is(:hover, :focus-visible) .ui-button-content *,
+.dz-live-card-action:not(:disabled):is(:hover, :focus-visible) .store-icon {
+  color: #101923 !important;
+}
+.catalog-product-content > .ui-button .ui-button-liquid {
+  background: linear-gradient(100deg, #ffd174, #ffa82d) !important;
+}
+.catalog-product-content > .ui-button:disabled,
+.dz-live-card-action:disabled { box-shadow: none !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .catalog-product-content > .ui-button,
+  .dz-live-card-action { transition: none !important; transform: none !important; }
+}
