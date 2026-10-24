@@ -54,6 +54,22 @@ try {
     VALUES (${product.id}, 'DZ-CART-CI-002', 'Out', 1000000, 0)
     RETURNING id
   `
+  // A disabled category must not expose its published products through the
+  // public listing/detail APIs. This matches the cart and deals visibility rules.
+  const [hiddenCategory] = await sql`
+    INSERT INTO commerce_categories (slug, name_fa, is_active)
+    VALUES ('cart-ci-disabled-category', 'دسته مخفی', false)
+    RETURNING id
+  `
+  const [hiddenProduct] = await sql`
+    INSERT INTO commerce_products (category_id, slug, title_fa, kind, status)
+    VALUES (${hiddenCategory.id}, 'cart-ci-hidden-item', 'محصول مخفی', 'physical', 'active')
+    RETURNING id
+  `
+  await sql`
+    INSERT INTO commerce_product_variants (product_id, sku, title, price_toman, stock_on_hand)
+    VALUES (${hiddenProduct.id}, 'DZ-CART-HIDDEN-001', 'Hidden item', 50000, 8)
+  `
   server = spawn(process.execPath, ['.output/server/index.mjs'], {
     env: {
       ...process.env, DATABASE_URL: db,
@@ -70,6 +86,11 @@ try {
     await sleep(150)
   }
   assert.ok(ready, 'Commerce server failed to boot')
+  const listing = await request('/api/v1/products?limit=48')
+  assert.equal(listing.status, 200)
+  const listed = await listing.json()
+  assert.equal(listed.data.some(item => item.slug === 'cart-ci-hidden-item'), false)
+  assert.equal((await request('/api/v1/products/cart-ci-hidden-item')).status, 404)
   const blank = await request('/api/v1/cart')
   assert.equal(blank.status, 200)
   assert.equal(blank.headers.get('cache-control'), 'private, no-store')
