@@ -58,7 +58,7 @@ async function quantity(variantId: string, next: number) {
 
       <section class="dzcx-hero" :dir="fa ? 'rtl' : 'ltr'" :aria-label="L('Cart and wallet overview', 'نمای کلی کیف پول و سبد خرید')">
         <div class="dzcx-hero-main">
-          <p class="dzcx-overline">DROPZONE / CART CONTROL</p>
+          <p class="dzcx-overline">{{ L('DROPZONE / CART CONTROL', 'دراپ‌زون / مدیریت سبد خرید') }}</p>
           <h1>{{ account.user.value ? L('Welcome back,', 'خوش برگشتی،') : L('Ready for your next upgrade?', 'آماده ارتقای بعدی هستی؟') }}
             <span v-if="account.user.value">{{ account.displayName.value }}</span>
           </h1>
@@ -84,7 +84,7 @@ async function quantity(variantId: string, next: number) {
           </div>
         </div>
         <div class="dzcx-hero-art" aria-hidden="true">
-          <div class="dzcx-art-stamp"><span>DROPZONE / GAMING STORE</span><strong>PLAY<br>MORE<br>PAY LESS</strong></div>
+          <div class="dzcx-art-stamp"><span>{{ L('DROPZONE / GAMING STORE', 'دراپ‌زون / فروشگاه گیمینگ') }}</span><strong v-if="fa">بیشتر بازی کن<br>هوشمندانه‌تر خرید کن</strong><strong v-else>PLAY<br>MORE<br>PAY LESS</strong></div>
         </div>
         <span class="dzcx-hero-status">{{ L('CHECKOUT PREVIEW', 'پیش‌نمایش پرداخت') }}</span>
       </section>
