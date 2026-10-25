@@ -5,7 +5,7 @@ import { productHref } from '~/utils/productRoutes';
 const cart = useCart();
 const account = useAccount();
 const api = useCommerceApi();
-const { locale } = useLocale();
+const { locale, t } = useLocale();
 const fa = computed(() => locale.value === 'fa');
 const L = (en: string, persian: string) => (fa.value ? persian : en);
 const step = ref<'details' | 'review'>('details');
@@ -117,7 +117,7 @@ useSeoMeta({
           <h2>{{ L('Your order preview', 'پیش‌نمایش سبد شما') }}</h2>
           <div v-for="line in lines" :key="line.id" class="dz-checkout-line">
             <NuxtLink :to="productHref(line, locale)"><img :src="line.image" :alt="L('Product illustration', 'تصویر محصول')" width="75" height="75" /></NuxtLink>
-            <div><NuxtLink :to="productHref(line, locale)"><strong>{{ L(line.name, line.name) }}</strong></NuxtLink><small>{{ L('Quantity', 'تعداد') }}: {{ line.quantity }}</small></div>
+            <div><NuxtLink :to="productHref(line, locale)"><strong>{{ t(line.name) }}</strong></NuxtLink><small>{{ L('Quantity', 'تعداد') }}: {{ line.quantity }}</small></div>
             <b dir="ltr">{{ money(line.price * line.quantity) }}</b>
           </div>
           <div class="dz-checkout-total"><span>{{ L('Items subtotal', 'جمع محصولات') }}</span><strong dir="ltr">{{ money(cart.subtotal.value) }}</strong></div>
