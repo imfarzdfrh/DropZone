@@ -104,14 +104,13 @@ try {
   await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
   await page.locator('.focused-product-spec-grid').getByText('165 Hz').waitFor();
 
-  // Lighting is an ambient CSS accent, not a competing full-room illustration.
-  await page.getByRole('button', { name: 'Cyan' }).click();
-  assert.match(await page.locator('.focused-product-showcase').getAttribute('style'), /#39dce8/);
+  // The simplified studio no longer exposes a lighting palette or cart shortcut.
+  assert.equal(await page.locator('.studio-palette').count(), 0);
+  assert.equal(await page.locator('.studio-cart-link').count(), 0);
   await page.getByRole('button', { name: 'Save my setup' }).click();
   await page.getByRole('status').getByText(/saved in this browser/i).waitFor();
   await page.reload();
   await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
-  assert.match(await page.locator('.focused-product-showcase').getAttribute('style'), /#39dce8/);
 
   // PC internals retain the old compatibility checks and have their own artwork.
   await page.getByRole('button', { name: 'PC build' }).click();
