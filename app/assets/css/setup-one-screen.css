@@ -447,3 +447,187 @@
     transform: none !important;
   }
 }
+
+
+/* Product specs orbit the item INSIDE its preview, as two minimal neon-glass
+   panels. Unlike the old specs grid below, the center stage owns the layout. */
+.studio-page .focused-product-stage {
+  background:
+    radial-gradient(ellipse 49% 42% at 50% 74%, color-mix(in srgb, var(--focused-model-accent) 23%, transparent), transparent 92%),
+    linear-gradient(150deg, #11192c 2%, #11172a 64%, #0b1020);
+}
+.studio-page .focused-product-visual {
+  /* Leave room for the spec cards without covering any of the artwork. */
+  inset-inline: clamp(116px, 22%, 390px);
+}
+.studio-page .focused-floating-specs {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  pointer-events: none;
+}
+.studio-page .focused-spec-panel {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  width: clamp(112px, 22%, 242px);
+  max-height: calc(100% - 40px);
+  padding: clamp(9px, 1.4vw, 17px);
+  overflow-y: auto;
+  border: 1px solid color-mix(in srgb, var(--focused-model-accent) 49%, #6e4996);
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, #37244d91 0%, #191a339b 52%, #2f204b93 100%);
+  box-shadow: 0 14px 36px #0406144d, inset 0 1px 0 #ffffff17, 0 0 35px #ae64ee0a;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transform: translateY(-50%);
+  scrollbar-width: thin;
+  scrollbar-color: #7f54a3 transparent;
+}
+.studio-page .focused-spec-panel--left { left: clamp(60px, 6.5%, 110px); }
+.studio-page .focused-spec-panel--right { right: clamp(60px, 6.5%, 110px); }
+.studio-page .focused-side-spec {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, .8vw, 12px);
+  min-width: 0;
+}
+.studio-page .focused-side-spec + .focused-side-spec {
+  margin-top: clamp(9px, 1.7vw, 17px);
+  padding-top: clamp(9px, 1.7vw, 17px);
+  border-top: 1px solid #c5a4ee45;
+}
+.studio-page .focused-side-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 clamp(26px, 2.5vw, 42px);
+  width: clamp(26px, 2.5vw, 42px);
+  height: clamp(27px, 2.5vw, 42px);
+  border: 1px solid #ac6eef94;
+  border-radius: 11px;
+  background: #43265c96;
+  color: #db9eff;
+  font: 800 clamp(15px, 1.6vw, 23px)/1 system-ui, sans-serif;
+  box-shadow: inset 0 0 12px #9e50df17;
+}
+.studio-page .focused-side-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  text-align: start;
+}
+.studio-page .focused-side-label {
+  color: #c6bedb;
+  font-size: clamp(10px, .83vw, 12px);
+  line-height: 1.5;
+}
+.studio-page .focused-side-value {
+  color: #f5eaff;
+  font-size: clamp(12px, 1.22vw, 18px);
+  font-weight: 850;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 19px #d98aff28;
+}
+.studio-page .focused-side-value bdi { unicode-bidi: isolate; }
+.studio-page .focused-side-specs-enter-active {
+  transition: opacity .28s ease, filter .28s ease;
+}
+.studio-page .focused-side-specs-leave-active {
+  transition: opacity .14s ease, filter .14s ease;
+}
+.studio-page .focused-side-specs-enter-from,
+.studio-page .focused-side-specs-leave-to {
+  opacity: 0;
+  filter: blur(5px);
+}
+/* The model name and estimated price remain discoverable beneath the image,
+   but no second specifications table competes with the spec cards. */
+.studio-page .focused-product-inline-disclaimer {
+  margin: 7px 0 0;
+  color: #9895af;
+  font-size: 10px;
+  line-height: 1.4;
+}
+@media (min-width: 1100px) and (min-height: 700px) {
+  .studio-page .focused-product-details {
+    flex: 0 0 auto;
+    max-height: 140px;
+    padding: 10px 16px 11px;
+  }
+  .studio-page .focused-product-summary { margin-top: 3px; }
+}
+@media (min-width: 1100px) and (max-width: 1350px) {
+  .studio-page .focused-spec-panel {
+    width: clamp(93px, 19%, 155px);
+    padding: 9px 7px;
+    border-radius: 12px;
+  }
+  .studio-page .focused-spec-panel--left { left: 53px; }
+  .studio-page .focused-spec-panel--right { right: 53px; }
+  .studio-page .focused-product-visual { inset-inline: 25%; }
+  .studio-page .focused-side-icon { flex-basis: 25px; width: 25px; height: 27px; }
+  .studio-page .focused-side-label { font-size: 10px; }
+  .studio-page .focused-side-value { font-size: 12px; }
+}
+@media (min-width: 791px) and (max-width: 1099px) {
+  /* The two-column tablet page has a narrower preview: specs remain within
+     the same stage but sit below the product in two compact side-by-side cards. */
+  .studio-page .focused-product-stage {
+    height: min(56vw, 520px);
+    min-height: 390px;
+  }
+  .studio-page .focused-product-visual {
+    inset-block: 0 116px;
+    inset-inline: 21%;
+  }
+  .studio-page .focused-spec-panel {
+    top: auto;
+    bottom: 9px;
+    width: calc(50% - 65px);
+    max-height: 104px;
+    padding: 8px;
+    border-radius: 11px;
+    transform: none;
+  }
+  .studio-page .focused-spec-panel--left { left: 54px; }
+  .studio-page .focused-spec-panel--right { right: 54px; }
+  .studio-page .focused-side-spec + .focused-side-spec { margin-top: 5px; padding-top: 5px; }
+  .studio-page .focused-side-icon { width: 24px; height: 24px; flex-basis: 24px; }
+  .studio-page .focused-side-label { font-size: 10px; }
+  .studio-page .focused-side-value { font-size: 12px; }
+}
+@media (max-width: 790px) {
+  .studio-page .focused-product-stage {
+    height: clamp(370px, 100vw, 490px);
+    min-height: 370px;
+  }
+  .studio-page .focused-product-visual {
+    inset-block: 14px 126px;
+    inset-inline: clamp(41px, 12%, 72px);
+  }
+  .studio-page .focused-spec-panel {
+    top: auto;
+    bottom: 12px;
+    width: calc(50% - 48px);
+    max-height: 114px;
+    padding: 8px;
+    border-radius: 11px;
+    transform: none;
+  }
+  .studio-page .focused-spec-panel--left { left: 43px; }
+  .studio-page .focused-spec-panel--right { right: 43px; }
+  .studio-page .focused-side-spec { gap: 5px; }
+  .studio-page .focused-side-spec + .focused-side-spec { margin-top: 5px; padding-top: 5px; }
+  .studio-page .focused-side-icon { display: none; }
+  .studio-page .focused-side-label { font-size: 10px; }
+  .studio-page .focused-side-value { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-page .focused-side-specs-enter-active,
+  .studio-page .focused-side-specs-leave-active { transition: none !important; }
+  .studio-page .focused-side-specs-enter-from,
+  .studio-page .focused-side-specs-leave-to { filter: none !important; }
+}
