@@ -32,7 +32,11 @@ try {
   await page.waitForURL('**/setup-builder');
   const ssr = await page.request.get(base + '/setup-builder');
   assert.equal(ssr.status(), 200, 'Direct SSR should not produce 500');
-  await page.getByRole('heading', { name: /Build Your Dream Setup/i }).waitFor();
+  await page.locator('.studio-stage').waitFor();
+  assert.equal(await page.locator('.studio-summary-item').count(), 6);
+  assert.equal(await page.locator('.studio-progress-track').getAttribute('aria-valuenow'), '50');
+  assert.equal((await page.locator('.studio-summary-purchase .studio-grand-total strong').textContent())?.trim(), '$974');
+  assert.equal(await page.locator('.focused-product-count').textContent(), 'Model 2 of 2');
   // Desktop builder is one screen: no document-level vertical overflow.
   // Extra model/brand results may scroll inside their own bounded controls.
   for (const viewport of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
@@ -134,6 +138,10 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
 
   // Arrow buttons and the keyboard both cycle the current category's models.
+  // The image is central; the Stitch-inspired spec cards flank it.
+  assert.equal(await page.locator('.studio-summary-heading').count(), 1);
+  assert.equal(await page.locator('.studio-summary-scroll .studio-summary-item').count(), 6);
+  assert.equal(await page.locator('.focused-product-bottom-row .focused-confirm-button').count(), 1);
   await page.getByRole('button', { name: 'Next model' }).click();
   await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
   await page.locator('.focused-floating-specs').getByText('165 Hz').waitFor();
@@ -184,7 +192,7 @@ try {
   // The simplified studio no longer exposes a lighting palette or cart shortcut.
   assert.equal(await page.locator('.studio-palette').count(), 0);
   assert.equal(await page.locator('.studio-cart-link').count(), 0);
-  await page.getByRole('button', { name: 'Save my setup' }).click();
+  await page.getByRole('button', { name: 'Save setup', exact: true }).click();
   await page.getByRole('status').getByText(/saved in this browser/i).waitFor();
   await page.reload();
   await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
@@ -229,9 +237,9 @@ try {
 
   await page.goto(base + '/setup-builder');
   await page.getByRole('button', { name: 'فارسی' }).click();
-  await page.getByRole('heading', { name: /ستاپ رویایی خودتو بساز/ }).waitFor();
+  await page.locator('.studio-stage').waitFor();
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
-  await page.getByText('مشخصات فنی').waitFor();
+  await page.locator('.focused-floating-specs').waitFor();
   await page.locator('.focused-floating-specs').getByText('۱۸۰ هرتز').waitFor();
   await page.locator('.studio-category-grid').getByRole('button', { name: 'کارت گرافیک' }).click();
   await brands.getByRole('button', { name: /انویدیا/ }).click();
