@@ -1,11 +1,12 @@
 import type { CommerceCartResponse } from '~/types/commerce'
 
 export function useCommerceCart() {
+  const api = useCommerceApi()
   const cart = useState<CommerceCartResponse | null>('dropzone-commerce-cart', () => null)
   const busy = useState('dropzone-commerce-cart-busy', () => false)
   const initialized = useState('dropzone-commerce-cart-initialized', () => false)
   const error = useState('dropzone-commerce-cart-error', () => '')
-  const enabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true'
+  const enabled = api.enabled
   const count = computed(() => cart.value?.data.count ?? 0)
 
   async function refresh() {
@@ -13,7 +14,7 @@ export function useCommerceCart() {
     busy.value = true
     error.value = ''
     try {
-      cart.value = await $fetch<CommerceCartResponse>('/api/v1/cart')
+      cart.value = await api.fetch<CommerceCartResponse>(api.endpoint('/api/v1/cart'))
       initialized.value = true
     } catch (err: unknown) {
       error.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage ||
@@ -28,7 +29,7 @@ export function useCommerceCart() {
     busy.value = true
     error.value = ''
     try {
-      const result = await $fetch<CommerceCartResponse>(url, { method, body })
+      const result = await api.fetch<CommerceCartResponse>(api.endpoint(url), { method, body })
       cart.value = result
       initialized.value = true
       return result
