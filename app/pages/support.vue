@@ -30,7 +30,7 @@ function submitSupportRequest(event: Event) {
   const subject = `DropZone Support — ${topic.label}`;
   const body = [
     `Name: ${name}`, `Email: ${email}`, `Topic: ${topic.label}`, '', message,
-  ].join('\\n');
+  ].join('\n');
   // Frontend-only: compose a mailto URL, never claim that a message was sent.
   emailDraft.value = `mailto:support@dropzone.gg?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
