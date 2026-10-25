@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { MAX_PRODUCT_IMAGES } from '~/utils/productMediaClient'
+const api = useCommerceApi()
 
 const props = defineProps<{ modelValue: string[] }>()
 const emit = defineEmits<{ 'update:modelValue': [urls: string[]] }>()
@@ -42,7 +43,7 @@ async function upload(event: Event) {
       if (file.size > 3 * 1024 * 1024) throw new Error('بیشترین حجم هر تصویر ۳ مگابایت است.')
       const form = new FormData()
       form.append('file', file)
-      const response = await $fetch<{ data: { url: string } }>('/api/v1/admin/media', { method: 'POST', body: form })
+      const response = await api.fetch<{ data: { url: string } }>(api.endpoint('/api/v1/admin/media'), { method: 'POST', body: form })
       result.push(response.data.url)
       put([...result])
     }
