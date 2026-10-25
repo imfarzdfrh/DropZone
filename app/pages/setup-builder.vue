@@ -54,10 +54,6 @@ const partBrand = (slot: SetupSlot, brand: string) =>
 const selected = (slot: SetupSlot) => getSetupPart(selection.value[slot]);
 const titleFor = (slot: SetupSlot) =>
   locale.value === 'fa' ? slotLabels[slot].fa : slotLabels[slot].en;
-const partName = (slot: SetupSlot) => {
-  const part = selected(slot);
-  return part ? L(part.name, part.faName) : L('Choose', 'انتخاب کن');
-};
 
 useSeoMeta({
   title: () => L('Build Your Setup | DropZone', 'ستاپ خودتو بساز | دراپ‌زون'),
@@ -234,7 +230,7 @@ function addAvailable() {
       <div class="studio-layout">
         <aside class="studio-library" :aria-label="L('Choose equipment and models', 'انتخاب تجهیزات و مدل‌ها')">
           <div class="studio-library-top">
-            <div class="studio-mini-title"><span>{{ L('Choose equipment', 'انتخاب تجهیزات') }}</span><span class="studio-dot-menu">•••</span></div>
+            <div class="studio-mini-title"><span>{{ L('Choose equipment', 'انتخاب تجهیزات') }}</span></div>
             <div class="studio-mini-tabs" role="group" :aria-label="L('Setup area', 'بخش ستاپ')">
               <button type="button" :class="{ active: !isPcArea }" :aria-pressed="!isPcArea" @click="changeSlot('monitor')">{{ L('Desk gear', 'تجهیزات میز') }}</button>
               <button type="button" :class="{ active: isPcArea }" :aria-pressed="isPcArea" @click="changeSlot('motherboard')">{{ L('PC build', 'قطعات کیس') }}</button>
