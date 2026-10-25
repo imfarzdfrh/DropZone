@@ -378,8 +378,9 @@
   z-index: 2;
   inset-block: clamp(12px, 3%, 26px);
   inset-inline: clamp(50px, 9%, 95px);
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
   min-height: 0;
   pointer-events: none;
