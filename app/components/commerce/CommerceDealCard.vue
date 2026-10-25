@@ -61,7 +61,7 @@ async function addProduct() {
       </div>
       <AddToCartMotionButton
         block
-        tone="primary"
+        tone="outline"
         :disabled="commerceCart.busy.value || product.available_units < 1"
         :action="addProduct"
         :label="fa ? 'افزودن به سبد خرید' : 'Add to cart'"

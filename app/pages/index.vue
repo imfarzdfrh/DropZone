@@ -205,6 +205,7 @@ const heroShortcuts = [
             /></NuxtLink>
           </div>
         </section>
+        <HomeProductSpotlight :demo-products="featured" :commerce-enabled="commerceEnabled" />
         <CommerceHotDeals v-if="commerceEnabled" />
         <HomeHotDeals v-else :products="products" />
         <CommerceHome v-if="commerceEnabled" />
@@ -278,3 +279,4 @@ const heroShortcuts = [
 <!-- Intentionally unscoped: existing selectors and RTL styling remain unchanged. -->
 <style src="../assets/css/hot-deals.css"></style>
 <style src="../assets/css/home-showcase-hero.css"></style>
+<style src="../assets/css/home-product-spotlight.css"></style>
