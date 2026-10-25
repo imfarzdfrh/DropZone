@@ -89,9 +89,10 @@ function clearFilters() {
     <p v-if="categoriesError || brandsError" class="dz-live-hint" role="status">
       {{ fa ? 'برخی فیلترها در دسترس نیستند.' : 'Some filters are unavailable.' }}
     </p>
-    <div v-if="error" class="dz-live-empty" role="alert">
+    <CommerceLoadingGrid v-if="status === 'pending' && !data" :count="8" />
+    <div v-else-if="error" class="dz-live-empty" role="alert">
       <h2>{{ fa ? 'دریافت محصولات ناموفق بود' : 'Could not load the catalog' }}</h2>
-      <p>{{ fa ? 'اتصال دیتابیس و سرویس فروشگاه را بررسی کن. محصولات نمایشی جایگزین نمی‌شوند.' : 'Check the database connection. Demo products are not substituted for live products.' }}</p>
+      <p>{{ fa ? 'اتصال فروشگاه در حال حاضر برقرار نیست. دوباره تلاش کن؛ قیمت و موجودی نمونه جایگزین داده واقعی نمی‌شود.' : 'The store service is unavailable. Try again; demo prices and stock will not replace live data.' }}</p>
       <button type="button" class="dz-live-card-action" @click="refresh()">{{ fa ? 'تلاش دوباره' : 'Try again' }}</button>
     </div>
     <template v-else>
