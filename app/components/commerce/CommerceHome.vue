@@ -19,7 +19,8 @@ const { data, error, refresh, status } = await useFetch<CommerceProductsResponse
       <Button variant="ghost" to="/shop">{{ fa ? 'مشاهده فروشگاه' : 'Browse the store' }} <StoreIcon name="arrow" :size="18" /></Button>
     </div>
     <p class="dz-live-home-description">{{ fa ? 'مستقیم از پنل مدیریت و دیتابیس فروشگاه' : 'Published from our live catalog.' }}</p>
-    <div v-if="error" class="dz-live-empty" role="alert">
+    <CommerceLoadingGrid v-if="status === 'pending' && !data" :count="8" />
+    <div v-else-if="error" class="dz-live-empty" role="alert">
       <p>{{ fa ? 'فعلاً امکان دریافت محصولات وجود ندارد.' : 'The live catalog is currently unavailable.' }}</p>
       <button type="button" class="dz-live-card-action" @click="refresh()">{{ fa ? 'تلاش دوباره' : 'Retry' }}</button>
     </div>
