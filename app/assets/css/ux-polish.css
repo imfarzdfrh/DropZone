@@ -38,3 +38,49 @@
     outline-color: Highlight;
   }
 }
+
+/* On phones, every account destination must be visible without hidden horizontal tabs. */
+@media (max-width: 700px) {
+  .account-sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+    gap: 7px;
+  }
+  .account-sidebar nav a {
+    flex: initial;
+    min-width: 0;
+    min-height: 47px;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 4px;
+    border-radius: 9px;
+    line-height: 1.35;
+    text-align: center;
+    white-space: normal;
+    font-size: 11px;
+  }
+  .account-sidebar nav a > span { flex: 0 0 auto; }
+
+  /* Clearly separate footer links, also in Persian RTL. */
+  .dz-footer nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  .dz-footer nav a {
+    min-width: 0;
+    justify-content: center;
+    padding: 9px 5px;
+    border: 1px solid var(--dz-border, #354452);
+    border-radius: 9px;
+    background: #1b2630;
+    line-height: 1.4;
+    font-size: 12px;
+    text-align: center;
+  }
+}
+@media (max-width: 350px) {
+  .account-sidebar nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
