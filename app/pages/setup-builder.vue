@@ -365,6 +365,10 @@ function addAvailable() {
                   {{ blockingIssues.length ? L('Review required', 'نیاز به بررسی') : L('No known conflicts', 'بدون تداخل شناخته‌شده') }}
                 </span>
               </div>
+              <p v-if="estimateWatts" class="studio-power-estimate">
+                {{ L('Estimated PSU requirement', 'پاور پیشنهادی تخمینی') }}
+                <bdi>{{ estimateWatts }} W</bdi>
+              </p>
               <div v-if="!issues.length" class="studio-report-ok">
                 <StoreIcon name="check" :size="17" />
                 <span>{{ L('Current basic checks passed. Full compatibility needs all PC components.', 'بررسی اولیه موفق بود؛ سازگاری کامل نیازمند انتخاب همه قطعات کیس است.') }}</span>
