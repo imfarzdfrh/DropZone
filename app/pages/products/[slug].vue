@@ -97,7 +97,8 @@ useSeoMeta({
           <StoreIcon name="next" :size="14" />
           <span aria-current="page">{{ title }}</span>
         </nav>
-        <section v-if="error" class="dz-live-empty" role="alert">
+        <CommerceLoadingGrid v-if="status === 'pending' && !product" detail />
+        <section v-else-if="error" class="dz-live-empty" role="alert">
           <h1>{{ fa ? 'محصول در دسترس نیست' : 'Product unavailable' }}</h1>
           <p>{{ fa ? 'ممکن است حذف شده یا هنوز منتشر نشده باشد. اگر خطای اتصال رخ داده، دوباره تلاش کن.' : 'This product may be unpublished, or the catalog may be temporarily unavailable.' }}</p>
           <div class="dz-live-detail-actions">
@@ -183,7 +184,6 @@ useSeoMeta({
             <CommerceProductCard v-for="item in relatedProducts" :key="item.id" :product="item" />
           </div>
         </section>
-        <div v-else-if="status === 'pending'" class="dz-live-empty">{{ fa ? 'در حال دریافت محصول...' : 'Loading product...' }}</div>
       </StoreLayout>
     </main>
     <SiteFooter />
