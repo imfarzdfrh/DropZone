@@ -23,18 +23,7 @@ const hydrated = ref(false);
 const message = ref('');
 const isBusy = ref(false);
 const productList = ref<HTMLElement | null>(null);
-const lightPresets = [
-  { id: 'violet', color: '#b95cff', name: 'Violet', fa: 'بنفش' },
-  { id: 'cyan', color: '#39dce8', name: 'Cyan', fa: 'فیروزه‌ای' },
-  { id: 'ice', color: '#a2a7ff', name: 'Ice', fa: 'یخی' },
-  { id: 'rose', color: '#f56bc9', name: 'Pink', fa: 'صورتی' },
-  { id: 'lilac', color: '#8e62f8', name: 'Lilac', fa: 'یاسی' },
-] as const;
-type LightPreset = (typeof lightPresets)[number]['id'];
-const lightPreset = ref<LightPreset>('violet');
-const accent = computed(() =>
-  lightPresets.find((preset) => preset.id === lightPreset.value)?.color ?? '#b95cff',
-);
+const accent = '#b95cff';
 const isPcArea = computed(() => activeTab.value === 'pc');
 const numberFmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
 const studioPicture = (slot: SetupSlot) => setupShowcaseArtwork[slot];
@@ -158,10 +147,6 @@ onMounted(() => {
         brandFilters.value = safe;
       }
     }
-    const savedLight = localStorage.getItem('dropzone-studio-light-v1');
-    if (lightPresets.some((preset) => preset.id === savedLight)) {
-      lightPreset.value = savedLight as LightPreset;
-    }
     if (Object.keys(shared).length) {
       selection.value = validSelection(shared);
     } else {
@@ -182,17 +167,10 @@ watch(brandFilters, (value) => {
   try { localStorage.setItem(BRAND_FILTER_KEY, JSON.stringify(value)); } catch { /* Storage disabled. */ }
 }, { deep: true });
 
-function setLight(preset: LightPreset) {
-  lightPreset.value = preset;
-  if (import.meta.client) {
-    try { localStorage.setItem('dropzone-studio-light-v1', preset); } catch { /* optional storage */ }
-  }
-}
 function saveBuild() {
   if (!import.meta.client) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(selection.value));
-    localStorage.setItem('dropzone-studio-light-v1', lightPreset.value);
     message.value = L('Your setup was saved in this browser.', 'ستاپ شما در همین مرورگر ذخیره شد.');
   } catch {
     message.value = L('Unable to save in this browser.', 'ذخیره در این مرورگر امکان‌پذیر نیست.');
