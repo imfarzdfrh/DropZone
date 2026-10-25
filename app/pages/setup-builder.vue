@@ -367,25 +367,6 @@ function addAvailable() {
             <span class="studio-profile-status"><i />{{ L('Draft', 'پیش‌نویس') }}</span>
           </div>
 
-          <div class="studio-inspector-section">
-            <div class="studio-inspector-title">
-              <h2>{{ L('Personalize', 'شخصی‌سازی') }}</h2>
-              <span class="studio-inspector-number">01</span>
-            </div>
-            <p class="studio-inspector-description">{{ L('Choose the glow color behind your product preview.', 'رنگ نورپردازی پس‌زمینه محصول رو انتخاب کن.') }}</p>
-            <div class="studio-palette" role="group" :aria-label="L('Lighting color', 'رنگ نورپردازی')">
-              <button v-for="preset in lightPresets" :key="preset.id" type="button"
-                :style="{ '--swatch': preset.color }"
-                :aria-label="L(preset.name, preset.fa)"
-                :aria-pressed="lightPreset === preset.id"
-                :class="{ selected: lightPreset === preset.id }"
-                :title="L(preset.name, preset.fa)"
-                @click="setLight(preset.id)">
-                <span /><i v-if="lightPreset === preset.id" aria-hidden="true">✓</i>
-              </button>
-            </div>
-          </div>
-
           <div class="studio-inspector-section studio-inspector-product">
             <div class="studio-inspector-title">
               <h2>{{ L('Customizing', 'تنظیم تجهیزات') }}</h2><span class="studio-inspector-number">02</span>
@@ -433,7 +414,6 @@ function addAvailable() {
             </button>
             <p v-if="previewOnlyCount" class="studio-summary-note">{{ L(`${previewOnlyCount} preview-only components cannot be purchased yet.`, `${previewOnlyCount} قطعه صرفاً نمایشی است و فعلاً قابل خرید نیست.`) }}</p>
             <p v-if="message" class="studio-message" role="status">{{ message }}</p>
-            <NuxtLink class="studio-cart-link" to="/cart">{{ L('View shopping cart', 'مشاهده سبد خرید') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
           </div>
         </aside>
       </div>
