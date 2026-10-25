@@ -134,7 +134,10 @@ function beginCheckout() {
             </Button>
           </div>
 
-          <template v-if="cartLines.length">
+          <div v-if="!cart.initialized.value" class="dzc-empty" role="status">
+            {{ L('Restoring your cart...', 'در حال بازیابی سبد خرید...') }}
+          </div>
+          <template v-else-if="cartLines.length">
             <div class="dzc-tablehead" aria-hidden="true">
               <span>{{ L('Product', 'محصول') }}</span>
               <span>{{ t('QUANTITY') }}</span>
