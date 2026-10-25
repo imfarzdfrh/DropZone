@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CommerceBrand, CommerceCategory, CommerceProductsResponse } from '~/types/commerce'
+const api = useCommerceApi()
 
 const route = useRoute()
 const router = useRouter()
@@ -23,11 +24,11 @@ const params = computed(() => ({
   ...(brand.value ? { brand: brand.value } : {}),
   ...(search.value ? { q: search.value } : {}),
 }))
-const { data, status, error, refresh } = await useFetch<CommerceProductsResponse>('/api/v1/products', {
+const { data, status, error, refresh } = await useFetch<CommerceProductsResponse>(api.endpoint('/api/v1/products'), {
   query: params,
 })
-const { data: categoriesResponse, error: categoriesError } = await useFetch<{ data: CommerceCategory[] }>('/api/v1/categories')
-const { data: brandsResponse, error: brandsError } = await useFetch<{ data: CommerceBrand[] }>('/api/v1/brands')
+const { data: categoriesResponse, error: categoriesError } = await useFetch<{ data: CommerceCategory[] }>(api.endpoint('/api/v1/categories'))
+const { data: brandsResponse, error: brandsError } = await useFetch<{ data: CommerceBrand[] }>(api.endpoint('/api/v1/brands'))
 const categories = computed(() => categoriesResponse.value?.data || [])
 const brands = computed(() => brandsResponse.value?.data || [])
 const categoryModel = computed({
