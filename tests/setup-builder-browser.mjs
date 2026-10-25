@@ -77,20 +77,36 @@ try {
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/monitor\.svg$/);
   await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
   await page.locator('.focused-product-spec-grid').getByText('180 Hz').waitFor();
-  // Full image must remain inside its panel with no crop or hover enlargement.
-  const imageFit = await page.locator('.focused-product-image').evaluate(img => {
-    const image = img.getBoundingClientRect();
-    const frame = img.closest('.focused-product-stage').getBoundingClientRect();
-    return {
-      objectFit: getComputedStyle(img).objectFit,
-      transform: getComputedStyle(img).transform,
-      within: image.left >= frame.left - 2 && image.right <= frame.right + 2
-        && image.top >= frame.top - 2 && image.bottom <= frame.bottom + 2,
-    };
-  });
-  assert.equal(imageFit.objectFit, 'contain');
-  assert.equal(imageFit.transform, 'none');
-  assert.equal(imageFit.within, true, 'Product illustration must fit within its preview frame');
+  // The full illustration (including monitor stand) stays centered, not
+  // cropped by an intrinsic grid track at either desktop viewport height.
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    const imageFit = await page.locator('.focused-product-image').evaluate(img => {
+      const image = img.getBoundingClientRect();
+      const visual = img.closest('.focused-product-visual');
+      const frame = img.closest('.focused-product-stage').getBoundingClientRect();
+      const visualBox = visual.getBoundingClientRect();
+      const style = getComputedStyle(img);
+      const visualStyle = getComputedStyle(visual);
+      return {
+        objectFit: style.objectFit,
+        transform: style.transform,
+        absoluteFrame: visualStyle.position === 'absolute',
+        frameWithin: visualBox.left >= frame.left - 2 && visualBox.right <= frame.right + 2
+          && visualBox.top >= frame.top - 2 && visualBox.bottom <= frame.bottom + 2,
+        imageWithin: image.left >= frame.left - 2 && image.right <= frame.right + 2
+          && image.top >= frame.top - 2 && image.bottom <= frame.bottom + 2,
+        centered: Math.abs((visualBox.left + visualBox.right) / 2 - (frame.left + frame.right) / 2) <= 2,
+      };
+    });
+    assert.equal(imageFit.objectFit, 'contain');
+    assert.equal(imageFit.transform, 'none');
+    assert.equal(imageFit.absoluteFrame, true, 'Image wrapper must not expand the grid track');
+    assert.equal(imageFit.frameWithin, true, 'Artwork frame must fit in the preview');
+    assert.equal(imageFit.imageWithin, true, 'Product illustration must stay in the preview');
+    assert.equal(imageFit.centered, true, 'Artwork should remain centered');
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   // Arrow buttons and the keyboard both cycle the current category's models.
   await page.getByRole('button', { name: 'Next model' }).click();
@@ -120,12 +136,15 @@ try {
   // Every category changes the SINGLE visible image and the specification block.
   await page.locator('.studio-category-grid').getByRole('button', { name: 'Keyboard' }).click();
   await page.locator('.focused-product-name').getByText('Strike 75 Mechanical Keyboard').waitFor();
+  await page.locator('.focused-product-image[src$="/keyboard.svg"]').waitFor();
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/keyboard\.svg$/);
   await page.locator('.focused-product-spec-grid').getByText(/75% mechanical/i).waitFor();
   await page.locator('.studio-category-grid').getByRole('button', { name: 'Mouse' }).click();
+  await page.locator('.focused-product-image[src$="/mouse.svg"]').waitFor();
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/mouse\.svg$/);
   await page.locator('.focused-product-spec-grid').getByText(/26K optical sensor/i).waitFor();
   await page.locator('.studio-category-grid').getByRole('button', { name: 'Case' }).click();
+  await page.locator('.focused-product-image[src$="/pc.svg"]').waitFor();
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/pc\.svg$/);
   await page.locator('.focused-product-spec-grid').getByText(/360 mm GPU/i).waitFor();
 
@@ -145,6 +164,7 @@ try {
 
   // PC internals retain the old compatibility checks and have their own artwork.
   await page.getByRole('button', { name: 'PC build' }).click();
+  await page.locator('.focused-product-image[src$="/motherboard.svg"]').waitFor();
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/motherboard\.svg$/);
   await page.locator('.focused-product-spec-grid').getByText('AM5').waitFor();
   await page.locator('.studio-category-grid').getByRole('button', { name: 'Processor' }).click();
