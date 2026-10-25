@@ -11,6 +11,7 @@ export function useCommerceApi() {
   const baseUrl = String(config.commerceApiBaseUrl || '');
   return {
     enabled,
+    fetch: $fetch.create({ credentials: 'include' }),
     endpoint: (path: string) => commerceApiUrl(path, baseUrl),
     mediaUrl: (value: string | null | undefined) => commerceMediaUrl(value, baseUrl),
   };
