@@ -54,6 +54,7 @@ export default defineNuxtConfig({
     '~/assets/css/live-catalog.css',
     '~/assets/css/product-detail.css',
     '~/assets/css/focus-fields.css',
+    '~/assets/css/ux-polish.css',
   ],
 
   vite: {
