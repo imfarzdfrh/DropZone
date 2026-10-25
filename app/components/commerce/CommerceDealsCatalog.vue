@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CommerceDealsResponse } from '~/types/commerce'
+const api = useCommerceApi()
 
 const { locale } = useLocale()
 const fa = computed(() => locale.value === 'fa')
@@ -10,7 +11,7 @@ const page = computed(() => {
   const value = typeof raw === 'string' ? Number(raw) : 1
   return Number.isSafeInteger(value) && value > 0 ? Math.min(value, 100000) : 1
 })
-const { data, error, refresh, status } = await useFetch<CommerceDealsResponse>('/api/v1/products/deals', {
+const { data, error, refresh, status } = await useFetch<CommerceDealsResponse>(api.endpoint('/api/v1/products/deals'), {
   query: computed(() => ({ limit: 12, page: page.value })),
 })
 function movePage(next: number) {
