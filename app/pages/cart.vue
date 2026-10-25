@@ -21,7 +21,6 @@ useSeoMeta({
 const cart = useCart();
 const account = useAccount();
 const useWalletFunds = ref(false);
-const checkoutMessage = ref('');
 
 const cartLines = computed(() =>
   Object.entries(cart.items.value)
@@ -54,13 +53,6 @@ const suggestions = computed(() =>
   products.filter((product) => product.featured && !cart.items.value[product.id]).slice(0, 3),
 );
 
-watch(
-  [() => cart.subtotal.value, useWalletFunds],
-  () => {
-    checkoutMessage.value = '';
-  },
-);
-
 function toggleWallet() {
   if (!account.user.value) return;
   useWalletFunds.value = !useWalletFunds.value;
@@ -68,9 +60,7 @@ function toggleWallet() {
 
 function beginCheckout() {
   if (!cart.count.value) return;
-  checkoutMessage.value = walletContribution.value
-    ? 'Checkout is not connected. Wallet funds have not been charged.'
-    : 'Checkout is not connected yet. Your cart is saved while you browse.';
+  void navigateTo('/checkout');
 }
 </script>
 
@@ -279,7 +269,6 @@ function beginCheckout() {
             {{ t('Continue to checkout') }}
             <StoreIcon name="shield" :size="20" />
           </Button>
-          <p v-if="checkoutMessage" class="dzc-checkout-message checkout-message" role="status">{{ t(checkoutMessage) }}</p>
           <p class="dzc-preview-note">
             {{ t('Preview only. Funds are not deducted until secure checkout is connected.') }}
           </p>
