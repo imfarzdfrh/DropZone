@@ -53,21 +53,27 @@ const summary = computed(() => props.part
           <span class="focused-product-decor-top" aria-hidden="true">DROPZONE // 01</span>
           <span class="focused-product-decor-side" aria-hidden="true">{{ setupSlot.toUpperCase() }}</span>
 
-          <img
-            v-if="part"
-            :src="image"
-            :alt="L(`Illustration of ${part.name}`, `تصویر نمایشی ${part.faName}`)"
-            class="focused-product-image"
-            :class="`focused-art-${setupSlot}`"
-            width="480"
-            height="360"
-            loading="eager"
-            fetchpriority="high"
-          >
-          <div v-else class="focused-product-empty">
-            <span aria-hidden="true">{{ slotLabels[setupSlot].icon }}</span>
-            <p>{{ L('Select a model to begin', 'برای شروع یک مدل انتخاب کن') }}</p>
-          </div>
+          <!-- Key on the model, not the category artwork: even models sharing
+               one demo SVG get a smooth visual transition. -->
+          <Transition name="focused-model-switch" mode="out-in">
+            <div :key="part?.id ?? `empty-${setupSlot}`" class="focused-product-visual">
+              <img
+                v-if="part"
+                :src="image"
+                :alt="L(`Illustration of ${part.name}`, `تصویر نمایشی ${part.faName}`)"
+                class="focused-product-image"
+                :class="`focused-art-${setupSlot}`"
+                width="480"
+                height="360"
+                loading="eager"
+                fetchpriority="high"
+              >
+              <div v-else class="focused-product-empty">
+                <span aria-hidden="true">{{ slotLabels[setupSlot].icon }}</span>
+                <p>{{ L('Select a model to begin', 'برای شروع یک مدل انتخاب کن') }}</p>
+              </div>
+            </div>
+          </Transition>
           <button class="focused-model-nav focused-model-prev" type="button"
             :disabled="!canNavigate"
             :aria-label="L('Previous model', 'مدل قبلی')"
