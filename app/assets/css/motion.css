@@ -262,3 +262,14 @@
   .catalog-product:hover .catalog-product-visual > img, .dz-digital-banner:hover img { transform: none !important; }
   .dz-category-tiles > a::before, .catalog-product::after { display: none; }
 }
+
+/* Opt-in accessibility override. Default gaming animations are unchanged. */
+html.dz-reduced-motion,
+html.dz-reduced-motion *,
+html.dz-reduced-motion *::before,
+html.dz-reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
