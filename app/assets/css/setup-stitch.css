@@ -192,7 +192,7 @@
   background: #101625;
 }
 .studio-page .focused-product-heading { align-items: center; }
-.studio-page .focused-product-eyebrow { color: #8696ae; font: 600 10px/1.4 inherit; }
+.studio-page .focused-product-eyebrow { color: #8696ae; font-size: 10px; font-weight: 600; line-height: 1.4; }
 .studio-page .focused-product-name { color: #f8f7ff; }
 .studio-page .focused-product-price strong { color: #ba90ff; }
 .studio-page .focused-product-bottom-row {
@@ -430,7 +430,7 @@
 @media (min-width: 1100px) and (max-height: 780px) {
   .studio-page .studio-summary-heading, .studio-page .studio-progress-section { padding: 9px 11px; }
   .studio-page .studio-summary-purchase { padding: 10px; }
-  .studio-page .studio-side-spec { min-height: 75px; }
+  .studio-page .focused-side-spec { min-height: 75px; }
 }
 @media (min-width: 791px) and (max-width: 1099px) {
   .studio-page .studio-inspector { display: flex; flex-direction: column; }
@@ -448,4 +448,38 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .studio-page .studio-progress-track span { transition: none; }
+}
+
+.studio-page .studio-reset-btn {
+  border: 1px solid #303a54;
+  border-radius: 7px;
+  background: #181c2d;
+  color: #b7a4d7;
+  padding: 4px 8px;
+  font-size: 10px;
+}
+.studio-page .studio-reset-btn:hover { background: #342448; color: #f2e4ff; }
+@media (min-width: 791px) and (max-width: 1099px) {
+  .studio-page .focused-product-stage { height: min(68vw, 550px); min-height: 470px; }
+  .studio-page .focused-product-visual { inset-block: 14px 196px; }
+  .studio-page .focused-spec-panel { max-height: 184px; }
+  .studio-page .focused-side-spec,
+  .studio-page .focused-side-spec + .focused-side-spec {
+    min-height: 70px;
+    padding: 7px;
+  }
+}
+@media (max-width: 790px) {
+  .studio-page .focused-product-stage {
+    height: clamp(490px, 135vw, 570px);
+    min-height: 490px;
+  }
+  .studio-page .focused-product-visual { inset-block: 12px 212px; }
+  .studio-page .focused-spec-panel { max-height: 194px; }
+  .studio-page .focused-side-spec,
+  .studio-page .focused-side-spec + .focused-side-spec {
+    min-height: 72px;
+    padding: 8px;
+  }
+  .studio-page .focused-product-count { font-size: 9px; }
 }
