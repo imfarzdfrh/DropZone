@@ -67,6 +67,10 @@ useSeoMeta({
         <p>{{ L('Live checkout remains disabled until authenticated orders, stock reservation and verified payments are connected.', 'تا اتصال سفارش‌ها، رزرو موجودی و پرداخت تأییدشده، تسویه‌حساب واقعی غیرفعاله.') }}</p>
         <NuxtLink to="/cart">{{ L('Return to cart', 'بازگشت به سبد') }}</NuxtLink>
       </section>
+      <section v-else-if="!cart.initialized.value" class="dz-checkout-notice" role="status">
+        <h2>{{ L('Loading your cart', 'در حال دریافت سبد خرید') }}</h2>
+        <p>{{ L('Restoring your browser-only demo selections...', 'در حال بازیابی انتخاب‌های آزمایشی از مرورگر...') }}</p>
+      </section>
       <section v-else-if="!lines.length" class="dz-checkout-notice" role="status">
         <h2>{{ L('Your cart is empty', 'سبد خریدت خالیه') }}</h2>
         <p>{{ L('Add some products to preview the checkout flow.', 'برای بررسی مراحل خرید، اول چند محصول به سبد اضافه کن.') }}</p>
@@ -159,7 +163,7 @@ useSeoMeta({
 .dz-checkout-digital { background:#122e36; border:1px solid #315966; color:#b1dfe6; padding:15px; border-radius:10px; line-height:1.8; margin:22px 0; }
 .dz-checkout-line { display:flex; align-items:center; gap:12px; padding:15px 0; border-bottom:1px solid #354251; }
 .dz-checkout-line img { width:70px; height:70px; object-fit:contain; border-radius:10px; background:#2a3645; }
-.dz-checkout-line div { flex:1; min-width:0; display:grid; gap:8px; }
+.dz-checkout-line div { flex:1; min-width:0; display:grid; gap:8px; overflow-wrap:anywhere; }
 .dz-checkout-line strong { font-size:13px; }
 .dz-checkout-line small { font-size:12px; color:#9dafc3; }
 .dz-checkout-line b { white-space:nowrap; font-size:13px; }
@@ -170,5 +174,9 @@ useSeoMeta({
 .dz-checkout-review dt { color:#9eafc0; }.dz-checkout-review dd { margin:0; overflow-wrap:anywhere; }
 .dz-checkout-notice { max-width:680px; }.dz-checkout-notice a { margin-top:20px; }
 @media (max-width:880px) { .dz-checkout-layout { grid-template-columns:1fr; }.dz-checkout-summary { order:-1; } }
-@media (max-width:520px) { .dz-checkout-fields { grid-template-columns:1fr; }.dz-checkout-progress span { font-size:11px; }.dz-checkout-review dl div { grid-template-columns:1fr; } }
+@media (max-width:520px) {
+  .dz-checkout-line { flex-wrap:wrap; }
+  .dz-checkout-line b { margin-inline-start:auto; }
+  .dz-checkout-primary,.dz-checkout-secondary { width:100%; }
+  .dz-checkout-fields { grid-template-columns:1fr; }.dz-checkout-progress span { font-size:11px; }.dz-checkout-review dl div { grid-template-columns:1fr; } }
 </style>
