@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { CommerceDealsResponse } from '~/types/commerce';
+const api = useCommerceApi()
 
 const { locale } = useLocale();
 const fa = computed(() => locale.value === 'fa');
 const { data, error, status, refresh } = await useFetch<CommerceDealsResponse>(
-  '/api/v1/products/deals',
+  api.endpoint('/api/v1/products/deals'),
   {
     query: { limit: 4, page: 1 },
   },
