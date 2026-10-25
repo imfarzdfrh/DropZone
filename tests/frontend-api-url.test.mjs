@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { commerceApiUrl, commerceMediaUrl } from '../app/utils/commerceApiUrl.ts';
+import { readFile } from 'node:fs/promises';
+import ts from 'typescript';
+
+// Works across Node 22 patch releases (native .ts loading is not universal).
+const source = await readFile(new URL('../app/utils/commerceApiUrl.ts', import.meta.url), 'utf8');
+const compiled = ts.transpileModule(source, {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const { commerceApiUrl, commerceMediaUrl } = await import(
+  'data:text/javascript;base64,' + Buffer.from(compiled).toString('base64')
+);
 
 test('local demo/legacy API paths remain relative without a backend host', () => {
   assert.equal(commerceApiUrl('/api/v1/products'), '/api/v1/products');
