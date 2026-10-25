@@ -36,7 +36,8 @@ const { data, error, status, refresh } = await useFetch<CommerceDealsResponse>(
         <StoreIcon name="arrow" :size="18" />
       </Button>
     </header>
-    <div v-if="error" class="dz-live-empty" role="alert">
+    <CommerceLoadingGrid v-if="status === 'pending' && !data" :count="4" />
+    <div v-else-if="error" class="dz-live-empty" role="alert">
       <p>{{ fa ? 'در حال حاضر دریافت تخفیف‌ها ممکن نیست.' : 'Deals could not be loaded.' }}</p>
       <button type="button" class="dz-live-card-action" @click="refresh()">
         {{ fa ? 'تلاش دوباره' : 'Retry' }}
