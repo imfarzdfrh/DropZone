@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { CommerceProductDetailResponse, CommerceProductsResponse } from '~/types/commerce'
 import { formatToman, isValidDiscount } from '~/utils/commerce'
+const api = useCommerceApi()
 
 const route = useRoute()
 const { locale } = useLocale()
 const fa = computed(() => locale.value === 'fa')
-const url = computed(() => '/api/v1/products/' + encodeURIComponent(String(route.params.slug || '')))
+const url = computed(() => api.endpoint('/api/v1/products/' + encodeURIComponent(String(route.params.slug || ''))))
 const { data, status, error, refresh } = await useFetch<CommerceProductDetailResponse>(url)
 const product = computed(() => data.value?.data)
 const title = computed(() => {
@@ -35,7 +36,7 @@ async function addToCart(id: string) {
 
 // Live products keep PostgreSQL prices/stock and never reuse the demo catalog.
 const relatedParams = computed(() => ({ category: product.value?.category_slug || '__none__', limit: '5' }))
-const { data: suggestions } = await useFetch<CommerceProductsResponse>('/api/v1/products', { query: relatedParams })
+const { data: suggestions } = await useFetch<CommerceProductsResponse>(api.endpoint('/api/v1/products'), { query: relatedParams })
 const relatedProducts = computed(() => (suggestions.value?.data || []).filter((item) => item.id !== product.value?.id).slice(0, 4))
 const { public: publicConfig } = useRuntimeConfig()
 const siteOrigin = computed(() => {
@@ -49,7 +50,7 @@ const canonical = computed(() => siteOrigin.value && product.value
   : '')
 const productImage = computed(() => {
   if (!product.value) return ''
-  const raw = product.value.image_url || '/images/catalog/setup.svg'
+  const raw = api.mediaUrl(product.value.image_url) || '/images/catalog/setup.svg'
   if (!siteOrigin.value) return raw
   try { return new URL(raw, siteOrigin.value).href } catch { return '' }
 })
