@@ -24,11 +24,13 @@ export default defineNuxtConfig({
     },
   },
 
-  // Auto-enable the database-backed catalog when DATABASE_URL is configured.
-  // Set NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED=false to preview the legacy demo.
+  // Frontend-first: use the demo without a backend. API mode is explicit, never
+  // inferred from DATABASE_URL. A remote commerce service can be wired later
+  // through the public origin/prefix below without changing storefront pages.
   runtimeConfig: {
     public: {
-      commerceCatalogEnabled: Boolean(process.env.DATABASE_URL) && process.env.NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED !== 'false',
+      commerceCatalogEnabled: process.env.NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED === 'true',
+      commerceApiBaseUrl: '', // NUXT_PUBLIC_COMMERCE_API_BASE_URL: public API origin or proxy prefix.
       siteUrl: '', // Set NUXT_PUBLIC_SITE_URL to verified public HTTPS origin before enabling SEO.
     },
   },
