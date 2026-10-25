@@ -83,6 +83,7 @@ useSeoMeta({
 .dz-preferences-slider:before { content:''; position:absolute; width:22px; height:22px; border-radius:50%; top:3px; inset-inline-start:4px; background:#d9e2ed; transition:transform .2s; }
 .dz-preferences-switch input:checked + .dz-preferences-slider { background:#e98e43; border-color:#ffc18c; }
 .dz-preferences-switch input:checked + .dz-preferences-slider:before { transform:translateX(22px); background:#151b22; }
+.dz-preferences-switch:dir(rtl) input:checked + .dz-preferences-slider:before { transform:translateX(-22px); }
 .dz-preferences-switch input:focus-visible + .dz-preferences-slider { outline:3px solid #ffc28b; outline-offset:3px; }
 .dz-preferences-switch strong { min-width:48px; color:#ebf0f7; }
 .dz-preferences-link { flex-shrink:0; display:inline-flex; align-items:center; gap:10px; color:#ffc38e; border:1px solid #7a604d; padding:11px 16px; border-radius:9px; font-weight:750; }
