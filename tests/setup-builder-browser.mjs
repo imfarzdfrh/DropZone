@@ -76,7 +76,32 @@ try {
   assert.equal(await page.locator('.focused-product-image').count(), 1);
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/monitor\.svg$/);
   await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
-  await page.locator('.focused-product-spec-grid').getByText('180 Hz').waitFor();
+  await page.locator('.focused-floating-specs').getByText('180 Hz').waitFor();
+  // Product specifications live inside the SAME preview frame, left and right
+  // of the artwork. The old bottom technical-specification grid is gone.
+  assert.equal(await page.locator('.focused-product-specification').count(), 0);
+  assert.equal(await page.locator('.focused-spec-panel').count(), 2);
+  assert.equal(await page.locator('.focused-spec-panel--left .focused-side-spec').count(), 2);
+  assert.equal(await page.locator('.focused-spec-panel--right .focused-side-spec').count(), 1);
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    const geometry = await page.locator('.focused-product-stage').evaluate(stage => {
+      const bounds = stage.getBoundingClientRect();
+      const left = stage.querySelector('.focused-spec-panel--left')?.getBoundingClientRect();
+      const right = stage.querySelector('.focused-spec-panel--right')?.getBoundingClientRect();
+      if (!left || !right) return null;
+      const midX = (bounds.left + bounds.right) / 2;
+      return {
+        inside: left.left >= bounds.left && right.right <= bounds.right
+          && left.top >= bounds.top && right.bottom <= bounds.bottom,
+        onSides: left.right < midX && right.left > midX,
+      };
+    });
+    assert.ok(geometry?.inside, 'Both floating spec cards should stay inside the product stage');
+    assert.ok(geometry?.onSides, 'Spec cards must flank, not cover, the centered product');
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   // The full illustration (including monitor stand) stays centered, not
   // cropped by an intrinsic grid track at either desktop viewport height.
   for (const viewport of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
@@ -111,6 +136,8 @@ try {
   // Arrow buttons and the keyboard both cycle the current category's models.
   await page.getByRole('button', { name: 'Next model' }).click();
   await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
+  await page.locator('.focused-floating-specs').getByText('165 Hz').waitFor();
+  assert.equal(await page.locator('.focused-side-spec').count(), 3);
   await page.locator('.focused-product-stage').focus();
   await page.keyboard.press('ArrowLeft');
   await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
@@ -138,21 +165,21 @@ try {
   await page.locator('.focused-product-name').getByText('Strike 75 Mechanical Keyboard').waitFor();
   await page.locator('.focused-product-image[src$="/keyboard.svg"]').waitFor();
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/keyboard\.svg$/);
-  await page.locator('.focused-product-spec-grid').getByText(/75% mechanical/i).waitFor();
+  await page.locator('.focused-floating-specs').getByText(/75% mechanical/i).waitFor();
   await page.locator('.studio-category-grid').getByRole('button', { name: 'Mouse' }).click();
   await page.locator('.focused-product-image[src$="/mouse.svg"]').waitFor();
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/mouse\.svg$/);
-  await page.locator('.focused-product-spec-grid').getByText(/26K optical sensor/i).waitFor();
+  await page.locator('.focused-floating-specs').getByText(/26K optical sensor/i).waitFor();
   await page.locator('.studio-category-grid').getByRole('button', { name: 'Case' }).click();
   await page.locator('.focused-product-image[src$="/pc.svg"]').waitFor();
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/pc\.svg$/);
-  await page.locator('.focused-product-spec-grid').getByText(/360 mm GPU/i).waitFor();
+  await page.locator('.focused-floating-specs').getByText(/360 mm GPU/i).waitFor();
 
   // Model changes within the same category must update refresh rate, name and price.
   await page.getByRole('button', { name: 'Desk gear' }).click();
   await page.getByRole('button', { name: 'Velocity 24 FHD' }).click();
   await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
-  await page.locator('.focused-product-spec-grid').getByText('165 Hz').waitFor();
+  await page.locator('.focused-floating-specs').getByText('165 Hz').waitFor();
 
   // The simplified studio no longer exposes a lighting palette or cart shortcut.
   assert.equal(await page.locator('.studio-palette').count(), 0);
@@ -166,7 +193,7 @@ try {
   await page.getByRole('button', { name: 'PC build' }).click();
   await page.locator('.focused-product-image[src$="/motherboard.svg"]').waitFor();
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/motherboard\.svg$/);
-  await page.locator('.focused-product-spec-grid').getByText('AM5').waitFor();
+  await page.locator('.focused-floating-specs').getByText('AM5').waitFor();
   await page.locator('.studio-category-grid').getByRole('button', { name: 'Processor' }).click();
   await brands.getByRole('button', { name: /Intel.*Core/ }).click();
   assert.equal(await page.locator('.studio-product-tile').count(), 1);
@@ -205,7 +232,7 @@ try {
   await page.getByRole('heading', { name: /ستاپ رویایی خودتو بساز/ }).waitFor();
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   await page.getByText('مشخصات فنی').waitFor();
-  await page.locator('.focused-product-spec-grid').getByText('۱۸۰ هرتز').waitFor();
+  await page.locator('.focused-floating-specs').getByText('۱۸۰ هرتز').waitFor();
   await page.locator('.studio-category-grid').getByRole('button', { name: 'کارت گرافیک' }).click();
   await brands.getByRole('button', { name: /انویدیا/ }).click();
   await page.locator('.studio-product-tile').getByText('GeForce RTX 4070 SUPER').waitFor();
@@ -214,6 +241,15 @@ try {
   await page.goto(base + '/setup-builder');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
     'No Persian mobile horizontal overflow');
+  const mobileSpecsInside = await page.locator('.focused-product-stage').evaluate(stage => {
+    const stageBox = stage.getBoundingClientRect();
+    return [...stage.querySelectorAll('.focused-spec-panel')].every(panel => {
+      const rect = panel.getBoundingClientRect();
+      return rect.left >= stageBox.left - 1 && rect.right <= stageBox.right + 1
+        && rect.top >= stageBox.top - 1 && rect.bottom <= stageBox.bottom + 1;
+    });
+  });
+  assert.equal(mobileSpecsInside, true, 'Mobile spec panels should stay inside the image frame');
   await page.getByRole('button', { name: 'EN', exact: true }).click();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
     'No English mobile horizontal overflow');
