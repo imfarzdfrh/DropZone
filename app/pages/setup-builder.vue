@@ -42,9 +42,6 @@ const brandCounts = computed<Record<string, number>>(() => {
   return result;
 });
 const visibleCandidates = computed(() => filterByBrand(candidates.value, activeBrand.value));
-const recommendedVisible = computed(() =>
-  visibleCandidates.value.find((item) => item.compatible),
-);
 function setBrand(slot: SetupSlot, brandId: string) {
   if (brandId !== 'all' && !brandsForSlot(slot).some((item) => item.id === brandId)) return;
   brandFilters.value = { ...brandFilters.value, [slot]: brandId };
@@ -230,7 +227,6 @@ function addAvailable() {
           <p>{{ L('Choose a category, pick a model, and review your setup—all in one place.', 'اول دسته‌بندی رو انتخاب کن، بعد مدل دلخواهت رو بزن و همون‌جا نتیجه رو ببین.') }}</p>
         </div>
         <div class="studio-toolbar-actions">
-          <span class="studio-live-tag"><span />{{ L('STUDIO ONLINE', 'استودیو فعال') }}</span>
           <Button variant="ghost" @click="reset"><StoreIcon name="close" :size="16" />{{ L('Reset', 'بازنشانی') }}</Button>
         </div>
       </header>
@@ -282,11 +278,13 @@ function addAvailable() {
                   <span v-else class="studio-product-art-symbol" aria-hidden="true">{{ slotLabels[activeSlot].icon }}</span>
                   <span v-if="selection[activeSlot] === option.part.id" class="studio-product-selected" aria-hidden="true">✓</span>
                 </span>
-                <span class="studio-product-brand">{{ partBrand(activeSlot, option.part.brand) }}</span>
-                <span class="studio-product-name">{{ L(option.part.name, option.part.faName) }}</span>
-                <span class="studio-product-cost"><bdi>${{ numberFmt(option.part.price) }}</bdi></span>
-                <span v-if="!option.compatible" class="studio-tile-warning">{{ L('CONFLICT', 'ناسازگار') }}</span>
-                <span v-else-if="index === 0 && isPcArea" class="studio-tile-recommended">✦ {{ L('RECOMMENDED', 'پیشنهادی') }}</span>
+                <span class="studio-product-copy">
+                  <span class="studio-product-brand">{{ partBrand(activeSlot, option.part.brand) }}</span>
+                  <span class="studio-product-name">{{ L(option.part.name, option.part.faName) }}</span>
+                  <span class="studio-product-cost"><bdi>${{ numberFmt(option.part.price) }}</bdi></span>
+                  <span v-if="!option.compatible" class="studio-tile-warning">{{ L('CONFLICT', 'ناسازگار') }}</span>
+                  <span v-else-if="index === 0 && isPcArea" class="studio-tile-recommended">✦ {{ L('RECOMMENDED', 'پیشنهادی') }}</span>
+                </span>
               </button>
               <div v-if="!visibleCandidates.length" class="studio-brand-empty" role="status">
                 <strong>{{ L('No demo models for this brand yet', 'هنوز مدل نمایشی از این برند نداریم') }}</strong>
@@ -315,9 +313,9 @@ function addAvailable() {
           <p class="studio-navigation-hint">{{ L('Use left and right arrows to change models', 'برای تغییر مدل از فلش‌های چپ و راست استفاده کن') }}</p>
         </section>
 
-        <aside class="studio-inspector" :aria-label="L('Customize setup and summary', 'شخصی‌سازی و خلاصه ستاپ')">
+        <aside class="studio-inspector" :aria-label="L('Setup summary and actions', 'خلاصه ستاپ و اقدامات')">
           <div class="studio-inspector-section studio-build-details">
-            <div class="studio-inspector-title"><h2>{{ L('My setup', 'ستاپ من') }}</h2><span class="studio-inspector-number">03</span></div>
+            <div class="studio-inspector-title"><h2>{{ L('My setup', 'ستاپ من') }}</h2><span class="studio-summary-count">{{ chosenParts.length }}/{{ setupSlots.length }}</span></div>
             <div class="studio-build-metrics">
               <span>{{ L('Selected items', 'تعداد قطعات') }} <bdi>{{ chosenParts.length }}/{{ setupSlots.length }}</bdi></span>
               <span>{{ L('Recommended PSU', 'پاور پیشنهادی') }} <bdi>{{ estimateWatts ? estimateWatts + ' W' : '—' }}</bdi></span>
