@@ -94,11 +94,9 @@ async function quantity(variantId: string, next: number) {
         {{ note || cart.error.value }}
         <button type="button" class="dz-live-reset" :disabled="cart.busy.value" @click="cart.refresh()">{{ L('Retry', 'تلاش دوباره') }}</button>
       </div>
-      <div v-if="!cart.initialized.value && !cart.error.value" class="dzcx-feedback dz-live-empty" role="status">
-        {{ L('Loading shopping cart...', 'در حال دریافت سبد خرید...') }}
-      </div>
+      <CommerceLoadingGrid v-if="!cart.initialized.value && !cart.error.value" :count="2" />
 
-      <div class="dzcx-layout">
+      <div v-if="cart.initialized.value" class="dzcx-layout">
         <section class="dzcx-items" :dir="fa ? 'rtl' : 'ltr'" :aria-label="L('Cart items', 'محصولات سبد')">
           <header class="dzcx-section-title">
             <div class="dzcx-title-group">
@@ -248,7 +246,7 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-info small { opacity:.7; }
 .dzcx .dzcx-info .dz-live-stock { font-size:12px; }
 .dzcx .dz-live-cart-quantity.dzcx-quantity { width:max-content; display:flex; flex-wrap:nowrap; gap:0; margin:0; border:1px solid #35515c; border-radius:8px; overflow:hidden; background:#102331; }
-.dzcx .dzcx-quantity button { min-width:33px; min-height:40px; border:0; border-radius:0; background:#1d3545; color:#ecffff; padding:0; }
+.dzcx .dzcx-quantity button { min-width:44px; min-height:44px; border:0; border-radius:0; background:#1d3545; color:#ecffff; padding:0; }
 .dzcx .dzcx-quantity strong { min-width:32px; font-size:14px; text-align:center; }
 .dzcx .dz-live-cart-pricing.dzcx-pricing { display:grid; align-content:center; gap:5px; text-align:start; }
 .dzcx .dzcx-pricing strong { font-size:18px; color:#f5d49e; white-space:normal; }
