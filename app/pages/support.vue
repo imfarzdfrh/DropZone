@@ -143,3 +143,26 @@ function submitSupportRequest(event: Event) {
     <SiteFooter />
   </main>
 </template>
+
+<style scoped>
+.support-status { display: grid; gap: 10px; font-size: 13px; line-height: 1.8; }
+.support-status p { margin: 0; }
+.support-draft-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid #e9a85a;
+  border-radius: 10px;
+  background: #efac49;
+  color: #181e26;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+.support-draft-link:hover { background: #ffd08d; }
+.support-draft-link:focus-visible { outline: 2px solid #5bf5e5; outline-offset: 3px; }
+@media (max-width: 480px) { .support-draft-link { justify-self: stretch; } }
+</style>
