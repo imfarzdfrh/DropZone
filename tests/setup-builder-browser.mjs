@@ -77,11 +77,42 @@ try {
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/monitor\.svg$/);
   await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
   await page.locator('.focused-product-spec-grid').getByText('180 Hz').waitFor();
+  // Full image must remain inside its panel with no crop or hover enlargement.
+  const imageFit = await page.locator('.focused-product-image').evaluate(img => {
+    const image = img.getBoundingClientRect();
+    const frame = img.closest('.focused-product-stage').getBoundingClientRect();
+    return {
+      objectFit: getComputedStyle(img).objectFit,
+      transform: getComputedStyle(img).transform,
+      within: image.left >= frame.left - 2 && image.right <= frame.right + 2
+        && image.top >= frame.top - 2 && image.bottom <= frame.bottom + 2,
+    };
+  });
+  assert.equal(imageFit.objectFit, 'contain');
+  assert.equal(imageFit.transform, 'none');
+  assert.equal(imageFit.within, true, 'Product illustration must fit within its preview frame');
+
+  // Arrow buttons and the keyboard both cycle the current category's models.
+  await page.getByRole('button', { name: 'Next model' }).click();
+  await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
+  await page.locator('.focused-product-stage').focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
+  await page.getByRole('button', { name: 'Previous model' }).click();
+  await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
+  await page.getByRole('button', { name: 'Next model' }).click();
+  await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
+  assert.equal(await page.locator('.studio-inspector-product').count(), 0);
+  assert.equal(await page.locator('.studio-palette').count(), 0);
+  assert.equal(await page.locator('.studio-cart-link').count(), 0);
+
 
   // Unstocked brands are discoverable, but they never fabricate products.
   const brands = page.locator('.studio-brand-filter');
   await brands.getByRole('button', { name: /ASUS/ }).click();
   await page.getByText('No demo models for this brand yet').waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Next model' }).isDisabled(), true);
+
   await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
   await brands.getByRole('button', { name: /All brands/ }).click();
   assert.equal(await page.locator('.studio-product-tile').count(), 2);
@@ -146,8 +177,7 @@ try {
   await page.getByRole('button', { name: 'Reset' }).click();
   assert.equal(await page.locator('.studio-report-issue.critical').count(), 0);
   await page.getByRole('button', { name: /Add 4 catalog items to cart/ }).click();
-  await page.getByRole('link', { name: /View shopping cart/i }).click();
-  await page.waitForURL('**/cart');
+  await page.goto(base + '/cart');
   assert.equal(await page.locator('.cart-line').count(), 4);
 
   await page.goto(base + '/setup-builder');
