@@ -28,6 +28,8 @@ const isPcArea = computed(() => activeTab.value === 'pc');
 const numberFmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
 const studioPicture = (slot: SetupSlot) => setupShowcaseArtwork[slot];
 const availableSlotParts = computed(() => visibleCandidates.value.length);
+const currentModelIndex = computed(() => visibleCandidates.value.findIndex((item) => item.part.id === selection.value[activeSlot.value]) + 1);
+const completionPercent = computed(() => Math.round((chosenParts.value.length / setupSlots.length) * 100));
 
 const STORAGE_KEY = 'dropzone-setup-builder-v1';
 const BRAND_FILTER_KEY = 'dropzone-setup-brand-filters-v1';
@@ -230,10 +232,14 @@ function addAvailable() {
       <div class="studio-layout">
         <aside class="studio-library" :aria-label="L('Choose equipment and models', 'انتخاب تجهیزات و مدل‌ها')">
           <div class="studio-library-top">
-            <div class="studio-mini-title"><span>{{ L('Choose equipment', 'انتخاب تجهیزات') }}</span></div>
+            <div class="studio-mini-title"><span>{{ L('Choose equipment', 'انتخاب تجهیزات') }}</span><small>{{ titleFor(activeSlot) }}</small></div>
             <div class="studio-mini-tabs" role="group" :aria-label="L('Setup area', 'بخش ستاپ')">
               <button type="button" :class="{ active: !isPcArea }" :aria-pressed="!isPcArea" @click="changeSlot('monitor')">{{ L('Desk gear', 'تجهیزات میز') }}</button>
               <button type="button" :class="{ active: isPcArea }" :aria-pressed="isPcArea" @click="changeSlot('motherboard')">{{ L('PC build', 'قطعات کیس') }}</button>
+            </div>
+            <div class="studio-category-meta">
+              <span>{{ L('Categories', 'دسته‌بندی‌ها') }}</span>
+              <small>{{ L('Selected:', 'انتخاب:') }} {{ titleFor(activeSlot) }}</small>
             </div>
             <div class="studio-category-grid" :aria-label="L('Select a category', 'انتخاب دسته‌بندی')">
               <button v-for="slot in visibleSlots" :key="slot" type="button" :class="{ active: activeSlot === slot }" :aria-pressed="activeSlot === slot" @click="changeSlot(slot)">
@@ -289,6 +295,10 @@ function addAvailable() {
               </div>
             </div>
           </div>
+          <div class="studio-library-footer">
+            <span>{{ L('Model changes update the preview', 'تغییر مدل همگام با پیش‌نمایش') }}</span>
+            <kbd>← / →</kbd>
+          </div>
         </aside>
 
         <section class="studio-stage" :aria-label="L('Selected product preview and specifications', 'پیش‌نمایش و مشخصات محصول انتخابی')">
@@ -301,53 +311,88 @@ function addAvailable() {
             :setup-slot="activeSlot"
             :part="selected(activeSlot)"
             :accent="accent"
+            :model-index="currentModelIndex"
+            :model-count="visibleCandidates.length"
             :can-navigate="visibleCandidates.length > 1"
             @previous="stepModel(-1)"
             @next="stepModel(1)"
+            @confirm="saveBuild"
           />
 
           <p class="studio-navigation-hint">{{ L('Use left and right arrows to change models', 'برای تغییر مدل از فلش‌های چپ و راست استفاده کن') }}</p>
         </section>
 
-        <aside class="studio-inspector" :aria-label="L('Setup summary and actions', 'خلاصه ستاپ و اقدامات')">
-          <div class="studio-inspector-section studio-build-details">
-            <div class="studio-inspector-title"><h2>{{ L('My setup', 'ستاپ من') }}</h2><span class="studio-summary-count">{{ chosenParts.length }}/{{ setupSlots.length }}</span></div>
-            <div class="studio-build-metrics">
-              <span>{{ L('Selected items', 'تعداد قطعات') }} <bdi>{{ chosenParts.length }}/{{ setupSlots.length }}</bdi></span>
-              <span>{{ L('Recommended PSU', 'پاور پیشنهادی') }} <bdi>{{ estimateWatts ? estimateWatts + ' W' : '—' }}</bdi></span>
-              <span>{{ L('Compatibility', 'سازگاری') }} <strong :class="{ 'studio-error-color': !!blockingIssues.length }">{{ blockingIssues.length ? L('Review', 'بررسی شود') : L('No conflicts', 'بدون تداخل') }}</strong></span>
+        <aside class="studio-inspector" :aria-label="L('Selected setup summary', 'خلاصه ستاپ انتخابی')">
+          <div class="studio-summary-heading">
+            <div>
+              <h2>{{ L('Your selected setup', 'خلاصه ستاپ انتخابی شما') }}</h2>
+              <p>{{ L('Your desk and PC configuration', 'پیکربندی سیستم و میز') }}</p>
             </div>
+            <span class="studio-summary-count"><bdi>{{ chosenParts.length }} / {{ setupSlots.length }}</bdi> {{ L('items', 'قطعه') }}</span>
+          </div>
+
+          <div class="studio-progress-section">
+            <div class="studio-progress-label">
+              <span>{{ L('Setup progress', 'پیشرفت تکمیل ستاپ') }}</span>
+              <strong><bdi>{{ completionPercent }}%</bdi></strong>
+            </div>
+            <div class="studio-progress-track" role="progressbar" :aria-label="L('Setup progress', 'پیشرفت تکمیل ستاپ')"
+              :aria-valuenow="completionPercent" aria-valuemin="0" aria-valuemax="100">
+              <span :style="{ width: completionPercent + '%' }" />
+            </div>
+          </div>
+
+          <div class="studio-summary-scroll">
+            <h3>{{ L('Selected components', 'اقلام انتخاب‌شده') }}</h3>
+            <p v-if="!chosenParts.length" class="studio-summary-empty">{{ L('Choose a model to start.', 'برای شروع یک مدل انتخاب کن.') }}</p>
+            <button v-for="part in chosenParts" :key="part.id" type="button"
+              class="studio-summary-item" :class="{ active: activeSlot === part.slot }"
+              :aria-label="L(part.name, part.faName)"
+              @click="changeSlot(part.slot)">
+              <span class="studio-summary-item-dot" :class="{ active: activeSlot === part.slot }" aria-hidden="true" />
+              <span class="studio-summary-item-copy">
+                <strong>{{ L(part.name, part.faName) }}</strong>
+                <small>{{ titleFor(part.slot) }}</small>
+              </span>
+              <bdi>${{ numberFmt(part.price) }}</bdi>
+            </button>
+
+            <div class="studio-system-report">
+              <div class="studio-report-title">
+                <span>{{ L('Basic compatibility checks', 'بررسی اولیه سازگاری') }}</span>
+                <span :class="blockingIssues.length ? 'studio-status-bad' : 'studio-status-good'">
+                  {{ blockingIssues.length ? L('Review required', 'نیاز به بررسی') : L('No known conflicts', 'بدون تداخل شناخته‌شده') }}
+                </span>
+              </div>
+              <div v-if="!issues.length" class="studio-report-ok">
+                <StoreIcon name="check" :size="17" />
+                <span>{{ L('Current basic checks passed. Full compatibility needs all PC components.', 'بررسی اولیه موفق بود؛ سازگاری کامل نیازمند انتخاب همه قطعات کیس است.') }}</span>
+              </div>
+              <div v-for="issue in issues" :key="issue.key" class="studio-report-issue" :class="{ critical: issue.severity === 'error' }">
+                <span aria-hidden="true">{{ issue.severity === 'error' ? '!' : 'i' }}</span>
+                <p>{{ L(issue.en, issue.fa) }}</p>
+                <button type="button" @click="changeSlot(issue.slots[0]!)">{{ L('Fix', 'اصلاح') }}</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-summary-purchase">
             <div class="studio-grand-total">
-              <span>{{ L('Estimated total', 'جمع قیمت تخمینی') }}</span>
+              <span>{{ L('Estimated setup total', 'مجموع برآورد ستاپ') }}
+                <small>{{ L('Illustrative prices', 'قیمت‌های نمونه') }}</small>
+              </span>
               <strong><bdi>${{ numberFmt(total) }}</bdi></strong>
             </div>
-            <div class="studio-inspector-actions">
-              <button class="studio-save-btn" type="button" @click="saveBuild"><StoreIcon name="check" :size="17" />{{ L('Save my setup', 'ذخیره ستاپ من') }}</button>
-              <button type="button" class="studio-share-btn" @click="share"><StoreIcon name="share" :size="17" />{{ L('Share', 'اشتراک‌گذاری') }}</button>
-            </div>
             <button class="studio-add-cart" type="button" :disabled="!readyToCart.length || isBusy" @click="addAvailable">
-              <StoreIcon name="cart" :size="17" />{{ L(`Add ${readyToCart.length} catalog items to cart`, `افزودن ${readyToCart.length} محصول به سبد`) }}
+              <StoreIcon name="cart" :size="17" />
+              {{ L(`Add ${readyToCart.length} catalog items to cart`, `افزودن ${readyToCart.length} محصول موجود به سبد خرید`) }}
             </button>
-            <p v-if="previewOnlyCount" class="studio-summary-note">{{ L(`${previewOnlyCount} preview-only components cannot be purchased yet.`, `${previewOnlyCount} قطعه صرفاً نمایشی است و فعلاً قابل خرید نیست.`) }}</p>
+            <div class="studio-inspector-actions">
+              <button class="studio-save-btn" type="button" @click="saveBuild"><StoreIcon name="check" :size="16" />{{ L('Save setup', 'ذخیره ستاپ') }}</button>
+              <button class="studio-share-btn" type="button" @click="share"><StoreIcon name="share" :size="16" />{{ L('Share', 'اشتراک‌گذاری') }}</button>
+            </div>
+            <p v-if="previewOnlyCount" class="studio-summary-note">{{ L(`${previewOnlyCount} items are only illustrative and not available to buy.`, `${previewOnlyCount} قطعه صرفاً نمایشی است و قابل خرید نیست.`) }}</p>
             <p v-if="message" class="studio-message" role="status">{{ message }}</p>
-          </div>
-          <div class="studio-system-report">
-            <div class="studio-report-title">
-              <span><span class="studio-bolt">✦</span> {{ L('SMART BUILD CHECK', 'بررسی هوشمند قطعات') }}</span>
-              <span :class="blockingIssues.length ? 'studio-status-bad' : 'studio-status-good'">
-                {{ blockingIssues.length ? L(`${blockingIssues.length} incompatibilities`, `${blockingIssues.length} ناسازگاری`) : L('NO KNOWN CONFLICTS', 'بدون تداخل شناخته‌شده') }}
-              </span>
-            </div>
-            <div v-if="!issues.length" class="studio-report-ok">
-              <StoreIcon name="check" :size="20" />
-              <span>{{ L('Selected parts pass current basic checks. Add CPU, RAM, graphics and power for more guidance.', 'قطعات فعلی از بررسی اولیه عبور کردند. برای پیشنهاد دقیق‌تر پردازنده، رم، گرافیک و پاور را هم انتخاب کن.') }}</span>
-            </div>
-            <div v-for="issue in issues" :key="issue.key" class="studio-report-issue" :class="{ critical: issue.severity === 'error' }">
-              <span aria-hidden="true">{{ issue.severity === 'error' ? '!' : 'i' }}</span>
-              <p>{{ L(issue.en, issue.fa) }}</p>
-              <button type="button" @click="changeSlot(issue.slots[0]!)">{{ L('Fix', 'اصلاح') }} <StoreIcon name="arrow" :size="16" /></button>
-            </div>
-            <p class="studio-verify-note">{{ L('Illustrative prices and hardware data. Check real manufacturer specifications before purchasing.', 'قیمت‌ها و مشخصات نمونه‌اند؛ پیش از خرید، سازگاری واقعی را از سازنده استعلام کن.') }}</p>
           </div>
         </aside>
       </div>
