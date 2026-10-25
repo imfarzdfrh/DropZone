@@ -406,3 +406,4 @@ function addAvailable() {
 <style src="../assets/css/setup-product-focus.css"></style>
 <style src="../assets/css/setup-brand-filter.css"></style>
 <style src="../assets/css/setup-one-screen.css"></style>
+<style src="../assets/css/setup-stitch.css"></style>
