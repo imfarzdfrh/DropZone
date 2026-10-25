@@ -1,6 +1,7 @@
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
 
 const port = 3127;
 const base = `http://127.0.0.1:${port}`;
@@ -47,6 +48,8 @@ try {
   });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
+  const shotsDir = 'artifacts/frontend-readiness';
+  await mkdir(shotsDir, { recursive: true });
   const runtimeErrors = [];
   page.on('pageerror', error => runtimeErrors.push(error.message));
 
@@ -104,6 +107,11 @@ try {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `fa ${width} ${path}`);
+      if ((width === 390 && ['/checkout', '/account/settings'].includes(path)) ||
+          (width === 1440 && path === '/')) {
+        const name = path === '/' ? 'fa-home-desktop' : 'fa-' + path.slice(1).replaceAll('/', '-');
+        await page.screenshot({ path: `${shotsDir}/${name}.png`, fullPage: true, animations: 'disabled' });
+      }
     }
   }
   await page.goto(base + '/account/settings');
@@ -114,7 +122,34 @@ try {
   for (const path of ['/shop', '/cart', '/checkout', '/account/settings']) {
     await page.goto(base + path);
     await checkNoOverflow(page, `en 390 ${path}`);
+    if (path === '/shop') await page.screenshot({
+      path: `${shotsDir}/en-shop-mobile.png`, fullPage: true, animations: 'disabled',
+    });
   }
+
+  // Only an explicit user's email app can send a support request.
+  await page.goto(base + '/support');
+  await checkNoOverflow(page, 'en 390 support');
+  await page.getByLabel('Your name').fill('Test Player');
+  await page.getByLabel('Email address').fill('support-test@example.com');
+  await page.getByLabel('What can we help with?').selectOption('account');
+  await page.getByLabel('Your message').fill('I have an account question.');
+  await page.getByRole('button', { name: 'Prepare email draft' }).click();
+  const emailLink = page.getByRole('link', { name: 'Open email app' });
+  await emailLink.waitFor();
+  const mailto = await emailLink.getAttribute('href');
+  assert.ok(mailto?.startsWith('mailto:support@dropzone.gg?'), 'Support only creates a mailto draft');
+  assert.match(decodeURIComponent(mailto), /I have an account question/);
+  assert.match(decodeURIComponent(mailto), /support-test@example.com/);
+  // Editing the form must invalidate stale email drafts.
+  await page.getByLabel('Your message').fill('Updated account question.');
+  assert.equal(await emailLink.count(), 0);
+  // Do not send visitors to unrelated social-platform home pages.
+  assert.equal(await page.locator('.dz-footer-social a').count(), 0);
+  assert.equal(await page.locator('.dz-footer-social [aria-disabled="true"]').count(), 5);
+  await page.screenshot({
+    path: `${shotsDir}/en-support-mobile.png`, fullPage: true, animations: 'disabled',
+  });
 
   // Brand-owned not-found recovery keeps visitors inside the storefront.
   const notFound = await page.goto(base + '/this-route-does-not-exist');
@@ -125,7 +160,7 @@ try {
   await page.waitForURL(base + '/');
 
   assert.deepEqual(runtimeErrors, [], 'No uncaught browser errors expected');
-  console.log('PASS frontend readiness: persisted cart, checkout preview, settings, sample orders, RTL and mobile widths');
+  console.log('PASS frontend readiness: persisted cart, checkout preview, settings, support draft, footer, RTL, mobile and 404');
 } finally {
   await browser?.close();
   server.kill();
