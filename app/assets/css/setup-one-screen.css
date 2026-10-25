@@ -41,7 +41,15 @@
 .studio-page .focused-product-decor-side,
 .studio-page .focused-product-stage-footer,
 .studio-page .focused-product-orbit { display: none; }
-.studio-page .focused-product-glow { opacity: .28; pointer-events: none; }
+.studio-page .focused-product-glow {
+  opacity: .42;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--focused-model-accent) 28%, transparent),
+    transparent 70%
+  );
+}
 .studio-page .focused-model-nav {
   position: absolute;
   z-index: 8;
