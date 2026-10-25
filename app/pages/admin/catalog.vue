@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AdminShell from '~/components/admin/AdminShell.vue'
+const api = useCommerceApi()
 
 definePageMeta({ layout: false, middleware: ['commerce-admin'] })
 useHead({ title: 'دسته‌بندی و برندها | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
@@ -17,8 +18,8 @@ const success = ref('')
 async function load() {
   try {
     const [c, b] = await Promise.all([
-      $fetch<{ data: Category[] }>('/api/v1/categories'),
-      $fetch<{ data: Brand[] }>('/api/v1/brands'),
+      api.fetch<{ data: Category[] }>(api.endpoint('/api/v1/categories')),
+      api.fetch<{ data: Brand[] }>(api.endpoint('/api/v1/brands')),
     ])
     categories.value = c.data
     brands.value = b.data
@@ -27,7 +28,7 @@ async function load() {
 async function addCategory() {
   loading.value = true; error.value = ''; success.value = ''
   try {
-    await $fetch('/api/v1/admin/categories', { method: 'POST', body: { ...category } })
+    await api.fetch(api.endpoint('/api/v1/admin/categories'), { method: 'POST', body: { ...category } })
     category.slug = ''; category.name_fa = ''; category.name_en = ''
     success.value = 'دسته‌بندی با موفقیت ایجاد شد.'
     await load()
@@ -37,7 +38,7 @@ async function addCategory() {
 async function addBrand() {
   loading.value = true; error.value = ''; success.value = ''
   try {
-    await $fetch('/api/v1/admin/brands', { method: 'POST', body: { ...brand } })
+    await api.fetch(api.endpoint('/api/v1/admin/brands'), { method: 'POST', body: { ...brand } })
     brand.slug = ''; brand.name = ''
     success.value = 'برند با موفقیت ایجاد شد.'
     await load()
