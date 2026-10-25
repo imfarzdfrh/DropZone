@@ -165,7 +165,6 @@ const heroShortcuts = [
           <StoreIcon name="arrow" :size="14" />
         </NuxtLink>
       </aside>
-      <HomeProductSpotlight :demo-products="featured" :commerce-enabled="commerceEnabled" />
       <StoreLayout>
         <div class="dz-service-strip">
           <div>
@@ -206,6 +205,7 @@ const heroShortcuts = [
             /></NuxtLink>
           </div>
         </section>
+        <HomeProductSpotlight :demo-products="featured" :commerce-enabled="commerceEnabled" />
         <CommerceHotDeals v-if="commerceEnabled" />
         <HomeHotDeals v-else :products="products" />
         <CommerceHome v-if="commerceEnabled" />
