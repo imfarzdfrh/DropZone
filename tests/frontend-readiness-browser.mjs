@@ -107,6 +107,13 @@ try {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `fa ${width} ${path}`);
+      if (width === 390 && path === '/account/settings') {
+        const accountNav = page.locator('.account-sidebar nav');
+        assert.equal(await accountNav.getByRole('link').count(), 6, 'Account navigation must show all six destinations');
+        assert.equal(await accountNav.evaluate(el => el.scrollWidth <= el.clientWidth + 1),
+          true, 'Account mobile navigation must fit without sideways scrolling');
+        assert.equal(await page.locator('.dz-chat-widget').count(), 0, 'Chat must not cover account forms');
+      }
       if ((width === 390 && ['/checkout', '/account/settings'].includes(path)) ||
           (width === 1440 && path === '/')) {
         const name = path === '/' ? 'fa-home-desktop' : 'fa-' + path.slice(1).replaceAll('/', '-');
@@ -147,6 +154,10 @@ try {
   // Do not send visitors to unrelated social-platform home pages.
   assert.equal(await page.locator('.dz-footer-social a').count(), 0);
   assert.equal(await page.locator('.dz-footer-social [aria-disabled="true"]').count(), 5);
+  await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+  });
   await page.screenshot({
     path: `${shotsDir}/en-support-mobile.png`, fullPage: true, animations: 'disabled',
   });
