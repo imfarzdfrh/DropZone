@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CommerceProduct, CommerceProductDetailResponse } from '~/types/commerce'
 import { formatToman } from '~/utils/commerce'
+const api = useCommerceApi()
 
 const props = defineProps<{ product: CommerceProduct }>()
 const { locale } = useLocale()
@@ -15,7 +16,7 @@ const favorited = computed(() => isFavorite(props.product.id))
 
 const commerceCart = useCommerceCart()
 async function addProduct() {
-  const detail = await $fetch<CommerceProductDetailResponse>('/api/v1/products/' + encodeURIComponent(props.product.slug))
+  const detail = await api.fetch<CommerceProductDetailResponse>(api.endpoint('/api/v1/products/') + encodeURIComponent(props.product.slug))
   const available = detail.data.variants.filter((variant) => variant.available_units > 0)
   if (!available.length) throw new Error('Product is out of stock')
   // The advertised starting price refers to the lowest-priced available variant.
@@ -42,7 +43,7 @@ async function addProduct() {
         <StoreIcon name="heart" :size="20" />
       </Button>
       <NuxtLink class="dz-live-card-image" :to="'/products/' + product.slug" :aria-label="name">
-        <img :src="product.image_url || '/images/catalog/setup.svg'" :alt="name" width="480" height="360" loading="lazy">
+        <img :src="api.mediaUrl(product.image_url) || '/images/catalog/setup.svg'" :alt="name" width="480" height="360" loading="lazy">
       </NuxtLink>
     </div>
     <div class="dz-live-card-body">
