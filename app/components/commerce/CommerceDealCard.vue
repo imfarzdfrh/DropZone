@@ -67,7 +67,7 @@ async function addProduct() {
         :success-label="fa ? 'به سبد اضافه شد' : 'Added to cart'"
         :error-label="fa ? 'افزودن ناموفق بود' : 'Could not add'"
         :aria-label="fa ? 'افزودن ' + name + ' به سبد خرید' : 'Add ' + name + ' to cart'"
-        class="dz-live-card-action"
+        class="dz-live-cart-cta"
       />
     </div>
   </article>
