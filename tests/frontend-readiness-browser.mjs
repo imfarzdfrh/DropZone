@@ -110,6 +110,7 @@ try {
   await page.getByRole('button', { name: /English/ }).click();
   await page.locator('html[dir="ltr"]').waitFor();
   assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
+  await page.setViewportSize({ width: 390, height: 844 });
   for (const path of ['/shop', '/cart', '/checkout', '/account/settings']) {
     await page.goto(base + path);
     await checkNoOverflow(page, `en 390 ${path}`);
