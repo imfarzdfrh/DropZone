@@ -1,0 +1,40 @@
+/* DropZone UX finish — neutral layout polish; keep existing gaming colors and components. */
+:root {
+  --dz-control-radius: 10px;
+  --dz-keyboard-focus: #79ede4;
+}
+
+/* Keyboards get a clear indication; pointer/touch styling is unchanged. */
+:is(.storefront, .auth-page, .dzadmin-app) :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--dz-keyboard-focus);
+  outline-offset: 3px;
+}
+:is(.support-form, .auth-form, .account-content, .dz-checkout-form)
+  :is(input:not([type='checkbox']):not([type='radio']), select, textarea):focus-visible {
+  outline: 2px solid var(--dz-keyboard-focus) !important;
+  outline-offset: 3px !important;
+}
+
+/* Consistent friendly radii for user-facing inputs without redesigning navigation. */
+:is(.support-form, .auth-form, .account-content)
+  :is(input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea) {
+  border-radius: var(--dz-control-radius);
+}
+:is(.storefront, .auth-page, .dzadmin-app) :is(button, a, summary) {
+  touch-action: manipulation;
+}
+:is(.storefront, .auth-page) :is(p, h1, h2, h3, h4) {
+  overflow-wrap: break-word;
+}
+:where(.dz-forms, .support-form, .auth-form, .dz-preferences, .dz-checkout-fields) > * {
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .support-contact, .support-faq, .support-form { min-width: 0; }
+  .support-form .ui-button { white-space: normal; text-align: center; }
+}
+@media (forced-colors: active) {
+  :is(.storefront, .auth-page, .dzadmin-app) :is(a, button, summary):focus-visible {
+    outline-color: Highlight;
+  }
+}
