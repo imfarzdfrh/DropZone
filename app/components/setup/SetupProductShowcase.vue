@@ -7,7 +7,9 @@ const props = defineProps<{
   setupSlot: SetupSlot;
   part?: SetupPart;
   accent: string;
+  canNavigate?: boolean;
 }>();
+const emit = defineEmits<{ previous: []; next: [] }>();
 
 const { locale } = useLocale();
 const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
@@ -37,9 +39,14 @@ const summary = computed(() => props.part
       <span class="focused-product-illustration-tag">{{ L('ILLUSTRATIVE IMAGE', 'تصویر نمایشی') }}</span>
     </div>
 
-    <Transition name="focused-product-swap" mode="out-in">
-      <div :key="part?.id ?? `empty-${setupSlot}`" class="focused-product-content">
-        <div class="focused-product-stage">
+    <div class="focused-product-content">
+        <div
+          class="focused-product-stage"
+          tabindex="0"
+          :aria-label="L('Product image. Use left and right arrow keys to change models.', 'تصویر محصول؛ برای تغییر مدل از کلیدهای جهت چپ و راست استفاده کن.')"
+          @keydown.left.prevent="canNavigate && emit('previous')"
+          @keydown.right.prevent="canNavigate && emit('next')"
+        >
           <div class="focused-product-orbit focused-product-orbit-one" aria-hidden="true" />
           <div class="focused-product-orbit focused-product-orbit-two" aria-hidden="true" />
           <div class="focused-product-glow" aria-hidden="true" />
@@ -61,6 +68,18 @@ const summary = computed(() => props.part
             <span aria-hidden="true">{{ slotLabels[setupSlot].icon }}</span>
             <p>{{ L('Select a model to begin', 'برای شروع یک مدل انتخاب کن') }}</p>
           </div>
+          <button class="focused-model-nav focused-model-prev" type="button"
+            :disabled="!canNavigate"
+            :aria-label="L('Previous model', 'مدل قبلی')"
+            @click="emit('previous')">
+            <span aria-hidden="true">‹</span>
+          </button>
+          <button class="focused-model-nav focused-model-next" type="button"
+            :disabled="!canNavigate"
+            :aria-label="L('Next model', 'مدل بعدی')"
+            @click="emit('next')">
+            <span aria-hidden="true">›</span>
+          </button>
           <div class="focused-product-stage-footer" aria-hidden="true">
             <span>{{ L('MODEL VIEW', 'نمایش مدل') }}</span>
             <span>01 // FOCUS</span>
@@ -98,7 +117,6 @@ const summary = computed(() => props.part
             </p>
           </div>
         </div>
-      </div>
-    </Transition>
+    </div>
   </div>
 </template>
