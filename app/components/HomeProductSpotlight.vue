@@ -18,7 +18,8 @@ const fa = computed(() => locale.value === 'fa');
 const { data, error, status, refresh } = await useFetch<CommerceProductsResponse>(
   '/api/v1/products',
   {
-    query: { page: 1, limit: 6 },
+    // Share the same Nuxt useFetch key/data as CommerceHome to avoid duplicate API requests.
+    query: { limit: 8, page: 1 },
     immediate: props.commerceEnabled,
   },
 );
@@ -228,7 +229,7 @@ function onTouchEnd(event: TouchEvent) {
       </div>
 
       <div class="dz-spotlight-bottom">
-        <div class="dz-spotlight-menu" role="group" :aria-label="fa ? 'انتخاب محصول ویترین' : 'Choose a spotlight product'">
+        <div class="dz-spotlight-menu" role="group" @touchstart.stop @touchend.stop :aria-label="fa ? 'انتخاب محصول ویترین' : 'Choose a spotlight product'">
           <button
             v-for="(slide, index) in slides"
             :key="slide.id"
