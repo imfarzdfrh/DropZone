@@ -1,19 +1,38 @@
 <script setup lang="ts">
-const { t } = useLocale();
+const { t, locale } = useLocale();
 useSeoMeta({
   title: () => t('Support | Dropzone'),
   description: () => t('Get help with your Dropzone order or account.'),
 });
 
-const statusMessage = ref('');
+const emailDraft = ref('');
+const statusMessage = computed(() => locale.value === 'fa'
+  ? 'پیام آماده است. برای ارسال، برنامه ایمیل را باز کن و ارسال را آنجا تأیید کن؛ هنوز تیکت یا پیام خودکاری ثبت نشده.'
+  : 'Your email draft is ready. Open your email app and press Send there. No support ticket has been created automatically.');
 const supportTopics = [
   { label: 'Order question', value: 'order' },
   { label: 'Account help', value: 'account' },
   { label: 'Something else', value: 'other' },
 ];
-
-function submitSupportRequest() {
-  statusMessage.value = 'This demo form is not connected yet. Email support@dropzone.gg for help.';
+function clearDraft() {
+  emailDraft.value = '';
+}
+function submitSupportRequest(event: Event) {
+  const form = event.currentTarget;
+  if (!(form instanceof HTMLFormElement) || !form.reportValidity()) return;
+  const fields = new FormData(form);
+  const name = String(fields.get('name') || '').trim().slice(0, 100);
+  const email = String(fields.get('email') || '').trim().slice(0, 200);
+  const selectedTopic = String(fields.get('topic') || '').trim();
+  const topic = supportTopics.find((item) => item.value === selectedTopic);
+  const message = String(fields.get('message') || '').trim().slice(0, 1500);
+  if (!name || !email || !topic || !message) return;
+  const subject = `DropZone Support — ${topic.label}`;
+  const body = [
+    `Name: ${name}`, `Email: ${email}`, `Topic: ${topic.label}`, '', message,
+  ].join('\\n');
+  // Frontend-only: compose a mailto URL, never claim that a message was sent.
+  emailDraft.value = `mailto:support@dropzone.gg?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 </script>
 
@@ -31,7 +50,7 @@ function submitSupportRequest() {
         <div class="support-panel-head"><span>{{ t('01 / CONTACT') }}</span><span class="live-dot" /></div>
         <h2>{{ t('Talk to the team.') }}</h2>
         <p>{{ t('Send a note and include your order number if you have one. We’ll take it from there.') }}</p>
-        <form class="support-form" @submit.prevent="submitSupportRequest">
+        <form class="support-form" @submit.prevent="submitSupportRequest" @input="clearDraft" @change="clearDraft">
           <FormField label="Your name" input-id="support-name" required class="support-field">
             <Input
               id="support-name"
@@ -75,9 +94,13 @@ function submitSupportRequest() {
             />
           </FormField>
           <Button class="button-primary support-submit" type="submit" variant="primary" block>
-            {{ t('Send a message') }} <StoreIcon name="arrow" :size="18" />
+            {{ locale === 'fa' ? 'آماده‌سازی ایمیل' : 'Prepare email draft' }} <StoreIcon name="arrow" :size="18" />
           </Button>
-          <p v-if="statusMessage" class="support-status" role="status">{{ t(statusMessage) }}</p>
+          <div v-if="emailDraft" class="support-status" role="status">
+            <p>{{ statusMessage }}</p>
+            <a class="support-draft-link" :href="emailDraft" rel="noopener">{{ locale === 'fa' ? 'باز کردن برنامه ایمیل' : 'Open email app' }}</a>
+          </div>
+          <p v-else class="support-status">{{ locale === 'fa' ? 'این فرم به بک‌اند متصل نیست؛ ارسال از طریق برنامه ایمیل خودت انجام می‌شود.' : 'No backend is connected; messages are sent only from your email app.' }}</p>
         </form>
       </div>
 
