@@ -115,6 +115,14 @@ try {
     await checkNoOverflow(page, `en 390 ${path}`);
   }
 
+  // Brand-owned not-found recovery keeps visitors inside the storefront.
+  const notFound = await page.goto(base + '/this-route-does-not-exist');
+  assert.equal(notFound?.status(), 404);
+  await page.getByRole('heading', { name: 'This page is off the map.' }).waitFor();
+  await checkNoOverflow(page, 'en 404');
+  await page.getByRole('button', { name: 'Return to store' }).click();
+  await page.waitForURL(base + '/');
+
   assert.deepEqual(runtimeErrors, [], 'No uncaught browser errors expected');
   console.log('PASS frontend readiness: persisted cart, checkout preview, settings, sample orders, RTL and mobile widths');
 } finally {
