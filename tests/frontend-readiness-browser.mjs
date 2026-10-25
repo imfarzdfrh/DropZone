@@ -108,6 +108,7 @@ try {
   }
   await page.goto(base + '/account/settings');
   await page.getByRole('button', { name: /English/ }).click();
+  await page.locator('html[dir="ltr"]').waitFor();
   assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
   for (const path of ['/shop', '/cart', '/checkout', '/account/settings']) {
     await page.goto(base + path);
