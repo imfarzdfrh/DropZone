@@ -15,6 +15,9 @@ const { locale } = useLocale();
 const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
 const category = computed(() => L(slotLabels[props.setupSlot].en, slotLabels[props.setupSlot].fa));
 const specs = computed(() => setupSpecsFor(props.part));
+// Balance only actual catalog specs between the two floating cards.
+const leftSpecs = computed(() => specs.value.slice(0, Math.ceil(specs.value.length / 2)));
+const rightSpecs = computed(() => specs.value.slice(Math.ceil(specs.value.length / 2)));
 const brandName = computed(() => props.part ? setupBrandLabel(props.setupSlot, props.part.brand, locale.value === 'fa') : '');
 const image = computed(() => setupShowcaseArtwork[props.setupSlot]);
 const model = computed(() => props.part ? L(props.part.name, props.part.faName) : L('No model selected', 'مدلی انتخاب نشده'));
@@ -74,6 +77,29 @@ const summary = computed(() => props.part
               </div>
             </div>
           </Transition>
+          <Transition name="focused-side-specs" mode="out-in">
+            <div v-if="specs.length" :key="part?.id ?? setupSlot" class="focused-floating-specs"
+              :aria-label="L('Product specifications', 'مشخصات محصول')">
+              <div class="focused-spec-panel focused-spec-panel--left">
+                <div v-for="(item, index) in leftSpecs" :key="item.enLabel" class="focused-side-spec">
+                  <span class="focused-side-icon" aria-hidden="true">{{ index === 0 ? '▣' : '◈' }}</span>
+                  <span class="focused-side-copy">
+                    <span class="focused-side-label">{{ L(item.enLabel, item.faLabel) }}</span>
+                    <strong class="focused-side-value"><bdi>{{ L(item.enValue, item.faValue) }}</bdi></strong>
+                  </span>
+                </div>
+              </div>
+              <div v-if="rightSpecs.length" class="focused-spec-panel focused-spec-panel--right">
+                <div v-for="(item, index) in rightSpecs" :key="item.enLabel" class="focused-side-spec">
+                  <span class="focused-side-icon" aria-hidden="true">{{ index === 0 ? '⌁' : '◇' }}</span>
+                  <span class="focused-side-copy">
+                    <span class="focused-side-label">{{ L(item.enLabel, item.faLabel) }}</span>
+                    <strong class="focused-side-value"><bdi>{{ L(item.enValue, item.faValue) }}</bdi></strong>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </Transition>
           <button class="focused-model-nav focused-model-prev" type="button"
             :disabled="!canNavigate"
             :aria-label="L('Previous model', 'مدل قبلی')"
@@ -106,22 +132,7 @@ const summary = computed(() => props.part
             </div>
           </div>
 
-          <div class="focused-product-specification">
-            <div class="focused-product-spec-title">
-              <strong>{{ L('Specifications', 'مشخصات فنی') }}</strong>
-              <span>{{ L('DEMO DATA', 'اطلاعات نمونه') }}</span>
-            </div>
-            <div v-if="specs.length" class="focused-product-spec-grid" :aria-label="L('Product specifications', 'مشخصات محصول')">
-              <div v-for="item in specs" :key="item.enLabel" class="focused-product-spec">
-                <span>{{ L(item.enLabel, item.faLabel) }}</span>
-                <strong><bdi>{{ L(item.enValue, item.faValue) }}</bdi></strong>
-              </div>
-            </div>
-            <p v-else class="focused-product-no-specs">{{ L('Pick a model to view the details.', 'برای دیدن مشخصات یک مدل انتخاب کن.') }}</p>
-            <p class="focused-product-disclaimer">
-              {{ L('Illustrations and specifications are for this demo. Confirm exact manufacturer specifications before purchase.', 'تصاویر و مشخصات صرفاً برای نسخه نمایشی هستند؛ قبل از خرید مشخصات دقیق را از سازنده بررسی کنید.') }}
-            </p>
-          </div>
+          <p class="focused-product-inline-disclaimer">{{ L('Demo image and specifications; confirm details before buying.', 'تصویر و مشخصات نمونه هستند؛ پیش از خرید بررسی کنید.') }}</p>
         </div>
     </div>
   </div>
