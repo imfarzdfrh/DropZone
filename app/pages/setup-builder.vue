@@ -225,7 +225,7 @@ function addAvailable() {
           <p>{{ L('Choose a category, pick a model, and review your setup—all in one place.', 'اول دسته‌بندی رو انتخاب کن، بعد مدل دلخواهت رو بزن و همون‌جا نتیجه رو ببین.') }}</p>
         </div>
         <div class="studio-toolbar-actions">
-          <Button variant="ghost" @click="reset"><StoreIcon name="close" :size="16" />{{ L('Reset', 'بازنشانی') }}</Button>
+
         </div>
       </header>
 
@@ -298,6 +298,7 @@ function addAvailable() {
           <div class="studio-library-footer">
             <span>{{ L('Model changes update the preview', 'تغییر مدل همگام با پیش‌نمایش') }}</span>
             <kbd>← / →</kbd>
+            <button type="button" class="studio-reset-btn" @click="reset">{{ L('Reset', 'بازنشانی') }}</button>
           </div>
         </aside>
 
