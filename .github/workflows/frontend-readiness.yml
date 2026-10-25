@@ -36,3 +36,11 @@ jobs:
         run: npm run build
       - name: Real browser UAT — responsive, FA/EN, demo checkout
         run: npm run test:frontend:readiness
+      - name: Upload visual UAT screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dropzone-frontend-visual-uat
+          path: artifacts/frontend-readiness/*.png
+          if-no-files-found: warn
+          retention-days: 14
