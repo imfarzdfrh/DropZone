@@ -1,8 +1,8 @@
 /* Homepage-only product spotlight. Independent of hero/sidebar and global product cards. */
 .dz-product-spotlight {
-  width: calc(100% - 72px);
+  width: 100%;
   max-width: 1528px;
-  margin: 54px auto 16px;
+  margin: 42px 0 16px;
   min-width: 0;
   color: #f6f8ff;
 }
@@ -490,7 +490,7 @@
 }
 
 @media (max-width: 800px) {
-  .dz-product-spotlight { width: calc(100% - 40px); margin-top: 38px; }
+  .dz-product-spotlight { width: 100%; margin-top: 36px; }
   .dz-spotlight-section-head { align-items: start; }
   .dz-spotlight-section-head p { max-width: 235px; }
   .dz-spotlight-main { grid-template-columns: 1fr; display: flex; flex-direction: column-reverse; }
@@ -507,7 +507,7 @@
 }
 
 @media (max-width: 600px) {
-  .dz-product-spotlight { width: calc(100% - 24px); margin-top: 30px; }
+  .dz-product-spotlight { width: 100%; margin-top: 30px; }
   .dz-spotlight-section-head { display: block; margin-bottom: 15px; }
   .dz-product-spotlight .dz-spotlight-section-head h2 { font-size: 26px; }
   .dz-product-spotlight .dz-spotlight-section-head p { max-width: 100%; margin: 8px 0 0; font-size: 13px; text-align: start; }
