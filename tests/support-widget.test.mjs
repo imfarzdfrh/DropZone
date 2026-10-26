@@ -12,11 +12,11 @@ test('sidebar no longer includes support panel', () => {
   assert.match(layout, /<CategoryNavigation\s*\/>/);
 });
 
-test('support chat launcher is mounted on public pages, not admin or authentication', () => {
+test('support chat launcher is mounted on public pages, except admin, authentication and immersive setup', () => {
   const app = read('app/app.vue');
   assert.match(app, /<SupportChatWidget v-if="showSupportChat"\s*\/>/);
   assert.match(app, /route\.path\.startsWith\('\/admin'\)/);
-  assert.match(app, /'\/login', '\/signup'/);
+  assert.match(app, /'\/login', '\/signup', '\/setup-builder'/);
 });
 
 test('chat widget supports accessible controls and truthful email fallback', () => {
