@@ -22,6 +22,7 @@ const activeTab = ref<'studio' | 'pc'>('studio');
 const hydrated = ref(false);
 const message = ref('');
 const isBusy = ref(false);
+const clearConfirmationOpen = ref(false);
 const productList = ref<HTMLElement | null>(null);
 const accent = '#b95cff';
 const isPcArea = computed(() => activeTab.value === 'pc');
@@ -169,6 +170,17 @@ function saveBuild() {
     message.value = L('Unable to save in this browser.', 'ذخیره در این مرورگر امکان‌پذیر نیست.');
   }
 }
+function clearBuild() {
+  // Clearing the draft must NOT restore the six demo parts. An empty object is
+  // a valid persisted selection and stays empty on reload.
+  selection.value = {};
+  brandFilters.value = {};
+  activeSlot.value = 'monitor';
+  activeTab.value = 'studio';
+  clearConfirmationOpen.value = false;
+  void router.replace({ path: '/setup-builder', query: {} });
+  message.value = L('Your selected setup is empty. Choose the first item to start again.', 'لیست ستاپ خالی شد. برای شروع دوباره اولین محصول را انتخاب کن.');
+}
 function reset() {
   brandFilters.value = {};
   selection.value = {
@@ -298,7 +310,7 @@ function addAvailable() {
           <div class="studio-library-footer">
             <span>{{ L('Model changes update the preview', 'تغییر مدل همگام با پیش‌نمایش') }}</span>
             <kbd>← / →</kbd>
-            <button type="button" class="studio-reset-btn" @click="reset">{{ L('Reset', 'بازنشانی') }}</button>
+            <button type="button" class="studio-reset-btn" @click="reset">{{ L('Restore demo', 'ستاپ نمونه') }}</button>
           </div>
         </aside>
 
@@ -324,6 +336,20 @@ function addAvailable() {
               <p>{{ L('Your desk and PC configuration', 'پیکربندی سیستم و میز') }}</p>
             </div>
             <span class="studio-summary-count"><bdi>{{ chosenParts.length }} / {{ setupSlots.length }}</bdi> {{ L('items', 'قطعه') }}</span>
+            <div class="studio-clear-actions">
+              <button v-if="!clearConfirmationOpen" type="button" class="studio-clear-trigger"
+                :disabled="!chosenParts.length" @click="clearConfirmationOpen = true">
+                <StoreIcon name="close" :size="15" />
+                {{ L('Start over — clear all', 'شروع از صفر · پاک کردن انتخاب‌ها') }}
+              </button>
+              <div v-else class="studio-clear-confirmation" role="group" :aria-label="L('Confirm clearing the setup', 'تأیید پاک‌کردن ستاپ')">
+                <span>{{ L('Remove every selected item?', 'همه قطعات انتخاب‌شده حذف بشن؟') }}</span>
+                <div>
+                  <button type="button" class="studio-clear-cancel" @click="clearConfirmationOpen = false">{{ L('Cancel', 'انصراف') }}</button>
+                  <button type="button" class="studio-clear-accept" @click="clearBuild">{{ L('Clear all', 'بله، پاک کن') }}</button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="studio-progress-section">
