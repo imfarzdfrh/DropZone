@@ -103,6 +103,9 @@ try {
   // No room collage: the middle contains ONE selected product with useful specs.
   assert.equal(await page.locator('.studio-scene-art').count(), 0);
   assert.equal(await page.locator('.studio-hotspot').count(), 0);
+  // An out-in Vue transition temporarily unmounts the outgoing illustration.
+  // Wait for the replacement image to be visible before asserting its count.
+  await page.locator('.focused-product-image').waitFor({ state: 'visible' });
   assert.equal(await page.locator('.focused-product-image').count(), 1);
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/monitor\.svg$/);
   await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
