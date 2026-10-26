@@ -76,7 +76,7 @@ const partName = (slot: SetupSlot) => {
 useSeoMeta({
   title: () => L('Build Your Setup | DropZone', 'ستاپ خودتو بساز | دراپ‌زون'),
   description: () => L(
-    'Preview selected gaming equipment in detail and explore sample PC part compatibility.',
+    'Explore gaming gear and check compatibility between PC components.',
     'محصول انتخابی را با تصویر بزرگ و مشخصات فنی بررسی کن و سازگاری قطعات را ببین.',
   ),
 });
@@ -206,7 +206,7 @@ function reset() {
   };
   changeSlot('monitor');
   void router.replace({ path: '/setup-builder', query: {} });
-  message.value = L('Demo setup restored.', 'ستاپ اولیه بازگردانی شد.');
+  message.value = L('Original setup restored.', 'ستاپ اولیه بازگردانی شد.');
 }
 async function share() {
   if (!import.meta.client) return;
@@ -237,7 +237,7 @@ function addAvailable() {
   }
   isBusy.value = false;
   message.value = L(
-    `${added} matching demo catalog items added. Custom PC parts are not sold yet.`,
+    `${added} products added to your cart. Custom PC parts are currently unavailable.`,
     `${added} محصول موجود در کاتالوگ به سبد اضافه شد. قطعات سفارشی کیس هنوز قابل خرید نیستند.`,
   );
 }
@@ -313,8 +313,8 @@ function addAvailable() {
                 <span v-else-if="index === 0 && isPcArea" class="studio-tile-recommended">✦ {{ L('RECOMMENDED', 'پیشنهادی') }}</span>
               </button>
               <div v-if="!visibleCandidates.length" class="studio-brand-empty" role="status">
-                <strong>{{ L('No demo models for this brand yet', 'هنوز مدل نمایشی از این برند نداریم') }}</strong>
-                <p>{{ L('This brand is supported as a filter, but no matching product is in the demo catalog. Your existing selection stays saved.', 'این برند قابل انتخاب است اما هنوز مدلی از آن در کاتالوگ نمونه نیست. انتخاب قبلی شما حفظ می‌شود.') }}</p>
+                <strong>{{ L('No models found for this brand', 'هنوز مدلی از این برند پیدا نشده') }}</strong>
+                <p>{{ L('There are no matching products in this category. Your current selection has been saved.', 'در حال حاضر محصولی از این برند موجود نیست. انتخاب قبلی شما حفظ می‌شود.') }}</p>
                 <button type="button" @click="setBrand(activeSlot, 'all')">{{ L('Show all brands', 'نمایش همه برندها') }}</button>
               </div>
             </div>
@@ -324,7 +324,7 @@ function addAvailable() {
         <section class="studio-stage" :aria-label="L('Interactive gaming room', 'اتاق گیمینگ تعاملی')">
           <div class="studio-stage-top">
             <div class="studio-stage-breadcrumb"><span>01</span> / {{ L('SELECTED PRODUCT', 'محصول انتخابی') }} <span class="studio-separator">/</span> <strong>{{ L('DETAILED VIEW', 'نمایش جزئیات') }}</strong></div>
-            <div class="studio-stage-mode"><span class="studio-stage-mode-led" />{{ L('PRODUCT PREVIEW', 'پیش‌نمایش محصول') }}</div>
+            <div class="studio-stage-mode"><span class="studio-stage-mode-led" />{{ L('PRODUCT VIEW', 'نمایش محصول') }}</div>
           </div>
 
           <SetupProductShowcase :setup-slot="activeSlot" :part="selected(activeSlot)" :accent="accent" />
@@ -356,7 +356,7 @@ function addAvailable() {
               <p>{{ L(issue.en, issue.fa) }}</p>
               <button type="button" @click="changeSlot(issue.slots[0]!)">{{ L('Fix', 'اصلاح') }} <StoreIcon name="arrow" :size="16" /></button>
             </div>
-            <p class="studio-verify-note">{{ L('Illustrative prices and hardware data. Check real manufacturer specifications before purchasing.', 'قیمت‌ها و مشخصات نمونه‌اند؛ پیش از خرید، سازگاری واقعی را از سازنده استعلام کن.') }}</p>
+            <p class="studio-verify-note">{{ L('Please confirm hardware specifications and compatibility before purchase.', 'پیش از خرید، مشخصات فنی و سازگاری قطعات را از سازنده بررسی کن.') }}</p>
           </div>
         </section>
 
@@ -431,7 +431,7 @@ function addAvailable() {
             <button class="studio-add-cart" type="button" :disabled="!readyToCart.length || isBusy" @click="addAvailable">
               <StoreIcon name="cart" :size="17" />{{ L(`Add ${readyToCart.length} catalog items to cart`, `افزودن ${readyToCart.length} محصول به سبد`) }}
             </button>
-            <p v-if="previewOnlyCount" class="studio-summary-note">{{ L(`${previewOnlyCount} preview-only components cannot be purchased yet.`, `${previewOnlyCount} قطعه صرفاً نمایشی است و فعلاً قابل خرید نیست.`) }}</p>
+            <p v-if="previewOnlyCount" class="studio-summary-note">{{ L(`${previewOnlyCount} components are not available for purchase yet.`, `${previewOnlyCount} قطعه فعلاً برای خرید در دسترس نیست.`) }}</p>
             <p v-if="message" class="studio-message" role="status">{{ message }}</p>
             <NuxtLink class="studio-cart-link" to="/cart">{{ L('View shopping cart', 'مشاهده سبد خرید') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
           </div>
