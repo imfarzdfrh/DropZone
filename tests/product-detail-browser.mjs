@@ -46,7 +46,7 @@ try {
   await page.waitForURL('**/product/' + slug);
   await page.getByRole('heading', { name: 'Forge Gaming Desktop', exact: true }).waitFor();
   await page.getByRole('heading', { name: 'Customer reviews' }).waitFor();
-  await page.getByRole('button', { name: 'Add to demo cart' }).click();
+  await page.getByRole('button', { name: 'Add to cart' }).click();
   await page.getByRole('link', { name: 'Shopping cart' }).click();
   await page.waitForURL('**/cart');
   assert.match(await page.locator('.cart-items').innerText(), /Forge Gaming Desktop/);
