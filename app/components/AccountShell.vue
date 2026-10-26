@@ -1,7 +1,19 @@
 <script setup lang="ts">
-const { t, locale } = useLocale();
+import '~/assets/css/account-dashboard.css';
+
+const { locale } = useLocale();
 const route = useRoute();
 const account = useAccount();
+const L = (en: string, fa: string) => (locale.value === 'fa' ? fa : en);
+
+const links = computed(() => [
+  { label: L('Dashboard', 'داشبورد'), to: '/account', icon: 'grid' },
+  { label: L('My orders', 'سفارش‌های من'), to: '/account/orders', icon: 'package' },
+  { label: L('Saved items', 'علاقه‌مندی‌ها'), to: '/account/wishlist', icon: 'heart' },
+  { label: L('Wallet', 'کیف پول'), to: '/account/wallet', icon: 'wallet' },
+  { label: L('Profile details', 'اطلاعات حساب'), to: '/account/profile', icon: 'user' },
+  { label: L('Settings', 'تنظیمات'), to: '/account/settings', icon: 'settings' },
+]);
 
 onMounted(() => {
   watch(
@@ -13,60 +25,72 @@ onMounted(() => {
   );
 });
 
-const links = [
-  { label: 'Overview', to: '/account', icon: '◫' },
-  { label: 'Profile', to: '/account/profile', icon: '◎' },
-  { label: 'Wallet', to: '/account/wallet', icon: '◈' },
-  { label: 'Orders', to: '/account/orders', icon: '▤' },
-  { label: 'Wishlist', to: '/account/wishlist', icon: '♡' },
-  { label: 'Settings', to: '/account/settings', icon: '⚙' },
-];
+async function signOut() {
+  await navigateTo('/');
+  account.signOut();
+}
 </script>
 
 <template>
-  <main class="storefront account-storefront">
+  <div class="storefront account-storefront" :dir="locale === 'fa' ? 'rtl' : 'ltr'">
     <SiteHeader />
-    <section class="account-page">
+    <main class="account-page">
       <div class="account-heading">
-        <span class="eyebrow"><span /> {{ t('PLAYER HQ') }}</span>
-        <h1>{{ locale === 'fa' ? 'حساب' : 'Your' }} <em>{{ t('account.') }}</em></h1>
-        <p>{{ t('One place for your profile, wallet, and loadout history.') }}</p>
+        <div>
+          <span class="dz-account-kicker"><span class="dz-account-kicker-dot" />DROPZONE / {{ L('PLAYER SPACE', 'پنل کاربری') }}</span>
+          <h1>{{ L('My', 'حساب') }} <em>{{ L('account', 'کاربری') }}</em></h1>
+          <p>{{ L('Everything about your purchases and profile in one place.', 'سفارش‌ها، خریدها و اطلاعات حسابت همه در یک جا.') }}</p>
+        </div>
+        <NuxtLink class="dz-account-back-shop" to="/shop">
+          <StoreIcon name="gamepad" :size="19" />
+          {{ L('Explore store', 'رفتن به فروشگاه') }}
+          <StoreIcon name="arrow" :size="16" />
+        </NuxtLink>
       </div>
+
       <div class="account-layout">
-        <aside class="account-sidebar">
+        <aside class="account-sidebar" :aria-label="L('Account navigation', 'منوی حساب کاربری')">
           <div class="account-identity">
             <UserAvatar
               :avatar="account.user.value?.avatar ?? null"
-              :name="account.displayName.value || account.user.value?.username || t('Player')"
+              :name="account.displayName.value || account.user.value?.username || L('Player', 'کاربر')"
               size="lg"
             />
-            <div>
-              <strong>{{ account.displayName.value || account.user.value?.username }}</strong
-              ><span>@{{ account.user.value?.username }}</span>
+            <div class="account-identity-copy">
+              <small>{{ L('PLAYER ACCOUNT', 'حساب کاربری') }}</small>
+              <strong>{{ account.displayName.value || account.user.value?.username || L('Player', 'کاربر') }}</strong>
+              <span v-if="account.user.value?.username" dir="ltr">@{{ account.user.value.username }}</span>
             </div>
           </div>
-          <nav :aria-label="t('Account navigation')">
+          <span class="account-sidebar-caption">{{ L('YOUR SPACE', 'فضای شخصی') }}</span>
+          <nav :aria-label="L('Account sections', 'بخش‌های حساب')">
             <NuxtLink
               v-for="link in links"
               :key="link.to"
               :to="link.to"
               :class="{ 'account-nav-active': route.path === link.to }"
+              :aria-current="route.path === link.to ? 'page' : undefined"
             >
-              <span aria-hidden="true">{{ link.icon }}</span
-              >{{ t(link.label)
-              }}<b v-if="link.to === '/account/wallet'"
-                >${{ account.user.value?.walletBalance.toFixed(2) }}</b
-              >
+              <StoreIcon :name="link.icon" :size="19" />
+              <span>{{ link.label }}</span>
+              <StoreIcon class="account-nav-chevron" name="arrow" :size="14" />
             </NuxtLink>
           </nav>
-          <div class="account-sidebar-note">
-            <span>{{ t('ACCOUNT PREFERENCES') }}</span>
-            <p>{{ t('Profile and wallet data are stored locally in this browser.') }}</p>
+          <div class="account-sidebar-bottom">
+            <div class="account-sidebar-note">
+              <StoreIcon name="shield" :size="19" />
+              <p>{{ L('Account data is currently saved on this device. Secure customer accounts and real purchases are not enabled yet.', 'اطلاعات حساب فعلاً فقط در همین مرورگر ذخیره می‌شود. حساب امن مشتری و خرید واقعی هنوز فعال نشده‌اند.') }}</p>
+            </div>
+            <button type="button" class="account-signout" @click="signOut">
+              <StoreIcon name="logout" :size="18" />
+              {{ L('Sign out', 'خروج از حساب') }}
+            </button>
           </div>
         </aside>
         <div v-if="account.isAuthenticated.value" class="account-content"><slot /></div>
+        <div v-else class="account-content account-loading" role="status">{{ L('Opening your account…', 'در حال باز کردن حساب کاربری…') }}</div>
       </div>
-    </section>
+    </main>
     <SiteFooter />
-  </main>
+  </div>
 </template>
