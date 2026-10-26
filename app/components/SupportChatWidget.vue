@@ -97,7 +97,7 @@ watch(
 
         <div class="dz-chat-content">
           <p id="dz-chat-availability" class="dz-chat-availability">
-            {{ t('Live chat is not connected yet. We can help you by email.') }}
+            {{ t('Need help? Write your message and send it through your email app.') }}
           </p>
 
           <div class="dz-chat-greeting">
