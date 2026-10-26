@@ -41,8 +41,8 @@ function review() {
   }
 }
 useSeoMeta({
-  title: () => L('Checkout preview | DropZone', 'پیش‌نمایش تسویه‌حساب | دراپ‌زون'),
-  description: () => L('Preview checkout steps without payment.', 'بررسی مراحل خرید بدون پرداخت واقعی.'),
+  title: () => L('Checkout | DropZone', 'تسویه‌حساب | دراپ‌زون'),
+  description: () => L('Review order details before payment.', 'بررسی مشخصات سفارش پیش از پرداخت.'),
   robots: 'noindex,nofollow',
 });
 </script>
@@ -54,26 +54,26 @@ useSeoMeta({
       <nav class="dz-checkout-breadcrumb" :aria-label="L('Checkout steps', 'مراحل خرید')">
         <NuxtLink to="/cart">{{ L('Your cart', 'سبد خرید') }}</NuxtLink>
         <span aria-hidden="true">/</span>
-        <span aria-current="step">{{ L('Checkout preview', 'پیش‌نمایش تسویه‌حساب') }}</span>
+        <span aria-current="step">{{ L('Checkout', 'تسویه‌حساب') }}</span>
       </nav>
       <header class="dz-checkout-heading">
-        <span class="dz-checkout-kicker">{{ L('DROPZONE / CHECKOUT PREVIEW', 'دراپ‌زون / پیش‌نمایش خرید') }}</span>
-        <h1>{{ L('Almost ready to play.', 'تا خریدت فقط یک قدم مونده.') }}</h1>
-        <p>{{ L('Review the checkout experience. No order is submitted, no payment is collected, and no address is sent to a server.', 'مراحل خرید رو بررسی کن؛ هیچ سفارشی ثبت نمی‌شه، پولی برداشت نمی‌شه و آدرسی به سرور ارسال نمی‌شه.') }}</p>
+        <span class="dz-checkout-kicker">{{ L('DROPZONE / CHECKOUT', 'دراپ‌زون / تسویه‌حساب') }}</span>
+        <h1>{{ L('Review your order', 'سفارشت را بررسی کن') }}</h1>
+        <p>{{ L('Review the order details. Ordering and payment are not available yet, and no details are submitted.', 'مشخصات سفارش را بررسی کن. ثبت سفارش و پرداخت فعلاً فعال نیست و اطلاعاتی ارسال نمی‌شود.') }}</p>
       </header>
 
       <section v-if="api.enabled" class="dz-checkout-notice" role="status">
-        <h2>{{ L('Checkout requires the order service', 'برای خرید واقعی به سرویس سفارش نیاز داریم') }}</h2>
-        <p>{{ L('Live checkout remains disabled until authenticated orders, stock reservation and verified payments are connected.', 'تا اتصال سفارش‌ها، رزرو موجودی و پرداخت تأییدشده، تسویه‌حساب واقعی غیرفعاله.') }}</p>
+        <h2>{{ L('Checkout is currently unavailable', 'ثبت سفارش فعلاً در دسترس نیست') }}</h2>
+        <p>{{ L('Ordering and online payment are not available yet.', 'ثبت سفارش و پرداخت آنلاین فعلاً فعال نیست.') }}</p>
         <NuxtLink to="/cart">{{ L('Return to cart', 'بازگشت به سبد') }}</NuxtLink>
       </section>
       <section v-else-if="!cart.initialized.value" class="dz-checkout-notice" role="status">
         <h2>{{ L('Loading your cart', 'در حال دریافت سبد خرید') }}</h2>
-        <p>{{ L('Restoring your browser-only demo selections...', 'در حال بازیابی انتخاب‌های آزمایشی از مرورگر...') }}</p>
+        <p>{{ L('Restoring your cart...', 'در حال بازیابی سبد خرید...') }}</p>
       </section>
       <section v-else-if="!lines.length" class="dz-checkout-notice" role="status">
         <h2>{{ L('Your cart is empty', 'سبد خریدت خالیه') }}</h2>
-        <p>{{ L('Add some products to preview the checkout flow.', 'برای بررسی مراحل خرید، اول چند محصول به سبد اضافه کن.') }}</p>
+        <p>{{ L('Add products to your cart to continue.', 'برای ادامه، چند محصول به سبد خرید اضافه کن.') }}</p>
         <NuxtLink to="/shop">{{ L('Explore products', 'مشاهده محصولات') }}</NuxtLink>
       </section>
       <div v-else class="dz-checkout-layout">
@@ -85,7 +85,7 @@ useSeoMeta({
           </div>
           <form v-if="step === 'details'" class="dz-checkout-form" novalidate @submit.prevent="review">
             <h2>{{ L('Contact information', 'اطلاعات تماس') }}</h2>
-            <p>{{ L('These fields are a browser-only preview and are not saved.', 'این اطلاعات صرفاً برای پیش‌نمایش هستن و ذخیره نمی‌شن.') }}</p>
+            <p>{{ L('These details are not saved or sent.', 'این اطلاعات ذخیره یا ارسال نمی‌شوند.') }}</p>
             <div class="dz-checkout-fields">
               <label>{{ L('Full name', 'نام و نام خانوادگی') }} <input v-model.trim="contact.name" type="text" autocomplete="name" required :placeholder="L('Your full name', 'نام کامل')" /></label>
               <label>{{ L('Email address', 'ایمیل') }} <input v-model.trim="contact.email" type="email" autocomplete="email" dir="ltr" required placeholder="name@example.com" /></label>
@@ -93,16 +93,16 @@ useSeoMeta({
             </div>
             <template v-if="needsDelivery">
               <h2>{{ L('Delivery details', 'اطلاعات ارسال') }}</h2>
-              <p>{{ L('Shipping fees and delivery time will be determined by the future backend.', 'هزینه و زمان ارسال بعداً توسط بک‌اند مشخص می‌شه.') }}</p>
+              <p>{{ L('Shipping fees and delivery times will be shown when ordering becomes available.', 'هزینه و زمان ارسال پس از فعال شدن ثبت سفارش مشخص می‌شود.') }}</p>
               <div class="dz-checkout-fields">
                 <label>{{ L('City', 'شهر') }} <input v-model.trim="contact.city" type="text" autocomplete="address-level2" required /></label>
                 <label class="wide">{{ L('Delivery address', 'آدرس ارسال') }} <textarea v-model.trim="contact.address" rows="3" autocomplete="street-address" required /></label>
                 <label>{{ L('Postal code (optional)', 'کد پستی (اختیاری)') }} <input v-model.trim="contact.postalCode" type="text" autocomplete="postal-code" /></label>
               </div>
             </template>
-            <div v-else class="dz-checkout-digital">{{ L('All items in this cart are digital; no delivery address is needed for this preview.', 'محصولات سبد دیجیتالی هستن و در این پیش‌نمایش نیازی به آدرس نیست.') }}</div>
+            <div v-else class="dz-checkout-digital">{{ L('These items are digital and do not need a delivery address.', 'این محصولات دیجیتالی هستند و نیازی به نشانی ارسال ندارند.') }}</div>
             <p v-if="attempted && !detailsValid" class="dz-checkout-error" role="alert">{{ L('Please complete the required fields before reviewing.', 'لطفاً اطلاعات ضروری رو تکمیل کن.') }}</p>
-            <button class="dz-checkout-primary" type="submit">{{ L('Review order preview', 'بازبینی پیش‌نمایش سفارش') }}</button>
+            <button class="dz-checkout-primary" type="submit">{{ L('Review order', 'بازبینی سفارش') }}</button>
           </form>
           <div v-else class="dz-checkout-review">
             <h2>{{ L('Review your details', 'مشخصات رو بررسی کن') }}</h2>
@@ -113,19 +113,19 @@ useSeoMeta({
               <div v-if="needsDelivery"><dt>{{ L('Address', 'آدرس') }}</dt><dd>{{ contact.address }}</dd></div>
             </dl>
             <button class="dz-checkout-secondary" type="button" @click="step = 'details'">{{ L('Edit details', 'ویرایش مشخصات') }}</button>
-            <div class="dz-checkout-digital">{{ L('This is the end of the demo checkout. Payment and order creation are intentionally unavailable.', 'پیش‌نمایش اینجا تموم می‌شه. پرداخت و ثبت سفارش واقعی فعلاً غیرفعاله.') }}</div>
+            <div class="dz-checkout-digital">{{ L('Ordering and payment are currently unavailable.', 'ثبت سفارش و پرداخت فعلاً در دسترس نیست.') }}</div>
             <button class="dz-checkout-primary" type="button" disabled>{{ L('Pay securely — coming soon', 'پرداخت امن — به‌زودی') }}</button>
           </div>
         </section>
         <aside class="dz-checkout-panel dz-checkout-summary">
-          <h2>{{ L('Your order preview', 'پیش‌نمایش سبد شما') }}</h2>
+          <h2>{{ L('Order summary', 'خلاصه سفارش') }}</h2>
           <div v-for="line in lines" :key="line.id" class="dz-checkout-line">
             <NuxtLink :to="productHref(line, locale)"><img :src="line.image" :alt="L('Product illustration', 'تصویر محصول')" width="75" height="75" /></NuxtLink>
             <div><NuxtLink :to="productHref(line, locale)"><strong>{{ t(line.name) }}</strong></NuxtLink><small>{{ L('Quantity', 'تعداد') }}: {{ line.quantity }}</small></div>
             <b dir="ltr">{{ money(line.price * line.quantity) }}</b>
           </div>
           <div class="dz-checkout-total"><span>{{ L('Items subtotal', 'جمع محصولات') }}</span><strong dir="ltr">{{ money(cart.subtotal.value) }}</strong></div>
-          <p class="dz-checkout-shipping">{{ L('Delivery, taxes, availability and final amount require verification by the order service.', 'هزینه ارسال، مالیات، موجودی و مبلغ نهایی باید توسط سرویس سفارش بررسی بشن.') }}</p>
+          <p class="dz-checkout-shipping">{{ L('Shipping, taxes and final totals will be calculated when ordering becomes available.', 'هزینه ارسال، مالیات و مبلغ نهایی پس از فعال شدن ثبت سفارش محاسبه می‌شود.') }}</p>
           <NuxtLink class="dz-checkout-back" to="/cart">{{ L('Edit cart', 'ویرایش سبد') }}</NuxtLink>
         </aside>
       </div>
