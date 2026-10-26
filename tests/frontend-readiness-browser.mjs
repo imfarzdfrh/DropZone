@@ -82,6 +82,15 @@ try {
   await page.locator('#password').fill('demo-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.waitForURL('**/account');
+  await page.locator('.dz-dashboard').waitFor();
+  // A local demo profile can be edited and restored after navigation.
+  await page.goto(base + '/account/profile');
+  await page.locator('#profile-2').fill('Test');
+  await page.locator('#profile-3').fill('Player');
+  await page.getByRole('button', { name: /Save changes/i }).click();
+  await page.getByText('Profile updated successfully.').waitFor();
+  await page.goto(base + '/account');
+  await page.locator('.dz-dash-details').getByText('Test Player').waitFor();
   await page.goto(base + '/account/settings');
   await page.getByRole('heading', { name: 'Reduced motion' }).waitFor();
   await page.locator('.dz-preferences-switch').click();
@@ -95,14 +104,15 @@ try {
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   await page.getByRole('heading', { name: 'زبان سایت' }).waitFor();
   await page.goto(base + '/account/orders');
-  await page.getByRole('heading', { name: 'هنوز سفارشی ثبت نشده' }).waitFor();
+  await page.locator('.dz-orders-v2-empty').getByRole('heading').waitFor();
+  await page.getByText('ثبت سفارش واقعی هنوز فعال نیست').waitFor();
   assert.equal(await page.getByText('SAMPLE-1024').count(), 0, 'No fictional orders may appear');
   assert.equal(await page.getByRole('button', { name: 'نمایش سفارش‌های نمونه' }).count(), 0, 'Demo order toggle is intentionally removed');
 
   // Regression matrix for narrow screens and both text directions.
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/shop', '/cart', '/checkout', '/setup-builder', '/account/settings', '/account/orders']) {
+    for (const path of ['/', '/shop', '/cart', '/checkout', '/setup-builder', '/account', '/account/settings', '/account/orders']) {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `fa ${width} ${path}`);

@@ -1,62 +1,100 @@
 <script setup lang="ts">
 const { locale } = useLocale();
-const fa = computed(() => locale.value === 'fa');
-const L = (en: string, persian: string) => fa.value ? persian : en;
+const L = (en: string, fa: string) => (locale.value === 'fa' ? fa : en);
 
 useSeoMeta({
-  title: () => L('Orders | DropZone', 'سفارش‌ها | دراپ‌زون'),
-  description: () => L('Your orders at DropZone.', 'سفارش‌های شما در دراپ‌زون.'),
+  title: () => L('My orders | DropZone', 'سفارش‌های من | دراپ‌زون'),
+  description: () => L('Order history and future order tracking.', 'تاریخچه خرید و پیگیری سفارش‌ها در دراپ‌زون.'),
+  robots: 'noindex,nofollow',
 });
 </script>
 
 <template>
   <AccountShell>
-    <div class="dz-orders">
-      <div class="dz-orders-top">
+    <div class="dz-orders-v2">
+      <header class="dz-orders-v2-hero dz-dash-card">
         <div>
-          <span class="dz-orders-kicker">{{ L('YOUR PURCHASES', 'خریدهای شما') }}</span>
-          <h2>{{ L('Order history', 'تاریخچه سفارش‌ها') }}</h2>
-          <p>{{ L('See the status of your orders in this section.', 'وضعیت سفارش‌هایت را در این بخش دنبال کن.') }}</p>
+          <span class="dz-dash-overline"><StoreIcon name="package" :size="17" /> {{ L('ORDER CENTER', 'مرکز سفارش‌ها') }}</span>
+          <h2>{{ L('Purchase history', 'تاریخچه خریدها') }}</h2>
+          <p>{{ L('A dedicated home for order status, order details and completed purchases.', 'محلی برای مشاهده وضعیت سفارش، جزئیات خرید و سفارش‌های تکمیل‌شده.') }}</p>
+          <span class="dz-orders-v2-label"><StoreIcon name="shield" :size="15" /> {{ L('Real orders not enabled yet', 'ثبت سفارش واقعی هنوز فعال نیست') }}</span>
         </div>
-      </div>
-      <section class="dz-orders-empty">
-        <span aria-hidden="true">▤</span>
-        <h3>{{ L('No orders yet', 'هنوز سفارشی ثبت نشده') }}</h3>
-        <p>{{ L('When ordering becomes available, your order history will appear here.', 'بعد از فعال شدن ثبت سفارش، تاریخچه خریدهایت اینجا نمایش داده می‌شود.') }}</p>
-        <NuxtLink to="/shop">{{ L('Explore the shop', 'مشاهده فروشگاه') }}</NuxtLink>
+        <div class="dz-orders-v2-visual" aria-hidden="true">
+          <StoreIcon name="package" :size="66" />
+          <span>ORDER / 001</span>
+        </div>
+      </header>
+
+      <section class="dz-orders-v2-stats" :aria-label="L('Order overview', 'خلاصه سفارش‌ها')">
+        <article class="dz-dash-card"><StoreIcon name="package" :size="22" /><div><span>{{ L('All orders', 'تمام سفارش‌ها') }}</span><strong>0</strong></div></article>
+        <article class="dz-dash-card"><StoreIcon name="truck" :size="22" /><div><span>{{ L('In progress', 'در حال انجام') }}</span><strong>0</strong></div></article>
+        <article class="dz-dash-card"><StoreIcon name="check" :size="22" /><div><span>{{ L('Completed', 'تکمیل‌شده') }}</span><strong>0</strong></div></article>
+      </section>
+
+      <section class="dz-dash-card dz-orders-v2-empty">
+        <div class="dz-orders-v2-empty-symbol"><StoreIcon name="cart" :size="35" /></div>
+        <span class="dz-dash-overline">{{ L('NOTHING HERE YET', 'فعلاً سفارشی وجود نداره') }}</span>
+        <h3>{{ L('Your first real order will appear here', 'اولین سفارش واقعیت اینجا نمایش داده می‌شه') }}</h3>
+        <p>{{ L('Online checkout and server-side orders are still being prepared. We will only show a purchase after it has been placed and confirmed by the store — no simulated orders.', 'تسویه‌حساب آنلاین و سیستم ثبت سفارش سمت سرور در حال آماده‌سازی هستن. فقط خریدهای واقعاً ثبت و تأییدشده نمایش داده می‌شن؛ سفارش نمایشی به‌عنوان خرید واقعی نشون نمی‌دیم.') }}</p>
+        <div class="dz-orders-v2-actions">
+          <NuxtLink class="dz-dash-primary" to="/shop"><StoreIcon name="cart" :size="18" /> {{ L('Discover products', 'مشاهده فروشگاه') }}</NuxtLink>
+          <NuxtLink class="dz-dash-secondary" to="/support"><StoreIcon name="help" :size="18" /> {{ L('Get help', 'راهنمایی و پشتیبانی') }}</NuxtLink>
+        </div>
+      </section>
+
+      <section class="dz-dash-card dz-orders-v2-process">
+        <div class="dz-dash-panel-header">
+          <div>
+            <span class="dz-dash-overline">{{ L('COMING WITH LIVE ORDERS', 'پس از فعال‌سازی سفارش‌ها') }}</span>
+            <h3>{{ L('How order tracking will work', 'روند پیگیری سفارش چطور خواهد بود؟') }}</h3>
+          </div>
+        </div>
+        <div class="dz-orders-v2-steps">
+          <div><span><StoreIcon name="card" :size="22" /></span><strong>{{ L('Order confirmed', 'تأیید سفارش') }}</strong><p>{{ L('View purchased items, totals and order ID.', 'مشاهده اقلام، مبلغ و شماره سفارش.') }}</p></div>
+          <div><span><StoreIcon name="package" :size="22" /></span><strong>{{ L('Preparing the order', 'آماده‌سازی سفارش') }}</strong><p>{{ L('Follow preparation and fulfillment status.', 'پیگیری مراحل آماده‌سازی و تحویل.') }}</p></div>
+          <div><span><StoreIcon name="check" :size="22" /></span><strong>{{ L('Order completed', 'تکمیل سفارش') }}</strong><p>{{ L('Review completed purchases and access support.', 'مشاهده خریدهای تکمیل‌شده و پشتیبانی.') }}</p></div>
+        </div>
       </section>
     </div>
   </AccountShell>
 </template>
 
 <style scoped>
-.dz-orders { display:grid; gap:22px; }
-.dz-orders-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:15px; }
-.dz-orders-kicker { color:#f4a65d; font-weight:850; font-size:12px; letter-spacing:.08em; }
-.dz-orders-top h2 { font-size:clamp(24px,3vw,34px); font-weight:850; margin:12px 0; }
-.dz-orders-top p,.dz-orders-empty p { color:#aab9c8; line-height:1.85; }
-.dz-orders-count { font-size:11px; font-weight:850; letter-spacing:.05em; color:#c3d2e3; border:1px solid #506072; padding:10px 14px; border-radius:8px; }
-.dz-orders-tools { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
-.dz-orders-filters { display:flex; flex-wrap:wrap; gap:8px; }
-.dz-orders-filters button,.dz-orders-example-toggle,.dz-orders-details { border:1px solid #40536b; background:#192633; color:#d9e3f0; padding:9px 14px; border-radius:9px; cursor:pointer; font-weight:750; font-size:13px; }
-.dz-orders-filters button.active { border-color:#f3a05a; color:#ffd3a7; background:#f5913e20; }
-.dz-orders-example-toggle { color:#ffbb85; }
-.dz-orders-warning { padding:13px 15px; background:#30271b; border:1px solid #aa7741; border-radius:9px; font-size:13px; line-height:1.7; color:#ffe0b8; }
-.dz-orders-empty,.dz-orders-item { border:1px solid #34475b; border-radius:15px; background:linear-gradient(120deg,#192532,#111d2a); padding:clamp(20px,3vw,32px); }
-.dz-orders-empty { text-align:center; padding-block:65px; }
-.dz-orders-empty>span { display:inline-grid; place-items:center; width:66px; height:66px; font-size:37px; border-radius:17px; background:#f3944020; color:#ffba7a; }
-.dz-orders-empty h3 { font-size:21px; margin:18px 0 9px; }
-.dz-orders-empty a { display:inline-block; margin-top:16px; background:#f1a162; color:#14181e; border-radius:9px; font-weight:800; padding:11px 17px; }
-.dz-orders-list { display:grid; gap:15px; }
-.dz-orders-item header { display:flex; gap:10px; justify-content:space-between; align-items:start; }
-.dz-orders-item header small { color:#f3b077; font-size:10px; font-weight:850; letter-spacing:.05em; }
-.dz-orders-item h3 { margin:7px 0; font-size:21px; }
-.dz-orders-item header span:not(.dz-orders-status) { color:#9fb2c7; }
-.dz-orders-status { border:1px solid #a16f40; color:#ffd4a7; background:#a16f401c; border-radius:100px; padding:8px 11px; font-size:11px; white-space:nowrap; }
-.dz-orders-status.completed { border-color:#477f6b; color:#b7edd4; background:#477f6b25; }
-.dz-orders-meta { display:flex; flex-wrap:wrap; gap:18px; padding:20px 0; color:#acbdd0; }
-.dz-orders-meta strong { color:#fff; }
-.dz-orders-lines { padding-top:18px; display:grid; gap:12px; }
-.dz-orders-lines>div { display:flex; justify-content:space-between; gap:16px; border-bottom:1px solid #38495b; padding-bottom:10px; }
-.dz-orders-lines p { color:#acb9c8; font-size:12px; line-height:1.7; }
+.dz-orders-v2 { display: grid; gap: 20px; }
+.dz-orders-v2-hero { min-height: 230px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(22px, 3.4vw, 36px); overflow: hidden; background: radial-gradient(ellipse at 88% 20%, #ed85382b, transparent 50%), linear-gradient(130deg, #253346, #101c2a); border-color: #72533f; }
+.dz-orders-v2-hero h2 { font-size: clamp(27px, 3vw, 39px); margin: 14px 0 10px; font-weight: 850; }
+.dz-orders-v2-hero p { color: #b9c8d7; font-size: 14px; line-height: 1.8; max-width: 580px; margin: 0; }
+.dz-orders-v2-label { display: inline-flex; align-items: center; gap: 7px; margin-top: 22px; color: #ffd3a9; border: 1px solid #c38a4c63; border-radius: 999px; background: #e8873624; padding: 7px 12px; font-size: 11px; font-weight: 800; }
+.dz-orders-v2-visual { display: grid; justify-items: center; gap: 15px; flex: 0 0 175px; transform: rotate(-9deg); color: #ffc18d; padding: 30px 10px; border: 1px solid #c77b485a; background: #f2994511; border-radius: 16px; }
+.dz-orders-v2-visual span { color: #aebdd2; font: 800 11px ui-monospace, monospace; letter-spacing: .13em; }
+.dz-orders-v2-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.dz-orders-v2-stats article { display: flex; gap: 16px; align-items: center; min-height: 105px; padding: 22px; }
+.dz-orders-v2-stats svg { color: #ffb477; flex-shrink: 0; }
+.dz-orders-v2-stats article div { display: grid; gap: 6px; }
+.dz-orders-v2-stats span { color: #a1b4c6; font-size: 12px; }
+.dz-orders-v2-stats strong { font-size: 26px; line-height: 1; }
+.dz-orders-v2-empty { display: grid; justify-items: center; padding: clamp(30px, 5vw, 55px) 24px; text-align: center; }
+.dz-orders-v2-empty-symbol { display: grid; place-items: center; width: 76px; height: 76px; border: 1px solid #a56b406b; border-radius: 24px; background: #f59a421a; color: #ffb77b; margin-bottom: 24px; }
+.dz-orders-v2-empty h3 { font-size: clamp(19px, 2vw, 25px); margin: 13px 0 8px; }
+.dz-orders-v2-empty p { color: #a7b9cd; max-width: 580px; font-size: 13px; line-height: 2; margin: 0; }
+.dz-orders-v2-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.dz-orders-v2-process { padding: 27px; }
+.dz-orders-v2-process h3 { font-size: 20px; font-weight: 850; margin: 8px 0 0; }
+.dz-orders-v2-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.dz-orders-v2-steps > div { padding: 18px; border: 1px solid #304358; border-radius: 12px; background: #0f1a29; }
+.dz-orders-v2-steps > div > span { color: #ffb379; }
+.dz-orders-v2-steps strong { display: block; font-size: 13px; margin: 11px 0 5px; }
+.dz-orders-v2-steps p { margin: 0; color: #91a5bc; font-size: 12px; line-height: 1.8; }
+@media(max-width: 740px) {
+  .dz-orders-v2-visual { display: none; }
+  .dz-orders-v2-steps { grid-template-columns: 1fr; }
+}
+@media(max-width: 500px) {
+  .dz-orders-v2-stats { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .dz-orders-v2-stats article { padding: 15px; min-height: 88px; }
+  .dz-orders-v2-stats article:last-child { grid-column: 1 / -1; }
+  .dz-orders-v2-empty { padding: 28px 16px; }
+  .dz-orders-v2-actions { width: 100%; }
+  .dz-orders-v2-actions a { flex: 1 1 160px; }
+}
 </style>
