@@ -12,6 +12,7 @@ const server = spawn(process.execPath, ['.output/server/index.mjs'], {
     HOST: '127.0.0.1',
     DATABASE_URL: '',
     NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED: 'false',
+    NUXT_PUBLIC_SUPPORT_EMAIL: 'support@example.test', // CI-only mailbox; no email is sent.
   },
   stdio: 'ignore',
 });
@@ -143,7 +144,7 @@ try {
   const emailLink = page.getByRole('link', { name: 'Open email app' });
   await emailLink.waitFor();
   const mailto = await emailLink.getAttribute('href');
-  assert.ok(mailto?.startsWith('mailto:support@dropzone.gg?'), 'Support only creates a mailto draft');
+  assert.ok(mailto?.startsWith('mailto:support@example.test?'), 'Support only creates a mailto draft');
   assert.match(decodeURIComponent(mailto), /I have an account question/);
   assert.match(decodeURIComponent(mailto), /support-test@example.com/);
   // Editing the form must invalidate stale email drafts.

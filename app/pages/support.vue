@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { t, locale } = useLocale();
 const fa = computed(() => locale.value === 'fa');
+const { supportEmail, supportAvailable } = useSupportContact();
 useSeoMeta({
   title: () => t('Support | Dropzone'),
   description: () => t('Get help with your Dropzone order or account.'),
@@ -19,6 +20,7 @@ function clearDraft() {
   emailDraft.value = '';
 }
 function submitSupportRequest(event: Event) {
+  if (!supportAvailable.value) return;
   const form = event.currentTarget;
   if (!(form instanceof HTMLFormElement) || !form.reportValidity()) return;
   const fields = new FormData(form);
@@ -33,7 +35,7 @@ function submitSupportRequest(event: Event) {
     `Name: ${name}`, `Email: ${email}`, `Topic: ${topic.label}`, '', message,
   ].join('\n');
   // Frontend-only: compose a mailto URL, never claim that a message was sent.
-  emailDraft.value = `mailto:support@dropzone.gg?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  emailDraft.value = `mailto:${supportEmail.value}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 </script>
 
@@ -102,14 +104,16 @@ function submitSupportRequest(event: Event) {
               required
             />
           </FormField>
-          <Button class="button-primary support-submit" type="submit" variant="primary" block>
+          <Button class="button-primary support-submit" type="submit" variant="primary" :disabled="!supportAvailable" block>
             {{ locale === 'fa' ? 'آماده‌سازی ایمیل' : 'Prepare email draft' }} <StoreIcon name="arrow" :size="18" />
           </Button>
           <div v-if="emailDraft" class="support-status" role="status">
             <p>{{ statusMessage }}</p>
             <a class="support-draft-link" :href="emailDraft" rel="noopener">{{ locale === 'fa' ? 'باز کردن برنامه ایمیل' : 'Open email app' }}</a>
           </div>
-          <p v-else class="support-status">{{ locale === 'fa' ? 'برای ارسال پیام، برنامه ایمیل شما باز می‌شود.' : 'To send your message, open your email app.' }}</p>
+          <p v-else class="support-status" role="status">{{ !supportAvailable
+            ? (fa ? 'ایمیل پشتیبانی هنوز تنظیم نشده است.' : 'Support email is not configured yet.')
+            : (fa ? 'برای ارسال پیام، برنامه ایمیل شما باز می‌شود.' : 'To send your message, open your email app.') }}</p>
         </form>
       </div>
 
@@ -144,9 +148,10 @@ function submitSupportRequest(event: Event) {
             </p>
           </details>
         </div>
-        <a class="support-email" href="mailto:support@dropzone.gg"
-          ><span>{{ t('Still stuck? Email us') }}</span><b>support@dropzone.gg <StoreIcon name="arrow" :size="16" /></b></a
+        <a v-if="supportAvailable" class="support-email" :href="'mailto:' + supportEmail"
+          ><span>{{ t('Still stuck? Email us') }}</span><b>{{ supportEmail }} <StoreIcon name="arrow" :size="16" /></b></a
         >
+        <p v-else class="support-status" role="status">{{ fa ? 'راه ارتباطی پشتیبانی هنوز تنظیم نشده است.' : 'Support contact is not configured yet.' }}</p>
       </div>
     </section>
     </div>

@@ -5,6 +5,14 @@ const api = useCommerceApi()
 definePageMeta({ layout: false, middleware: ['commerce-admin'] })
 useHead({ title: 'داشبورد مدیریت | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
 
+interface Readiness {
+  launch_ready: boolean
+  checks: { key: string; label: string; ready: boolean }[]
+  catalog: { active_categories: number; published_products: number; in_stock_products: number; products_without_cover: number }
+  note: string
+}
+const readiness = ref<Readiness | null>(null)
+const readinessError = ref('')
 interface Stats {
   product_count: number; active_count: number; draft_count: number;
   category_count: number; brand_count: number; order_count: number; low_stock_count: number
@@ -19,9 +27,14 @@ const entries = computed(() => [
 ])
 
 onMounted(async () => {
-  try {
-    stats.value = (await api.fetch<{ data: Stats }>(api.endpoint('/api/v1/admin/overview'))).data
-  } catch { error.value = 'دریافت آمار فروشگاه ناموفق بود. اتصال دیتابیس را بررسی کنید.' }
+  await Promise.all([
+    api.fetch<{ data: Stats }>(api.endpoint('/api/v1/admin/overview'))
+      .then((response) => { stats.value = response.data })
+      .catch(() => { error.value = 'دریافت آمار فروشگاه ناموفق بود. اتصال دیتابیس را بررسی کنید.' }),
+    api.fetch<{ data: Readiness }>(api.endpoint('/api/v1/admin/readiness'))
+      .then((response) => { readiness.value = response.data })
+      .catch(() => { readinessError.value = 'وضعیت آمادگی انتشار در دسترس نیست.' }),
+  ])
 })
 </script>
 
@@ -43,6 +56,31 @@ onMounted(async () => {
         <small>{{ entry.note }}</small>
       </div>
     </div>
+    <div class="dzadmin-spacer" />
+    <section class="dzadmin-card dzlaunch-card" aria-labelledby="dzlaunch-heading">
+      <p class="dzadmin-kicker">RELEASE READINESS</p>
+      <h2 id="dzlaunch-heading">آمادگی برای شروع فروش واقعی</h2>
+      <p class="dzadmin-description">تا تکمیل امنیت حساب، ثبت سفارش، پرداخت و تحویل، فروش واقعی فعال نیست.</p>
+      <p v-if="readinessError" class="dzadmin-notice" role="alert">{{ readinessError }}</p>
+      <template v-if="readiness">
+        <strong class="dzlaunch-status" :class="{ ready: readiness.launch_ready }">
+          {{ readiness.launch_ready ? 'بررسی‌های اولیه تکمیل شده‌اند؛ تأیید عملیاتی همچنان لازم است' : 'فروشگاه هنوز آماده دریافت سفارش و پرداخت نیست' }}
+        </strong>
+        <ul class="dzlaunch-list">
+          <li v-for="check in readiness.checks" :key="check.key">
+            <span :class="check.ready ? 'dzlaunch-ok' : 'dzlaunch-pending'" aria-hidden="true">{{ check.ready ? '✓' : '○' }}</span>
+            {{ check.label }}
+          </li>
+        </ul>
+        <p class="dzadmin-description">
+          دسته‌های فعال: {{ readiness.catalog.active_categories }} /
+          محصولات فعال: {{ readiness.catalog.published_products }} /
+          دارای موجودی: {{ readiness.catalog.in_stock_products }} /
+          بدون تصویر اصلی: {{ readiness.catalog.products_without_cover }}
+        </p>
+        <p class="dzadmin-note">{{ readiness.note }}</p>
+      </template>
+    </section>
     <div class="dzadmin-spacer" />
     <div class="dzadmin-split">
       <section class="dzadmin-card">
@@ -67,3 +105,13 @@ onMounted(async () => {
     </div>
   </AdminShell>
 </template>
+
+<style scoped>
+.dzlaunch-card { margin-block: 4px; }
+.dzlaunch-status { display: block; color: #ffd4a3; margin-block: 18px 14px; }
+.dzlaunch-status.ready { color: #8aefd4; }
+.dzlaunch-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; padding: 0; margin: 12px 0 20px; list-style: none; }
+.dzlaunch-list li { display: flex; gap: 10px; align-items: center; font-size: 14px; line-height: 1.7; }
+.dzlaunch-ok { color: #76eac8; font-weight: 800; }
+.dzlaunch-pending { color: #eab26c; font-weight: 800; }
+</style>

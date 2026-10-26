@@ -3,6 +3,7 @@ name: Live storefront validation
 on:
   push:
     branches:
+      - main
       - feat/admin-product-live-catalog
   pull_request:
     paths:

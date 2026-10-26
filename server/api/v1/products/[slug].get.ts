@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
         b.slug AS brand_slug,
         b.name AS brand_name
       FROM commerce_products p
-      JOIN commerce_categories c ON c.id = p.category_id
+      JOIN commerce_categories c ON c.id = p.category_id AND c.is_active = true
       LEFT JOIN commerce_brands b ON b.id = p.brand_id
       WHERE p.slug = ${slug} AND p.status = 'active'
       LIMIT 1

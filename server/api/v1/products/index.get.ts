@@ -50,7 +50,7 @@ export default defineEventHandler(async (event) => {
         MIN(COALESCE(v.sale_price_toman, v.price_toman))::text AS starting_price_toman,
         COALESCE(SUM(GREATEST(v.stock_on_hand - v.stock_reserved, 0)), 0)::integer AS available_units
       FROM commerce_products p
-      JOIN commerce_categories c ON c.id = p.category_id
+      JOIN commerce_categories c ON c.id = p.category_id AND c.is_active = true
       LEFT JOIN commerce_brands b ON b.id = p.brand_id
       LEFT JOIN commerce_product_variants v
         ON v.product_id = p.id AND v.is_active = true
@@ -72,7 +72,7 @@ export default defineEventHandler(async (event) => {
     const totals = await sql`
       SELECT COUNT(*)::integer AS total
       FROM commerce_products p
-      JOIN commerce_categories c ON c.id = p.category_id
+      JOIN commerce_categories c ON c.id = p.category_id AND c.is_active = true
       LEFT JOIN commerce_brands b ON b.id = p.brand_id
       WHERE
         p.status = 'active'
