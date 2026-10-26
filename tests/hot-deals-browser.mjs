@@ -33,7 +33,7 @@ try {
   assert.equal(await section.locator('.dz-product-discount').count(), 4);
   assert.equal(await section.locator('.dz-previous-price').count(), 4);
   assert.equal(await section.locator('.dz-price-saving').count(), 4);
-  await section.getByText(/Demo discounts only/).waitFor();
+  assert.equal(await section.locator('.dz-hot-deals-kicker').count(), 1);
 
   const all = section.getByRole('link', { name: /View all deals/i });
   assert.equal(await all.getAttribute('href'), '/shop?collection=deals');
@@ -65,7 +65,7 @@ try {
   await page.locator('.dz-hot-deals').getByRole('heading', { name: 'تخفیف‌های داغ' }).waitFor();
   await page.locator('.dz-hot-deals').getByRole('link', { name: /مشاهده همه تخفیف‌ها/ }).click();
   await page.waitForURL('**/shop?collection=deals');
-  await page.getByRole('heading', { name: 'تخفیف‌های داغ — پیشنهادهای آزمایشی' }).waitFor();
+  await page.getByRole('heading', { name: 'تخفیف‌های داغ' }).waitFor();
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual(errors, []);
