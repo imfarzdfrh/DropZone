@@ -26,9 +26,9 @@ const title = computed(
     (getQuery('collection') === 'featured'
       ? t('Featured products')
       : getQuery('collection') === 'popular'
-        ? t('Bestsellers — demo selection')
+        ? t('Selected products')
         : getQuery('collection') === 'deals'
-          ? t('Hot deals — demo offers')
+          ? t('Hot deals')
           : t('The gaming store')),
 );
 // Merge in-flight filter edits so quick consecutive selections cannot overwrite each other.
@@ -115,7 +115,7 @@ useSeoMeta({
             {{
               t(selected.category?.description) ||
               (getQuery('collection') === 'deals'
-                ? t('Browse products with sample markdown prices. Offers are not live.')
+                ? t('Explore selected products and prices.')
                 : t('Games, gear and digital essentials. All in your corner.'))
             }}
           </p>
@@ -188,7 +188,7 @@ useSeoMeta({
             >{{ t('Clear filters') }}<StoreIcon name="close" :size="16" /></Button
         ></Card>
         <p class="dz-demo-note">
-          {{ t('Demo catalog · Illustrative products and prices · Checkout is not connected.') }}
+          {{ t('Items shown here are for browsing and are not available for purchase.') }}
         </p>
         <div v-if="visibleProducts.length" class="dz-product-grid catalog-grid">
           <ProductCard v-for="product in visibleProducts" :key="product.id" :product="product" />
