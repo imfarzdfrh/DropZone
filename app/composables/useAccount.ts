@@ -72,27 +72,6 @@ async function deleteAvatarBlob(id: string) {
   await avatarTransaction('readwrite', (store) => store.delete(id));
 }
 
-function demoTransactions(): WalletTransaction[] {
-  return [
-    {
-      id: 'demo-refund',
-      type: 'Refund',
-      description: 'Neon Circuit refund',
-      amount: 8.5,
-      status: 'Refunded',
-      date: '2026-09-18',
-    },
-    {
-      id: 'demo-purchase',
-      type: 'Purchase',
-      description: 'Arcade Phantom',
-      amount: -24,
-      status: 'Completed',
-      date: '2026-09-12',
-    },
-  ];
-}
-
 export function useAccount() {
   const user = useState<AccountUser | null>('dropzone-account-user', () => null);
   const transactions = useState<WalletTransaction[]>('dropzone-wallet-transactions', () => []);
@@ -120,7 +99,7 @@ export function useAccount() {
         user.value = validAccount(data.user) ? data.user! : null;
         transactions.value =
           user.value && Array.isArray(data.transactions)
-            ? data.transactions.filter(validTransaction)
+            ? data.transactions.filter((item) => validTransaction(item) && item.id !== 'demo-refund' && item.id !== 'demo-purchase')
             : [];
       }
     } catch {
@@ -172,7 +151,7 @@ export function useAccount() {
       walletBalance: 125.5,
       createdAt: now,
     };
-    transactions.value = demoTransactions();
+    transactions.value = [];
   }
 
   function updateProfile(
@@ -241,7 +220,7 @@ export function useAccount() {
       {
         id: `request-${crypto.randomUUID()}`,
         type: 'Deposit',
-        description: 'Demo deposit request',
+        description: 'Top-up request',
         amount,
         status: 'Pending',
         date: new Date().toISOString(),
