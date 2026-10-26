@@ -376,20 +376,29 @@
   .account-storefront .account-sidebar-caption,
   .account-storefront .account-sidebar-bottom { display: none; }
   .account-storefront .account-sidebar nav {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 7px;
-    overflow-x: auto;
+    overflow: visible;
     padding: 2px;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    scroll-snap-type: x proximity;
   }
-  .account-storefront .account-sidebar nav::-webkit-scrollbar { display: none; }
-  .account-storefront .account-sidebar nav a { flex: 0 0 auto; scroll-snap-align: start; min-height: 44px; padding: 0 12px; gap: 8px; white-space: nowrap; font-size: 12px; }
+  .account-storefront .account-sidebar nav a {
+    min-width: 0;
+    width: 100%;
+    min-height: 46px;
+    gap: 7px;
+    padding: 6px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .account-storefront .account-sidebar nav a > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .account-storefront .account-sidebar nav a > svg:first-child { width: 17px; }
   .account-storefront .account-sidebar nav a .account-nav-chevron { display: none; }
   .dz-dash-welcome { align-items: flex-start; flex-direction: column; min-height: unset; }
   .dz-dash-welcome-actions { display: flex; flex-wrap: wrap; }
+}
+@media (max-width: 380px) {
+  .account-storefront .account-sidebar nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) {
   .dz-account-back-shop { min-height: 41px; }
