@@ -83,12 +83,7 @@ useSeoMeta({
           </div>
         </dl>
       </Card>
-      <p class="account-demo-disclaimer">
-        {{ t('DEMO ACCOUNT') }}
-        <span
-          >{{ t('Profile preferences are saved in this browser. This is not a secure sign-in session.') }}</span
-        >
-      </p>
+      <p class="account-demo-disclaimer">{{ t('Profile preferences are saved in this browser. This is not a secure sign-in session.') }}</p>
     </div>
   </AccountShell>
 </template>
