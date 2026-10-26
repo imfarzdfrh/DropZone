@@ -84,7 +84,7 @@ const slides = computed<SpotlightSlide[]>(() => {
       maximumFractionDigits: 0,
     }).format(product.price),
     unit: '',
-    note: fa.value ? 'قیمت و محصول نمایشی' : 'Illustrative product and price',
+    note: fa.value ? 'قیمت تقریبی' : 'Indicative price',
     available: true,
     theme: palettes[index % palettes.length]!,
   }));
@@ -175,7 +175,7 @@ function onTouchEnd(event: TouchEvent) {
           <div class="dz-spotlight-topline">
             <span class="dz-spotlight-glass-tag">
               <span aria-hidden="true" class="dz-spotlight-live-dot" />
-              {{ commerceEnabled ? (fa ? 'محصولات فروشگاه' : 'STORE SELECTION') : (fa ? 'ویترین نمایشی' : 'DEMO SELECTION') }}
+              {{ commerceEnabled ? (fa ? 'محصولات فروشگاه' : 'STORE SELECTION') : (fa ? 'محصولات منتخب' : 'FEATURED PRODUCTS') }}
             </span>
             <span class="dz-spotlight-counter" dir="ltr">
               {{ String(activeIndex + 1).padStart(2, '0') }}
@@ -190,7 +190,7 @@ function onTouchEnd(event: TouchEvent) {
 
           <div class="dz-spotlight-price-line">
             <div v-if="activeSlide.price" class="dz-spotlight-price">
-              <span>{{ commerceEnabled ? (fa ? 'شروع قیمت از' : 'Starting at') : (fa ? 'قیمت نمونه' : 'Sample price') }}</span>
+              <span>{{ commerceEnabled ? (fa ? 'شروع قیمت از' : 'Starting at') : (fa ? 'قیمت تقریبی' : 'Indicative price') }}</span>
               <strong><bdi>{{ activeSlide.price }}</bdi> <small>{{ activeSlide.unit }}</small></strong>
             </div>
             <span class="dz-spotlight-availability" :class="{ 'dz-spotlight-unavailable': !activeSlide.available }">
