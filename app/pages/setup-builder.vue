@@ -317,7 +317,6 @@ function addAvailable() {
             :can-navigate="visibleCandidates.length > 1"
             @previous="stepModel(-1)"
             @next="stepModel(1)"
-            @confirm="saveBuild"
           />
 
           <p class="studio-navigation-hint">{{ L('Use left and right arrows to change models', 'برای تغییر مدل از فلش‌های چپ و راست استفاده کن') }}</p>
