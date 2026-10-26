@@ -209,7 +209,7 @@ const heroShortcuts = [
         <CommerceHotDeals v-if="commerceEnabled" />
         <HomeHotDeals v-else :products="products" />
         <CommerceHome v-if="commerceEnabled" />
-        <section v-if="!commerceEnabled" class="dz-section">
+        <section class="dz-section">
           <div class="dz-section-heading">
             <div>
               <span class="section-kicker">{{ t('THE EDIT') }}</span>
@@ -240,7 +240,7 @@ const heroShortcuts = [
             loading="lazy"
           />
         </section>
-        <section v-if="!commerceEnabled" class="dz-section">
+        <section class="dz-section">
           <div class="dz-section-heading">
             <div>
               <span class="section-kicker">{{ t('DISCOVER MORE') }}</span>
