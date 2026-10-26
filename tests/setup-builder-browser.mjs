@@ -189,7 +189,7 @@ try {
     const groupStyles = getComputedStyle(group);
     return {
       grid: groupStyles.display,
-      columns: groupStyles.gridTemplateColumns.trim().split(/\\s+/).length,
+      columns: groupStyles.gridTemplateColumns.trim().split(/\s+/).length,
       scrollbar: groupStyles.scrollbarWidth,
       tiles: tiles.length,
       logos: group.querySelectorAll('.studio-brand-mark svg').length,
