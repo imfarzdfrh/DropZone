@@ -13,6 +13,18 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ previous: []; next: [] }>();
 
+function navigateLeft() {
+  if (!props.canNavigate) return;
+  if (locale.value === 'fa') emit('next');
+  else emit('previous');
+}
+
+function navigateRight() {
+  if (!props.canNavigate) return;
+  if (locale.value === 'fa') emit('previous');
+  else emit('next');
+}
+
 const { locale } = useLocale();
 const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
 const category = computed(() => L(slotLabels[props.setupSlot].en, slotLabels[props.setupSlot].fa));
@@ -69,8 +81,8 @@ const summary = computed(() => props.part
           class="focused-product-stage"
           tabindex="0"
           :aria-label="L('Product image. Use left and right arrow keys to change models.', 'تصویر محصول؛ برای تغییر مدل از کلیدهای جهت چپ و راست استفاده کن.')"
-          @keydown.left.prevent="canNavigate && emit(locale === 'fa' ? 'next' : 'previous')"
-          @keydown.right.prevent="canNavigate && emit(locale === 'fa' ? 'previous' : 'next')"
+          @keydown.left.prevent="navigateLeft"
+          @keydown.right.prevent="navigateRight"
         >
           <div class="focused-product-orbit focused-product-orbit-one" aria-hidden="true" />
           <div class="focused-product-orbit focused-product-orbit-two" aria-hidden="true" />
@@ -125,13 +137,13 @@ const summary = computed(() => props.part
           <button class="focused-model-nav focused-model-prev" type="button"
             :disabled="!canNavigate"
             :aria-label="L('Previous model', 'مدل بعدی')"
-            @click="emit(locale === 'fa' ? 'next' : 'previous')">
+            @click="navigateLeft">
             <span aria-hidden="true">‹</span>
           </button>
           <button class="focused-model-nav focused-model-next" type="button"
             :disabled="!canNavigate"
             :aria-label="L('Next model', 'مدل قبلی')"
-            @click="emit(locale === 'fa' ? 'previous' : 'next')">
+            @click="navigateRight">
             <span aria-hidden="true">›</span>
           </button>
           <div class="focused-product-stage-footer" aria-hidden="true">
