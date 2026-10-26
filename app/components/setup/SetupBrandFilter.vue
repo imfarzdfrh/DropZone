@@ -33,7 +33,7 @@ const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
       </button>
     </div>
     <p class="studio-brand-footnote">
-      {{ L('Numbers show demo models, not shop stock.', 'تعدادها مدل‌های نمایشی را نشان می‌دهند، نه موجودی فروشگاه.') }}
+      {{ L('Model counts do not indicate current stock.', 'تعداد مدل‌ها نشان‌دهنده موجودی انبار نیست.') }}
     </p>
   </section>
 </template>
