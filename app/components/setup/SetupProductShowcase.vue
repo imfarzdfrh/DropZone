@@ -11,7 +11,7 @@ const props = defineProps<{
   modelIndex?: number;
   modelCount?: number;
 }>();
-const emit = defineEmits<{ previous: []; next: []; confirm: [] }>();
+const emit = defineEmits<{ previous: []; next: [] }>();
 
 const { locale } = useLocale();
 const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
@@ -137,10 +137,6 @@ const summary = computed(() => props.part
 
           <div class="focused-product-bottom-row">
             <p class="focused-product-inline-disclaimer">{{ L('Demo image and specifications; confirm details before buying.', 'تصویر و مشخصات نمونه هستند؛ پیش از خرید بررسی کنید.') }}</p>
-            <button v-if="part" type="button" class="focused-confirm-button" @click="emit('confirm')">
-              <StoreIcon name="check" :size="16" />
-              {{ L('Save selected model in setup', 'تأیید و ذخیره مدل در ستاپ') }}
-            </button>
           </div>
         </div>
     </div>
