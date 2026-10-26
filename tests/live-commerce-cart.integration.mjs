@@ -33,6 +33,8 @@ try {
   await sql.unsafe(readFileSync('server/db/migrations/002_commerce_admin.sql', 'utf8'))
   await sql.unsafe(readFileSync('server/db/migrations/004_live_carts.sql', 'utf8'))
   await sql.unsafe(readFileSync('server/db/migrations/004_live_carts.sql', 'utf8'))
+  // The cart now has an optional customer owner; schema 005 is required even when auth is disabled.
+  await sql.unsafe(readFileSync('server/db/migrations/005_customer_auth.sql', 'utf8'))
   const [category] = await sql`
     INSERT INTO commerce_categories (slug, name_fa, name_en)
     VALUES ('cart-ci-category', 'دسته سبد خرید', 'Cart test category')
