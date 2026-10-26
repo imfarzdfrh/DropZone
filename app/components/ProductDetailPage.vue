@@ -79,9 +79,9 @@ useHead(() => {
       </nav>
       <div class="dz-pdp-hero">
         <section class="dz-pdp-image" :aria-label="txt('Product image','تصویر محصول')">
-          <span class="dz-pdp-label">{{ txt('SAMPLE IMAGE','تصویر آزمایشی') }}</span>
-          <img :src="product.image" :alt="txt('Illustration of ','تصویر نمونه ') + name" width="720" height="540" fetchpriority="high">
-          <small>{{ txt('Illustrative artwork, not real product photography.', 'تصویر نمونه است و عکس واقعی کالا نیست.') }}</small>
+          <span class="dz-pdp-label">{{ txt('PRODUCT IMAGE','تصویر محصول') }}</span>
+          <img :src="product.image" :alt="txt('Image of ','تصویر ') + name" width="720" height="540" fetchpriority="high">
+
         </section>
         <section class="dz-pdp-overview">
           <span class="dz-pdp-kicker">{{ categoryName }} / {{ product.platform }}</span>
@@ -89,21 +89,21 @@ useHead(() => {
           <p class="dz-pdp-lead">{{ fa ? description : product.summary }}</p>
           <div class="dz-pdp-tags">
             <span><StoreIcon name="package" :size="17" />{{ product.kind === 'physical' ? txt('Physical','فیزیکی') : txt('Digital','دیجیتال') }}</span>
-            <span><StoreIcon name="shield" :size="17" />{{ txt('Demo listing','محصول آزمایشی') }}</span>
+
           </div>
           <div class="dz-pdp-order">
             <div class="dz-pdp-price">
-              <div><small>{{ txt('Sample price (USD)','قیمت نمونه (دلار)') }}</small><strong dir="ltr">USD {{ product.price.toFixed(2) }}</strong></div>
+              <div><small>{{ txt('Indicative price (USD)','قیمت تقریبی (دلار)') }}</small><strong dir="ltr">USD {{ product.price.toFixed(2) }}</strong></div>
               <span>{{ txt('NOT FOR SALE','فروش غیرفعال') }}</span>
             </div>
-            <p>{{ txt('Checkout is not connected. Adding to cart is a preview only.', 'پرداخت هنوز فعال نشده و افزودن به سبد فقط برای پیش‌نمایش است.') }}</p>
+            <p>{{ txt('Ordering is currently unavailable for this item.', 'این محصول فعلاً قابل سفارش نیست.') }}</p>
             <div class="dz-pdp-actions">
               <AddToCartMotionButton
                 block
                 tone="primary"
                 size="lg"
                 :action="() => cart.addToCart(product.id)"
-                :label="txt('Add to demo cart', 'افزودن به سبد آزمایشی')"
+                :label="txt('Add to cart', 'افزودن به سبد خرید')"
                 :success-label="txt('Added to cart', 'به سبد اضافه شد')"
                 :error-label="txt('Could not add', 'افزودن ناموفق بود')"
               />
