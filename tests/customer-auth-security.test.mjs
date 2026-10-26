@@ -24,3 +24,17 @@ test('no actual payments are enabled by auth', () => {
   const cart = read('server/utils/commerce-cart.ts')
   assert.match(cart, /can_checkout: false/)
 })
+
+test('one-time email verification and password reset fail closed', () => {
+  const migration = read('server/db/migrations/006_customer_recovery.sql')
+  const helper = read('server/utils/customer-actions.ts')
+  const reset = read('server/api/v1/customer/auth/reset/complete.post.ts')
+  const verify = read('server/api/v1/customer/auth/verify/complete.post.ts')
+  assert.match(migration, /token_hash text NOT NULL UNIQUE/)
+  assert.match(helper, /randomBytes\(32\)/)
+  assert.match(helper, /https:\/\//)
+  assert.match(helper, /requireMailReady\(\)/)
+  assert.match(reset, /commerce_customer_sessions SET revoked_at = now/)
+  assert.match(verify, /email_verified_at = now/)
+  assert.doesNotMatch(helper, /console\.log\(.*token/)
+})
