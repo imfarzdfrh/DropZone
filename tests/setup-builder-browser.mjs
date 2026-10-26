@@ -266,7 +266,7 @@ try {
   await brands.getByRole('button', { name: /Intel.*Arc/ }).waitFor();
   assert.equal(await brands.getByRole('button', { name: /Intel.*Arc/ }).getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('.studio-product-tile').count(), 1);
-  await page.getByRole('button', { name: 'Reset' }).click();
+  await page.getByRole('button', { name: 'Restore demo' }).click();
   assert.equal(await page.locator('.studio-report-issue.critical').count(), 0);
   await page.getByRole('button', { name: /Add 4 catalog items to cart/ }).click();
   await page.goto(base + '/cart');
@@ -301,6 +301,37 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await page.locator('.focused-product-image').evaluate(el => getComputedStyle(el).transitionDuration),
     '0s');
+
+  // A dedicated Start over button must clear the draft instead of silently
+  // restoring demo components. Confirm/cancel are reachable in the sidebar.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(base + '/setup-builder');
+  const clear = page.getByRole('button', { name: 'Start over — clear all' });
+  await clear.click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  assert.equal(await page.locator('.studio-summary-item').count(), 6,
+    'Cancelling clear must retain every selected component');
+  await clear.click();
+  await page.getByText('Remove every selected item?').waitFor();
+  await page.getByRole('button', { name: 'Clear all', exact: true }).click();
+  await page.getByText('Choose a model to start.').waitFor();
+  assert.equal(await page.locator('.studio-summary-item').count(), 0);
+  assert.equal(await page.locator('.studio-progress-track').getAttribute('aria-valuenow'), '0');
+  assert.equal((await page.locator('.studio-grand-total strong').textContent())?.trim(), '$0');
+  assert.equal(await page.locator('.studio-add-cart').isDisabled(), true);
+  assert.equal(await clear.isDisabled(), true);
+  assert.equal(await page.locator('.focused-product-image').count(), 0);
+  assert.equal(new URL(page.url()).search, '', 'Shared-link selections should be cleared too');
+  assert.equal(await page.evaluate(() => localStorage.getItem('dropzone-setup-builder-v1')), '{}');
+  await page.reload();
+  await page.getByText('Choose a model to start.').waitFor();
+  assert.equal(await page.locator('.studio-summary-item').count(), 0,
+    'Empty setup must survive reload without reloading demo data');
+  await page.getByRole('button', { name: 'Velocity 24 FHD' }).click();
+  assert.equal(await page.locator('.studio-summary-item').count(), 1);
+  assert.equal((await page.locator('.studio-grand-total strong').textContent())?.trim(), '$189');
+  await page.getByRole('button', { name: 'Restore demo' }).click();
+  assert.equal(await page.locator('.studio-summary-item').count(), 6);
 
   assert.deepEqual(pageErrors, []);
   console.log('PASS: focus-only hero, category/model switching, specs, saving, compatibility, cart, languages, mobile, reduced-motion');
