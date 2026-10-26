@@ -312,14 +312,14 @@ try {
   assert.equal(await rtlLeft.getAttribute('aria-label'), 'مدل بعدی');
   assert.equal(await rtlRight.getAttribute('aria-label'), 'مدل قبلی');
   await rtlLeft.click();
-  await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
+  await page.locator('.focused-product-name').getByText('مانیتور ولوسیتی ۲۴ FHD').waitFor();
   await rtlRight.click();
-  await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
+  await page.locator('.focused-product-name').getByText('مانیتور گیمینگ هورایزن ۲۷').waitFor();
   await page.locator('.focused-product-stage').focus();
   await page.keyboard.press('ArrowLeft');
-  await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
+  await page.locator('.focused-product-name').getByText('مانیتور ولوسیتی ۲۴ FHD').waitFor();
   await page.keyboard.press('ArrowRight');
-  await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
+  await page.locator('.focused-product-name').getByText('مانیتور گیمینگ هورایزن ۲۷').waitFor();
   await page.locator('.studio-category-grid').getByRole('button', { name: 'کارت گرافیک' }).click();
   await brands.getByRole('button', { name: /انویدیا/ }).click();
   await page.locator('.studio-product-tile').getByText('GeForce RTX 4070 SUPER').waitFor();
