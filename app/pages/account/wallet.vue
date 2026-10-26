@@ -24,7 +24,7 @@ function continueToPayment() {
 function recordPendingRequest() {
   if (account.requestDeposit(selectedAmount.value)) {
     message.value =
-      'Payment provider unavailable. A pending demo request was recorded; your balance has not changed.';
+      'Payment is currently unavailable. No funds were added to your wallet.';
     step.value = 'amount';
     customAmount.value = '';
     amount.value = 10;
@@ -46,7 +46,7 @@ useSeoMeta({
       <Card as="section" class="wallet-card">
         <Card as="div" class="wallet-card-top">
           <span class="wallet-symbol" aria-hidden="true">◈</span
-          ><span>{{ t('DROPZONE WALLET') }} <i>{{ t('DEMO') }}</i></span>
+          ><span>{{ t('DROPZONE WALLET') }}</span>
         </Card>
         <span class="wallet-label">{{ t('AVAILABLE BALANCE') }}</span>
         <strong class="wallet-amount">${{ account.user.value?.walletBalance.toFixed(2) }}</strong>
@@ -61,7 +61,7 @@ useSeoMeta({
           <div>
             <span class="account-overline">{{ t('LOAD YOUR WALLET') }}</span>
             <h2>{{ t('Add funds') }}</h2>
-            <CardDescription>{{ t('Choose an amount to begin a demo payment request.') }}</CardDescription>
+            <CardDescription>{{ t('Choose an amount to add to your wallet.') }}</CardDescription>
           </div>
         </CardHeader>
         <div v-if="step === 'amount'" class="funds-step">
@@ -104,7 +104,7 @@ useSeoMeta({
             <span class="account-overline">{{ t('PAYMENT STEP') }}</span
             ><strong>${{ selectedAmount.toFixed(2) }}</strong>
             <p>
-              {{ t('No payment provider is connected. Continuing will only record a pending demo request; funds will not be added.') }}
+              {{ t('Payment is currently unavailable. Confirming this step will not add funds.') }}
             </p>
           </div>
           <div class="payment-step-actions">
@@ -123,7 +123,7 @@ useSeoMeta({
         </div>
         <p v-if="message" class="account-form-message" role="status">{{ t(message) }}</p>
         <p class="wallet-safety-note">
-          {{ t('No real payments are processed. Your balance changes only after future server-side payment confirmation.') }}
+          {{ t('Wallet top-ups are unavailable at this time.') }}
         </p>
       </Card>
 
