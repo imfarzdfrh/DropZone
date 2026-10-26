@@ -2,6 +2,20 @@
 const { t, date } = useLocale();
 const account = useAccount();
 const user = computed(() => account.user.value);
+const { locale } = useLocale();
+const verificationStatus = ref('');
+const verificationPending = ref(false);
+async function resendVerification() {
+  if (verificationPending.value) return;
+  verificationPending.value = true;
+  verificationStatus.value = '';
+  try {
+    await account.sendVerification();
+    verificationStatus.value = locale.value === 'fa' ? 'لینک تأیید ایمیل ارسال شد.' : 'Verification link sent. Check your inbox.';
+  } catch {
+    verificationStatus.value = locale.value === 'fa' ? 'ارسال ایمیل در حال حاضر در دسترس نیست.' : 'Email delivery is not configured or temporarily unavailable.';
+  } finally { verificationPending.value = false; }
+}
 
 useSeoMeta({
   title: () => t('Player HQ | Dropzone'),
@@ -35,6 +49,14 @@ useSeoMeta({
         >
       </Card>
 
+      <Card v-if="account.isReal && !account.emailVerified.value" as="section" class="account-panel" style="padding: 24px; display: grid; gap: 12px;">
+        <h2>{{ locale === 'fa' ? 'تأیید ایمیل حساب' : 'Verify your email address' }}</h2>
+        <p>{{ locale === 'fa' ? 'برای محافظت از حساب، مالکیت ایمیل خود را تأیید کنید. خرید واقعی هنوز فعال نیست.' : 'Confirm your email to secure your account. Purchases are not available yet.' }}</p>
+        <Button type="button" :disabled="verificationPending" @click="resendVerification">
+          {{ locale === 'fa' ? 'ارسال لینک تأیید' : 'Send verification link' }}
+        </Button>
+        <p v-if="verificationStatus" role="status">{{ verificationStatus }}</p>
+      </Card>
       <section class="account-stat-grid" aria-label="Account statistics">
         <Card v-if="!account.isReal" as="article" class="account-stat">
           <span>{{ t('WALLET BALANCE') }}</span><strong>${{ user.walletBalance.toFixed(2) }}</strong
@@ -83,7 +105,8 @@ useSeoMeta({
           </div>
         </dl>
       </Card>
-      <p class="account-demo-disclaimer">{{ t('Profile preferences are saved in this browser. This is not a secure sign-in session.') }}</p>
+      <p v-if="!account.isReal" class="account-demo-disclaimer">{{ t('Profile preferences are saved in this browser. This is not a secure sign-in session.') }}</p>
+      <p v-else class="account-demo-disclaimer">{{ locale === 'fa' ? 'نشست حساب توسط سرور مدیریت می‌شود. امکان خرید و کیف پول واقعی هنوز فعال نیست.' : 'Your session is managed by the server. Real purchases and wallet remain unavailable.' }}</p>
     </div>
   </AccountShell>
 </template>

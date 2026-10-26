@@ -77,6 +77,7 @@ export function useAccount() {
   const transactions = useState<WalletTransaction[]>('dropzone-wallet-transactions', () => []);
   const initialized = useState('dropzone-account-initialized', () => false);
   const loading = useState('dropzone-account-loading', () => false);
+  const emailVerified = useState('dropzone-customer-email-verified', () => false);
   const config = useRuntimeConfig().public;
   const isReal = String(config.commerceCatalogEnabled) === 'true' &&
     String(config.customerAuthEnabled) === 'true';
@@ -84,6 +85,7 @@ export function useAccount() {
   interface RealIdentity { id: string; email: string; full_name: string; created_at: string; email_verified: boolean }
   function applyIdentity(identity: RealIdentity) {
     const name = identity.full_name.trim();
+    emailVerified.value = identity.email_verified;
     user.value = {
       id: identity.id,
       username: (identity.email.split('@')[0] || 'player').replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 20).padEnd(3, '_'),
@@ -100,6 +102,7 @@ export function useAccount() {
     } catch {
       user.value = null;
       transactions.value = [];
+      emailVerified.value = false;
     }
   }
   async function submitCredentials(mode: 'login' | 'signup', email: string, password: string, name: string) {
@@ -287,10 +290,15 @@ export function useAccount() {
     return true;
   }
 
+  async function sendVerification() {
+    if (!isReal || !user.value) throw new Error('Real sign-in required');
+    await api.fetch(api.endpoint('/api/v1/customer/auth/verify/request'), { method: 'POST' });
+  }
   async function signOut() {
     if (isReal) await api.fetch(api.endpoint('/api/v1/customer/auth/logout'), { method: 'POST' });
     user.value = null;
     transactions.value = [];
+    emailVerified.value = false;
     if (isReal) {
       const cart = useCommerceCart();
       cart.cart.value = null;
@@ -304,6 +312,8 @@ export function useAccount() {
     transactions,
     isAuthenticated,
     isReal,
+    emailVerified,
+    sendVerification,
     initialized,
     loading,
     refreshSession,

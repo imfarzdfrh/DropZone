@@ -154,7 +154,7 @@ async function handleSubmit(event: SubmitEvent) {
               variant="ghost"
               size="sm"
               class="auth-forgot-password"
-              @click.prevent="statusMessage = 'Password recovery is currently unavailable.'"
+              @click.prevent="account.isReal ? navigateTo('/forgot-password') : (statusMessage = 'Password recovery is currently unavailable.')"
               >{{ t('Forgot password?') }}</Button
             >
           </div>

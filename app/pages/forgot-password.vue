@@ -1,0 +1,52 @@
+<script setup lang="ts">
+const { locale } = useLocale()
+const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en
+const account = useAccount()
+const api = useCommerceApi()
+const email = ref('')
+const pending = ref(false)
+const status = ref('')
+const complete = ref(false)
+useSeoMeta({ title: 'Forgot password | DropZone', robots: 'noindex,nofollow' })
+async function send() {
+  if (!account.isReal || pending.value) return
+  pending.value = true
+  status.value = ''
+  try {
+    await api.fetch(api.endpoint('/api/v1/customer/auth/reset/request'), {
+      method: 'POST', body: { email: email.value },
+    })
+    complete.value = true
+  } catch {
+    status.value = L('Password recovery is not configured or available right now.', 'بازیابی رمز در حال حاضر در دسترس نیست.')
+  } finally { pending.value = false }
+}
+</script>
+<template>
+  <main class="auth-action-page">
+    <section class="auth-action-card">
+      <NuxtLink to="/login" class="auth-action-back">{{ L('← Back to sign in', 'بازگشت به ورود ←') }}</NuxtLink>
+      <h1>{{ L('Reset your password', 'بازیابی رمز عبور') }}</h1>
+      <p>{{ L('We will email a one-time recovery link if this address has an account.', 'اگر این ایمیل حساب داشته باشد، لینک بازیابی یک‌بارمصرف ارسال می‌شود.') }}</p>
+      <p v-if="!account.isReal" role="status">{{ L('Real accounts are not enabled yet.', 'حساب واقعی هنوز فعال نشده است.') }}</p>
+      <p v-else-if="complete" role="status">{{ L('If an account exists, check its inbox for a link.', 'اگر حسابی با این ایمیل وجود دارد، صندوق ورودی را بررسی کنید.') }}</p>
+      <form v-else @submit.prevent="send">
+        <label for="recovery-email">{{ L('Email address', 'ایمیل') }}</label>
+        <input id="recovery-email" v-model.trim="email" type="email" autocomplete="email" required maxlength="254">
+        <button type="submit" :disabled="pending">{{ pending ? L('Sending…', 'در حال ارسال…') : L('Request recovery link', 'دریافت لینک بازیابی') }}</button>
+      </form>
+      <p v-if="status" role="alert">{{ status }}</p>
+    </section>
+  </main>
+</template>
+<style scoped>
+.auth-action-page { min-height:100vh; display:grid; place-items:center; padding:30px 16px; background:radial-gradient(ellipse at 20% 10%,#51237755,transparent 55%),#0d1019; color:#eef2fa }
+.auth-action-card { width:min(100%,440px); padding:clamp(24px,5vw,38px); border:1px solid #ffffff2b; border-radius:20px; background:#171b2de8; box-shadow:0 22px 65px #0006 }
+.auth-action-card h1 { font-size:clamp(23px,3vw,30px); font-weight:800; margin:22px 0 12px }
+.auth-action-card p { color:#c2c8d8; line-height:1.8; margin:12px 0 }
+.auth-action-back { color:#ffb376 }
+.auth-action-card form { display:grid; gap:12px; margin-top:22px }
+.auth-action-card input { width:100%; color:#fff; background:#0b1020; border:1px solid #536078; border-radius:10px; padding:13px; direction:ltr }
+.auth-action-card button { border:0; border-radius:10px; padding:13px; background:#f9a76f; color:#16121c; font-weight:800; cursor:pointer }
+.auth-action-card button:disabled { opacity:.6; cursor:not-allowed }
+</style>
