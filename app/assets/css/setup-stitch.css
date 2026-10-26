@@ -710,3 +710,89 @@
   .studio-page .focused-product-price strong { font-size: 23px; }
   .studio-page .focused-product-stage { height: clamp(490px, 135vw, 570px); min-height: 490px; }
 }
+
+/* Always-visible start-over control in the selected-setup sidebar.
+   The confirmation is inline so an accidental click cannot discard a build. */
+.studio-page .studio-summary-heading {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.studio-page .studio-summary-heading > div:first-child {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+.studio-page .studio-clear-actions {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+.studio-page .studio-clear-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid #674b81;
+  border-radius: 9px;
+  color: #e5c6ff;
+  background: #39275072;
+  font-size: 11px;
+  font-weight: 750;
+  transition: border-color .15s ease, background .15s ease;
+}
+.studio-page .studio-clear-trigger:hover:not(:disabled) {
+  background: #4a3163;
+  border-color: #ba91ee;
+}
+.studio-page .studio-clear-trigger:disabled {
+  color: #8d829d;
+  background: #202235;
+  border-color: #33354a;
+  opacity: .7;
+  cursor: not-allowed;
+}
+.studio-page .studio-clear-confirmation {
+  display: grid;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid #87577f;
+  border-radius: 10px;
+  background: #36213b;
+}
+.studio-page .studio-clear-confirmation > span {
+  text-align: center;
+  color: #f2dbea;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.studio-page .studio-clear-confirmation > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.studio-page .studio-clear-confirmation button {
+  min-height: 34px;
+  border-radius: 8px;
+  border: 1px solid #725c82;
+  background: #212035;
+  color: #e7dcf2;
+  font-size: 11px;
+  font-weight: 750;
+}
+.studio-page .studio-clear-confirmation .studio-clear-accept {
+  border-color: #bd769a;
+  background: #63334c;
+  color: #ffe3f0;
+}
+.studio-page .studio-clear-confirmation button:hover { filter: brightness(1.16); }
+.studio-page :is(.studio-clear-trigger, .studio-clear-confirmation button):focus-visible {
+  outline: 2px solid #dfaeff;
+  outline-offset: 2px;
+}
+@media (min-width: 1100px) and (max-height: 780px) {
+  .studio-page .studio-summary-heading { row-gap: 6px; }
+  .studio-page .studio-clear-trigger { min-height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-page .studio-clear-trigger { transition: none; }
+}
