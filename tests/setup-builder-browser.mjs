@@ -61,6 +61,27 @@ try {
     }));
     assert.ok(previewFooter.scroll <= previewFooter.client + 2,
       'Selected product information should have no nested scrollbar');
+    const productLayout = await page.locator('.focused-product-showcase').evaluate(showcase => {
+      const details = showcase.querySelector('.focused-product-details');
+      const stage = showcase.querySelector('.focused-product-stage');
+      const name = showcase.querySelector('.focused-product-name');
+      const summary = showcase.querySelector('.focused-product-summary');
+      const price = showcase.querySelector('.focused-product-price strong');
+      const eyebrow = showcase.querySelector('.focused-product-eyebrow');
+      const d = details.getBoundingClientRect(), s = stage.getBoundingClientRect();
+      return {
+        detailsBeforeImage: d.bottom <= s.top + 2,
+        titleSize: parseFloat(getComputedStyle(name).fontSize),
+        summarySize: parseFloat(getComputedStyle(summary).fontSize),
+        priceSize: parseFloat(getComputedStyle(price).fontSize),
+        eyebrowSize: parseFloat(getComputedStyle(eyebrow).fontSize),
+      };
+    });
+    assert.equal(productLayout.detailsBeforeImage, true, 'Selected product information must appear above the image');
+    assert.ok(productLayout.titleSize >= 18, 'Product title must remain readable');
+    assert.ok(productLayout.summarySize >= 12, 'Product specification summary should not be tiny');
+    assert.ok(productLayout.priceSize >= 23, 'Price must be prominent');
+    assert.ok(productLayout.eyebrowSize >= 11, 'Selected product label must remain readable');
   }
   await page.setViewportSize({ width: 1440, height: 900 });
 
