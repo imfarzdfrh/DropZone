@@ -2,27 +2,10 @@
 const { locale } = useLocale();
 const fa = computed(() => locale.value === 'fa');
 const L = (en: string, persian: string) => fa.value ? persian : en;
-type DemoStatus = 'processing' | 'completed';
-interface DemoOrder {
-  id: string;
-  status: DemoStatus;
-  date: string;
-  lines: Array<{ name: string; quantity: number; price: number }>;
-}
-const exampleOrders: DemoOrder[] = [
-  { id: 'SAMPLE-1024', status: 'processing', date: '2026-10-20', lines: [{ name: 'Pulse Wireless Headset', quantity: 1, price: 89 }, { name: 'Strike 75 Mechanical Keyboard', quantity: 1, price: 119 }] },
-  { id: 'SAMPLE-1023', status: 'completed', date: '2026-10-12', lines: [{ name: 'Horizon 27 Gaming Monitor', quantity: 1, price: 279 }] },
-];
-const showSamples = ref(false);
-const filter = ref<'all' | DemoStatus>('all');
-const expanded = ref<string | null>(null);
-const orders = computed(() => showSamples.value
-  ? exampleOrders.filter((order) => filter.value === 'all' || order.status === filter.value)
-  : []);
-const total = (order: DemoOrder) => order.lines.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
 useSeoMeta({
   title: () => L('Orders | DropZone', 'سفارش‌ها | دراپ‌زون'),
-  description: () => L('Order history preview.', 'پیش‌نمایش تاریخچه سفارش‌ها.'),
+  description: () => L('Your orders at DropZone.', 'سفارش‌های شما در دراپ‌زون.'),
 });
 </script>
 
@@ -33,50 +16,14 @@ useSeoMeta({
         <div>
           <span class="dz-orders-kicker">{{ L('YOUR PURCHASES', 'خریدهای شما') }}</span>
           <h2>{{ L('Order history', 'تاریخچه سفارش‌ها') }}</h2>
-          <p>{{ L('Your real orders will appear here when the order service is connected.', 'سفارش‌های واقعی بعد از اتصال سرویس سفارش در این بخش نمایش داده می‌شن.') }}</p>
+          <p>{{ L('See the status of your orders in this section.', 'وضعیت سفارش‌هایت را در این بخش دنبال کن.') }}</p>
         </div>
-        <span class="dz-orders-count">{{ L('0 REAL ORDERS', '۰ سفارش واقعی') }}</span>
       </div>
-      <div class="dz-orders-tools">
-        <div class="dz-orders-filters" role="group" :aria-label="L('Filter order previews', 'فیلتر پیش‌نمایش‌ها')">
-          <button v-for="option in [
-            { id: 'all', en: 'All', fa: 'همه' },
-            { id: 'processing', en: 'In progress', fa: 'در جریان' },
-            { id: 'completed', en: 'Completed', fa: 'تکمیل‌شده' },
-          ]" :key="option.id" type="button" :aria-pressed="filter === option.id" :class="{ active: filter === option.id }" @click="filter = option.id as 'all' | DemoStatus">
-            {{ L(option.en, option.fa) }}
-          </button>
-        </div>
-        <button class="dz-orders-example-toggle" type="button" :aria-pressed="showSamples" @click="showSamples = !showSamples; expanded = null">
-          {{ showSamples ? L('Hide examples', 'پنهان‌کردن نمونه‌ها') : L('Preview sample orders', 'نمایش سفارش‌های نمونه') }}
-        </button>
-      </div>
-      <p v-if="showSamples" class="dz-orders-warning" role="status">{{ L('DESIGN PREVIEW — These are fictional examples, not purchases made by your account.', 'پیش‌نمایش طراحی — این سفارش‌ها ساختگی هستن و هیچ خرید واقعی روی حسابت انجام نشده.') }}</p>
-      <section v-if="!showSamples" class="dz-orders-empty">
+      <section class="dz-orders-empty">
         <span aria-hidden="true">▤</span>
-        <h3>{{ L('No real orders yet', 'هنوز سفارش واقعی ثبت نشده') }}</h3>
-        <p>{{ L('Browse the store or preview how order tracking cards will look after backend integration.', 'می‌تونی محصولات رو ببینی یا چیدمان کارت‌های پیگیری سفارش رو آزمایش کنی.') }}</p>
+        <h3>{{ L('No orders yet', 'هنوز سفارشی ثبت نشده') }}</h3>
+        <p>{{ L('When ordering becomes available, your order history will appear here.', 'بعد از فعال شدن ثبت سفارش، تاریخچه خریدهایت اینجا نمایش داده می‌شود.') }}</p>
         <NuxtLink to="/shop">{{ L('Explore the shop', 'مشاهده فروشگاه') }}</NuxtLink>
-      </section>
-      <section v-else class="dz-orders-list" :aria-label="L('Sample orders', 'سفارش‌های نمونه')">
-        <article v-for="order in orders" :key="order.id" class="dz-orders-item">
-          <header>
-            <div><small>{{ L('SAMPLE ORDER', 'سفارش نمونه') }}</small><h3>{{ order.id }}</h3><span>{{ order.date }}</span></div>
-            <span class="dz-orders-status" :class="order.status">{{ order.status === 'completed' ? L('Completed', 'تکمیل‌شده') : L('In progress', 'در جریان') }}</span>
-          </header>
-          <div class="dz-orders-meta">
-            <span>{{ L('Items', 'تعداد کالا') }}: <strong>{{ order.lines.reduce((sum, item) => sum + item.quantity, 0) }}</strong></span>
-            <span>{{ L('Sample total', 'جمع نمونه') }}: <strong dir="ltr">${{ total(order).toFixed(2) }}</strong></span>
-          </div>
-          <button class="dz-orders-details" type="button" :aria-expanded="expanded === order.id" @click="expanded = expanded === order.id ? null : order.id">
-            {{ expanded === order.id ? L('Hide details', 'بستن جزئیات') : L('View example details', 'جزئیات نمونه') }}
-          </button>
-          <div v-if="expanded === order.id" class="dz-orders-lines">
-            <div v-for="line in order.lines" :key="line.name"><span>{{ line.name }} × {{ line.quantity }}</span><strong dir="ltr">${{ (line.price * line.quantity).toFixed(2) }}</strong></div>
-            <p>{{ L('Tracking, payment receipts, refunds and fulfillment events will require live order APIs.', 'پیگیری مرسوله، رسید پرداخت، بازپرداخت و وضعیت ارسال بعداً به API سفارش متصل می‌شن.') }}</p>
-          </div>
-        </article>
-        <div v-if="!orders.length" class="dz-orders-empty"><p>{{ L('No sample orders in this filter.', 'برای این فیلتر سفارش نمونه‌ای وجود نداره.') }}</p></div>
       </section>
     </div>
   </AccountShell>
