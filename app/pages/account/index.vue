@@ -1,89 +1,225 @@
 <script setup lang="ts">
-const { t, date } = useLocale();
+const { locale, date } = useLocale();
 const account = useAccount();
+const { favorites } = useWishlist();
+const { items: commerceFavorites } = useCommerceWishlist();
+const L = (en: string, fa: string) => (locale.value === 'fa' ? fa : en);
+
 const user = computed(() => account.user.value);
+const savedCount = computed(() => favorites.value.length + commerceFavorites.value.length);
+const pendingRequests = computed(() =>
+  account.transactions.value.filter((item) => item.status === 'Pending').length,
+);
+const recentActivity = computed(() => account.transactions.value.slice(0, 3));
+const completion = computed(() => {
+  if (!user.value) return 0;
+  const fields = [
+    user.value.firstName,
+    user.value.lastName,
+    user.value.email,
+    user.value.phone,
+    user.value.bio,
+  ];
+  return Math.round((fields.filter((field) => field.trim().length > 0).length / fields.length) * 100);
+});
+const memberSince = computed(() =>
+  user.value ? date(user.value.createdAt, { month: 'long', year: 'numeric' }) : '',
+);
 
 useSeoMeta({
-  title: () => t('Player HQ | Dropzone'),
-  description: () => t('Your Dropzone player profile and account overview.'),
+  title: () => L('My dashboard | DropZone', 'داشبورد من | دراپ‌زون'),
+  description: () => L('View your account, saved products and order information.', 'مدیریت حساب کاربری، علاقه‌مندی‌ها و سفارش‌ها در دراپ‌زون.'),
+  robots: 'noindex,nofollow',
 });
 </script>
 
 <template>
   <AccountShell>
-    <div v-if="user" class="account-overview">
-      <Card as="section" class="account-welcome account-panel">
-        <div class="account-welcome-profile">
+    <div v-if="user" class="dz-dashboard">
+      <section class="dz-dash-welcome dz-dash-card" :aria-label="L('Welcome', 'خوش‌آمدگویی')">
+        <div class="dz-dash-welcome-body">
           <UserAvatar
             :avatar="user.avatar"
             :name="account.displayName.value || user.username"
             size="xl"
           />
-          <div>
-            <span class="account-overline">{{ t('PLAYER PROFILE') }}</span>
-            <h2>{{ account.displayName.value || user.username }}</h2>
+          <div class="dz-dash-welcome-copy">
+            <span class="dz-dash-overline"><StoreIcon name="gamepad" :size="16" /> {{ L('PLAYER DASHBOARD', 'داشبورد کاربری') }}</span>
+            <h2>{{ L('Welcome back,', 'خوش برگشتی،') }} {{ account.displayName.value || user.username }}</h2>
             <p>
-              @{{ user.username }} <i /> {{ t('Member since') }}
-              {{
-                date(user.createdAt, { month: 'short', year: 'numeric' })
-              }}
+              {{ L('Your personal DropZone space', 'فضای شخصی تو در دراپ‌زون') }} ·
+              {{ L('Member since', 'عضو از') }} <time :datetime="user.createdAt">{{ memberSince }}</time>
             </p>
           </div>
         </div>
-        <Button variant="ghost" class="account-edit-link" to="/account/profile"
-          >{{ t('Edit profile') }} <StoreIcon name="arrow" :size="18" /></Button
-        >
-      </Card>
-
-      <section class="account-stat-grid" aria-label="Account statistics">
-        <Card as="article" class="account-stat">
-          <span>{{ t('WALLET BALANCE') }}</span><strong>${{ user.walletBalance.toFixed(2) }}</strong
-          ><NuxtLink to="/account/wallet">{{ t('View wallet') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
-        </Card>
-        <Card as="article" class="account-stat">
-          <span>{{ t('ORDERS') }}</span
-          ><strong>{{ account.orderCount.value.toString().padStart(2, '0') }}</strong
-          ><NuxtLink to="/account/orders">{{ t('Order history') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
-        </Card>
-        <Card as="article" class="account-stat">
-          <span>{{ t('WISHLIST') }}</span
-          ><strong>{{ account.wishlistCount.value.toString().padStart(2, '0') }}</strong
-          ><NuxtLink to="/account/wishlist">{{ t('Saved items') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
-        </Card>
+        <div class="dz-dash-welcome-actions">
+          <NuxtLink class="dz-dash-primary" to="/account/profile">
+            <StoreIcon name="user" :size="17" /> {{ L('Edit profile', 'ویرایش پروفایل') }}
+          </NuxtLink>
+          <NuxtLink class="dz-dash-secondary" to="/account/orders">
+            <StoreIcon name="package" :size="17" /> {{ L('My orders', 'سفارش‌های من') }}
+          </NuxtLink>
+        </div>
       </section>
 
-      <Card as="section" class="account-panel account-info-panel">
-        <CardHeader class="account-section-heading">
-          <div>
-            <span class="account-overline">{{ t('ACCOUNT DETAILS') }}</span>
-            <h2>{{ t('Player information') }}</h2>
+      <section class="dz-dash-stats" :aria-label="L('Account at a glance', 'خلاصه حساب')">
+        <article class="dz-dash-stat dz-dash-card">
+          <div class="dz-dash-stat-top">
+            <span>{{ L('Your orders', 'سفارش‌های شما') }}</span>
+            <span class="dz-dash-stat-icon"><StoreIcon name="package" :size="21" /></span>
           </div>
-          <NuxtLink to="/account/profile">{{ t('Edit details') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
-        </CardHeader>
-        <dl class="profile-details">
-          <div>
-            <dt>{{ t('Username') }}</dt>
-            <dd>{{ user.username }}</dd>
+          <strong>{{ account.orderCount.value.toLocaleString(locale === 'fa' ? 'fa-IR' : 'en-US') }}</strong>
+          <NuxtLink to="/account/orders">{{ L('View history', 'مشاهده تاریخچه') }} <StoreIcon name="arrow" :size="14" /></NuxtLink>
+        </article>
+        <article class="dz-dash-stat dz-dash-card">
+          <div class="dz-dash-stat-top">
+            <span>{{ L('Saved products', 'کالاهای ذخیره‌شده') }}</span>
+            <span class="dz-dash-stat-icon"><StoreIcon name="heart" :size="21" /></span>
           </div>
-          <div>
-            <dt>{{ t('Full name') }}</dt>
-            <dd>{{ account.displayName.value || t('Not added yet') }}</dd>
+          <strong>{{ savedCount.toLocaleString(locale === 'fa' ? 'fa-IR' : 'en-US') }}</strong>
+          <NuxtLink to="/account/wishlist">{{ L('See wishlist', 'لیست علاقه‌مندی‌ها') }} <StoreIcon name="arrow" :size="14" /></NuxtLink>
+        </article>
+        <article class="dz-dash-stat dz-dash-card">
+          <div class="dz-dash-stat-top">
+            <span>{{ L('Demo wallet balance', 'موجودی نمایشی کیف پول') }}</span>
+            <span class="dz-dash-stat-icon"><StoreIcon name="wallet" :size="21" /></span>
           </div>
-          <div>
-            <dt>{{ t('Email address') }}</dt>
-            <dd>{{ user.email }}</dd>
+          <strong dir="ltr">${{ user.walletBalance.toFixed(2) }}</strong>
+          <NuxtLink to="/account/wallet">{{ L('Wallet details', 'جزئیات کیف پول') }} <StoreIcon name="arrow" :size="14" /></NuxtLink>
+        </article>
+        <article class="dz-dash-stat dz-dash-card">
+          <div class="dz-dash-stat-top">
+            <span>{{ L('Pending top-up requests', 'درخواست‌های افزایش موجودی') }}</span>
+            <span class="dz-dash-stat-icon"><StoreIcon name="card" :size="21" /></span>
           </div>
-          <div>
-            <dt>{{ t('Phone number') }}</dt>
-            <dd>{{ user.phone || t('Not added yet') }}</dd>
+          <strong>{{ pendingRequests.toLocaleString(locale === 'fa' ? 'fa-IR' : 'en-US') }}</strong>
+          <small>{{ L('Requests only · no payment made', 'صرفاً درخواست · بدون پرداخت') }}</small>
+        </article>
+      </section>
+
+      <div class="dz-dash-grid">
+        <section class="dz-dash-card dz-dash-panel">
+          <header class="dz-dash-panel-header">
+            <div>
+              <span class="dz-dash-overline">{{ L('PURCHASE CENTER', 'مرکز خریدهای من') }}</span>
+              <h3>{{ L('Recent orders', 'سفارش‌های اخیر') }}</h3>
+            </div>
+            <NuxtLink to="/account/orders">{{ L('All orders', 'همه سفارش‌ها') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
+          </header>
+          <div class="dz-dash-orders-empty">
+            <span class="dz-dash-empty-icon"><StoreIcon name="package" :size="32" /></span>
+            <h4>{{ L('No purchases to show yet', 'هنوز خرید ثبت‌شده‌ای وجود نداره') }}</h4>
+            <p>{{ L('Checkout and verified orders are not enabled yet. Your real purchases will appear here after order management is connected.', 'ثبت سفارش و پرداخت واقعی هنوز فعال نیست. بعد از اتصال سیستم سفارش‌ها، خریدهای واقعی‌ات اینجا نمایش داده می‌شن.') }}</p>
+            <NuxtLink to="/shop" class="dz-dash-primary">
+              <StoreIcon name="cart" :size="17" /> {{ L('Browse products', 'مشاهده محصولات') }}
+            </NuxtLink>
           </div>
-          <div class="profile-details-wide">
-            <dt>{{ t('About me') }}</dt>
-            <dd>{{ user.bio || t('Add a little about yourself to your profile.') }}</dd>
+        </section>
+
+        <section class="dz-dash-card dz-dash-panel">
+          <header class="dz-dash-panel-header">
+            <div>
+              <span class="dz-dash-overline">{{ L('SHORTCUTS', 'دسترسی سریع') }}</span>
+              <h3>{{ L('What would you like to do?', 'می‌خوای چیکار کنی؟') }}</h3>
+            </div>
+          </header>
+          <div class="dz-dash-action-list">
+            <NuxtLink to="/account/profile">
+              <span class="dz-dash-action-symbol"><StoreIcon name="user" :size="20" /></span>
+              <span class="dz-dash-action-text">
+                <strong>{{ L('My information', 'اطلاعات شخصی') }}</strong>
+                <small>{{ L('Edit your name, contact and photo', 'ویرایش نام، شماره تماس و عکس پروفایل') }}</small>
+              </span>
+              <StoreIcon name="arrow" :size="16" />
+            </NuxtLink>
+            <NuxtLink to="/account/wishlist">
+              <span class="dz-dash-action-symbol"><StoreIcon name="heart" :size="20" /></span>
+              <span class="dz-dash-action-text">
+                <strong>{{ L('My wishlist', 'علاقه‌مندی‌های من') }}</strong>
+                <small>{{ L('Return to the products you liked', 'محصولات محبوبت رو دوباره ببین') }}</small>
+              </span>
+              <StoreIcon name="arrow" :size="16" />
+            </NuxtLink>
+            <NuxtLink to="/account/settings">
+              <span class="dz-dash-action-symbol"><StoreIcon name="settings" :size="20" /></span>
+              <span class="dz-dash-action-text">
+                <strong>{{ L('Preferences', 'تنظیمات حساب') }}</strong>
+                <small>{{ L('Language and motion preferences', 'زبان و تنظیمات نمایش سایت') }}</small>
+              </span>
+              <StoreIcon name="arrow" :size="16" />
+            </NuxtLink>
+            <NuxtLink to="/support">
+              <span class="dz-dash-action-symbol"><StoreIcon name="help" :size="20" /></span>
+              <span class="dz-dash-action-text">
+                <strong>{{ L('Support', 'پشتیبانی') }}</strong>
+                <small>{{ L('Find answers and contact options', 'راهنمای خرید و راه‌های ارتباط') }}</small>
+              </span>
+              <StoreIcon name="arrow" :size="16" />
+            </NuxtLink>
           </div>
-        </dl>
-      </Card>
-      <p class="account-demo-disclaimer">{{ t('Profile preferences are saved in this browser. This is not a secure sign-in session.') }}</p>
+        </section>
+      </div>
+
+      <div class="dz-dash-grid">
+        <section class="dz-dash-card dz-dash-panel">
+          <header class="dz-dash-panel-header">
+            <div>
+              <span class="dz-dash-overline">{{ L('PERSONAL DETAILS', 'مشخصات کاربری') }}</span>
+              <h3>{{ L('Your information', 'اطلاعات شما') }}</h3>
+            </div>
+            <NuxtLink to="/account/profile">{{ L('Edit details', 'ویرایش اطلاعات') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
+          </header>
+          <dl class="dz-dash-details">
+            <div><dt>{{ L('Full name', 'نام و نام خانوادگی') }}</dt><dd>{{ [user.firstName, user.lastName].filter(Boolean).join(' ') || L('Not provided', 'ثبت نشده') }}</dd></div>
+            <div><dt>{{ L('Username', 'نام کاربری') }}</dt><dd dir="ltr">@{{ user.username }}</dd></div>
+            <div><dt>{{ L('Email address', 'ایمیل') }}</dt><dd dir="ltr">{{ user.email }}</dd></div>
+            <div><dt>{{ L('Phone number', 'شماره تماس') }}</dt><dd>{{ user.phone || L('Not provided', 'ثبت نشده') }}</dd></div>
+          </dl>
+          <div class="dz-dash-profile-progress">
+            <div><span>{{ L('Profile completeness', 'تکمیل پروفایل') }}</span><strong>{{ completion }}%</strong></div>
+            <div class="dz-dash-progress-track" :aria-label="L('Profile completion', 'درصد تکمیل پروفایل')" role="progressbar" :aria-valuenow="completion" aria-valuemin="0" aria-valuemax="100">
+              <span :style="{ width: completion + '%' }" />
+            </div>
+          </div>
+        </section>
+
+        <section class="dz-dash-card dz-dash-panel">
+          <header class="dz-dash-panel-header">
+            <div>
+              <span class="dz-dash-overline">{{ L('RECENT ACTIVITY', 'فعالیت‌های اخیر') }}</span>
+              <h3>{{ L('Wallet requests', 'درخواست‌های کیف پول') }}</h3>
+            </div>
+            <NuxtLink to="/account/wallet">{{ L('See all', 'مشاهده همه') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
+          </header>
+          <div v-if="recentActivity.length" class="dz-dash-activity-list">
+            <div v-for="item in recentActivity" :key="item.id" class="dz-dash-activity-row">
+              <span class="dz-dash-action-symbol"><StoreIcon name="wallet" :size="17" /></span>
+              <div>
+                <strong>{{ L('Wallet request', 'درخواست کیف پول') }} · {{ item.status === 'Pending' ? L('Pending', 'در انتظار') : item.status }}</strong>
+                <small>{{ date(item.date, { year: 'numeric', month: 'short', day: 'numeric' }) }}</small>
+              </div>
+              <b dir="ltr">${{ Math.abs(item.amount).toFixed(2) }}</b>
+            </div>
+          </div>
+          <div v-else class="dz-dash-activity-empty">
+            <StoreIcon name="wallet" :size="23" />
+            {{ L('No wallet requests recorded on this device.', 'هنوز درخواستی برای کیف پول در این مرورگر ثبت نشده.') }}
+          </div>
+        </section>
+      </div>
+
+      <div class="dz-dash-notice" role="note">
+        <StoreIcon name="shield" :size="20" />
+        <p>{{ L('Important: This is a local preview account. Profile changes and wallet requests are saved only in this browser; there is no secure customer session, actual wallet money or completed purchase history yet.', 'توجه: این حساب فعلاً آزمایشی است. ویرایش پروفایل و درخواست‌های کیف پول فقط در همین مرورگر ذخیره می‌شوند؛ هنوز حساب امن مشتری، موجودی واقعی یا تاریخچه خرید تأییدشده وجود ندارد.') }}</p>
+      </div>
     </div>
   </AccountShell>
 </template>
+
+<style scoped>
+.dz-dash-profile-progress { margin-top: 25px; padding-top: 20px; border-top: 1px solid #334558; }
+.dz-dash-profile-progress > div:first-child { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 12px; color: #afbed0; }
+.dz-dash-profile-progress strong { color: #ffbf8c; font-size: 13px; }
+.dz-dash-progress-track { height: 7px; border-radius: 12px; background: #34445a; overflow: hidden; }
+.dz-dash-progress-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ed8544, #ffc180); }
+</style>
