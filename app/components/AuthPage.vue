@@ -15,7 +15,7 @@ async function handleSubmit(event: SubmitEvent) {
   const email = String(values.get('email') ?? '');
   const username = String(values.get('name') ?? '');
   account.startDemoSession(email, username || undefined);
-  statusMessage.value = 'Demo account ready. Authentication is not connected.';
+  statusMessage.value = 'Your account page is ready. Password verification is not available yet.';
   await navigateTo('/account');
 }
 </script>
@@ -62,7 +62,7 @@ async function handleSubmit(event: SubmitEvent) {
         <p class="auth-status" role="note">
           {{
             t(
-              'Demo mode: any valid email opens a local sample account. Passwords are not verified or stored',
+              'Password verification is not available yet. Avoid entering a password you use elsewhere.',
             )
           }}
         </p>
@@ -136,7 +136,7 @@ async function handleSubmit(event: SubmitEvent) {
               variant="ghost"
               size="sm"
               class="auth-forgot-password"
-              @click.prevent="statusMessage = 'Password recovery is not connected yet.'"
+              @click.prevent="statusMessage = 'Password recovery is currently unavailable.'"
               >{{ t('Forgot password?') }}</Button
             >
           </div>
