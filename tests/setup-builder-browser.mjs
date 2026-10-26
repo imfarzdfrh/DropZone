@@ -364,6 +364,8 @@ try {
   assert.equal((await page.locator('.studio-grand-total strong').textContent())?.trim(), '$0');
   assert.equal(await page.locator('.studio-add-cart').isDisabled(), true);
   assert.equal(await clear.isDisabled(), true);
+  // After clearing, the out-in image transition removes the previous model asynchronously.
+  await page.locator('.focused-product-image').waitFor({ state: 'detached' });
   assert.equal(await page.locator('.focused-product-image').count(), 0);
   assert.equal(new URL(page.url()).search, '', 'Shared-link selections should be cleared too');
   assert.equal(await page.evaluate(() => localStorage.getItem('dropzone-setup-builder-v1')), '{}');
