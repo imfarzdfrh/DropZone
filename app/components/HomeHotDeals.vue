@@ -15,25 +15,21 @@ const dealsHref = computed(() => props.demoCatalog ? '/shop?catalog=demo&collect
       <div class="dz-hot-deals-copy">
         <p class="dz-hot-deals-kicker">
           <span class="dz-hot-deals-pulse" aria-hidden="true" />
-          {{ t('HOT DEALS / SAMPLE OFFERS') }}
+          {{ t('HOT DEALS') }}
         </p>
         <h2 id="dz-hot-deals-title"><span aria-hidden="true">🔥</span> {{ t('Hot deals') }}</h2>
-        <p>{{ t('Marked-down demo picks across the gaming store.') }}</p>
+        <p>{{ t('Special prices on selected gaming gear.') }}</p>
       </div>
       <Button variant="outline"  :to="dealsHref" class="dz-hot-deals-view-all">
         {{ t('View all deals') }}
         <StoreIcon name="arrow" :size="18" />
       </Button>
     </header>
-    <p class="dz-hot-deals-demo-note">
-      <StoreIcon name="help" :size="16" />
-      {{ t('Demo discounts only — not live offers, and no limited-time claim.') }}
-    </p>
     <div class="dz-product-grid home-products dz-hot-deals-grid">
       <ProductCard v-for="product in deals" :key="product.id" :product="product" />
     </div>
     <div class="dz-hot-deals-footer" aria-hidden="true">
-      <span>{{ t('DROPZONE // OFFER SHOWCASE') }}</span>
+      <span>{{ t('Selected offers') }}</span>
       <span class="dz-hot-deals-footer-bar" />
       <span>01 / {{ String(deals.length).padStart(2, '0') }}</span>
     </div>
