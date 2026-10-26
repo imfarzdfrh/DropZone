@@ -92,7 +92,7 @@ function clearFilters() {
     <CommerceLoadingGrid v-if="status === 'pending' && !data" :count="8" />
     <div v-else-if="error" class="dz-live-empty" role="alert">
       <h2>{{ fa ? 'دریافت محصولات ناموفق بود' : 'Could not load the catalog' }}</h2>
-      <p>{{ fa ? 'دریافت محصولات امکان‌پذیر نیست. لطفاً دوباره تلاش کنید.' : 'The product list is temporarily unavailable. Please try again. not replace live data.' }}</p>
+      <p>{{ fa ? 'دریافت محصولات امکان‌پذیر نیست. لطفاً دوباره تلاش کنید.' : 'The product list is temporarily unavailable. Please try again.' }}</p>
       <button type="button" class="dz-live-card-action" @click="refresh()">{{ fa ? 'تلاش دوباره' : 'Try again' }}</button>
     </div>
     <template v-else>
