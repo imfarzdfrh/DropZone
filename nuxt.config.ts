@@ -32,6 +32,7 @@ export default defineNuxtConfig({
       commerceCatalogEnabled: process.env.NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED === 'true',
       commerceApiBaseUrl: '', // NUXT_PUBLIC_COMMERCE_API_BASE_URL: public API origin or proxy prefix.
       siteUrl: '', // Set NUXT_PUBLIC_SITE_URL to verified public HTTPS origin before enabling SEO.
+      supportEmail: '', // NUXT_PUBLIC_SUPPORT_EMAIL: verified business mailbox; empty means unavailable.
       socialInstagramUrl: '',
       socialTelegramUrl: '',
       socialYoutubeUrl: '',

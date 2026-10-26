@@ -27,7 +27,14 @@ test('chat widget supports accessible controls and truthful email fallback', () 
   assert.match(widget, /role="dialog"/);
   assert.match(widget, /:aria-expanded="isOpen"/);
   assert.match(widget, /@keydown\.esc\.stop\.prevent="closePanel"/);
-  assert.match(widget, /mailto:support@dropzone\.gg/);
+  assert.match(widget, /mailto:\$\{supportEmail\.value\}/);
+  assert.match(widget, /supportAvailable/);
+  assert.doesNotMatch(widget, /mailto:support@dropzone\.gg/);
+  const support = read('app/pages/support.vue');
+  assert.match(support, /supportAvailable/);
+  assert.doesNotMatch(support, /mailto:support@dropzone\.gg/);
+  const config = read('nuxt.config.ts');
+  assert.match(config, /supportEmail: ''/);
   assert.match(widget, /Your message is only sent after you confirm it in your email app/);
   assert.match(widget, /prefers-reduced-motion/);
   assert.match(widget, /inset-inline-end/);

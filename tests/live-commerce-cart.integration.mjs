@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import postgres from 'postgres'
+import { createHash } from 'node:crypto'
 
 const db = process.env.DROPZONE_TEST_DATABASE_URL
 if (!db || new URL(db).pathname !== '/dropzone_ci') {
@@ -29,6 +30,7 @@ async function request(path, { method = 'GET', cookie = '', payload, origin = ba
 
 try {
   await sql.unsafe(readFileSync('server/db/migrations/001_commerce_foundation.sql', 'utf8'))
+  await sql.unsafe(readFileSync('server/db/migrations/002_commerce_admin.sql', 'utf8'))
   await sql.unsafe(readFileSync('server/db/migrations/004_live_carts.sql', 'utf8'))
   await sql.unsafe(readFileSync('server/db/migrations/004_live_carts.sql', 'utf8'))
   const [category] = await sql`
@@ -54,6 +56,32 @@ try {
     VALUES (${product.id}, 'DZ-CART-CI-002', 'Out', 1000000, 0)
     RETURNING id
   `
+  // A disabled category must never expose an active product via public listing or detail.
+  const [hiddenCategory] = await sql`
+    INSERT INTO commerce_categories (slug, name_fa, is_active)
+    VALUES ('cart-ci-disabled-category', 'دسته مخفی', false)
+    RETURNING id
+  `
+  const [hiddenProduct] = await sql`
+    INSERT INTO commerce_products (category_id, slug, title_fa, kind, status)
+    VALUES (${hiddenCategory.id}, 'cart-ci-hidden-item', 'محصول مخفی', 'physical', 'active')
+    RETURNING id
+  `
+  await sql`
+    INSERT INTO commerce_product_variants (product_id, sku, title, price_toman, stock_on_hand)
+    VALUES (${hiddenProduct.id}, 'DZ-CART-HIDDEN-001', 'Hidden item', 50000, 8)
+  `
+  const [admin] = await sql`
+    INSERT INTO commerce_admins (email, name, password_hash)
+    VALUES ('cart-ci-admin@example.test', 'Readiness test admin', 'never-used-in-this-test')
+    RETURNING id
+  `
+  const adminToken = 'A'.repeat(43)
+  const tokenHash = createHash('sha256').update(adminToken).digest('hex')
+  await sql`
+    INSERT INTO commerce_admin_sessions (admin_id, token_hash, expires_at)
+    VALUES (${admin.id}, ${tokenHash}, now() + interval '1 hour')
+  `
   server = spawn(process.execPath, ['.output/server/index.mjs'], {
     env: {
       ...process.env, DATABASE_URL: db,
@@ -70,6 +98,23 @@ try {
     await sleep(150)
   }
   assert.ok(ready, 'Commerce server failed to boot')
+  const listingResponse = await request('/api/v1/products?limit=48')
+  assert.equal(listingResponse.status, 200)
+  const listed = await listingResponse.json()
+  assert.equal(listed.data.some(item => item.slug === 'cart-ci-hidden-item'), false)
+  assert.equal((await request('/api/v1/products/cart-ci-hidden-item')).status, 404)
+  assert.equal((await request('/api/v1/admin/readiness')).status, 401, 'Readiness must require authenticated admin')
+  const readinessRes = await request('/api/v1/admin/readiness', { cookie: 'dz_admin_session=' + adminToken })
+  assert.equal(readinessRes.status, 200)
+  assert.match(readinessRes.headers.get('cache-control') || '', /no-store/)
+  const readiness = (await readinessRes.json()).data
+  assert.equal(readiness.launch_ready, false)
+  assert.equal(readiness.catalog.active_categories, 1)
+  assert.equal(readiness.catalog.published_products, 1, 'Disabled-category products must not be counted as published')
+  assert.equal(readiness.catalog.in_stock_products, 1)
+  assert.equal(readiness.catalog.products_without_cover, 1)
+  assert.equal(readiness.checks.find(check => check.key === 'customer_auth').ready, false)
+  assert.equal(readiness.checks.find(check => check.key === 'verified_payment').ready, false)
   const blank = await request('/api/v1/cart')
   assert.equal(blank.status, 200)
   assert.equal(blank.headers.get('cache-control'), 'private, no-store')
@@ -152,7 +197,7 @@ try {
   assert.doesNotMatch(html, /walletBalance/)
   const pdp = await (await request('/products/cart-ci-headset')).text()
   assert.match(pdp, /Add to cart|افزودن به سبد/)
-  console.log('PASS: DB cart add/update/remove, stock limits, isolation, origin, repricing, SSR, no checkout.')
+  console.log('PASS: catalog visibility, admin readiness access, DB cart operations, pricing, stock, SSR, no checkout.')
 } finally {
   server?.kill('SIGTERM')
   await sql.end({ timeout: 1 })
