@@ -46,6 +46,25 @@ const summary = computed(() => props.part
     </div>
 
     <div class="focused-product-content">
+        <div class="focused-product-details">
+          <div class="focused-product-heading">
+            <div>
+              <p class="focused-product-eyebrow">{{ L('YOUR SELECTED', 'محصول انتخابی') }} {{ category }}</p>
+              <span v-if="part" class="focused-product-brand-chip">{{ brandName }}</span>
+              <h2 class="focused-product-name" aria-live="polite">{{ model }}</h2>
+              <p class="focused-product-summary">{{ summary }}</p>
+            </div>
+            <div v-if="part" class="focused-product-price">
+              <span>{{ L('SAMPLE PRICE', 'قیمت نمونه') }}</span>
+              <strong><bdi>${{ part.price.toLocaleString('en-US') }}</bdi></strong>
+            </div>
+          </div>
+
+          <div class="focused-product-bottom-row">
+            <p class="focused-product-inline-disclaimer">{{ L('Demo image and specifications; confirm details before buying.', 'تصویر و مشخصات نمونه هستند؛ پیش از خرید بررسی کنید.') }}</p>
+          </div>
+        </div>
+
         <div
           class="focused-product-stage"
           tabindex="0"
@@ -118,25 +137,6 @@ const summary = computed(() => props.part
           <div class="focused-product-stage-footer" aria-hidden="true">
             <span>{{ L('MODEL VIEW', 'نمایش مدل') }}</span>
             <span>01 // FOCUS</span>
-          </div>
-        </div>
-
-        <div class="focused-product-details">
-          <div class="focused-product-heading">
-            <div>
-              <p class="focused-product-eyebrow">{{ L('YOUR SELECTED', 'محصول انتخابی') }} {{ category }}</p>
-              <span v-if="part" class="focused-product-brand-chip">{{ brandName }}</span>
-              <h2 class="focused-product-name" aria-live="polite">{{ model }}</h2>
-              <p class="focused-product-summary">{{ summary }}</p>
-            </div>
-            <div v-if="part" class="focused-product-price">
-              <span>{{ L('SAMPLE PRICE', 'قیمت نمونه') }}</span>
-              <strong><bdi>${{ part.price.toLocaleString('en-US') }}</bdi></strong>
-            </div>
-          </div>
-
-          <div class="focused-product-bottom-row">
-            <p class="focused-product-inline-disclaimer">{{ L('Demo image and specifications; confirm details before buying.', 'تصویر و مشخصات نمونه هستند؛ پیش از خرید بررسی کنید.') }}</p>
           </div>
         </div>
     </div>
