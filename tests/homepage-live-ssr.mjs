@@ -139,7 +139,7 @@ try {
   const home = await homeResponse.text()
   for (const marker of [
     'dz-hero', 'dz-service-strip', 'dz-category-tiles', 'dz-hot-deals',
-    'dz-live-home', 'THE EDIT', 'dz-digital-banner', 'Bestsellers',
+    'dz-live-home', 'THE EDIT', 'dz-digital-banner', 'Selected products',
   ]) assert.ok(home.includes(marker), 'Missing homepage section: ' + marker)
   assert.match(home, /Homepage Smoke Monitor/)
   assert.match(home, /shop\?collection=deals/)
@@ -172,7 +172,7 @@ try {
   assert.match(await sampleShop.text(), /Pulse Wireless Headset/)
   const demoDetails = await fetch(base + '/product/forge-gaming-desktop-109')
   assert.equal(demoDetails.status, 200)
-  assert.match(await demoDetails.text(), /Demo listing/)
+  assert.match(await demoDetails.text(), /NOT FOR SALE/)
   const liveShop = await fetch(base + '/shop')
   assert.equal(liveShop.status, 200)
   assert.match(await liveShop.text(), /Homepage Smoke Monitor/)
