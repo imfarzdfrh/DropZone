@@ -551,4 +551,6 @@ export const faTranslations: Record<string, string> = {
   "Indicative price (USD)": "قیمت تقریبی (دلار)",
   "PRODUCT IMAGE": "تصویر محصول",
   "Shop selected products": "خرید محصولات منتخب",
+  "Top-up request": "درخواست افزایش موجودی",
+  "Your language and animation preferences are saved in your browser.": "تنظیمات زبان و انیمیشن در مرورگر ذخیره می‌شوند.",
 };
