@@ -1,11 +1,13 @@
 import { createHash, randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto'
-import { promisify } from 'node:util'
 import { createError, getCookie, setCookie, deleteCookie, setHeader, getHeader, getRequestURL, getRequestIP, type H3Event } from 'h3'
 import type postgres from 'postgres'
 import { useCommerceDb } from './commerce-db'
 
 type Sql = postgres.Sql | postgres.TransactionSql
-const scrypt = promisify(scryptCallback)
+const derive = (password: string, salt: Buffer): Promise<Buffer> => new Promise((resolve, reject) => {
+  scryptCallback(password, salt, 64, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 },
+    (error, buffer) => error ? reject(error) : resolve(buffer))
+})
 const COOKIE = 'dz_customer_session'
 const CART_COOKIE = 'dz_commerce_cart'
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/
@@ -40,8 +42,7 @@ export function customerPassword(value: unknown) {
 }
 export async function passwordHash(password: string): Promise<string> {
  const salt = randomBytes(24).toString('hex')
- const digest = await scrypt(password, Buffer.from(salt, 'hex'), 64,
-   { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }) as Buffer
+ const digest = await derive(password, Buffer.from(salt, 'hex'))
  return 'scrypt$16384$8$1$' + salt + '$' + digest.toString('hex')
 }
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
@@ -49,8 +50,7 @@ export async function verifyPassword(password: string, stored: string): Promise<
  const valid = algo === 'scrypt' && n === '16384' && r === '8' && p === '1' &&
    /^[a-f0-9]{48}$/.test(salt || '') && /^[a-f0-9]{128}$/.test(digest || '')
  const [, , , , useSalt, useDigest] = (valid ? stored : DUMMY).split('$')
- const derived = await scrypt(password, Buffer.from(useSalt!, 'hex'), 64,
-   { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }) as Buffer
+ const derived = await derive(password, Buffer.from(useSalt!, 'hex'))
  return valid && timingSafeEqual(derived, Buffer.from(useDigest!, 'hex'))
 }
 export function peerHash(event: H3Event) {
