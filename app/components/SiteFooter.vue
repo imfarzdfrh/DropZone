@@ -126,7 +126,6 @@ const socialLinks = [
     </div>
 
     <span class="dz-footer-legal">
-      {{ t('Demo storefront') }}<br />
       © {{ new Date().getFullYear() }} Dropzone
     </span>
   </footer>
