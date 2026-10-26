@@ -50,7 +50,7 @@ try {
   })
   let ready = false
   for (let i = 0; i < 120; i++) {
-    try { if ((await request('/api/v1/health/ready')).ok) { ready = true; break } } catch {}
+    try { if ((await request('/api/v1/health/ready')).ok) { ready = true; break } } catch { /* Waiting for server startup */ }
     await sleep(150)
   }
   assert.ok(ready, 'Customer test server failed to start')
