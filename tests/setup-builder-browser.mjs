@@ -56,6 +56,11 @@ try {
       }),
     );
     assert.ok(visiblePanels, 'Desktop library, preview and action bar must remain on-screen');
+    const previewFooter = await page.locator('.focused-product-details').evaluate(el => ({
+      client: el.clientHeight, scroll: el.scrollHeight,
+    }));
+    assert.ok(previewFooter.scroll <= previewFooter.client + 2,
+      'Selected product information should have no nested scrollbar');
   }
   await page.setViewportSize({ width: 1440, height: 900 });
 
@@ -141,7 +146,18 @@ try {
   // The image is central; the Stitch-inspired spec cards flank it.
   assert.equal(await page.locator('.studio-summary-heading').count(), 1);
   assert.equal(await page.locator('.studio-summary-scroll .studio-summary-item').count(), 6);
-  assert.equal(await page.locator('.focused-product-bottom-row .focused-confirm-button').count(), 1);
+  // Redundant confirm action is gone; saving is unambiguously in the sidebar.
+  assert.equal(await page.locator('.focused-confirm-button').count(), 0);
+  assert.equal(await page.locator('.studio-stage-top').count(), 0);
+  assert.equal(await page.locator('.dz-chat-widget').count(), 0, 'Support launcher must not overlap the builder');
+  const saveColors = await page.locator('.studio-inspector-actions .studio-save-btn').evaluate(button => ({
+    foreground: getComputedStyle(button).color,
+    background: getComputedStyle(button).backgroundColor,
+  }));
+  assert.equal(saveColors.foreground, 'rgb(244, 234, 255)', 'Save button label must remain legible');
+  assert.equal(saveColors.background, 'rgb(52, 38, 79)', 'Save button needs visible background');
+  assert.equal(await page.locator('.studio-brand-options').evaluate(el => getComputedStyle(el).scrollbarWidth),
+    'none', 'Brand selector scrollbar must not appear');
   await page.getByRole('button', { name: 'Next model' }).click();
   await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
   await page.locator('.focused-floating-specs').getByText('165 Hz').waitFor();
