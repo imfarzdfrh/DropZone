@@ -14,7 +14,6 @@ export default defineEventHandler(async (event) => {
   if (name.length < 2 || name.length > 80) throw createError({ statusCode: 400, statusMessage: 'Invalid display name' })
   const email = customerEmail(body?.email)
   const password = customerPassword(body?.password)
-  const hash = await passwordHash(password)
   const sql = useCommerceDb()
   const ip = peerHash(event)
   const result = await sql.begin(async (tx) => {
@@ -22,6 +21,8 @@ export default defineEventHandler(async (event) => {
     await recordAttempt(tx, 'signup', email, ip)
     const [existing] = await tx`SELECT id FROM commerce_customers WHERE email = ${email}`
     if (existing) return { conflict: true as const }
+    // Rate-limit before CPU-intensive password hashing.
+    const hash = await passwordHash(password)
     const [customer] = await tx`
       INSERT INTO commerce_customers (full_name, email)
       VALUES (${name}, ${email})
