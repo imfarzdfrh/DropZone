@@ -36,7 +36,7 @@ useSeoMeta({
       </Card>
 
       <section class="account-stat-grid" aria-label="Account statistics">
-        <Card as="article" class="account-stat">
+        <Card v-if="!account.isReal" as="article" class="account-stat">
           <span>{{ t('WALLET BALANCE') }}</span><strong>${{ user.walletBalance.toFixed(2) }}</strong
           ><NuxtLink to="/account/wallet">{{ t('View wallet') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
         </Card>

@@ -5,9 +5,9 @@ const account = useAccount();
 
 onMounted(() => {
   watch(
-    account.isAuthenticated,
-    (authenticated) => {
-      if (!authenticated) void navigateTo('/login');
+    [account.isAuthenticated, account.initialized, account.loading],
+    ([authenticated, initialized, loading]) => {
+      if (initialized && !loading && !authenticated) void navigateTo('/login');
     },
     { immediate: true },
   );
@@ -47,7 +47,7 @@ const links = [
           </div>
           <nav :aria-label="t('Account navigation')">
             <NuxtLink
-              v-for="link in links"
+              v-for="link in links.filter((item) => !account.isReal || item.to !== '/account/wallet')"
               :key="link.to"
               :to="link.to"
               :class="{ 'account-nav-active': route.path === link.to }"
@@ -61,7 +61,7 @@ const links = [
           </nav>
           <div class="account-sidebar-note">
             <span>{{ t('ACCOUNT PREFERENCES') }}</span>
-            <p>{{ t('Profile and wallet data are stored locally in this browser.') }}</p>
+            <p>{{ account.isReal ? (locale === 'fa' ? 'حساب با نشست امن سرور مدیریت می‌شود؛ پرداخت و کیف پول هنوز فعال نیست.' : 'Your session is server-managed. Wallet and payments are unavailable.') : t('Profile and wallet data are stored locally in this browser.') }}</p>
           </div>
         </aside>
         <div v-if="account.isAuthenticated.value" class="account-content"><slot /></div>
