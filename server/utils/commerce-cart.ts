@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { createError, getCookie, getHeader, getRequestURL, setCookie, setHeader, type H3Event } from 'h3'
 import type postgres from 'postgres'
 import { useCommerceDb } from './commerce-db'
+import { currentCustomer } from './customer-auth'
 
 const COOKIE = 'dz_commerce_cart'
 const MAX_AGE = 30 * 24 * 60 * 60
@@ -39,11 +40,29 @@ function tokenHash(value: string) {
   return createHash('sha256').update(value).digest('hex')
 }
 export async function cartSession(event: H3Event, sql: CartSql, create = false): Promise<string | null> {
+  const customer = await currentCustomer(event, sql)
+  if (customer) {
+    const [owned] = await sql`
+      SELECT id::text AS id FROM commerce_cart_sessions
+      WHERE customer_id = ${customer.id}::uuid LIMIT 1
+    `
+    if (owned) return String(owned.id)
+    if (!create) return null
+    const token = randomBytes(32).toString('base64url')
+    const [created] = await sql`
+      INSERT INTO commerce_cart_sessions (token_hash, expires_at, customer_id)
+      VALUES (${tokenHash(token)}, now() + interval '30 days', ${customer.id}::uuid)
+      ON CONFLICT (customer_id) WHERE customer_id IS NOT NULL
+      DO UPDATE SET expires_at = GREATEST(commerce_cart_sessions.expires_at, EXCLUDED.expires_at)
+      RETURNING id::text AS id
+    `
+    return String(created!.id)
+  }
   const cookie = getCookie(event, COOKIE)
   if (cookie && TOKEN_RE.test(cookie)) {
     const [existing] = await sql`
       SELECT id::text AS id FROM commerce_cart_sessions
-      WHERE token_hash = ${tokenHash(cookie)} AND expires_at > now() LIMIT 1
+      WHERE token_hash = ${tokenHash(cookie)} AND customer_id IS NULL AND expires_at > now() LIMIT 1
     `
     if (existing) return String(existing.id)
   }
