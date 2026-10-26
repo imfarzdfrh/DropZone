@@ -6,7 +6,7 @@ test('real identity is explicitly opt-in; demo never grants a server identity', 
   const account = read('app/composables/useAccount.ts')
   const config = read('nuxt.config.ts')
   assert.match(config, /customerAuthEnabled: false/)
-  assert.match(account, /if \(isReal\) throw new Error\('Demo sessions cannot authenticate real accounts/'/)
+  assert.ok(account.includes("if (isReal) throw new Error('Demo sessions cannot authenticate real accounts."))
   assert.match(account, /refreshSession/)
   assert.match(account, /submitCredentials/)
 })
