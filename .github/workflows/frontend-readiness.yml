@@ -8,6 +8,7 @@ on:
       - 'package.json'
       - 'tests/frontend-readiness-browser.mjs'
       - '.github/workflows/frontend-readiness.yml'
+      - 'tests/frontend-remote-api-browser.mjs'
   workflow_dispatch:
 
 permissions:
@@ -36,6 +37,8 @@ jobs:
         run: npm run build
       - name: Real browser UAT — responsive, FA/EN, demo checkout
         run: npm run test:frontend:readiness
+      - name: Remote Commerce API contract — no database
+        run: npm run test:frontend:remote-api
       - name: Upload visual UAT screenshots
         if: always()
         uses: actions/upload-artifact@v4
