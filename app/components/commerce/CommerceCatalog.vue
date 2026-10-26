@@ -60,7 +60,7 @@ function clearFilters() {
     <div class="dz-live-heading">
       <span class="section-kicker">{{ fa ? 'دراپ‌زون / محصولات فروشگاه' : 'DROPZONE / LIVE CATALOG' }}</span>
       <h1 id="dz-live-catalog-title">{{ fa ? 'محصولات فروشگاه' : 'Shop gaming gear' }}</h1>
-      <p>{{ fa ? 'محصولات منتشرشده در پنل مدیریت؛ قیمت‌ها به تومان و موجودی از دیتابیس دریافت می‌شوند.' : 'Published products from our store catalog. Prices in Toman and availability from the database.' }}</p>
+      <p>{{ fa ? 'جدیدترین محصولات فروشگاه را بررسی و مدل مناسب خود را انتخاب کنید.' : 'Explore our product selection and find the right gear for you.' }}</p>
     </div>
     <div class="dz-live-filters">
       <form class="dz-live-search" role="search" @submit.prevent="submitSearch">
@@ -92,7 +92,7 @@ function clearFilters() {
     <CommerceLoadingGrid v-if="status === 'pending' && !data" :count="8" />
     <div v-else-if="error" class="dz-live-empty" role="alert">
       <h2>{{ fa ? 'دریافت محصولات ناموفق بود' : 'Could not load the catalog' }}</h2>
-      <p>{{ fa ? 'اتصال فروشگاه در حال حاضر برقرار نیست. دوباره تلاش کن؛ قیمت و موجودی نمونه جایگزین داده واقعی نمی‌شود.' : 'The store service is unavailable. Try again; demo prices and stock will not replace live data.' }}</p>
+      <p>{{ fa ? 'دریافت محصولات امکان‌پذیر نیست. لطفاً دوباره تلاش کنید.' : 'The product list is temporarily unavailable. Please try again. not replace live data.' }}</p>
       <button type="button" class="dz-live-card-action" @click="refresh()">{{ fa ? 'تلاش دوباره' : 'Try again' }}</button>
     </div>
     <template v-else>
