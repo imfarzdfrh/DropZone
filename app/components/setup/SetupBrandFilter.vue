@@ -36,7 +36,7 @@ const brandTiles = computed(() => [
         class="studio-brand-option"
         :class="{ active: selected === brand.id, empty: brand.id !== 'all' && !brand.count }"
         :aria-pressed="selected === brand.id"
-        :title="L(`${brand.count} sample models`, `${brand.count} مدل نمایشی`)"
+        :title="L(`${brand.count} models`, `${brand.count} مدل`)"
         @click="emit('select', brand.id)">
         <span class="studio-brand-mark" aria-hidden="true">
           <svg viewBox="0 0 48 48" width="27" height="27" fill="none" aria-hidden="true" focusable="false">
@@ -48,7 +48,7 @@ const brandTiles = computed(() => [
       </button>
     </div>
     <p class="studio-brand-footnote">
-      {{ L('Brand names are filters; model counts are illustrative.', 'برندها فیلترند؛ تعداد مدل‌ها صرفاً نمایشی است.') }}
+      {{ L('Model counts do not indicate current stock.', 'تعداد مدل‌ها نشان‌دهنده موجودی انبار نیست.') }}
     </p>
   </section>
 </template>

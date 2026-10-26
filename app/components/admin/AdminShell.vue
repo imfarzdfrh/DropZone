@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import '~/assets/css/dropzone-admin.css'
+const api = useCommerceApi()
 
 const admin = ref<{ name: string; email: string } | null>(null)
 const leaving = ref(false)
@@ -12,7 +13,7 @@ const links = [
 
 onMounted(async () => {
   try {
-    const response = await $fetch<{ data: { name: string; email: string } }>('/api/v1/admin/auth/session')
+    const response = await api.fetch<{ data: { name: string; email: string } }>(api.endpoint('/api/v1/admin/auth/session'))
     admin.value = response.data
   } catch {
     await navigateTo('/admin/login')
@@ -22,7 +23,7 @@ onMounted(async () => {
 async function logout() {
   leaving.value = true
   try {
-    await $fetch('/api/v1/admin/auth/logout', { method: 'POST' })
+    await api.fetch(api.endpoint('/api/v1/admin/auth/logout'), { method: 'POST' })
     await navigateTo('/admin/login')
   } finally {
     leaving.value = false

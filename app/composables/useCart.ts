@@ -59,5 +59,5 @@ export function useCart() {
   function removeFromCart(id: number) {
     setQuantity(id, 0);
   }
-  return { items, count, subtotal, addToCart, setQuantity, removeFromCart };
+  return { items, initialized, count, subtotal, addToCart, setQuantity, removeFromCart };
 }

@@ -1,13 +1,30 @@
 <script setup lang="ts">
 const { t } = useLocale();
 
-// Replace these platform homepages with DropZone's official profile/invite links before launch.
+// Only actual configured DropZone profiles are clickable; platform home pages
+// must never masquerade as official store accounts.
+const publicConfig = useRuntimeConfig().public;
+function officialLink(value: string, validHosts: string[]): string {
+  if (!value) return '';
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    if (
+      url.protocol !== 'https:' || url.username || url.password ||
+      url.port || url.pathname === '/' ||
+      !validHosts.some((domain) => host === domain || host === 'www.' + domain)
+    ) return '';
+    return url.href;
+  } catch {
+    return '';
+  }
+}
 const socialLinks = [
-  { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/' },
-  { id: 'telegram', label: 'Telegram', href: 'https://t.me/' },
-  { id: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/' },
-  { id: 'discord', label: 'Discord', href: 'https://discord.com/' },
-  { id: 'twitch', label: 'Twitch', href: 'https://www.twitch.tv/' },
+  { id: 'instagram', label: 'Instagram', href: officialLink(String(publicConfig.socialInstagramUrl || ''), ['instagram.com']) },
+  { id: 'telegram', label: 'Telegram', href: officialLink(String(publicConfig.socialTelegramUrl || ''), ['t.me']) },
+  { id: 'youtube', label: 'YouTube', href: officialLink(String(publicConfig.socialYoutubeUrl || ''), ['youtube.com', 'youtu.be']) },
+  { id: 'discord', label: 'Discord', href: officialLink(String(publicConfig.socialDiscordUrl || ''), ['discord.com', 'discord.gg']) },
+  { id: 'twitch', label: 'Twitch', href: officialLink(String(publicConfig.socialTwitchUrl || ''), ['twitch.tv']) },
 ] as const;
 </script>
 
@@ -29,15 +46,18 @@ const socialLinks = [
         {{ t('Social media') }}
       </span>
       <div class="dz-footer-social-links" role="group" aria-labelledby="dz-footer-social-heading">
-        <a
+        <component
+          :is="social.href ? 'a' : 'span'"
           v-for="social in socialLinks"
           :key="social.id"
-          :href="social.href"
+          :href="social.href || undefined"
           :class="['dz-social-link', 'dz-social-link--' + social.id]"
-          :aria-label="social.label"
-          :title="social.label"
-          target="_blank"
-          rel="noopener noreferrer"
+          :aria-label="social.href ? social.label : t(social.label + ' — official link coming soon')"
+          :aria-disabled="social.href ? undefined : 'true'"
+          :role="social.href ? undefined : 'img'"
+          :title="social.href ? social.label : t('Official account link not configured yet')"
+          :target="social.href ? '_blank' : undefined"
+          :rel="social.href ? 'noopener noreferrer' : undefined"
         >
           <svg
             v-if="social.id === 'instagram'"
@@ -101,12 +121,11 @@ const socialLinks = [
             <path fill-rule="evenodd" d="M3 2h19v13l-5 5h-5l-3 3v-3H3V2Zm3 3v12h5v2l2-2h3l3-3V5H6Z" />
             <path d="M10 8v5M15 8v5" fill="none" stroke="currentColor" stroke-width="2" />
           </svg>
-        </a>
+        </component>
       </div>
     </div>
 
     <span class="dz-footer-legal">
-      {{ t('Demo storefront') }}<br />
       © {{ new Date().getFullYear() }} Dropzone
     </span>
   </footer>
@@ -237,6 +256,17 @@ const socialLinks = [
   --dz-social-glow: rgb(145 70 255 / 43%);
 }
 
+.dz-social-link[aria-disabled='true'] {
+  cursor: default;
+  opacity: .82;
+}
+.dz-social-link[aria-disabled='true']:hover {
+  transform: none;
+  border-color: #46505b;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+.dz-social-link[aria-disabled='true']:hover::before { opacity: 0; }
+.dz-social-link[aria-disabled='true']:hover svg { transform: none; }
 @media (max-width: 760px) {
   .dz-footer-social-links {
     gap: 12px;

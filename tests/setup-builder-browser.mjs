@@ -222,7 +222,7 @@ try {
   // Unstocked brands are discoverable, but they never fabricate products.
   const brands = page.locator('.studio-brand-filter');
   await brands.getByRole('button', { name: /ASUS/ }).click();
-  await page.getByText('No demo models for this brand yet').waitFor();
+  await page.getByText('No models found for this brand').waitFor();
   assert.equal(await page.getByRole('button', { name: 'Next model' }).isDisabled(), true);
 
   await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
@@ -290,7 +290,7 @@ try {
   await brands.getByRole('button', { name: /Intel.*Arc/ }).waitFor();
   assert.equal(await brands.getByRole('button', { name: /Intel.*Arc/ }).getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('.studio-product-tile').count(), 1);
-  await page.getByRole('button', { name: 'Restore demo' }).click();
+  await page.getByRole('button', { name: 'Restore default setup' }).click();
   assert.equal(await page.locator('.studio-report-issue.critical').count(), 0);
   await page.getByRole('button', { name: /Add 4 catalog items to cart/ }).click();
   await page.goto(base + '/cart');
@@ -369,7 +369,7 @@ try {
   await page.getByRole('button', { name: 'Velocity 24 FHD' }).click();
   assert.equal(await page.locator('.studio-summary-item').count(), 1);
   assert.equal((await page.locator('.studio-grand-total strong').textContent())?.trim(), '$189');
-  await page.getByRole('button', { name: 'Restore demo' }).click();
+  await page.getByRole('button', { name: 'Restore default setup' }).click();
   assert.equal(await page.locator('.studio-summary-item').count(), 6);
 
   assert.deepEqual(pageErrors, []);

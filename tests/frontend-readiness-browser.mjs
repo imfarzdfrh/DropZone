@@ -1,0 +1,178 @@
+import { chromium } from '@playwright/test';
+import { spawn } from 'node:child_process';
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+
+const port = 3127;
+const base = `http://127.0.0.1:${port}`;
+const server = spawn(process.execPath, ['.output/server/index.mjs'], {
+  env: {
+    ...process.env,
+    PORT: String(port),
+    HOST: '127.0.0.1',
+    DATABASE_URL: '',
+    NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED: 'false',
+  },
+  stdio: 'ignore',
+});
+let browser;
+
+async function checkNoOverflow(page, label) {
+  const overflow = await page.evaluate(() => ({
+    width: window.innerWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+  assert.ok(
+    overflow.scrollWidth <= overflow.width + 1,
+    `Horizontal overflow at ${label}: ${JSON.stringify(overflow)}`,
+  );
+}
+
+try {
+  let ready = false;
+  for (let i = 0; i < 120; i++) {
+    try {
+      if ((await fetch(base)).ok) { ready = true; break; }
+    } catch { /* Build is starting. */ }
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  assert.ok(ready, 'Build the frontend with npm run build before running this browser test.');
+  browser = await chromium.launch({
+    headless: true,
+    executablePath: process.env.CHROMIUM_EXECUTABLE || undefined,
+    args: process.env.CHROMIUM_EXECUTABLE ? ['--no-sandbox'] : [],
+  });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: 'reduce',
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  const shotsDir = 'artifacts/frontend-readiness';
+  await mkdir(shotsDir, { recursive: true });
+  const runtimeErrors = [];
+  page.on('pageerror', error => runtimeErrors.push(error.message));
+
+  // Real clicks on the existing demo catalog persist through navigation/reload.
+  await page.goto(base + '/shop?category=peripherals&subcategory=headsets');
+  const add = page.getByRole('button', { name: /Add Pulse Wireless Headset to cart/i });
+  await add.click();
+  await page.goto(base + '/cart');
+  await page.getByRole('heading', { name: 'Pulse Wireless Headset' }).waitFor();
+  await page.getByRole('button', { name: /Continue to checkout/i }).click();
+  await page.waitForURL('**/checkout');
+  await page.getByRole('heading', { name: 'Contact information' }).waitFor();
+  await page.getByRole('button', { name: 'Review order preview' }).click();
+  await page.getByRole('alert').getByText('Please complete the required fields before reviewing.').waitFor();
+  await page.getByLabel('Full name').fill('Test Player');
+  await page.getByLabel('Email address').fill('player@example.com');
+  await page.getByLabel('City').fill('Example City');
+  await page.getByLabel('Delivery address').fill('123 Sample Road, Unit 1');
+  await page.getByRole('button', { name: 'Review order preview' }).click();
+  await page.getByRole('heading', { name: 'Review your details' }).waitFor();
+  assert.equal(await page.getByRole('button', { name: /Pay securely/i }).isDisabled(), true);
+  await page.reload();
+  await page.getByRole('heading', { name: 'Contact information' }).waitFor();
+  assert.equal(await page.getByText('Your cart is empty').count(), 0);
+
+  // Demo account settings are usable and persist without a backend.
+  await page.goto(base + '/login');
+  await page.locator('#email').fill('player@example.com');
+  await page.locator('#password').fill('demo-password');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.waitForURL('**/account');
+  await page.goto(base + '/account/settings');
+  await page.getByRole('heading', { name: 'Reduced motion' }).waitFor();
+  await page.locator('.dz-preferences-switch').click();
+  assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dz-reduced-motion')), true);
+  await page.reload();
+  await page.getByRole('heading', { name: 'Reduced motion' }).waitFor();
+  assert.equal(await page.getByLabel('Reduce motion').isChecked(), true);
+  await page.getByRole('button', { name: /فارسی/ }).last().click();
+  assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
+  await page.reload();
+  assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
+  await page.getByRole('heading', { name: 'زبان سایت' }).waitFor();
+  await page.goto(base + '/account/orders');
+  await page.getByText('۰ سفارش واقعی').waitFor();
+  await page.getByRole('button', { name: 'نمایش سفارش‌های نمونه' }).click();
+  await page.getByText('SAMPLE-1024').waitFor();
+  await page.getByRole('button', { name: 'پنهان‌کردن نمونه‌ها' }).click();
+  assert.equal(await page.getByText('SAMPLE-1024').count(), 0);
+
+  // Regression matrix for narrow screens and both text directions.
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/', '/shop', '/cart', '/checkout', '/setup-builder', '/account/settings', '/account/orders']) {
+      await page.goto(base + path);
+      await page.evaluate(() => document.fonts.ready);
+      await checkNoOverflow(page, `fa ${width} ${path}`);
+      if (width === 390 && path === '/account/settings') {
+        const accountNav = page.locator('.account-sidebar nav');
+        assert.equal(await accountNav.getByRole('link').count(), 6, 'Account navigation must show all six destinations');
+        assert.equal(await accountNav.evaluate(el => el.scrollWidth <= el.clientWidth + 1),
+          true, 'Account mobile navigation must fit without sideways scrolling');
+        assert.equal(await page.locator('.dz-chat-widget').count(), 0, 'Chat must not cover account forms');
+      }
+      if ((width === 390 && ['/checkout', '/account/settings'].includes(path)) ||
+          (width === 1440 && path === '/')) {
+        const name = path === '/' ? 'fa-home-desktop' : 'fa-' + path.slice(1).replaceAll('/', '-');
+        await page.screenshot({ path: `${shotsDir}/${name}.png`, fullPage: true, animations: 'disabled' });
+      }
+    }
+  }
+  await page.goto(base + '/account/settings');
+  await page.getByRole('button', { name: /English/ }).click();
+  await page.locator('html[dir="ltr"]').waitFor();
+  assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ['/shop', '/cart', '/checkout', '/account/settings']) {
+    await page.goto(base + path);
+    await checkNoOverflow(page, `en 390 ${path}`);
+    if (path === '/shop') await page.screenshot({
+      path: `${shotsDir}/en-shop-mobile.png`, fullPage: true, animations: 'disabled',
+    });
+  }
+
+  // Only an explicit user's email app can send a support request.
+  await page.goto(base + '/support');
+  await checkNoOverflow(page, 'en 390 support');
+  await page.getByLabel('Your name').fill('Test Player');
+  await page.getByLabel('Email address').fill('support-test@example.com');
+  await page.getByLabel('What can we help with?').selectOption('account');
+  await page.getByLabel('Your message').fill('I have an account question.');
+  await page.getByRole('button', { name: 'Prepare email draft' }).click();
+  const emailLink = page.getByRole('link', { name: 'Open email app' });
+  await emailLink.waitFor();
+  const mailto = await emailLink.getAttribute('href');
+  assert.ok(mailto?.startsWith('mailto:support@dropzone.gg?'), 'Support only creates a mailto draft');
+  assert.match(decodeURIComponent(mailto), /I have an account question/);
+  assert.match(decodeURIComponent(mailto), /support-test@example.com/);
+  // Editing the form must invalidate stale email drafts.
+  await page.getByLabel('Your message').fill('Updated account question.');
+  assert.equal(await emailLink.count(), 0);
+  // Do not send visitors to unrelated social-platform home pages.
+  assert.equal(await page.locator('.dz-footer-social a').count(), 0);
+  assert.equal(await page.locator('.dz-footer-social [aria-disabled="true"]').count(), 5);
+  await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+  });
+  await page.screenshot({
+    path: `${shotsDir}/en-support-mobile.png`, fullPage: true, animations: 'disabled',
+  });
+
+  // Brand-owned not-found recovery keeps visitors inside the storefront.
+  const notFound = await page.goto(base + '/this-route-does-not-exist');
+  assert.equal(notFound?.status(), 404);
+  await page.getByRole('heading', { name: 'This page is off the map.' }).waitFor();
+  await checkNoOverflow(page, 'en 404');
+  await page.getByRole('button', { name: 'Return to store' }).click();
+  await page.waitForURL(base + '/');
+
+  assert.deepEqual(runtimeErrors, [], 'No uncaught browser errors expected');
+  console.log('PASS frontend readiness: persisted cart, checkout preview, settings, support draft, footer, RTL, mobile and 404');
+} finally {
+  await browser?.close();
+  server.kill();
+}

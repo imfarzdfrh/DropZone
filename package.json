@@ -17,7 +17,9 @@
     "test:e2e": "node tests/browser-smoke.mjs",
     "test:storefront": "node tests/storefront-browser.mjs",
     "test:product": "node tests/product-detail-browser.mjs",
-    "test:product:ssr": "node tests/product-seo-ssr.mjs"
+    "test:product:ssr": "node tests/product-seo-ssr.mjs",
+    "test:frontend:readiness": "node tests/frontend-readiness-browser.mjs",
+    "test:frontend:remote-api": "node tests/frontend-remote-api-browser.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",

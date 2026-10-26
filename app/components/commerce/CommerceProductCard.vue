@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { CommerceProduct } from '~/types/commerce'
+import type { CommerceProduct, CommerceProductDetailResponse } from '~/types/commerce'
 import { formatToman } from '~/utils/commerce'
+const api = useCommerceApi()
 
 const props = defineProps<{ product: CommerceProduct }>()
 const { locale } = useLocale()
@@ -12,6 +13,18 @@ const inStock = computed(() => props.product.available_units > 0)
 
 const { isFavorite, toggleFavorite } = useCommerceWishlist()
 const favorited = computed(() => isFavorite(props.product.id))
+
+const commerceCart = useCommerceCart()
+async function addProduct() {
+  const detail = await api.fetch<CommerceProductDetailResponse>(api.endpoint('/api/v1/products/') + encodeURIComponent(props.product.slug))
+  const available = detail.data.variants.filter((variant) => variant.available_units > 0)
+  if (!available.length) throw new Error('Product is out of stock')
+  // The advertised starting price refers to the lowest-priced available variant.
+  const priceOf = (variant: typeof available[number]) => BigInt(variant.sale_price_toman || variant.price_toman)
+  available.sort((a, b) => priceOf(a) < priceOf(b) ? -1 : priceOf(a) > priceOf(b) ? 1 : 0)
+  await commerceCart.add(available[0]!.id)
+}
+
 </script>
 
 <template>
@@ -30,7 +43,7 @@ const favorited = computed(() => isFavorite(props.product.id))
         <StoreIcon name="heart" :size="20" />
       </Button>
       <NuxtLink class="dz-live-card-image" :to="'/products/' + product.slug" :aria-label="name">
-        <img :src="product.image_url || '/images/catalog/setup.svg'" :alt="name" width="480" height="360" loading="lazy">
+        <img :src="api.mediaUrl(product.image_url) || '/images/catalog/setup.svg'" :alt="name" width="480" height="360" loading="lazy">
       </NuxtLink>
     </div>
     <div class="dz-live-card-body">
@@ -44,9 +57,17 @@ const favorited = computed(() => isFavorite(props.product.id))
           {{ inStock ? (fa ? 'موجود' : 'In stock') : (fa ? 'ناموجود' : 'Out of stock') }}
         </span>
       </div>
-      <NuxtLink class="dz-live-card-action" :to="'/products/' + product.slug">
-        {{ fa ? 'مشاهده مشخصات' : 'View details' }}
-      </NuxtLink>
+      <AddToCartMotionButton
+        block
+        tone="outline"
+        :disabled="commerceCart.busy.value || !inStock"
+        :action="addProduct"
+        :label="fa ? 'افزودن به سبد خرید' : 'Add to cart'"
+        :success-label="fa ? 'به سبد اضافه شد' : 'Added to cart'"
+        :error-label="fa ? 'افزودن ناموفق بود' : 'Could not add'"
+        :aria-label="fa ? 'افزودن ' + name + ' به سبد خرید' : 'Add ' + name + ' to cart'"
+        class="dz-live-cart-cta"
+      />
     </div>
   </article>
 </template>

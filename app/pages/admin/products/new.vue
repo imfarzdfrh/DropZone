@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AdminShell from '~/components/admin/AdminShell.vue'
 import { collectSpecifications, type SpecificationRow } from '~/utils/productSpecifications'
+const api = useCommerceApi()
 
 definePageMeta({ layout: false, middleware: ['commerce-admin'] })
 useHead({ title: 'محصول جدید | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
@@ -28,8 +29,8 @@ const categoryName = computed(() =>
 onMounted(async () => {
   try {
     const [c, b] = await Promise.all([
-      $fetch<{ data: Category[] }>('/api/v1/categories'),
-      $fetch<{ data: Brand[] }>('/api/v1/brands'),
+      api.fetch<{ data: Category[] }>(api.endpoint('/api/v1/categories')),
+      api.fetch<{ data: Brand[] }>(api.endpoint('/api/v1/brands')),
     ])
     categories.value = c.data
     brands.value = b.data
@@ -61,7 +62,7 @@ async function submit() {
   }
   loading.value = true
   try {
-    const response = await $fetch<{ data: { id: string } }>('/api/v1/admin/products', {
+    const response = await api.fetch<{ data: { id: string } }>(api.endpoint('/api/v1/admin/products'), {
       method: 'POST',
       body: { ...product, image_url: imageUrls.value[0] || null, image_urls: imageUrls.value, brand_slug: product.brand_slug || null, specifications,
         variant: { ...variant, sale_price_toman: variant.sale_price_toman || null } },

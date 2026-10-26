@@ -14,7 +14,7 @@ const popular = products.filter((product) => product.demoPopular);
 useSeoMeta({
   title: () => t('Dropzone — Your game. Your setup.'),
   description: () =>
-    t('Explore gaming gear, digital essentials, games, PCs and more in the Dropzone demo store.'),
+    t('Explore gaming gear, digital essentials, games, PCs and more at DropZone.'),
 });
 const heroShortcuts = [
   {
@@ -153,8 +153,8 @@ const heroShortcuts = [
           :class="'dz-home-sidecar-' + item.id"
         >
           <span class="dz-home-sidecar-logo" aria-hidden="true">
-            <span class="dz-home-sidecar-letter">{{
-              item.id === 'faceit' ? 'F' : item.id === 'psplus' ? '+' : 'S'
+            <span v-if="item.id !== 'faceit'" class="dz-home-sidecar-letter">{{
+              item.id === 'psplus' ? '+' : 'S'
             }}</span>
             <img :src="item.icon" alt="" width="30" height="30" loading="lazy" />
           </span>
@@ -205,6 +205,7 @@ const heroShortcuts = [
             /></NuxtLink>
           </div>
         </section>
+        <HomeProductSpotlight :demo-products="featured" :commerce-enabled="commerceEnabled" />
         <CommerceHotDeals v-if="commerceEnabled" />
         <HomeHotDeals v-else :products="products" />
         <CommerceHome v-if="commerceEnabled" />
@@ -218,13 +219,6 @@ const heroShortcuts = [
               >{{ t('All featured') }} <StoreIcon name="arrow" :size="18"
             /></Button>
           </div>
-          <p class="dz-demo-note">
-            {{
-              t(
-                'Explore our sample catalog. Products, illustrations and prices are for demonstration.',
-              )
-            }}
-          </p>
           <div class="dz-product-grid home-products">
             <ProductCard v-for="product in featured" :key="product.id" :product="product" />
           </div>
@@ -251,20 +245,13 @@ const heroShortcuts = [
             <div>
               <span class="section-kicker">{{ t('DISCOVER MORE') }}</span>
               <h2>
-                {{ t('Bestsellers') }} <span class="dz-demo-badge">{{ t('Demo selection') }}</span>
+                {{ t('Selected products') }}
               </h2>
             </div>
             <Button variant="ghost" :to="demoShop({ collection: 'popular' })"
               >{{ t('View selection') }} <StoreIcon name="arrow" :size="18"
             /></Button>
           </div>
-          <p class="dz-demo-note">
-            {{
-              t(
-                'A curated preview of this section. No sales ranking or customer ratings are claimed.',
-              )
-            }}
-          </p>
           <div class="dz-product-grid home-products">
             <ProductCard v-for="product in popular" :key="product.id" :product="product" />
           </div>
@@ -278,3 +265,4 @@ const heroShortcuts = [
 <!-- Intentionally unscoped: existing selectors and RTL styling remain unchanged. -->
 <style src="../assets/css/hot-deals.css"></style>
 <style src="../assets/css/home-showcase-hero.css"></style>
+<style src="../assets/css/home-product-spotlight.css"></style>

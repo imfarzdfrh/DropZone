@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { CommerceDealsResponse } from '~/types/commerce';
+const api = useCommerceApi()
 
 const { locale } = useLocale();
 const fa = computed(() => locale.value === 'fa');
 const { data, error, status, refresh } = await useFetch<CommerceDealsResponse>(
-  '/api/v1/products/deals',
+  api.endpoint('/api/v1/products/deals'),
   {
     query: { limit: 4, page: 1 },
   },
@@ -17,7 +18,7 @@ const { data, error, status, refresh } = await useFetch<CommerceDealsResponse>(
     <header class="dz-hot-deals-header">
       <div class="dz-hot-deals-copy">
         <p class="dz-hot-deals-kicker">
-          <span class="dz-hot-deals-pulse" aria-hidden="true" />HOT DEALS / REAL OFFERS
+          <span class="dz-hot-deals-pulse" aria-hidden="true" />{{ fa ? 'تخفیف‌های داغ / پیشنهادهای واقعی' : 'HOT DEALS / REAL OFFERS' }}
         </p>
         <h2 id="dz-hot-deals-title">
           <span aria-hidden="true">🔥</span> {{ fa ? 'تخفیف‌های داغ' : 'Hot deals' }}
@@ -35,7 +36,8 @@ const { data, error, status, refresh } = await useFetch<CommerceDealsResponse>(
         <StoreIcon name="arrow" :size="18" />
       </Button>
     </header>
-    <div v-if="error" class="dz-live-empty" role="alert">
+    <CommerceLoadingGrid v-if="status === 'pending' && !data" :count="4" />
+    <div v-else-if="error" class="dz-live-empty" role="alert">
       <p>{{ fa ? 'در حال حاضر دریافت تخفیف‌ها ممکن نیست.' : 'Deals could not be loaded.' }}</p>
       <button type="button" class="dz-live-card-action" @click="refresh()">
         {{ fa ? 'تلاش دوباره' : 'Retry' }}

@@ -21,7 +21,6 @@ useSeoMeta({
 const cart = useCart();
 const account = useAccount();
 const useWalletFunds = ref(false);
-const checkoutMessage = ref('');
 
 const cartLines = computed(() =>
   Object.entries(cart.items.value)
@@ -54,13 +53,6 @@ const suggestions = computed(() =>
   products.filter((product) => product.featured && !cart.items.value[product.id]).slice(0, 3),
 );
 
-watch(
-  [() => cart.subtotal.value, useWalletFunds],
-  () => {
-    checkoutMessage.value = '';
-  },
-);
-
 function toggleWallet() {
   if (!account.user.value) return;
   useWalletFunds.value = !useWalletFunds.value;
@@ -68,9 +60,7 @@ function toggleWallet() {
 
 function beginCheckout() {
   if (!cart.count.value) return;
-  checkoutMessage.value = walletContribution.value
-    ? 'Checkout is not connected. Wallet funds have not been charged.'
-    : 'Checkout is not connected yet. Your cart is saved while you browse.';
+  void navigateTo('/checkout');
 }
 </script>
 
@@ -81,7 +71,7 @@ function beginCheckout() {
     <div class="dzc-shell">
       <section class="dzc-hero" :dir="fa ? 'rtl' : 'ltr'" :aria-label="L('Your wallet and cart', 'کیف پول و سبد خرید')">
         <div class="dzc-hero-copy">
-          <span class="dzc-eyebrow">DROPZONE / {{ L('CART CONTROL', 'مرکز خرید شما') }}</span>
+          <span class="dzc-eyebrow">{{ L('DROPZONE / CART CONTROL', 'دراپ‌زون / مرکز خرید شما') }}</span>
           <h1>
             {{ account.user.value ? L('Welcome back,', 'خوش برگشتی،') : L('Ready for your next upgrade?', 'آماده ارتقای بعدی هستی؟') }}
             <em v-if="account.user.value">{{ account.displayName.value }}</em>
@@ -120,9 +110,9 @@ function beginCheckout() {
           </div>
         </div>
         <div class="dzc-hero-art" aria-hidden="true">
-          <div class="dzc-art-copy"><span>DROPZONE / CHECKOUT</span><strong>PLAY<br>MORE<br>PAY LESS</strong></div>
+          <div class="dzc-art-copy"><span>{{ L('DROPZONE / CHECKOUT', 'دراپ‌زون / سبد خرید') }}</span><strong v-if="fa">بیشتر بازی کن<br>هوشمندانه‌تر خرید کن</strong><strong v-else>PLAY<br>MORE<br>PAY LESS</strong></div>
         </div>
-        <div class="dzc-preview-tag">{{ L('DEMO CHECKOUT', 'پرداخت آزمایشی') }}</div>
+        
       </section>
 
       <div class="dzc-layout">
@@ -144,7 +134,10 @@ function beginCheckout() {
             </Button>
           </div>
 
-          <template v-if="cartLines.length">
+          <div v-if="!cart.initialized.value" class="dzc-empty" role="status">
+            {{ L('Restoring your cart...', 'در حال بازیابی سبد خرید...') }}
+          </div>
+          <template v-else-if="cartLines.length">
             <div class="dzc-tablehead" aria-hidden="true">
               <span>{{ L('Product', 'محصول') }}</span>
               <span>{{ t('QUANTITY') }}</span>
@@ -279,20 +272,17 @@ function beginCheckout() {
             {{ t('Continue to checkout') }}
             <StoreIcon name="shield" :size="20" />
           </Button>
-          <p v-if="checkoutMessage" class="dzc-checkout-message checkout-message" role="status">{{ t(checkoutMessage) }}</p>
-          <p class="dzc-preview-note">
-            {{ t('Preview only. Funds are not deducted until secure checkout is connected.') }}
-          </p>
+          <p class="dzc-preview-note">{{ L('Review your cart before proceeding to payment.', 'پیش از ادامه، محصولات و مبلغ سفارش را بررسی کن.') }}</p>
           <div class="dzc-trust">
             <StoreIcon name="shield" :size="26" />
             <div>
-              <strong>{{ L('DropZone order preview', 'پیش‌نمایش سفارش در DropZone') }}</strong>
-              <small>{{ L('No payment will be taken on this demo page.', 'این صفحه آزمایشی است و پرداختی انجام نمی‌شود.') }}</small>
+              <strong>{{ L('Order review', 'بررسی سفارش') }}</strong>
+              <small>{{ L('Payment availability is shown in the next step.', 'وضعیت پرداخت در مرحله بعد مشخص می‌شود.') }}</small>
             </div>
           </div>
           <div class="dzc-benefits">
             <div><StoreIcon name="cart" :size="25" />{{ L('Editable cart', 'سبد قابل ویرایش') }}</div>
-            <div><StoreIcon name="wallet" :size="25" />{{ L('Wallet preview', 'نمایش کیف پول') }}</div>
+            <div><StoreIcon name="wallet" :size="25" />{{ L('Wallet balance', 'موجودی کیف پول') }}</div>
             <div><StoreIcon name="help" :size="25" />{{ t('Support') }}</div>
           </div>
         </aside>

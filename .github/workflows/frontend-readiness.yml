@@ -1,0 +1,52 @@
+name: Frontend readiness browser UAT
+
+on:
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'nuxt.config.ts'
+      - 'package.json'
+      - 'tests/frontend-readiness-browser.mjs'
+      - '.github/workflows/frontend-readiness.yml'
+      - 'tests/frontend-remote-api-browser.mjs'
+      - 'tests/setup-builder-browser.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED: 'false'
+      DATABASE_URL: ''
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium browser
+        run: npx playwright install --with-deps chromium
+      - name: Build frontend without backend
+        run: npm run build
+      - name: Real browser UAT — responsive, FA/EN, demo checkout
+        run: npm run test:frontend:readiness
+      - name: Setup Builder — desktop, mobile, FA/EN, accessibility and selection UAT
+        run: node tests/setup-builder-browser.mjs
+      - name: Remote Commerce API contract — no database
+        run: npm run test:frontend:remote-api
+      - name: Upload visual UAT screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dropzone-frontend-visual-uat
+          path: artifacts/frontend-readiness/*.png
+          if-no-files-found: warn
+          retention-days: 14

@@ -9,15 +9,6 @@ const percent = computed(() => discountPercent(props.product));
 const saved = computed(() => discountSaving(props.product));
 const { addToCart } = useCart();
 const { favorites, toggleFavorite } = useWishlist();
-const added = ref(false);
-let timer: ReturnType<typeof setTimeout> | undefined;
-function add(id: number) {
-  addToCart(id);
-  added.value = true;
-  clearTimeout(timer);
-  timer = setTimeout(() => (added.value = false), 1600);
-}
-onBeforeUnmount(() => clearTimeout(timer));
 </script>
 <template>
   <Card as="article" class="catalog-product product-card">
@@ -41,7 +32,7 @@ onBeforeUnmount(() => clearTimeout(timer));
       <NuxtLink :to="productHref(product, locale)" class="catalog-product-image-link" :aria-label="t(product.name)">
         <img
           :src="product.image"
-          :alt="`${t(product.name)} — ${t('Illustrative product image')}`"
+          :alt="t(product.name)"
           width="480"
           height="360"
           loading="lazy"
@@ -57,19 +48,18 @@ onBeforeUnmount(() => clearTimeout(timer));
       <div class="catalog-product-price" :class="{ 'has-discount': onSale }">
         <bdi>${{ product.price.toFixed(2) }}</bdi>
         <del v-if="onSale" class="dz-previous-price"><bdi>${{ product.compareAtPrice!.toFixed(2) }}</bdi></del>
-        <span>{{ onSale ? t('Demo offer') : t('Sample price') }}</span>
+        <span>{{ t('Indicative price') }}</span>
       </div>
       <span v-if="onSale" class="dz-price-saving">{{ t('You save') }} <bdi>${{ saved.toFixed(2) }}</bdi></span>
-      <Button
-        variant="outline"
+      <AddToCartMotionButton
         block
-        :class="{ 'dz-added-to-cart': added }"
+        tone="outline"
+        :action="() => addToCart(product.id)"
+        :label="t('Add to cart')"
+        :success-label="t('Added to cart')"
+        :error-label="locale === 'fa' ? 'افزودن ناموفق بود' : 'Could not add'"
         :aria-label="`${t('Add')} ${t(product.name)} ${t('to cart')}`"
-        @click="add(product.id)"
-        ><StoreIcon :name="added ? 'check' : 'cart'" :size="18" /><span aria-live="polite">{{
-          added ? t('Added to cart') : t('Add to cart')
-        }}</span></Button
-      >
+      />
     </CardContent>
   </Card>
 </template>

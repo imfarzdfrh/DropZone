@@ -71,7 +71,7 @@ async function logout() {
           v-model="search"
           type="search"
           :aria-label="t('Search products')"
-          placeholder="Search games, gear & more…"
+          :placeholder="t('Search games, gear & more…')"
         /><Button variant="ghost" size="icon" type="submit" :aria-label="t('Search')"
           ><StoreIcon name="search"
         /></Button>

@@ -1,0 +1,86 @@
+/* DropZone UX finish — neutral layout polish; keep existing gaming colors and components. */
+:root {
+  --dz-control-radius: 10px;
+  --dz-keyboard-focus: #79ede4;
+}
+
+/* Keyboards get a clear indication; pointer/touch styling is unchanged. */
+:is(.storefront, .auth-page, .dzadmin-app) :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--dz-keyboard-focus);
+  outline-offset: 3px;
+}
+:is(.support-form, .auth-form, .account-content, .dz-checkout-form)
+  :is(input:not([type='checkbox']):not([type='radio']), select, textarea):focus-visible {
+  outline: 2px solid var(--dz-keyboard-focus) !important;
+  outline-offset: 3px !important;
+}
+
+/* Consistent friendly radii for user-facing inputs without redesigning navigation. */
+:is(.support-form, .auth-form, .account-content)
+  :is(input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea) {
+  border-radius: var(--dz-control-radius);
+}
+:is(.storefront, .auth-page, .dzadmin-app) :is(button, a, summary) {
+  touch-action: manipulation;
+}
+:is(.storefront, .auth-page) :is(p, h1, h2, h3, h4) {
+  overflow-wrap: break-word;
+}
+:where(.dz-forms, .support-form, .auth-form, .dz-preferences, .dz-checkout-fields) > * {
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .support-contact, .support-faq, .support-form { min-width: 0; }
+  .support-form .ui-button { white-space: normal; text-align: center; }
+}
+@media (forced-colors: active) {
+  :is(.storefront, .auth-page, .dzadmin-app) :is(a, button, summary):focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* On phones, every account destination must be visible without hidden horizontal tabs. */
+@media (max-width: 700px) {
+  .account-sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+    gap: 7px;
+  }
+  .account-sidebar nav a {
+    flex: initial;
+    min-width: 0;
+    min-height: 47px;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 4px;
+    border-radius: 9px;
+    line-height: 1.35;
+    text-align: center;
+    white-space: normal;
+    font-size: 11px;
+  }
+  .account-sidebar nav a > span { flex: 0 0 auto; }
+
+  /* Clearly separate footer links, also in Persian RTL. */
+  .dz-footer nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  .dz-footer nav a {
+    min-width: 0;
+    justify-content: center;
+    padding: 9px 5px;
+    border: 1px solid var(--dz-border, #354452);
+    border-radius: 9px;
+    background: #1b2630;
+    line-height: 1.4;
+    font-size: 12px;
+    text-align: center;
+  }
+}
+@media (max-width: 350px) {
+  .account-sidebar nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

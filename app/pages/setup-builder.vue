@@ -61,7 +61,7 @@ const titleFor = (slot: SetupSlot) =>
 useSeoMeta({
   title: () => L('Build Your Setup | DropZone', 'ستاپ خودتو بساز | دراپ‌زون'),
   description: () => L(
-    'Preview selected gaming equipment in detail and explore sample PC part compatibility.',
+    'Explore gaming gear and check compatibility between PC components.',
     'محصول انتخابی را با تصویر بزرگ و مشخصات فنی بررسی کن و سازگاری قطعات را ببین.',
   ),
 });
@@ -189,7 +189,7 @@ function reset() {
   };
   changeSlot('monitor');
   void router.replace({ path: '/setup-builder', query: {} });
-  message.value = L('Demo setup restored.', 'ستاپ اولیه بازگردانی شد.');
+  message.value = L('Original setup restored.', 'ستاپ اولیه بازگردانی شد.');
 }
 async function share() {
   if (!import.meta.client) return;
@@ -220,7 +220,7 @@ function addAvailable() {
   }
   isBusy.value = false;
   message.value = L(
-    `${added} matching demo catalog items added. Custom PC parts are not sold yet.`,
+    `${added} products added to your cart. Custom PC parts are currently unavailable.`,
     `${added} محصول موجود در کاتالوگ به سبد اضافه شد. قطعات سفارشی کیس هنوز قابل خرید نیستند.`,
   );
 }
@@ -301,8 +301,8 @@ function addAvailable() {
                 </span>
               </button>
               <div v-if="!visibleCandidates.length" class="studio-brand-empty" role="status">
-                <strong>{{ L('No demo models for this brand yet', 'هنوز مدل نمایشی از این برند نداریم') }}</strong>
-                <p>{{ L('This brand is supported as a filter, but no matching product is in the demo catalog. Your existing selection stays saved.', 'این برند قابل انتخاب است اما هنوز مدلی از آن در کاتالوگ نمونه نیست. انتخاب قبلی شما حفظ می‌شود.') }}</p>
+                <strong>{{ L('No models found for this brand', 'هنوز مدلی از این برند پیدا نشده') }}</strong>
+                <p>{{ L('There are no matching products in this category. Your current selection has been saved.', 'در حال حاضر محصولی از این برند موجود نیست. انتخاب قبلی شما حفظ می‌شود.') }}</p>
                 <button type="button" @click="setBrand(activeSlot, 'all')">{{ L('Show all brands', 'نمایش همه برندها') }}</button>
               </div>
             </div>
@@ -310,7 +310,7 @@ function addAvailable() {
           <div class="studio-library-footer">
             <span>{{ L('Model changes update the preview', 'تغییر مدل همگام با پیش‌نمایش') }}</span>
             <kbd>← / →</kbd>
-            <button type="button" class="studio-reset-btn" @click="reset">{{ L('Restore demo', 'ستاپ نمونه') }}</button>
+            <button type="button" class="studio-reset-btn" @click="reset">{{ L('Restore default setup', 'بازیابی ستاپ اولیه') }}</button>
           </div>
         </aside>
 
@@ -404,7 +404,7 @@ function addAvailable() {
           <div class="studio-summary-purchase">
             <div class="studio-grand-total">
               <span>{{ L('Estimated setup total', 'مجموع برآورد ستاپ') }}
-                <small>{{ L('Illustrative prices', 'قیمت‌های نمونه') }}</small>
+                <small>{{ L('Estimated prices', 'قیمت‌های تخمینی') }}</small>
               </span>
               <strong><bdi>${{ numberFmt(total) }}</bdi></strong>
             </div>
@@ -416,7 +416,7 @@ function addAvailable() {
               <button class="studio-save-btn" type="button" @click="saveBuild"><StoreIcon name="check" :size="16" />{{ L('Save setup', 'ذخیره ستاپ') }}</button>
               <button class="studio-share-btn" type="button" @click="share"><StoreIcon name="share" :size="16" />{{ L('Share', 'اشتراک‌گذاری') }}</button>
             </div>
-            <p v-if="previewOnlyCount" class="studio-summary-note">{{ L(`${previewOnlyCount} items are only illustrative and not available to buy.`, `${previewOnlyCount} قطعه صرفاً نمایشی است و قابل خرید نیست.`) }}</p>
+            <p v-if="previewOnlyCount" class="studio-summary-note">{{ L(`${previewOnlyCount} components are not available for purchase yet.`, `${previewOnlyCount} قطعه فعلاً برای خرید در دسترس نیست.`) }}</p>
             <p v-if="message" class="studio-message" role="status">{{ message }}</p>
           </div>
         </aside>

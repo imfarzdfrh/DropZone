@@ -2,14 +2,14 @@
 const { t } = useLocale();
 useSeoMeta({
   title: () => t('How it works | Dropzone'),
-  description: () => t('A quick guide to browsing the Dropzone demo gaming store.'),
+  description: () => t('A quick guide to shopping at DropZone.'),
 });
 
 const steps = [
   {
     number: '01',
     title: 'Find your upgrade',
-    text: 'Browse games, digital essentials and physical gear. Compare platform, product type, sample specifications and price.',
+    text: 'Browse games, digital essentials and physical gear. Compare platforms, product types, specifications and prices.',
   },
   {
     number: '02',
@@ -19,7 +19,7 @@ const steps = [
   {
     number: '03',
     title: 'Gear up',
-    text: 'This is a demo store. No payment or delivery is processed; live checkout and fulfilment will be connected separately.',
+    text: 'Save your favourite products and review your cart. Online ordering and payment are not available yet.',
   },
 ];
 </script>

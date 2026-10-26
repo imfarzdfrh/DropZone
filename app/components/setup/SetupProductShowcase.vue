@@ -54,7 +54,6 @@ const summary = computed(() => props.part
         <strong>{{ category }}</strong>
         <span v-if="modelCount" class="focused-product-count">{{ L(`Model ${modelIndex || '—'} of ${modelCount}`, `مدل ${modelIndex || '—'} از ${modelCount}`) }}</span>
       </div>
-      <span class="focused-product-illustration-tag">{{ L('ILLUSTRATIVE IMAGE', 'تصویر نمایشی') }}</span>
     </div>
 
     <div class="focused-product-content">
@@ -67,13 +66,13 @@ const summary = computed(() => props.part
               <p class="focused-product-summary">{{ summary }}</p>
             </div>
             <div v-if="part" class="focused-product-price">
-              <span>{{ L('SAMPLE PRICE', 'قیمت نمونه') }}</span>
+              <span>{{ L('Estimated price', 'قیمت تخمینی') }}</span>
               <strong><bdi>${{ part.price.toLocaleString('en-US') }}</bdi></strong>
             </div>
           </div>
 
           <div class="focused-product-bottom-row">
-            <p class="focused-product-inline-disclaimer">{{ L('Demo image and specifications; confirm details before buying.', 'تصویر و مشخصات نمونه هستند؛ پیش از خرید بررسی کنید.') }}</p>
+            <p class="focused-product-inline-disclaimer">{{ L('Check manufacturer specifications before purchasing.', 'پیش از خرید، مشخصات محصول را از سازنده بررسی کنید.') }}</p>
           </div>
         </div>
 

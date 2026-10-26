@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { CommerceProductDetailResponse, CommerceProductsResponse } from '~/types/commerce'
 import { formatToman, isValidDiscount } from '~/utils/commerce'
+const api = useCommerceApi()
 
 const route = useRoute()
 const { locale } = useLocale()
 const fa = computed(() => locale.value === 'fa')
-const url = computed(() => '/api/v1/products/' + encodeURIComponent(String(route.params.slug || '')))
+const url = computed(() => api.endpoint('/api/v1/products/' + encodeURIComponent(String(route.params.slug || ''))))
 const { data, status, error, refresh } = await useFetch<CommerceProductDetailResponse>(url)
 const product = computed(() => data.value?.data)
 const title = computed(() => {
@@ -28,12 +29,14 @@ async function addToCart(id: string) {
   } catch (error: unknown) {
     cartFailure.value = (error as { data?: { statusMessage?: string } })?.data?.statusMessage ||
       (fa.value ? 'افزودن به سبد خرید ناموفق بود.' : 'Could not add to cart.')
+    // Let the button show an error rather than a false successful animation.
+    throw error
   }
 }
 
 // Live products keep PostgreSQL prices/stock and never reuse the demo catalog.
 const relatedParams = computed(() => ({ category: product.value?.category_slug || '__none__', limit: '5' }))
-const { data: suggestions } = await useFetch<CommerceProductsResponse>('/api/v1/products', { query: relatedParams })
+const { data: suggestions } = await useFetch<CommerceProductsResponse>(api.endpoint('/api/v1/products'), { query: relatedParams })
 const relatedProducts = computed(() => (suggestions.value?.data || []).filter((item) => item.id !== product.value?.id).slice(0, 4))
 const { public: publicConfig } = useRuntimeConfig()
 const siteOrigin = computed(() => {
@@ -47,7 +50,7 @@ const canonical = computed(() => siteOrigin.value && product.value
   : '')
 const productImage = computed(() => {
   if (!product.value) return ''
-  const raw = product.value.image_url || '/images/catalog/setup.svg'
+  const raw = api.mediaUrl(product.value.image_url) || '/images/catalog/setup.svg'
   if (!siteOrigin.value) return raw
   try { return new URL(raw, siteOrigin.value).href } catch { return '' }
 })
@@ -94,7 +97,8 @@ useSeoMeta({
           <StoreIcon name="next" :size="14" />
           <span aria-current="page">{{ title }}</span>
         </nav>
-        <section v-if="error" class="dz-live-empty" role="alert">
+        <CommerceLoadingGrid v-if="status === 'pending' && !product" detail />
+        <section v-else-if="error" class="dz-live-empty" role="alert">
           <h1>{{ fa ? 'محصول در دسترس نیست' : 'Product unavailable' }}</h1>
           <p>{{ fa ? 'ممکن است حذف شده یا هنوز منتشر نشده باشد. اگر خطای اتصال رخ داده، دوباره تلاش کن.' : 'This product may be unpublished, or the catalog may be temporarily unavailable.' }}</p>
           <div class="dz-live-detail-actions">
@@ -123,10 +127,16 @@ useSeoMeta({
                   <div class="dz-live-variant-price">
                     <del v-if="discounted(variant.price_toman, variant.sale_price_toman)"><bdi>{{ money(variant.price_toman) }}</bdi></del>
                     <strong><bdi>{{ money(variant.sale_price_toman || variant.price_toman) }}</bdi> {{ fa ? 'تومان' : 'Toman' }}</strong>
-                    <button type="button" class="dz-live-card-action" :disabled="commerceCart.busy.value || variant.available_units < 1"
-                      @click="addToCart(variant.id)">
-                      {{ variant.available_units > 0 ? (fa ? 'افزودن به سبد' : 'Add to cart') : (fa ? 'ناموجود' : 'Out of stock') }}
-                    </button>
+                    <AddToCartMotionButton
+                      class="mt-2"
+                      tone="primary"
+                      size="sm"
+                      :disabled="commerceCart.busy.value || variant.available_units < 1"
+                      :action="() => addToCart(variant.id)"
+                      :label="variant.available_units > 0 ? (fa ? 'افزودن به سبد' : 'Add to cart') : (fa ? 'ناموجود' : 'Out of stock')"
+                      :success-label="fa ? 'به سبد اضافه شد' : 'Added to cart'"
+                      :error-label="fa ? 'افزودن ناموفق بود' : 'Could not add'"
+                    />
                   </div>
                 </div>
               </div>
@@ -154,14 +164,14 @@ useSeoMeta({
           <div class="dz-pdp-panel">
             <span class="dz-pdp-kicker">PRODUCT / DETAILS</span>
             <h2>{{ fa ? 'درباره محصول' : 'About this product' }}</h2>
-            <p>{{ description || (fa ? 'جزئیات بیشتر این محصول به‌زودی تکمیل می‌شود.' : 'More product details are coming soon.') }}</p>
+            <p>{{ description || (fa ? 'اطلاعات بیشتری برای این محصول ثبت نشده است.' : 'No additional details are available for this product.') }}</p>
           </div>
           <div class="dz-pdp-panel">
             <span class="dz-pdp-kicker">COMMUNITY</span>
             <h2>{{ fa ? 'نظرات خریداران' : 'Customer reviews' }}</h2>
             <div class="dz-pdp-no-reviews">
               <h3>{{ fa ? 'هنوز نظر تأییدشده‌ای وجود ندارد' : 'No verified reviews yet' }}</h3>
-              <p>{{ fa ? 'ثبت و تأیید نظرات بعد از راه‌اندازی سفارش‌های واقعی فعال می‌شود.' : 'Reviews from verified orders will be available after checkout launches.' }}</p>
+              <p>{{ fa ? 'در حال حاضر نظری برای این محصول ثبت نشده است.' : 'There are no reviews for this product at this time.' }}</p>
             </div>
           </div>
         </section>
@@ -174,7 +184,6 @@ useSeoMeta({
             <CommerceProductCard v-for="item in relatedProducts" :key="item.id" :product="item" />
           </div>
         </section>
-        <div v-else-if="status === 'pending'" class="dz-live-empty">{{ fa ? 'در حال دریافت محصول...' : 'Loading product...' }}</div>
       </StoreLayout>
     </main>
     <SiteFooter />

@@ -28,7 +28,7 @@ const links = [
     <SiteHeader />
     <section class="account-page">
       <div class="account-heading">
-        <span class="eyebrow"><span /> {{ t('PLAYER HQ / DEMO ACCOUNT') }}</span>
+        <span class="eyebrow"><span /> {{ t('PLAYER HQ') }}</span>
         <h1>{{ locale === 'fa' ? 'حساب' : 'Your' }} <em>{{ t('account.') }}</em></h1>
         <p>{{ t('One place for your profile, wallet, and loadout history.') }}</p>
       </div>
@@ -60,7 +60,7 @@ const links = [
             </NuxtLink>
           </nav>
           <div class="account-sidebar-note">
-            <span>{{ t('DEMO MODE') }}</span>
+            <span>{{ t('ACCOUNT PREFERENCES') }}</span>
             <p>{{ t('Profile and wallet data are stored locally in this browser.') }}</p>
           </div>
         </aside>

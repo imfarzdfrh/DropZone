@@ -587,7 +587,7 @@ html[dir='rtl'] .dz-showcase-art-tag {
   z-index: 8;
   top: 126px;
   inset-inline-start: calc(50% + min(764px, (100% - 72px) / 2) + 14px);
-  width: 158px;
+  width: clamp(108px, calc((100% - 1528px) / 2 - 16px), 158px);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -696,7 +696,17 @@ html[lang='fa'] .dz-store .dz-home-sidecar-copy {
 
 /* Below this width there is physically not enough empty space outside the
  * unchanged full-width hero for 158px cards. Never squeeze, crop or cover it. */
-@media (max-width: 1879px) {
+/* Preserve the right-side shortcut rail at normal desktop zoom when room exists. */
+@media (min-width: 1760px) and (max-width: 1879px) {
+  .dz-store .dz-home-sidecar-item {
+    min-height: 105px;
+    padding: 11px;
+  }
+  .dz-store .dz-home-sidecar-copy strong { font-size: 11px; }
+  .dz-store .dz-home-sidecar-copy small { font-size: 9px; }
+}
+/* Below this width, keep the hero untouched and move shortcuts below it. */
+@media (max-width: 1759px) {
   .dz-store .dz-home-sidecar {
     position: static;
     width: calc(100% - 72px);
@@ -744,5 +754,23 @@ html[lang='fa'] .dz-store .dz-home-sidecar-copy {
   }
   .dz-store .dz-home-sidecar-item:hover {
     transform: none;
+  }
+}
+
+
+/* Short desktop viewports: keep breathing room below the hero at 100% zoom.
+   Adapt the hero rather than adding margin that pushes the following section offscreen. */
+@media (min-width: 1100px) and (max-height: 960px) {
+  .dz-store .dz-showcase-hero {
+    min-height: clamp(500px, calc(100dvh - 385px), 590px);
+    margin-top: 22px;
+    margin-bottom: 40px;
+  }
+  .dz-showcase-hero .dz-hero-copy {
+    padding-top: clamp(24px, 4vh, 48px);
+    padding-bottom: clamp(24px, 4vh, 42px);
+  }
+  .dz-showcase-hero .dz-hero-copy h1 {
+    font-size: clamp(50px, 5vw, 82px);
   }
 }
