@@ -102,9 +102,9 @@ try {
     .click();
   await page.getByRole('button', { name: 'Continue to payment' }).click();
   await page.getByRole('button', { name: 'Record pending request' }).click();
-  await page.getByText('Demo deposit request', { exact: true }).waitFor();
+  await page.getByText('Top-up request', { exact: true }).waitFor();
   await page.reload();
-  await page.getByText('Demo deposit request', { exact: true }).waitFor();
+  await page.getByText('Top-up request', { exact: true }).waitFor();
   await page.getByRole('link', { name: 'Shopping cart', exact: true }).click();
   await page.getByLabel('Use wallet funds').check();
   assert.match(await page.locator('.summary-total').innerText(), /0.00/);
