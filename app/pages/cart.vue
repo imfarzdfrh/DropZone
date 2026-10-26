@@ -112,7 +112,7 @@ function beginCheckout() {
         <div class="dzc-hero-art" aria-hidden="true">
           <div class="dzc-art-copy"><span>{{ L('DROPZONE / CHECKOUT', 'دراپ‌زون / سبد خرید') }}</span><strong v-if="fa">بیشتر بازی کن<br>هوشمندانه‌تر خرید کن</strong><strong v-else>PLAY<br>MORE<br>PAY LESS</strong></div>
         </div>
-        <div class="dzc-preview-tag">{{ L('DEMO CHECKOUT', 'پرداخت آزمایشی') }}</div>
+        
       </section>
 
       <div class="dzc-layout">
@@ -272,19 +272,17 @@ function beginCheckout() {
             {{ t('Continue to checkout') }}
             <StoreIcon name="shield" :size="20" />
           </Button>
-          <p class="dzc-preview-note">
-            {{ t('Preview only. Funds are not deducted until secure checkout is connected.') }}
-          </p>
+          <p class="dzc-preview-note">{{ L('Review your cart before proceeding to payment.', 'پیش از ادامه، محصولات و مبلغ سفارش را بررسی کن.') }}</p>
           <div class="dzc-trust">
             <StoreIcon name="shield" :size="26" />
             <div>
-              <strong>{{ L('DropZone order preview', 'پیش‌نمایش سفارش در DropZone') }}</strong>
-              <small>{{ L('No payment will be taken on this demo page.', 'این صفحه آزمایشی است و پرداختی انجام نمی‌شود.') }}</small>
+              <strong>{{ L('Order review', 'بررسی سفارش') }}</strong>
+              <small>{{ L('Payment availability is shown in the next step.', 'وضعیت پرداخت در مرحله بعد مشخص می‌شود.') }}</small>
             </div>
           </div>
           <div class="dzc-benefits">
             <div><StoreIcon name="cart" :size="25" />{{ L('Editable cart', 'سبد قابل ویرایش') }}</div>
-            <div><StoreIcon name="wallet" :size="25" />{{ L('Wallet preview', 'نمایش کیف پول') }}</div>
+            <div><StoreIcon name="wallet" :size="25" />{{ L('Wallet balance', 'موجودی کیف پول') }}</div>
             <div><StoreIcon name="help" :size="25" />{{ t('Support') }}</div>
           </div>
         </aside>
