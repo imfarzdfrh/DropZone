@@ -34,7 +34,7 @@ const summary = computed(() => props.part
         <span class="focused-product-header-separator">/</span>
         <strong>{{ category }}</strong>
       </div>
-      <span class="focused-product-illustration-tag">{{ L('ILLUSTRATIVE IMAGE', 'تصویر نمایشی') }}</span>
+      
     </div>
 
     <Transition name="focused-product-swap" mode="out-in">
@@ -76,7 +76,7 @@ const summary = computed(() => props.part
               <p class="focused-product-summary">{{ summary }}</p>
             </div>
             <div v-if="part" class="focused-product-price">
-              <span>{{ L('SAMPLE PRICE', 'قیمت نمونه') }}</span>
+              <span>{{ L('Estimated price', 'قیمت تخمینی') }}</span>
               <strong><bdi>${{ part.price.toLocaleString('en-US') }}</bdi></strong>
             </div>
           </div>
@@ -84,7 +84,7 @@ const summary = computed(() => props.part
           <div class="focused-product-specification">
             <div class="focused-product-spec-title">
               <strong>{{ L('Specifications', 'مشخصات فنی') }}</strong>
-              <span>{{ L('DEMO DATA', 'اطلاعات نمونه') }}</span>
+              
             </div>
             <div v-if="specs.length" class="focused-product-spec-grid" :aria-label="L('Product specifications', 'مشخصات محصول')">
               <div v-for="item in specs" :key="item.enLabel" class="focused-product-spec">
@@ -94,7 +94,7 @@ const summary = computed(() => props.part
             </div>
             <p v-else class="focused-product-no-specs">{{ L('Pick a model to view the details.', 'برای دیدن مشخصات یک مدل انتخاب کن.') }}</p>
             <p class="focused-product-disclaimer">
-              {{ L('Illustrations and specifications are for this demo. Confirm exact manufacturer specifications before purchase.', 'تصاویر و مشخصات صرفاً برای نسخه نمایشی هستند؛ قبل از خرید مشخصات دقیق را از سازنده بررسی کنید.') }}
+              {{ L('Check the manufacturer specifications before purchasing.', 'پیش از خرید، مشخصات محصول را از سازنده بررسی کنید.') }}
             </p>
           </div>
         </div>
