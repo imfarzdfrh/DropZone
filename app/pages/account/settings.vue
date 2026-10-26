@@ -27,7 +27,7 @@ useSeoMeta({
       <header class="dz-preferences-heading">
         <span>{{ L('PLAYER PREFERENCES', 'تنظیمات کاربری') }}</span>
         <h2>{{ L('Make DropZone yours.', 'دراپ‌زون رو برای خودت تنظیم کن.') }}</h2>
-        <p>{{ L('Interface preferences work without a backend. Security settings will be available when real accounts are connected.', 'تنظیمات ظاهری بدون بک‌اند هم کار می‌کنن. تنظیمات امنیتی بعد از اتصال حساب‌های واقعی فعال می‌شن.') }}</p>
+        <p>{{ L('Personalize the appearance of DropZone. Advanced security settings are not available yet.', 'ظاهر سایت را مطابق سلیقه‌ات تنظیم کن. تنظیمات امنیتی پیشرفته فعلاً در دسترس نیست.') }}</p>
       </header>
       <section class="dz-preferences-card" aria-labelledby="dz-language-title">
         <div class="dz-preferences-title">
@@ -53,11 +53,11 @@ useSeoMeta({
       <section class="dz-preferences-card" aria-labelledby="dz-security-title">
         <div class="dz-preferences-title">
           <span class="dz-preferences-icon" aria-hidden="true">◇</span>
-          <div><h3 id="dz-security-title">{{ L('Profile & account security', 'پروفایل و امنیت حساب') }}</h3><p>{{ L('Edit demo profile information now. Password, sessions and two-factor authentication require the future identity service.', 'اطلاعات پروفایل آزمایشی رو می‌تونی ویرایش کنی. رمز عبور، نشست‌ها و ورود دومرحله‌ای نیاز به سرویس حساب واقعی دارن.') }}</p></div>
+          <div><h3 id="dz-security-title">{{ L('Profile & account security', 'پروفایل و امنیت حساب') }}</h3><p>{{ L('Edit your profile details here. Password changes and two-factor authentication are not available yet.', 'اطلاعات پروفایل را ویرایش کن. تغییر رمز عبور و ورود دومرحله‌ای فعلاً در دسترس نیست.') }}</p></div>
         </div>
         <NuxtLink class="dz-preferences-link" to="/account/profile">{{ L('Edit profile', 'ویرایش پروفایل') }} <span aria-hidden="true">←</span></NuxtLink>
       </section>
-      <p class="dz-preferences-footnote">{{ L('Language is saved in a browser cookie; the animation preference is stored only in this browser. No account settings are transmitted to a backend.', 'زبان در کوکی مرورگر و گزینه انیمیشن فقط در همین مرورگر ذخیره می‌شن. هیچ تنظیم حسابی به بک‌اند ارسال نمی‌شه.') }}</p>
+      <p class="dz-preferences-footnote">{{ L('Your language and animation preferences are saved in your browser.', 'زبان و تنظیمات انیمیشن در مرورگرت ذخیره می‌شوند.') }}</p>
     </div>
   </AccountShell>
 </template>
