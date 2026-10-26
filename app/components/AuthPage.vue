@@ -81,7 +81,7 @@ async function handleSubmit(event: SubmitEvent) {
         <h1 class="py-3">{{ isLogin ? t('Welcome back.') : t('Create your account') }}</h1>
         <p class="auth-status" role="note">
           {{ account.isReal
-            ? (t('Customer accounts use secure sessions. Email verification and purchases are not available yet.'))
+            ? (t('Customer sessions are secured. Verify your email from your account; purchases are not available yet.'))
             : t('Password verification is not available yet. Avoid entering a password you use elsewhere.') }}
         </p>
         <p class="auth-intro">
