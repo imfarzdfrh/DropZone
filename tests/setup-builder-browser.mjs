@@ -177,8 +177,32 @@ try {
   }));
   assert.equal(saveColors.foreground, 'rgb(244, 234, 255)', 'Save button label must remain legible');
   assert.equal(saveColors.background, 'rgb(52, 38, 79)', 'Save button needs visible background');
-  assert.equal(await page.locator('.studio-brand-options').evaluate(el => getComputedStyle(el).scrollbarWidth),
-    'none', 'Brand selector scrollbar must not appear');
+  // Brand choices are uniformly-styled logo placeholders above their name.
+  // No tiny numeric pills; long brand directories scroll vertically in place.
+  const brandGeometry = await page.locator('.studio-brand-options').evaluate(group => {
+    const tiles = [...group.querySelectorAll('.studio-brand-option')];
+    const first = tiles[0];
+    const logo = first?.querySelector('.studio-brand-mark svg');
+    const label = first?.querySelector('.studio-brand-label');
+    const logoBounds = logo?.getBoundingClientRect();
+    const labelBounds = label?.getBoundingClientRect();
+    const groupStyles = getComputedStyle(group);
+    return {
+      grid: groupStyles.display,
+      columns: groupStyles.gridTemplateColumns.trim().split(/\\s+/).length,
+      scrollbar: groupStyles.scrollbarWidth,
+      tiles: tiles.length,
+      logos: group.querySelectorAll('.studio-brand-mark svg').length,
+      counts: group.querySelectorAll('.studio-brand-option small').length,
+      stacked: !!logoBounds && !!labelBounds && logoBounds.bottom <= labelBounds.top + 2,
+    };
+  });
+  assert.equal(brandGeometry.grid, 'grid');
+  assert.equal(brandGeometry.columns, 3, 'Brand tiles should form three compact columns');
+  assert.equal(brandGeometry.scrollbar, 'thin', 'Long brand lists should scroll vertically');
+  assert.equal(brandGeometry.logos, brandGeometry.tiles, 'Every brand tile should use the same placeholder SVG');
+  assert.equal(brandGeometry.counts, 0, 'Brand count pills have been removed');
+  assert.equal(brandGeometry.stacked, true, 'Brand name must be below its logo');
   await page.getByRole('button', { name: 'Next model' }).click();
   await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
   await page.locator('.focused-floating-specs').getByText('165 Hz').waitFor();
