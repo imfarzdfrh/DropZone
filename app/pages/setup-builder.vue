@@ -303,11 +303,6 @@ function addAvailable() {
         </aside>
 
         <section class="studio-stage" :aria-label="L('Selected product preview and specifications', 'پیش‌نمایش و مشخصات محصول انتخابی')">
-          <div class="studio-stage-top">
-            <strong>{{ L('Product preview', 'نمایش محصول') }}</strong>
-            <span>{{ titleFor(activeSlot) }}</span>
-          </div>
-
           <SetupProductShowcase
             :setup-slot="activeSlot"
             :part="selected(activeSlot)"
