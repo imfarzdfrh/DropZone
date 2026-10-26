@@ -69,8 +69,8 @@ const summary = computed(() => props.part
           class="focused-product-stage"
           tabindex="0"
           :aria-label="L('Product image. Use left and right arrow keys to change models.', 'تصویر محصول؛ برای تغییر مدل از کلیدهای جهت چپ و راست استفاده کن.')"
-          @keydown.left.prevent="canNavigate && emit('previous')"
-          @keydown.right.prevent="canNavigate && emit('next')"
+          @keydown.left.prevent="canNavigate && emit(locale === 'fa' ? 'next' : 'previous')"
+          @keydown.right.prevent="canNavigate && emit(locale === 'fa' ? 'previous' : 'next')"
         >
           <div class="focused-product-orbit focused-product-orbit-one" aria-hidden="true" />
           <div class="focused-product-orbit focused-product-orbit-two" aria-hidden="true" />
@@ -124,14 +124,14 @@ const summary = computed(() => props.part
           </Transition>
           <button class="focused-model-nav focused-model-prev" type="button"
             :disabled="!canNavigate"
-            :aria-label="L('Previous model', 'مدل قبلی')"
-            @click="emit('previous')">
+            :aria-label="L('Previous model', 'مدل بعدی')"
+            @click="emit(locale === 'fa' ? 'next' : 'previous')">
             <span aria-hidden="true">‹</span>
           </button>
           <button class="focused-model-nav focused-model-next" type="button"
             :disabled="!canNavigate"
-            :aria-label="L('Next model', 'مدل بعدی')"
-            @click="emit('next')">
+            :aria-label="L('Next model', 'مدل قبلی')"
+            @click="emit(locale === 'fa' ? 'previous' : 'next')">
             <span aria-hidden="true">›</span>
           </button>
           <div class="focused-product-stage-footer" aria-hidden="true">
