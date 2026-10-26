@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CommerceProductsResponse } from '~/types/commerce'
 import { formatToman } from '~/utils/commerce'
+const api = useCommerceApi()
 
 const { locale } = useLocale()
 const fa = computed(() => locale.value === 'fa')
@@ -25,7 +26,7 @@ const savings = computed(() => {
   }, 0n)
   return amount.toString()
 })
-const { data: recommended } = await useFetch<CommerceProductsResponse>('/api/v1/products', {
+const { data: recommended } = await useFetch<CommerceProductsResponse>(api.endpoint('/api/v1/products'), {
   query: { page: 1, limit: 6 },
 })
 const suggestions = computed(() =>
@@ -93,11 +94,9 @@ async function quantity(variantId: string, next: number) {
         {{ note || cart.error.value }}
         <button type="button" class="dz-live-reset" :disabled="cart.busy.value" @click="cart.refresh()">{{ L('Retry', 'تلاش دوباره') }}</button>
       </div>
-      <div v-if="!cart.initialized.value && !cart.error.value" class="dzcx-feedback dz-live-empty" role="status">
-        {{ L('Loading shopping cart...', 'در حال دریافت سبد خرید...') }}
-      </div>
+      <CommerceLoadingGrid v-if="!cart.initialized.value && !cart.error.value" :count="2" />
 
-      <div class="dzcx-layout">
+      <div v-if="cart.initialized.value" class="dzcx-layout">
         <section class="dzcx-items" :dir="fa ? 'rtl' : 'ltr'" :aria-label="L('Cart items', 'محصولات سبد')">
           <header class="dzcx-section-title">
             <div class="dzcx-title-group">
@@ -118,7 +117,7 @@ async function quantity(variantId: string, next: number) {
               <article v-for="line in lines" :key="line.variant_id" class="dz-live-cart-line dzcx-line">
                 <div class="dzcx-product">
                   <NuxtLink class="dz-live-cart-thumb dzcx-thumb" :to="'/products/' + line.slug" :aria-label="title(line)">
-                    <img :src="line.image_url || '/images/catalog/setup.svg'" :alt="title(line)" width="180" height="150" loading="lazy">
+                    <img :src="api.mediaUrl(line.image_url) || '/images/catalog/setup.svg'" :alt="title(line)" width="180" height="150" loading="lazy">
                   </NuxtLink>
                   <div class="dz-live-cart-line-body dzcx-info">
                     <h3><NuxtLink :to="'/products/' + line.slug">{{ title(line) }}</NuxtLink></h3>
@@ -155,7 +154,7 @@ async function quantity(variantId: string, next: number) {
             <div class="dzcx-recommend-heading"><h3>{{ L('You might also like', 'شاید این‌ها رو هم دوست داشته باشی') }}</h3><NuxtLink to="/shop">{{ L('See all', 'نمایش همه') }} <StoreIcon name="arrow" :size="15" /></NuxtLink></div>
             <div class="dzcx-rec-grid">
               <article v-for="product in suggestions" :key="product.id" class="dzcx-rec">
-                <NuxtLink :to="'/products/' + product.slug" class="dzcx-rec-image"><img :src="product.image_url || '/images/catalog/setup.svg'" :alt="title(product)" width="68" height="68" loading="lazy"></NuxtLink>
+                <NuxtLink :to="'/products/' + product.slug" class="dzcx-rec-image"><img :src="api.mediaUrl(product.image_url) || '/images/catalog/setup.svg'" :alt="title(product)" width="68" height="68" loading="lazy"></NuxtLink>
                 <div class="dzcx-rec-desc"><NuxtLink :to="'/products/' + product.slug">{{ title(product) }}</NuxtLink><small v-if="product.starting_price_toman"><bdi>{{ money(product.starting_price_toman) }}</bdi> {{ L('Toman', 'تومان') }}</small></div>
                 <NuxtLink class="dzcx-rec-view" :to="'/products/' + product.slug" :aria-label="L('View product', 'مشاهده محصول')"><StoreIcon name="arrow" :size="18" /></NuxtLink>
               </article>
@@ -247,7 +246,7 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-info small { opacity:.7; }
 .dzcx .dzcx-info .dz-live-stock { font-size:12px; }
 .dzcx .dz-live-cart-quantity.dzcx-quantity { width:max-content; display:flex; flex-wrap:nowrap; gap:0; margin:0; border:1px solid #35515c; border-radius:8px; overflow:hidden; background:#102331; }
-.dzcx .dzcx-quantity button { min-width:33px; min-height:40px; border:0; border-radius:0; background:#1d3545; color:#ecffff; padding:0; }
+.dzcx .dzcx-quantity button { min-width:44px; min-height:44px; border:0; border-radius:0; background:#1d3545; color:#ecffff; padding:0; }
 .dzcx .dzcx-quantity strong { min-width:32px; font-size:14px; text-align:center; }
 .dzcx .dz-live-cart-pricing.dzcx-pricing { display:grid; align-content:center; gap:5px; text-align:start; }
 .dzcx .dzcx-pricing strong { font-size:18px; color:#f5d49e; white-space:normal; }

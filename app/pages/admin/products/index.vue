@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AdminShell from '~/components/admin/AdminShell.vue'
+const api = useCommerceApi()
 
 definePageMeta({ layout: false, middleware: ['commerce-admin'] })
 useHead({ title: 'مدیریت محصولات | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
@@ -26,7 +27,7 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const result = await $fetch<{ data: ProductRow[]; pagination: { total: number; totalPages: number } }>('/api/v1/admin/products', {
+    const result = await api.fetch<{ data: ProductRow[]; pagination: { total: number; totalPages: number } }>(api.endpoint('/api/v1/admin/products'), {
       query: { q: q.value, status: status.value, page: page.value },
     })
     products.value = result.data

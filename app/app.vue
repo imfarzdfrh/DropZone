@@ -1,7 +1,12 @@
 <script setup lang="ts">
 const { locale, direction } = useLocale();
 const route = useRoute();
-const showSupportChat = computed(() => !route.path.startsWith('/admin') && !['/login', '/signup'].includes(route.path));
+// Hide the floating shortcut where it could obstruct contact/checkout/account forms.
+const showSupportChat = computed(() =>
+  !route.path.startsWith('/admin') &&
+  !route.path.startsWith('/account') &&
+  !['/login', '/signup', '/support', '/checkout'].includes(route.path),
+);
 useHead({ htmlAttrs: { lang: locale, dir: direction } });
 </script>
 

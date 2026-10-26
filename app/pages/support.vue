@@ -6,15 +6,34 @@ useSeoMeta({
   description: () => t('Get help with your Dropzone order or account.'),
 });
 
-const statusMessage = ref('');
+const emailDraft = ref('');
+const statusMessage = computed(() => locale.value === 'fa'
+  ? 'پیام آماده است. برای ارسال، برنامه ایمیل را باز کن و ارسال را آنجا تأیید کن؛ هنوز تیکت یا پیام خودکاری ثبت نشده.'
+  : 'Your email draft is ready. Open your email app and press Send there. No support ticket has been created automatically.');
 const supportTopics = [
   { label: 'Order question', value: 'order' },
   { label: 'Account help', value: 'account' },
   { label: 'Something else', value: 'other' },
 ];
-
-function submitSupportRequest() {
-  statusMessage.value = 'This demo form is not connected yet. Email support@dropzone.gg for help.';
+function clearDraft() {
+  emailDraft.value = '';
+}
+function submitSupportRequest(event: Event) {
+  const form = event.currentTarget;
+  if (!(form instanceof HTMLFormElement) || !form.reportValidity()) return;
+  const fields = new FormData(form);
+  const name = String(fields.get('name') || '').trim().slice(0, 100);
+  const email = String(fields.get('email') || '').trim().slice(0, 200);
+  const selectedTopic = String(fields.get('topic') || '').trim();
+  const topic = supportTopics.find((item) => item.value === selectedTopic);
+  const message = String(fields.get('message') || '').trim().slice(0, 1500);
+  if (!name || !email || !topic || !message) return;
+  const subject = `DropZone Support — ${topic.label}`;
+  const body = [
+    `Name: ${name}`, `Email: ${email}`, `Topic: ${topic.label}`, '', message,
+  ].join('\n');
+  // Frontend-only: compose a mailto URL, never claim that a message was sent.
+  emailDraft.value = `mailto:support@dropzone.gg?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 </script>
 
@@ -40,7 +59,7 @@ function submitSupportRequest() {
         <div class="support-panel-head"><span>{{ t('01 / CONTACT') }}</span><span class="live-dot" /></div>
         <h2>{{ t('Talk to the team.') }}</h2>
         <p>{{ t('Send a note and include your order number if you have one. We’ll take it from there.') }}</p>
-        <form class="support-form" @submit.prevent="submitSupportRequest">
+        <form class="support-form" @submit.prevent="submitSupportRequest" @input="clearDraft" @change="clearDraft">
           <FormField label="Your name" input-id="support-name" required class="support-field">
             <Input
               id="support-name"
@@ -84,9 +103,13 @@ function submitSupportRequest() {
             />
           </FormField>
           <Button class="button-primary support-submit" type="submit" variant="primary" block>
-            {{ t('Send a message') }} <StoreIcon name="arrow" :size="18" />
+            {{ locale === 'fa' ? 'آماده‌سازی ایمیل' : 'Prepare email draft' }} <StoreIcon name="arrow" :size="18" />
           </Button>
-          <p v-if="statusMessage" class="support-status" role="status">{{ t(statusMessage) }}</p>
+          <div v-if="emailDraft" class="support-status" role="status">
+            <p>{{ statusMessage }}</p>
+            <a class="support-draft-link" :href="emailDraft" rel="noopener">{{ locale === 'fa' ? 'باز کردن برنامه ایمیل' : 'Open email app' }}</a>
+          </div>
+          <p v-else class="support-status">{{ locale === 'fa' ? 'این فرم به بک‌اند متصل نیست؛ ارسال از طریق برنامه ایمیل خودت انجام می‌شود.' : 'No backend is connected; messages are sent only from your email app.' }}</p>
         </form>
       </div>
 
@@ -178,4 +201,26 @@ function submitSupportRequest() {
 @media(max-width:900px){.dz-support-page .support-layout{grid-template-columns:1fr}.dz-support-page .dz-support-highlights{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.dz-support-page .dz-support-shell{width:calc(100% - 24px);padding-top:16px}.dz-support-page .support-hero{border-radius:17px;min-height:270px;padding:24px}.dz-support-page .dz-support-highlights{grid-template-columns:1fr}.dz-support-page .support-contact,.dz-support-page .support-faq{padding:20px;border-radius:16px}}
 @media(prefers-reduced-motion:reduce){.dz-support-page .faq-list *{transition:none!important}}
+</style>
+<style scoped>
+.support-status { display: grid; gap: 10px; font-size: 13px; line-height: 1.8; }
+.support-status p { margin: 0; }
+.support-draft-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid #e9a85a;
+  border-radius: 10px;
+  background: #efac49;
+  color: #181e26;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+.support-draft-link:hover { background: #ffd08d; }
+.support-draft-link:focus-visible { outline: 2px solid #5bf5e5; outline-offset: 3px; }
+@media (max-width: 480px) { .support-draft-link { justify-self: stretch; } }
 </style>

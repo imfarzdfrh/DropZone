@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import '~/assets/css/dropzone-admin.css'
+const api = useCommerceApi()
 
 definePageMeta({ layout: false })
 useHead({ title: 'ورود مدیریت | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
@@ -14,7 +15,7 @@ async function login() {
   error.value = ''
   loading.value = true
   try {
-    await $fetch('/api/v1/admin/auth/login', {
+    await api.fetch(api.endpoint('/api/v1/admin/auth/login'), {
       method: 'POST', body: { email: email.value, password: password.value },
     })
     const redirect = typeof route.query.redirect === 'string' && /^\/admin(?:\/|$)/.test(route.query.redirect) && !route.query.redirect.startsWith('//')

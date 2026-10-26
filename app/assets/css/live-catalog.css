@@ -181,3 +181,57 @@
   .dz-live-cart-line-body h2 { font-size: 17px; }
   .dz-live-cart-pricing { grid-column: 1/-1; text-align: start; padding: 10px 0 0; border-top: 1px solid var(--dz-border); }
 }
+
+
+/* Frontend readiness: consistent keyboard focus and safe narrow/RTL layouts. */
+.dz-live-catalog,
+.dz-live-deals-catalog,
+.dz-live-detail,
+.dz-product-gallery,
+.dz-live-variant,
+.dz-live-cart-line {
+  min-width: 0;
+}
+.dz-live-search-row > input,
+.dz-live-search-row > button,
+.dz-live-filters select,
+.dz-live-card-action,
+.dz-live-reset,
+.dz-live-pagination button,
+.dz-product-gallery-thumbs button {
+  touch-action: manipulation;
+}
+.dz-live-search-row input:focus-visible,
+.dz-live-field select:focus-visible,
+.dz-live-search-row button:focus-visible,
+.dz-live-reset:focus-visible,
+.dz-live-pagination button:focus-visible,
+.dz-live-card-action:focus-visible,
+.dz-product-gallery-thumbs button:focus-visible {
+  outline: 3px solid var(--dz-accent, #f5a65b);
+  outline-offset: 3px;
+}
+.dz-live-pagination {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.dz-live-card h3,
+.dz-live-card-body,
+.dz-live-specs,
+.dz-live-brand,
+.dz-live-detail-info,
+.dz-live-variant-price {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .dz-live-heading { margin-block: 18px 24px; }
+  .dz-live-filters { padding: 12px; gap: 12px; }
+  .dz-live-search-row { flex-wrap: wrap; }
+  .dz-live-search-row input { flex: 1 1 180px; }
+  .dz-live-search-row button { flex: 1 0 90px; }
+  .dz-live-empty { padding: 22px 16px; }
+  .dz-live-pagination { gap: 10px; }
+  .dz-product-gallery-thumbs button { width: 64px; height: 62px; }
+  .dz-live-variant { padding: 12px; }
+  .dz-live-variant-price { width: 100%; text-align: start; }
+}

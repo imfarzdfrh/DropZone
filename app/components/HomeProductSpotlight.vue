@@ -12,11 +12,12 @@ const props = defineProps<{
 }>();
 
 const { locale, t } = useLocale();
+const api = useCommerceApi();
 const fa = computed(() => locale.value === 'fa');
 
 // Never replace an unavailable live catalog with imaginary sellable inventory.
 const { data, error, status, refresh } = await useFetch<CommerceProductsResponse>(
-  '/api/v1/products',
+  api.endpoint('/api/v1/products'),
   {
     // Share the same Nuxt useFetch key/data as CommerceHome to avoid duplicate API requests.
     query: { limit: 8, page: 1 },
@@ -56,7 +57,7 @@ const slides = computed<SpotlightSlide[]>(() => {
         ? (product.description_fa || 'جزئیات و مشخصات کامل محصول را در فروشگاه ببینید.')
         : 'Explore the details and available options for this product.',
       category: product.brand_name || (fa.value ? product.category_name_fa : 'Gaming essentials'),
-      image: product.image_url || '/images/catalog/setup.svg',
+      image: api.mediaUrl(product.image_url) || '/images/catalog/setup.svg',
       href: '/products/' + encodeURIComponent(product.slug),
       price: product.starting_price_toman
         ? formatToman(product.starting_price_toman, locale.value)

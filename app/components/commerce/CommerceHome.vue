@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { CommerceProductsResponse } from '~/types/commerce'
+const api = useCommerceApi()
 
 const { locale } = useLocale()
 const fa = computed(() => locale.value === 'fa')
-const { data, error, refresh, status } = await useFetch<CommerceProductsResponse>('/api/v1/products', {
+const { data, error, refresh, status } = await useFetch<CommerceProductsResponse>(api.endpoint('/api/v1/products'), {
   query: { limit: 8, page: 1 },
 })
 </script>
@@ -18,7 +19,8 @@ const { data, error, refresh, status } = await useFetch<CommerceProductsResponse
       <Button variant="ghost" to="/shop">{{ fa ? 'مشاهده فروشگاه' : 'Browse the store' }} <StoreIcon name="arrow" :size="18" /></Button>
     </div>
     <p class="dz-live-home-description">{{ fa ? 'مستقیم از پنل مدیریت و دیتابیس فروشگاه' : 'Published from our live catalog.' }}</p>
-    <div v-if="error" class="dz-live-empty" role="alert">
+    <CommerceLoadingGrid v-if="status === 'pending' && !data" :count="8" />
+    <div v-else-if="error" class="dz-live-empty" role="alert">
       <p>{{ fa ? 'فعلاً امکان دریافت محصولات وجود ندارد.' : 'The live catalog is currently unavailable.' }}</p>
       <button type="button" class="dz-live-card-action" @click="refresh()">{{ fa ? 'تلاش دوباره' : 'Retry' }}</button>
     </div>

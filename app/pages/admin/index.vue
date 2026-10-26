@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AdminShell from '~/components/admin/AdminShell.vue'
+const api = useCommerceApi()
 
 definePageMeta({ layout: false, middleware: ['commerce-admin'] })
 useHead({ title: 'داشبورد مدیریت | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
@@ -19,7 +20,7 @@ const entries = computed(() => [
 
 onMounted(async () => {
   try {
-    stats.value = (await $fetch<{ data: Stats }>('/api/v1/admin/overview')).data
+    stats.value = (await api.fetch<{ data: Stats }>(api.endpoint('/api/v1/admin/overview'))).data
   } catch { error.value = 'دریافت آمار فروشگاه ناموفق بود. اتصال دیتابیس را بررسی کنید.' }
 })
 </script>

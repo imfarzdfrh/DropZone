@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CommerceDealsResponse } from '~/types/commerce'
+const api = useCommerceApi()
 
 const { locale } = useLocale()
 const fa = computed(() => locale.value === 'fa')
@@ -10,7 +11,7 @@ const page = computed(() => {
   const value = typeof raw === 'string' ? Number(raw) : 1
   return Number.isSafeInteger(value) && value > 0 ? Math.min(value, 100000) : 1
 })
-const { data, error, refresh, status } = await useFetch<CommerceDealsResponse>('/api/v1/products/deals', {
+const { data, error, refresh, status } = await useFetch<CommerceDealsResponse>(api.endpoint('/api/v1/products/deals'), {
   query: computed(() => ({ limit: 12, page: page.value })),
 })
 function movePage(next: number) {
@@ -27,7 +28,8 @@ function movePage(next: number) {
       <p>{{ fa ? 'قیمت‌های اصلی و تخفیف‌خورده از محصولات فعال فروشگاه دریافت می‌شوند.' : 'Original and sale prices come from live, active in-stock products.' }}</p>
       <NuxtLink to="/shop" class="dz-live-deals-back">{{ fa ? 'بازگشت به فروشگاه' : 'Back to shop' }} <StoreIcon name="arrow" :size="17" /></NuxtLink>
     </div>
-    <div v-if="error" class="dz-live-empty" role="alert">
+    <CommerceLoadingGrid v-if="status === 'pending' && !data" :count="8" />
+    <div v-else-if="error" class="dz-live-empty" role="alert">
       <p>{{ fa ? 'دریافت پیشنهادهای تخفیف‌دار ممکن نیست.' : 'Could not retrieve discounted products.' }}</p>
       <button type="button" class="dz-live-card-action" @click="refresh()">{{ fa ? 'تلاش دوباره' : 'Retry' }}</button>
     </div>

@@ -2,6 +2,7 @@
 import AdminShell from '~/components/admin/AdminShell.vue'
 import { percentFromPrice, priceFromPercent } from '~/utils/discountEditor'
 import { collectSpecifications, rowsFromSpecifications, type SpecificationRow } from '~/utils/productSpecifications'
+const api = useCommerceApi()
 
 definePageMeta({ layout: false, middleware: ['commerce-admin'] })
 useHead({ title: 'ویرایش محصول | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
@@ -50,7 +51,7 @@ function applyPercent(target: { price_toman: string; sale_price_toman: string | 
 const id = String(route.params.id)
 
 async function loadProduct() {
-  const response = await $fetch<{ data: Product }>(`/api/v1/admin/products/${id}`)
+  const response = await api.fetch<{ data: Product }>(api.endpoint(`/api/v1/admin/products/${id}`))
   product.value = response.data
   imageUrls.value = response.data.image_urls?.length ? [...response.data.image_urls] : response.data.image_url ? [response.data.image_url] : []
   specRows.value = rowsFromSpecifications(response.data.specifications || {})
@@ -58,8 +59,8 @@ async function loadProduct() {
 onMounted(async () => {
   try {
     const [c, b] = await Promise.all([
-      $fetch<{ data: Category[] }>('/api/v1/categories'),
-      $fetch<{ data: Brand[] }>('/api/v1/brands'),
+      api.fetch<{ data: Category[] }>(api.endpoint('/api/v1/categories')),
+      api.fetch<{ data: Brand[] }>(api.endpoint('/api/v1/brands')),
     ])
     categories.value = c.data
     brands.value = b.data
@@ -76,7 +77,7 @@ async function saveProduct() {
   loading.value = true
   try {
     const { variants: _variants, id: _id, ...payload } = product.value
-    await $fetch(`/api/v1/admin/products/${id}`, { method: 'PUT', body: { ...payload, image_url: imageUrls.value[0] || null, image_urls: imageUrls.value, specifications } })
+    await api.fetch(api.endpoint(`/api/v1/admin/products/${id}`), { method: 'PUT', body: { ...payload, image_url: imageUrls.value[0] || null, image_urls: imageUrls.value, specifications } })
     success.value = 'اطلاعات محصول ذخیره شد.'
     await loadProduct()
   } catch (err: unknown) { error.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'ذخیره محصول ناموفق بود.' }
@@ -86,7 +87,7 @@ async function saveProduct() {
 async function saveVariant(variant: Variant) {
   error.value = ''; success.value = ''; loading.value = true
   try {
-    await $fetch(`/api/v1/admin/variants/${variant.id}`, {
+    await api.fetch(api.endpoint(`/api/v1/admin/variants/${variant.id}`), {
       method: 'PUT', body: {
         sku: variant.sku, title: variant.title, options: variant.options,
         price_toman: variant.price_toman,
@@ -104,7 +105,7 @@ async function saveVariant(variant: Variant) {
 async function addVariant() {
   error.value = ''; success.value = ''; loading.value = true
   try {
-    await $fetch(`/api/v1/admin/products/${id}/variants`, {
+    await api.fetch(api.endpoint(`/api/v1/admin/products/${id}/variants`), {
       method: 'POST', body: { ...newVariant, sale_price_toman: newVariant.sale_price_toman || null },
     })
     Object.assign(newVariant, { sku: '', title: '', price_toman: '', sale_price_toman: '', stock_on_hand: 0 })
