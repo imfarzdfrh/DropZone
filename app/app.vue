@@ -5,7 +5,7 @@ const route = useRoute();
 const showSupportChat = computed(() =>
   !route.path.startsWith('/admin') &&
   !route.path.startsWith('/account') &&
-  !['/login', '/signup', '/support', '/checkout'].includes(route.path),
+  !['/login', '/signup', '/support', '/checkout', '/setup-builder'].includes(route.path),
 );
 useHead({ htmlAttrs: { lang: locale, dir: direction } });
 </script>

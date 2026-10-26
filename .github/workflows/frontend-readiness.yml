@@ -9,6 +9,7 @@ on:
       - 'tests/frontend-readiness-browser.mjs'
       - '.github/workflows/frontend-readiness.yml'
       - 'tests/frontend-remote-api-browser.mjs'
+      - 'tests/setup-builder-browser.mjs'
   workflow_dispatch:
 
 permissions:
@@ -32,11 +33,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Install Chromium browser
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium --only-shell
       - name: Build frontend without backend
         run: npm run build
       - name: Real browser UAT — responsive, FA/EN, demo checkout
         run: npm run test:frontend:readiness
+      - name: Setup Builder — desktop, mobile, FA/EN, accessibility and selection UAT
+        run: node tests/setup-builder-browser.mjs
       - name: Remote Commerce API contract — no database
         run: npm run test:frontend:remote-api
       - name: Upload visual UAT screenshots

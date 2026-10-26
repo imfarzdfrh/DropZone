@@ -194,7 +194,7 @@ try {
   await page.getByRole('heading', { name: 'Mock Headset', exact: true }).waitFor();
   await page.locator('.dz-live-variants').waitFor();
   await page.goto(origin + '/checkout');
-  await page.getByText('Checkout requires the order service').waitFor();
+  await page.getByText('Checkout is currently unavailable').waitFor();
 
   // A failing external API must NOT silently display demo inventory or sample prices.
   failCatalog = true;

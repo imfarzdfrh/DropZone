@@ -32,7 +32,59 @@ try {
   await page.waitForURL('**/setup-builder');
   const ssr = await page.request.get(base + '/setup-builder');
   assert.equal(ssr.status(), 200, 'Direct SSR should not produce 500');
-  await page.getByRole('heading', { name: /Build Your Dream Setup/i }).waitFor();
+  await page.locator('.studio-stage').waitFor();
+  assert.equal(await page.locator('.studio-summary-item').count(), 6);
+  assert.equal(await page.locator('.studio-progress-track').getAttribute('aria-valuenow'), '50');
+  assert.equal((await page.locator('.studio-summary-purchase .studio-grand-total strong').textContent())?.trim(), '$974');
+  assert.equal(await page.locator('.focused-product-count').textContent(), 'Model 2 of 2');
+  // Desktop builder is one screen: no document-level vertical overflow.
+  // Extra model/brand results may scroll inside their own bounded controls.
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    const dimensions = await page.evaluate(() => ({
+      pageHeight: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
+      viewportHeight: window.innerHeight,
+      horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth,
+    }));
+    assert.ok(dimensions.pageHeight <= dimensions.viewportHeight + 2,
+      `Desktop builder must fit in one viewport at ${viewport.width}x${viewport.height}: ${JSON.stringify(dimensions)}`);
+    assert.equal(dimensions.horizontalOverflow, false, 'Desktop builder must not overflow horizontally');
+    const visiblePanels = await page.locator('.studio-library, .studio-stage, .studio-inspector').evaluateAll(
+      panels => panels.every(panel => {
+        const rect = panel.getBoundingClientRect();
+        return rect.top >= -2 && rect.bottom <= innerHeight + 2;
+      }),
+    );
+    assert.ok(visiblePanels, 'Desktop library, preview and action bar must remain on-screen');
+    const previewFooter = await page.locator('.focused-product-details').evaluate(el => ({
+      client: el.clientHeight, scroll: el.scrollHeight,
+    }));
+    assert.ok(previewFooter.scroll <= previewFooter.client + 2,
+      'Selected product information should have no nested scrollbar');
+    const productLayout = await page.locator('.focused-product-showcase').evaluate(showcase => {
+      const details = showcase.querySelector('.focused-product-details');
+      const stage = showcase.querySelector('.focused-product-stage');
+      const name = showcase.querySelector('.focused-product-name');
+      const summary = showcase.querySelector('.focused-product-summary');
+      const price = showcase.querySelector('.focused-product-price strong');
+      const eyebrow = showcase.querySelector('.focused-product-eyebrow');
+      const d = details.getBoundingClientRect(), s = stage.getBoundingClientRect();
+      return {
+        detailsBeforeImage: d.bottom <= s.top + 2,
+        titleSize: parseFloat(getComputedStyle(name).fontSize),
+        summarySize: parseFloat(getComputedStyle(summary).fontSize),
+        priceSize: parseFloat(getComputedStyle(price).fontSize),
+        eyebrowSize: parseFloat(getComputedStyle(eyebrow).fontSize),
+      };
+    });
+    assert.equal(productLayout.detailsBeforeImage, true, 'Selected product information must appear above the image');
+    assert.ok(productLayout.titleSize >= 18, 'Product title must remain readable');
+    assert.ok(productLayout.summarySize >= 12, 'Product specification summary should not be tiny');
+    assert.ok(productLayout.priceSize >= 23, 'Price must be prominent');
+    assert.ok(productLayout.eyebrowSize >= 11, 'Selected product label must remain readable');
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+
 
   // Every builder category has an independent brand directory.
   for (const name of ['Monitor', 'Keyboard', 'Mouse', 'Desk']) {
@@ -51,15 +103,131 @@ try {
   // No room collage: the middle contains ONE selected product with useful specs.
   assert.equal(await page.locator('.studio-scene-art').count(), 0);
   assert.equal(await page.locator('.studio-hotspot').count(), 0);
+  // An out-in Vue transition temporarily unmounts the outgoing illustration.
+  // Wait for the replacement image to be visible before asserting its count.
+  await page.locator('.focused-product-image').waitFor({ state: 'visible' });
   assert.equal(await page.locator('.focused-product-image').count(), 1);
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/monitor\.svg$/);
   await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
-  await page.locator('.focused-product-spec-grid').getByText('180 Hz').waitFor();
+  await page.locator('.focused-floating-specs').getByText('180 Hz').waitFor();
+  // Product specifications live inside the SAME preview frame, left and right
+  // of the artwork. The old bottom technical-specification grid is gone.
+  assert.equal(await page.locator('.focused-product-specification').count(), 0);
+  assert.equal(await page.locator('.focused-spec-panel').count(), 2);
+  assert.equal(await page.locator('.focused-spec-panel--left .focused-side-spec').count(), 2);
+  assert.equal(await page.locator('.focused-spec-panel--right .focused-side-spec').count(), 1);
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    const geometry = await page.locator('.focused-product-stage').evaluate(stage => {
+      const bounds = stage.getBoundingClientRect();
+      const left = stage.querySelector('.focused-spec-panel--left')?.getBoundingClientRect();
+      const right = stage.querySelector('.focused-spec-panel--right')?.getBoundingClientRect();
+      if (!left || !right) return null;
+      const midX = (bounds.left + bounds.right) / 2;
+      return {
+        inside: left.left >= bounds.left && right.right <= bounds.right
+          && left.top >= bounds.top && right.bottom <= bounds.bottom,
+        onSides: left.right < midX && right.left > midX,
+      };
+    });
+    assert.ok(geometry?.inside, 'Both floating spec cards should stay inside the product stage');
+    assert.ok(geometry?.onSides, 'Spec cards must flank, not cover, the centered product');
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // The full illustration (including monitor stand) stays centered, not
+  // cropped by an intrinsic grid track at either desktop viewport height.
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    const imageFit = await page.locator('.focused-product-image').evaluate(img => {
+      const image = img.getBoundingClientRect();
+      const visual = img.closest('.focused-product-visual');
+      const frame = img.closest('.focused-product-stage').getBoundingClientRect();
+      const visualBox = visual.getBoundingClientRect();
+      const style = getComputedStyle(img);
+      const visualStyle = getComputedStyle(visual);
+      return {
+        objectFit: style.objectFit,
+        transform: style.transform,
+        absoluteFrame: visualStyle.position === 'absolute',
+        frameWithin: visualBox.left >= frame.left - 2 && visualBox.right <= frame.right + 2
+          && visualBox.top >= frame.top - 2 && visualBox.bottom <= frame.bottom + 2,
+        imageWithin: image.left >= frame.left - 2 && image.right <= frame.right + 2
+          && image.top >= frame.top - 2 && image.bottom <= frame.bottom + 2,
+        centered: Math.abs((visualBox.left + visualBox.right) / 2 - (frame.left + frame.right) / 2) <= 2,
+      };
+    });
+    assert.equal(imageFit.objectFit, 'contain');
+    assert.equal(imageFit.transform, 'none');
+    assert.equal(imageFit.absoluteFrame, true, 'Image wrapper must not expand the grid track');
+    assert.equal(imageFit.frameWithin, true, 'Artwork frame must fit in the preview');
+    assert.equal(imageFit.imageWithin, true, 'Product illustration must stay in the preview');
+    assert.equal(imageFit.centered, true, 'Artwork should remain centered');
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // Arrow buttons and the keyboard both cycle the current category's models.
+  // The image is central; the Stitch-inspired spec cards flank it.
+  assert.equal(await page.locator('.studio-summary-heading').count(), 1);
+  assert.equal(await page.locator('.studio-summary-scroll .studio-summary-item').count(), 6);
+  // Redundant confirm action is gone; saving is unambiguously in the sidebar.
+  assert.equal(await page.locator('.focused-confirm-button').count(), 0);
+  assert.equal(await page.locator('.studio-stage-top').count(), 0);
+  assert.equal(await page.locator('.dz-chat-widget').count(), 0, 'Support launcher must not overlap the builder');
+  const saveColors = await page.locator('.studio-inspector-actions .studio-save-btn').evaluate(button => ({
+    foreground: getComputedStyle(button).color,
+    background: getComputedStyle(button).backgroundColor,
+  }));
+  assert.equal(saveColors.foreground, 'rgb(244, 234, 255)', 'Save button label must remain legible');
+  assert.equal(saveColors.background, 'rgb(52, 38, 79)', 'Save button needs visible background');
+  // Brand choices are uniformly-styled logo placeholders above their name.
+  // No tiny numeric pills; long brand directories scroll vertically in place.
+  const brandGeometry = await page.locator('.studio-brand-options').evaluate(group => {
+    const tiles = [...group.querySelectorAll('.studio-brand-option')];
+    const first = tiles[0];
+    const logo = first?.querySelector('.studio-brand-mark svg');
+    const label = first?.querySelector('.studio-brand-label');
+    const logoBounds = logo?.getBoundingClientRect();
+    const labelBounds = label?.getBoundingClientRect();
+    const groupStyles = getComputedStyle(group);
+    return {
+      grid: groupStyles.display,
+      columns: groupStyles.gridTemplateColumns.trim().split(/\s+/).length,
+      scrollbar: groupStyles.scrollbarWidth,
+      tiles: tiles.length,
+      logos: group.querySelectorAll('.studio-brand-mark svg').length,
+      counts: group.querySelectorAll('.studio-brand-option small').length,
+      stacked: !!logoBounds && !!labelBounds && logoBounds.bottom <= labelBounds.top + 2,
+    };
+  });
+  assert.equal(brandGeometry.grid, 'grid');
+  assert.equal(brandGeometry.columns, 3, 'Brand tiles should form three compact columns');
+  assert.equal(brandGeometry.scrollbar, 'thin', 'Long brand lists should scroll vertically');
+  assert.equal(brandGeometry.logos, brandGeometry.tiles, 'Every brand tile should use the same placeholder SVG');
+  assert.equal(brandGeometry.counts, 0, 'Brand count pills have been removed');
+  assert.equal(brandGeometry.stacked, true, 'Brand name must be below its logo');
+  await page.getByRole('button', { name: 'Next model' }).click();
+  await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
+  await page.locator('.focused-floating-specs').getByText('165 Hz').waitFor();
+  assert.equal(await page.locator('.focused-side-spec').count(), 3);
+  await page.locator('.focused-product-stage').focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
+  await page.getByRole('button', { name: 'Previous model' }).click();
+  await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
+  await page.getByRole('button', { name: 'Next model' }).click();
+  await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
+  assert.equal(await page.locator('.studio-inspector-product').count(), 0);
+  assert.equal(await page.locator('.studio-palette').count(), 0);
+  assert.equal(await page.locator('.studio-cart-link').count(), 0);
+
 
   // Unstocked brands are discoverable, but they never fabricate products.
   const brands = page.locator('.studio-brand-filter');
   await brands.getByRole('button', { name: /ASUS/ }).click();
-  await page.getByText('No demo models for this brand yet').waitFor();
+  await page.getByText('No models found for this brand').waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Next model' }).isDisabled(), true);
+
   await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
   await brands.getByRole('button', { name: /All brands/ }).click();
   assert.equal(await page.locator('.studio-product-tile').count(), 2);
@@ -67,34 +235,37 @@ try {
   // Every category changes the SINGLE visible image and the specification block.
   await page.locator('.studio-category-grid').getByRole('button', { name: 'Keyboard' }).click();
   await page.locator('.focused-product-name').getByText('Strike 75 Mechanical Keyboard').waitFor();
+  await page.locator('.focused-product-image[src$="/keyboard.svg"]').waitFor();
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/keyboard\.svg$/);
-  await page.locator('.focused-product-spec-grid').getByText(/75% mechanical/i).waitFor();
+  await page.locator('.focused-floating-specs').getByText(/75% mechanical/i).waitFor();
   await page.locator('.studio-category-grid').getByRole('button', { name: 'Mouse' }).click();
+  await page.locator('.focused-product-image[src$="/mouse.svg"]').waitFor();
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/mouse\.svg$/);
-  await page.locator('.focused-product-spec-grid').getByText(/26K optical sensor/i).waitFor();
+  await page.locator('.focused-floating-specs').getByText(/26K optical sensor/i).waitFor();
   await page.locator('.studio-category-grid').getByRole('button', { name: 'Case' }).click();
+  await page.locator('.focused-product-image[src$="/pc.svg"]').waitFor();
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/pc\.svg$/);
-  await page.locator('.focused-product-spec-grid').getByText(/360 mm GPU/i).waitFor();
+  await page.locator('.focused-floating-specs').getByText(/360 mm GPU/i).waitFor();
 
   // Model changes within the same category must update refresh rate, name and price.
   await page.getByRole('button', { name: 'Desk gear' }).click();
   await page.getByRole('button', { name: 'Velocity 24 FHD' }).click();
   await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
-  await page.locator('.focused-product-spec-grid').getByText('165 Hz').waitFor();
+  await page.locator('.focused-floating-specs').getByText('165 Hz').waitFor();
 
-  // Lighting is an ambient CSS accent, not a competing full-room illustration.
-  await page.getByRole('button', { name: 'Cyan' }).click();
-  assert.match(await page.locator('.focused-product-showcase').getAttribute('style'), /#39dce8/);
-  await page.getByRole('button', { name: 'Save my setup' }).click();
+  // The simplified studio no longer exposes a lighting palette or cart shortcut.
+  assert.equal(await page.locator('.studio-palette').count(), 0);
+  assert.equal(await page.locator('.studio-cart-link').count(), 0);
+  await page.getByRole('button', { name: 'Save setup', exact: true }).click();
   await page.getByRole('status').getByText(/saved in this browser/i).waitFor();
   await page.reload();
   await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
-  assert.match(await page.locator('.focused-product-showcase').getAttribute('style'), /#39dce8/);
 
   // PC internals retain the old compatibility checks and have their own artwork.
   await page.getByRole('button', { name: 'PC build' }).click();
+  await page.locator('.focused-product-image[src$="/motherboard.svg"]').waitFor();
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/motherboard\.svg$/);
-  await page.locator('.focused-product-spec-grid').getByText('AM5').waitFor();
+  await page.locator('.focused-floating-specs').getByText('AM5').waitFor();
   await page.locator('.studio-category-grid').getByRole('button', { name: 'Processor' }).click();
   await brands.getByRole('button', { name: /Intel.*Core/ }).click();
   assert.equal(await page.locator('.studio-product-tile').count(), 1);
@@ -122,19 +293,35 @@ try {
   await brands.getByRole('button', { name: /Intel.*Arc/ }).waitFor();
   assert.equal(await brands.getByRole('button', { name: /Intel.*Arc/ }).getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('.studio-product-tile').count(), 1);
-  await page.getByRole('button', { name: 'Reset' }).click();
+  await page.getByRole('button', { name: 'Restore default setup' }).click();
   assert.equal(await page.locator('.studio-report-issue.critical').count(), 0);
   await page.getByRole('button', { name: /Add 4 catalog items to cart/ }).click();
-  await page.getByRole('link', { name: /View shopping cart/i }).click();
-  await page.waitForURL('**/cart');
+  await page.goto(base + '/cart');
   assert.equal(await page.locator('.cart-line').count(), 4);
 
   await page.goto(base + '/setup-builder');
   await page.getByRole('button', { name: 'فارسی' }).click();
-  await page.getByRole('heading', { name: /ستاپ رویایی خودتو بساز/ }).waitFor();
+  await page.locator('.studio-stage').waitFor();
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
-  await page.getByText('مشخصات فنی').waitFor();
-  await page.locator('.focused-product-spec-grid').getByText('۱۸۰ هرتز').waitFor();
+  await page.locator('.focused-floating-specs').waitFor();
+  await page.locator('.focused-floating-specs').getByText('۱۸۰ هرتز').waitFor();
+  // In RTL, the left chevron advances and the right chevron goes back.
+  // Accessible names and keyboard arrows must follow those visible directions.
+  const rtlLeft = page.locator('.focused-model-prev');
+  const rtlRight = page.locator('.focused-model-next');
+  assert.equal(await rtlLeft.getAttribute('aria-label'), 'مدل بعدی');
+  assert.equal(await rtlRight.getAttribute('aria-label'), 'مدل قبلی');
+  await rtlLeft.click();
+  await page.locator('.focused-product-name').getByText('مانیتور ولوسیتی ۲۴ FHD').waitFor();
+  await rtlRight.click();
+  await page.locator('.focused-product-name').getByText('مانیتور گیمینگ هورایزن ۲۷').waitFor();
+  await page.locator('.focused-product-stage').focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.locator('.focused-product-name').getByText('مانیتور ولوسیتی ۲۴ FHD').waitFor();
+  await page.keyboard.press('ArrowRight');
+  await page.locator('.focused-product-name').getByText('مانیتور گیمینگ هورایزن ۲۷').waitFor();
+  // The GPU category belongs to the PC tab; navigate there first in RTL.
+  await page.getByRole('button', { name: 'قطعات کیس' }).click();
   await page.locator('.studio-category-grid').getByRole('button', { name: 'کارت گرافیک' }).click();
   await brands.getByRole('button', { name: /انویدیا/ }).click();
   await page.locator('.studio-product-tile').getByText('GeForce RTX 4070 SUPER').waitFor();
@@ -143,12 +330,54 @@ try {
   await page.goto(base + '/setup-builder');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
     'No Persian mobile horizontal overflow');
+  const mobileSpecsInside = await page.locator('.focused-product-stage').evaluate(stage => {
+    const stageBox = stage.getBoundingClientRect();
+    return [...stage.querySelectorAll('.focused-spec-panel')].every(panel => {
+      const rect = panel.getBoundingClientRect();
+      return rect.left >= stageBox.left - 1 && rect.right <= stageBox.right + 1
+        && rect.top >= stageBox.top - 1 && rect.bottom <= stageBox.bottom + 1;
+    });
+  });
+  assert.equal(mobileSpecsInside, true, 'Mobile spec panels should stay inside the image frame');
   await page.getByRole('button', { name: 'EN', exact: true }).click();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
     'No English mobile horizontal overflow');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await page.locator('.focused-product-image').evaluate(el => getComputedStyle(el).transitionDuration),
     '0s');
+
+  // A dedicated Start over button must clear the draft instead of silently
+  // restoring demo components. Confirm/cancel are reachable in the sidebar.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(base + '/setup-builder');
+  const clear = page.getByRole('button', { name: 'Start over — clear all' });
+  await clear.click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  assert.equal(await page.locator('.studio-summary-item').count(), 6,
+    'Cancelling clear must retain every selected component');
+  await clear.click();
+  await page.getByText('Remove every selected item?').waitFor();
+  await page.getByRole('button', { name: 'Clear all', exact: true }).click();
+  await page.getByText('Choose a model to start.').waitFor();
+  assert.equal(await page.locator('.studio-summary-item').count(), 0);
+  assert.equal(await page.locator('.studio-progress-track').getAttribute('aria-valuenow'), '0');
+  assert.equal((await page.locator('.studio-grand-total strong').textContent())?.trim(), '$0');
+  assert.equal(await page.locator('.studio-add-cart').isDisabled(), true);
+  assert.equal(await clear.isDisabled(), true);
+  // After clearing, the out-in image transition removes the previous model asynchronously.
+  await page.locator('.focused-product-image').waitFor({ state: 'detached' });
+  assert.equal(await page.locator('.focused-product-image').count(), 0);
+  assert.equal(new URL(page.url()).search, '', 'Shared-link selections should be cleared too');
+  assert.equal(await page.evaluate(() => localStorage.getItem('dropzone-setup-builder-v1')), '{}');
+  await page.reload();
+  await page.getByText('Choose a model to start.').waitFor();
+  assert.equal(await page.locator('.studio-summary-item').count(), 0,
+    'Empty setup must survive reload without reloading demo data');
+  await page.getByRole('button', { name: 'Velocity 24 FHD' }).click();
+  assert.equal(await page.locator('.studio-summary-item').count(), 1);
+  assert.equal((await page.locator('.studio-grand-total strong').textContent())?.trim(), '$189');
+  await page.getByRole('button', { name: 'Restore default setup' }).click();
+  assert.equal(await page.locator('.studio-summary-item').count(), 6);
 
   assert.deepEqual(pageErrors, []);
   console.log('PASS: focus-only hero, category/model switching, specs, saving, compatibility, cart, languages, mobile, reduced-motion');
