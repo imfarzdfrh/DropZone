@@ -62,13 +62,13 @@ try {
   await page.getByRole('button', { name: /Continue to checkout/i }).click();
   await page.waitForURL('**/checkout');
   await page.getByRole('heading', { name: 'Contact information' }).waitFor();
-  await page.getByRole('button', { name: 'Review order preview' }).click();
+  await page.getByRole('button', { name: 'Review order' }).click();
   await page.getByRole('alert').getByText('Please complete the required fields before reviewing.').waitFor();
   await page.getByLabel('Full name').fill('Test Player');
   await page.getByLabel('Email address').fill('player@example.com');
   await page.getByLabel('City').fill('Example City');
   await page.getByLabel('Delivery address').fill('123 Sample Road, Unit 1');
-  await page.getByRole('button', { name: 'Review order preview' }).click();
+  await page.getByRole('button', { name: 'Review order' }).click();
   await page.getByRole('heading', { name: 'Review your details' }).waitFor();
   assert.equal(await page.getByRole('button', { name: /Pay securely/i }).isDisabled(), true);
   await page.reload();
@@ -94,11 +94,9 @@ try {
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   await page.getByRole('heading', { name: 'زبان سایت' }).waitFor();
   await page.goto(base + '/account/orders');
-  await page.getByText('۰ سفارش واقعی').waitFor();
-  await page.getByRole('button', { name: 'نمایش سفارش‌های نمونه' }).click();
-  await page.getByText('SAMPLE-1024').waitFor();
-  await page.getByRole('button', { name: 'پنهان‌کردن نمونه‌ها' }).click();
-  assert.equal(await page.getByText('SAMPLE-1024').count(), 0);
+  await page.getByRole('heading', { name: 'هنوز سفارشی ثبت نشده' }).waitFor();
+  assert.equal(await page.getByText('SAMPLE-1024').count(), 0, 'No fictional orders may appear');
+  assert.equal(await page.getByRole('button', { name: 'نمایش سفارش‌های نمونه' }).count(), 0, 'Demo order toggle is intentionally removed');
 
   // Regression matrix for narrow screens and both text directions.
   for (const width of [320, 390, 768, 1440]) {
