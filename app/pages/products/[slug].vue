@@ -164,14 +164,14 @@ useSeoMeta({
           <div class="dz-pdp-panel">
             <span class="dz-pdp-kicker">PRODUCT / DETAILS</span>
             <h2>{{ fa ? 'درباره محصول' : 'About this product' }}</h2>
-            <p>{{ description || (fa ? 'جزئیات بیشتر این محصول به‌زودی تکمیل می‌شود.' : 'More product details are coming soon.') }}</p>
+            <p>{{ description || (fa ? 'اطلاعات بیشتری برای این محصول ثبت نشده است.' : 'No additional details are available for this product.') }}</p>
           </div>
           <div class="dz-pdp-panel">
             <span class="dz-pdp-kicker">COMMUNITY</span>
             <h2>{{ fa ? 'نظرات خریداران' : 'Customer reviews' }}</h2>
             <div class="dz-pdp-no-reviews">
               <h3>{{ fa ? 'هنوز نظر تأییدشده‌ای وجود ندارد' : 'No verified reviews yet' }}</h3>
-              <p>{{ fa ? 'ثبت و تأیید نظرات بعد از راه‌اندازی سفارش‌های واقعی فعال می‌شود.' : 'Reviews from verified orders will be available after checkout launches.' }}</p>
+              <p>{{ fa ? 'در حال حاضر نظری برای این محصول ثبت نشده است.' : 'There are no reviews for this product at this time.' }}</p>
             </div>
           </div>
         </section>
