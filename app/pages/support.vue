@@ -8,8 +8,8 @@ useSeoMeta({
 
 const emailDraft = ref('');
 const statusMessage = computed(() => locale.value === 'fa'
-  ? 'پیام آماده است. برای ارسال، برنامه ایمیل را باز کن و ارسال را آنجا تأیید کن؛ هنوز تیکت یا پیام خودکاری ثبت نشده.'
-  : 'Your email draft is ready. Open your email app and press Send there. No support ticket has been created automatically.');
+  ? 'پیامت آماده است. برای ارسال، برنامه ایمیل را باز کن و گزینه ارسال را بزن.'
+  : 'Your message is ready. Open your email app and press Send to contact us.');
 const supportTopics = [
   { label: 'Order question', value: 'order' },
   { label: 'Account help', value: 'account' },
@@ -109,7 +109,7 @@ function submitSupportRequest(event: Event) {
             <p>{{ statusMessage }}</p>
             <a class="support-draft-link" :href="emailDraft" rel="noopener">{{ locale === 'fa' ? 'باز کردن برنامه ایمیل' : 'Open email app' }}</a>
           </div>
-          <p v-else class="support-status">{{ locale === 'fa' ? 'این فرم به بک‌اند متصل نیست؛ ارسال از طریق برنامه ایمیل خودت انجام می‌شود.' : 'No backend is connected; messages are sent only from your email app.' }}</p>
+          <p v-else class="support-status">{{ locale === 'fa' ? 'برای ارسال پیام، برنامه ایمیل شما باز می‌شود.' : 'To send your message, open your email app.' }}</p>
         </form>
       </div>
 
