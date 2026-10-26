@@ -32,7 +32,7 @@ const { favorites, toggleFavorite } = useWishlist();
       <NuxtLink :to="productHref(product, locale)" class="catalog-product-image-link" :aria-label="t(product.name)">
         <img
           :src="product.image"
-          :alt="`${t(product.name)} — ${t('Illustrative product image')}`"
+          :alt="t(product.name)"
           width="480"
           height="360"
           loading="lazy"
@@ -48,7 +48,7 @@ const { favorites, toggleFavorite } = useWishlist();
       <div class="catalog-product-price" :class="{ 'has-discount': onSale }">
         <bdi>${{ product.price.toFixed(2) }}</bdi>
         <del v-if="onSale" class="dz-previous-price"><bdi>${{ product.compareAtPrice!.toFixed(2) }}</bdi></del>
-        <span>{{ onSale ? t('Demo offer') : t('Sample price') }}</span>
+        <span>{{ t('Indicative price') }}</span>
       </div>
       <span v-if="onSale" class="dz-price-saving">{{ t('You save') }} <bdi>${{ saved.toFixed(2) }}</bdi></span>
       <AddToCartMotionButton
