@@ -99,7 +99,12 @@ export function useAccount() {
         user.value = validAccount(data.user) ? data.user! : null;
         transactions.value =
           user.value && Array.isArray(data.transactions)
-            ? data.transactions.filter((item) => validTransaction(item) && item.id !== 'demo-refund' && item.id !== 'demo-purchase')
+            ? data.transactions
+                .filter((item) => validTransaction(item) && item.id !== 'demo-refund' && item.id !== 'demo-purchase')
+                .map((item) => ({
+                  ...item,
+                  description: item.description === 'Demo deposit request' ? 'Top-up request' : item.description,
+                }))
             : [];
       }
     } catch {
