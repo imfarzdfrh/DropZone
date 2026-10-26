@@ -302,6 +302,21 @@ try {
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   await page.locator('.focused-floating-specs').waitFor();
   await page.locator('.focused-floating-specs').getByText('۱۸۰ هرتز').waitFor();
+  // In RTL, the left chevron advances and the right chevron goes back.
+  // Accessible names and keyboard arrows must follow those visible directions.
+  const rtlLeft = page.locator('.focused-model-prev');
+  const rtlRight = page.locator('.focused-model-next');
+  assert.equal(await rtlLeft.getAttribute('aria-label'), 'مدل بعدی');
+  assert.equal(await rtlRight.getAttribute('aria-label'), 'مدل قبلی');
+  await rtlLeft.click();
+  await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
+  await rtlRight.click();
+  await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
+  await page.locator('.focused-product-stage').focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.locator('.focused-product-name').getByText('Velocity 24 FHD').waitFor();
+  await page.keyboard.press('ArrowRight');
+  await page.locator('.focused-product-name').getByText('Horizon 27 Gaming Monitor').waitFor();
   await page.locator('.studio-category-grid').getByRole('button', { name: 'کارت گرافیک' }).click();
   await brands.getByRole('button', { name: /انویدیا/ }).click();
   await page.locator('.studio-product-tile').getByText('GeForce RTX 4070 SUPER').waitFor();
