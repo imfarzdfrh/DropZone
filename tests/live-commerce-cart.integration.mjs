@@ -109,10 +109,20 @@ try {
   assert.match(readinessRes.headers.get('cache-control') || '', /no-store/)
   const readiness = (await readinessRes.json()).data
   assert.equal(readiness.launch_ready, false)
-  assert.equal(readiness.catalog.active_categories, 1)
-  assert.equal(readiness.catalog.published_products, 1, 'Disabled-category products must not be counted as published')
-  assert.equal(readiness.catalog.in_stock_products, 1)
-  assert.equal(readiness.catalog.products_without_cover, 1)
+  // Other checks in this shared disposable CI database may have seeded
+  // additional active categories/products; test relative visibility, not totals.
+  assert.ok(readiness.catalog.active_categories >= 1)
+  assert.ok(readiness.catalog.published_products >= 1)
+  assert.ok(readiness.catalog.in_stock_products >= 1)
+  assert.ok(readiness.catalog.products_without_cover >= 1)
+  await sql`UPDATE commerce_categories SET is_active = true WHERE id = ${hiddenCategory.id}`
+  const newlyVisible = (await (await request('/api/v1/admin/readiness', {
+    cookie: 'dz_admin_session=' + adminToken,
+  })).json()).data
+  await sql`UPDATE commerce_categories SET is_active = false WHERE id = ${hiddenCategory.id}`
+  for (const field of ['active_categories', 'published_products', 'in_stock_products', 'products_without_cover']) {
+    assert.equal(newlyVisible.catalog[field], readiness.catalog[field] + 1, field + ' must exclude inactive categories')
+  }
   assert.equal(readiness.checks.find(check => check.key === 'customer_auth').ready, false)
   assert.equal(readiness.checks.find(check => check.key === 'verified_payment').ready, false)
   const blank = await request('/api/v1/cart')
