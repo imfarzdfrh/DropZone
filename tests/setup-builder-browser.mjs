@@ -320,6 +320,8 @@ try {
   await page.locator('.focused-product-name').getByText('مانیتور ولوسیتی ۲۴ FHD').waitFor();
   await page.keyboard.press('ArrowRight');
   await page.locator('.focused-product-name').getByText('مانیتور گیمینگ هورایزن ۲۷').waitFor();
+  // The GPU category belongs to the PC tab; navigate there first in RTL.
+  await page.getByRole('button', { name: 'قطعات کیس' }).click();
   await page.locator('.studio-category-grid').getByRole('button', { name: 'کارت گرافیک' }).click();
   await brands.getByRole('button', { name: /انویدیا/ }).click();
   await page.locator('.studio-product-tile').getByText('GeForce RTX 4070 SUPER').waitFor();
