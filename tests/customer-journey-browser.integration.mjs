@@ -29,7 +29,7 @@ try {
   })
   let ready = false
   for (let i = 0; i < 120; i++) {
-    try { if ((await fetch(origin + '/api/v1/health/ready')).ok) { ready = true; break } } catch {}
+    try { if ((await fetch(origin + '/api/v1/health/ready')).ok) { ready = true; break } } catch { /* service starting */ }
     await sleep(200)
   }
   assert.ok(ready, 'CI storefront failed to start')
