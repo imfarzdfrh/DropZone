@@ -9,7 +9,9 @@ const db = process.env.DROPZONE_TEST_DATABASE_URL
 if (!db || new URL(db).pathname !== '/dropzone_ci')
   throw new Error('Only disposable /dropzone_ci is allowed')
 const sql = postgres(db, { max: 1, prepare: false })
-const origin = 'http://127.0.0.1:3151'
+// Browsers accept Secure cookies on localhost as a development exception.
+// Never disable Secure in production to accommodate an HTTP test host.
+const origin = 'http://localhost:3151'
 let server, browser
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 
@@ -22,7 +24,7 @@ try {
   const [prod] = await sql.unsafe("INSERT INTO commerce_products (category_id,slug,title_fa,title_en,kind,status) VALUES ($1,'stage7-headset','هدست آزمایشی','Stage Seven Headset','physical','active') RETURNING id", [cat.id])
   const [variant] = await sql.unsafe("INSERT INTO commerce_product_variants (product_id,sku,title,price_toman,stock_on_hand) VALUES ($1,'DZ-STAGE7','Standard',120000,30) RETURNING id", [prod.id])
   server = spawn(process.execPath, ['.output/server/index.mjs'], {
-    env: { ...process.env, DATABASE_URL: db, PORT: '3151', HOST: '127.0.0.1',
+    env: { ...process.env, DATABASE_URL: db, PORT: '3151', HOST: '0.0.0.0',
       DROPZONE_ADMIN_ORIGIN: origin, NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED: 'true',
       NUXT_PUBLIC_CUSTOMER_AUTH_ENABLED: 'true', NUXT_PUBLIC_SEO_INDEX_ENABLED: 'false' },
     stdio: 'ignore',
