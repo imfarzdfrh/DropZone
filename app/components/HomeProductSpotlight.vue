@@ -241,7 +241,7 @@ function onTouchEnd(event: TouchEvent) {
             :aria-label="slide.title"
             @click="navigate(index)"
           >
-            <span class="dz-spotlight-menu-image"><img :src="slide.image" alt="" width="48" height="44" loading="lazy" /></span>
+            <span class="dz-spotlight-menu-image"><img :src="slide.image" alt="" width="48" height="44" loading="lazy" decoding="async" /></span>
             <span class="dz-spotlight-menu-name">{{ slide.title }}</span>
             <span class="dz-spotlight-menu-indicator" aria-hidden="true" />
           </button>
