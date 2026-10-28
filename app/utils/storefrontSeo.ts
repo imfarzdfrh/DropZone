@@ -25,7 +25,8 @@ export function canIndexStorefront(options: {
   liveCatalog: boolean
   faceted?: boolean
 }): boolean {
-  return options.seoIndexEnabled === true &&
+  // Nuxt runtime env overrides can arrive as strings even with a boolean default.
+  return String(options.seoIndexEnabled) === 'true' &&
     options.liveCatalog && !options.faceted &&
     !!verifiedStorefrontOrigin(options.siteUrl)
 }
