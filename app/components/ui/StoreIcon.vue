@@ -31,6 +31,7 @@ import {
   Mouse,
   HelpCircle,
   Share2,
+  Mail,
 } from '@lucide/vue';
 const props = withDefaults(defineProps<{ name: string; size?: number }>(), { size: 22 });
 const { locale } = useLocale();
@@ -66,6 +67,7 @@ const icons = {
   mouse: Mouse,
   help: HelpCircle,
   share: Share2,
+  mail: Mail,
 };
 const icon = computed(() => {
   if (props.name === 'arrow') return locale.value === 'fa' ? ChevronLeft : ChevronRight;
