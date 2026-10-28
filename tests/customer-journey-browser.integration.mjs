@@ -109,6 +109,28 @@ try {
   const [counts] = await sql.unsafe('SELECT COUNT(*)::integer AS total FROM commerce_orders WHERE customer_id=$1', [owner.id])
   assert.equal(counts.total, 12, 'Reviewing the cart cannot place an order')
 
+  // Second account in a separate browser context cannot see the first
+  // customer's cart, profile, or seeded order history.
+  const otherContext = await browser.newContext({ viewport: { width: 390, height: 844 } })
+  const otherPage = await otherContext.newPage()
+  otherPage.setDefaultTimeout(15000)
+  await otherPage.goto(origin + '/signup')
+  await otherPage.locator('#display-name').fill('CI User Two')
+  await otherPage.locator('#email').fill('stage7-user-two@example.test')
+  await otherPage.locator('#password').fill('CI-only-strong-password-2026')
+  await otherPage.locator('input[name="terms"]').check()
+  await otherPage.getByRole('button', { name: 'Create account' }).click()
+  await otherPage.waitForURL('**/account')
+  await otherPage.locator('.dz-dashboard').waitFor()
+  const secondOrders = await otherContext.request.get(origin + '/api/v1/customer/orders')
+  assert.equal(secondOrders.status(), 200)
+  assert.equal((await secondOrders.json()).summary.total, 0)
+  const secondCart = await otherContext.request.get(origin + '/api/v1/cart')
+  assert.equal((await secondCart.json()).data.count, 0)
+  await otherPage.goto(origin + '/account/orders')
+  await otherPage.getByRole('heading', { name: 'No orders in your account yet' }).waitFor()
+  await otherContext.close()
+
   await page.goto(origin + '/account')
   await page.locator('.account-signout').click()
   await page.waitForURL(origin + '/')
