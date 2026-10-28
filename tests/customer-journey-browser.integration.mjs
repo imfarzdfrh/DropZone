@@ -45,6 +45,7 @@ try {
   await page.getByRole('heading', { name: 'Stage Seven Headset' }).waitFor()
   // Guest cart must transfer into the real server-owned account.
   await page.goto(origin + '/signup')
+  await page.locator('.auth-status[role="note"]').getByText('Customer sessions are secured.', { exact: false }).waitFor()
   await page.locator('#display-name').fill('CI User One')
   await page.locator('#email').fill('stage7-user-one@example.test')
   await page.locator('#password').fill('CI-only-strong-password-2026')
