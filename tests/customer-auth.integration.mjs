@@ -35,6 +35,8 @@ try {
   await sql.unsafe(readFileSync('server/db/migrations/005_customer_auth.sql', 'utf8'))
   await sql.unsafe(readFileSync('server/db/migrations/006_customer_recovery.sql', 'utf8'))
   await sql.unsafe(readFileSync('server/db/migrations/006_customer_recovery.sql', 'utf8'))
+  await sql.unsafe(readFileSync('server/db/migrations/007_customer_profile.sql', 'utf8'))
+  await sql.unsafe(readFileSync('server/db/migrations/007_customer_profile.sql', 'utf8'))
   const [cat] = await sql`
     INSERT INTO commerce_categories (slug,name_fa) VALUES ('auth-ci-cat','تست حساب') RETURNING id
   `
@@ -86,6 +88,29 @@ try {
   assert.equal((await (await request('/api/v1/cart', { cookie: guest })).json()).data.count, 0,
     'Guest cookie alone cannot access an owned cart')
 
+  const profilePath = '/api/v1/customer/profile'
+  assert.equal((await request(profilePath, { method: 'PATCH',
+    body: { full_name: 'Unknown', phone: '', bio: '' } })).status, 401,
+    'Profile edits must require an authenticated customer')
+  assert.equal((await request(profilePath, { method: 'PATCH', cookie: auth1,
+    origin: 'https://evil.example', body: { full_name: 'Hacker', phone: '', bio: '' } })).status, 403)
+  assert.equal((await request(profilePath, { method: 'PATCH', cookie: auth1,
+    body: { full_name: 'X', phone: '', bio: '' } })).status, 400)
+  assert.equal((await request(profilePath, { method: 'PATCH', cookie: auth1,
+    body: { full_name: 'Changed', phone: '', bio: '', email: 'attacker@example.test' } })).status, 400,
+    'Email ownership cannot be changed through the profile endpoint')
+  const profileSaved = await request(profilePath, { method: 'PATCH', cookie: auth1,
+    body: { full_name: 'Updated Example', phone: '+989121234567', bio: 'CS2 player' } })
+  assert.equal(profileSaved.status, 200)
+  const updatedProfile = (await profileSaved.json()).data
+  assert.equal(updatedProfile.full_name, 'Updated Example')
+  assert.equal(updatedProfile.phone, '+989121234567')
+  assert.equal(updatedProfile.bio, 'CS2 player')
+  assert.equal(updatedProfile.email, 'auth-ci-one@example.test')
+  const identityReloaded = (await (await request(path + '/session', { cookie: auth1 })).json()).data
+  assert.equal(identityReloaded.full_name, 'Updated Example')
+  assert.equal(identityReloaded.bio, 'CS2 player')
+
   const invalid = await request(path + '/login', { method: 'POST',
     body: { email: 'auth-ci-one@example.test', password: 'invalid-password' } })
   assert.equal(invalid.status, 401)
@@ -103,6 +128,9 @@ try {
     body: { email: 'auth-ci-one@example.test', password: 'A strong password 123' } })
   assert.equal(login.status, 200)
   const auth2 = cookieOf(login, 'dz_customer_session')
+  const profileAfterLogin = (await login.json()).data
+  assert.equal(profileAfterLogin.phone, '+989121234567', 'Profile must persist after sign out and login')
+  assert.equal(profileAfterLogin.bio, 'CS2 player')
   assert.equal((await (await request('/api/v1/cart', { cookie: auth2 })).json()).data.count, 3,
     'New guest cart items should merge into existing account cart')
   assert.equal((await (await request('/api/v1/cart', { cookie: secondGuestCookie })).json()).data.count, 0)
@@ -111,6 +139,14 @@ try {
     body: { name: 'Example Two', email: 'auth-ci-two@example.test', password: 'Another strong password 456' } })
   assert.equal(signup2.status, 200)
   const authOther = cookieOf(signup2, 'dz_customer_session')
+  assert.equal((await request(profilePath, { method: 'PATCH', cookie: authOther,
+    body: { full_name: 'Other User', phone: '+989121234567', bio: 'duplicate' } })).status, 409,
+    'Phone number must not be assigned to two customers')
+  const otherProfile = await request(profilePath, { method: 'PATCH', cookie: authOther,
+    body: { full_name: 'Example Two Updated', phone: '', bio: 'Other player' } })
+  assert.equal(otherProfile.status, 200)
+  assert.equal((await (await request(path + '/session', { cookie: auth2 })).json()).data.full_name,
+    'Updated Example', 'Other accounts must not mutate this customer')
   assert.equal((await (await request('/api/v1/cart', { cookie: authOther })).json()).data.count, 0,
     'Separate accounts must not see each others carts')
   assert.equal((await request(path + '/signup', { method: 'POST',
@@ -169,7 +205,7 @@ try {
   const [customer] = await sql`SELECT COUNT(*)::integer AS count FROM commerce_customers
     WHERE email IN ('auth-ci-one@example.test','auth-ci-two@example.test')`
   assert.equal(Number(customer.count), 2)
-  console.log('PASS: secure customer signup/login/logout, HttpOnly sessions, CSRF guard, guest-cart merge, account isolation, no checkout.')
+  console.log('PASS: customer auth, secure profile persistence, origin guard, account isolation and no checkout.')
 } finally {
   server?.kill('SIGTERM')
   await sql.end({ timeout: 1 })
