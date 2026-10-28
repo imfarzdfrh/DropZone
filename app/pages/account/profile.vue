@@ -9,6 +9,7 @@ const removeCurrentAvatar = ref(false);
 const successMessage = ref('');
 const errorMessage = ref('');
 const saving = ref(false);
+const realFields = reactive({ fullName: '', phone: '', bio: '' });
 const fields = reactive({
   username: '',
   firstName: '',
@@ -22,6 +23,11 @@ watch(
   user,
   (value) => {
     if (!value) return;
+    Object.assign(realFields, {
+      fullName: [value.firstName, value.lastName].filter(Boolean).join(' '),
+      phone: value.phone,
+      bio: value.bio,
+    });
     Object.assign(fields, {
       username: value.username,
       firstName: value.firstName,
@@ -33,6 +39,52 @@ watch(
   },
   { immediate: true },
 );
+
+async function saveRealProfile() {
+  if (saving.value || !account.isReal) return;
+  successMessage.value = '';
+  errorMessage.value = '';
+  const fullName = realFields.fullName.trim().replace(/ +/g, ' ');
+  const phone = realFields.phone.trim();
+  const bio = realFields.bio.trim();
+  if (fullName.length < 2 || fullName.length > 80) {
+    errorMessage.value = locale.value === 'fa'
+      ? 'نام نمایشی باید بین ۲ تا ۸۰ کاراکتر باشد.'
+      : 'Your display name must contain 2–80 characters.';
+    return;
+  }
+  if (phone && !/^\+?[0-9]{7,15}$/.test(phone)) {
+    errorMessage.value = locale.value === 'fa'
+      ? 'شماره تماس را با ۷ تا ۱۵ رقم انگلیسی و در صورت نیاز + وارد کن.'
+      : 'Enter 7–15 digits for the phone number, optionally starting with +.';
+    return;
+  }
+  if (bio.length > 240) {
+    errorMessage.value = locale.value === 'fa'
+      ? 'توضیحات نباید بیشتر از ۲۴۰ کاراکتر باشد.'
+      : 'About me must be 240 characters or fewer.';
+    return;
+  }
+  saving.value = true;
+  try {
+    await account.updateRealProfile({ full_name: fullName, phone, bio });
+    successMessage.value = locale.value === 'fa'
+      ? 'تغییرات پروفایل در حساب شما ذخیره شد.'
+      : 'Your profile was saved to your account.';
+  } catch (error: unknown) {
+    const status = (error as { statusCode?: number; status?: number })?.statusCode
+      ?? (error as { status?: number })?.status;
+    errorMessage.value = status === 409
+      ? (locale.value === 'fa' ? 'این شماره قبلاً برای حساب دیگری ثبت شده است.' : 'This phone number is already used by another account.')
+      : status === 401
+        ? (locale.value === 'fa' ? 'نشست شما منقضی شده؛ دوباره وارد شو.' : 'Your session has expired. Please sign in again.')
+        : status === 400
+          ? (locale.value === 'fa' ? 'اطلاعات واردشده معتبر نیست.' : 'Please check your profile details.')
+          : (locale.value === 'fa' ? 'ذخیره اطلاعات انجام نشد. دوباره تلاش کن.' : 'Could not save changes. Please try again.');
+  } finally {
+    saving.value = false;
+  }
+}
 
 function selectAvatar(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0];
@@ -109,9 +161,9 @@ useSeoMeta({
       <CardHeader class="account-section-heading">
         <div>
           <span class="account-overline">{{ t('YOUR PLAYER CARD') }}</span>
-          <h2>{{ account.isReal ? (locale === 'fa' ? 'اطلاعات حساب' : 'Account details') : t('Edit profile') }}</h2>
+          <h2>{{ account.isReal ? (locale === 'fa' ? 'ویرایش اطلاعات حساب' : 'Edit account details') : t('Edit profile') }}</h2>
           <CardDescription>{{ account.isReal
-            ? (locale === 'fa' ? 'ویرایش حساب امن پس از آماده‌شدن ذخیره‌سازی سرور فعال می‌شود.' : 'Editing will be available once secure server-side profile storage is ready.')
+            ? (locale === 'fa' ? 'اطلاعات شخصی‌ات را با ذخیره‌سازی امن در حساب کاربری مدیریت کن.' : 'Update the details saved to your secure customer account.')
             : t('Keep your player details current.') }}</CardDescription>
         </div>
       </CardHeader>
@@ -212,20 +264,50 @@ useSeoMeta({
           >
         </CardFooter>
       </form>
-      <section v-else class="profile-edit-form" :aria-label="locale === 'fa' ? 'جزئیات حساب امن' : 'Secure account details'">
+      <form v-else class="profile-edit-form" @submit.prevent="saveRealProfile">
         <p class="account-demo-disclaimer" role="note">
           {{ locale === 'fa'
-            ? 'این اطلاعات از نشست امن سرور دریافت شده‌اند. برای جلوگیری از نمایش ذخیره‌سازی غیرواقعی، ویرایش و آپلود تصویر تا اتصال API پروفایل غیرفعال است.'
-            : 'These details come from your secure account session. Profile editing and avatar uploads remain unavailable until server-side saving is connected.' }}
+            ? 'نام، تلفن و توضیحات در سرور ذخیره می‌شوند. تغییر ایمیل نیازمند تأیید مالکیت است و آپلود تصویر حساب واقعی هنوز فعال نشده است.'
+            : 'Name, phone and bio are saved on the server. Email changes need verification, and secure avatar uploads are not available yet.' }}
         </p>
+        <div class="profile-form-grid">
+          <FormField class="account-field account-field-wide"
+            :label="locale === 'fa' ? 'نام نمایشی' : 'Display name'" input-id="real-profile-name">
+            <Input id="real-profile-name" v-model.trim="realFields.fullName"
+              autocomplete="name" required minlength="2" maxlength="80" />
+          </FormField>
+          <FormField class="account-field account-field-wide"
+            :label="locale === 'fa' ? 'ایمیل (غیرقابل ویرایش)' : 'Email (read only)'" input-id="real-profile-email">
+            <Input id="real-profile-email" :model-value="user?.email || ''"
+              type="email" autocomplete="email" readonly />
+          </FormField>
+          <FormField class="account-field account-field-wide"
+            :label="locale === 'fa' ? 'شماره تماس (اختیاری)' : 'Phone number (optional)'" input-id="real-profile-phone">
+            <Input id="real-profile-phone" v-model.trim="realFields.phone"
+              type="tel" autocomplete="tel" inputmode="tel" maxlength="16"
+              :placeholder="locale === 'fa' ? 'مثال: +989121234567' : 'e.g. +989121234567'" />
+          </FormField>
+          <FormField class="account-field account-field-wide"
+            :label="locale === 'fa' ? 'درباره من (اختیاری)' : 'About me (optional)'" input-id="real-profile-bio">
+            <Textarea id="real-profile-bio" v-model.trim="realFields.bio"
+              maxlength="240" :rows="3"
+              :placeholder="locale === 'fa' ? 'توضیح کوتاهی درباره خودت بنویس' : 'A little about you'" />
+          </FormField>
+        </div>
         <dl class="dz-dash-details">
-          <div><dt>{{ locale === 'fa' ? 'نام و نام خانوادگی' : 'Full name' }}</dt><dd>{{ [user?.firstName, user?.lastName].filter(Boolean).join(' ') || '—' }}</dd></div>
-          <div><dt>{{ locale === 'fa' ? 'ایمیل' : 'Email address' }}</dt><dd dir="ltr">{{ user?.email || '—' }}</dd></div>
           <div><dt>{{ locale === 'fa' ? 'نام کاربری' : 'Username' }}</dt><dd dir="ltr">@{{ user?.username }}</dd></div>
           <div><dt>{{ locale === 'fa' ? 'وضعیت ایمیل' : 'Email status' }}</dt><dd>{{ account.emailVerified.value ? (locale === 'fa' ? 'تأییدشده' : 'Verified') : (locale === 'fa' ? 'تأییدنشده' : 'Unverified') }}</dd></div>
         </dl>
-        <NuxtLink class="dz-dash-secondary" to="/account">{{ locale === 'fa' ? 'بازگشت به داشبورد' : 'Back to dashboard' }}</NuxtLink>
-      </section>
+        <p v-if="successMessage" class="account-form-message account-success" role="status">{{ successMessage }}</p>
+        <p v-if="errorMessage" class="account-form-message account-error" role="alert">{{ errorMessage }}</p>
+        <CardFooter class="profile-form-footer">
+          <span>{{ locale === 'fa' ? 'عضویت از' : 'Member since' }} {{ user ? date(user.createdAt) : '' }}</span>
+          <Button type="submit" :loading="saving" :disabled="saving">
+            {{ saving ? (locale === 'fa' ? 'در حال ذخیره…' : 'Saving…') : (locale === 'fa' ? 'ذخیره تغییرات' : 'Save changes') }}
+            <StoreIcon name="arrow" :size="18" />
+          </Button>
+        </CardFooter>
+      </form>
     </Card>
   </AccountShell>
 </template>
