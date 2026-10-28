@@ -75,7 +75,7 @@ async function quantity(variantId: string, next: number) {
                   : L('Sign in to view your demo wallet. Wallet payments are unavailable.', 'برای مشاهده کیف پول نمایشی وارد شو؛ پرداخت با کیف پول غیرفعال است.') }}
             </p>
             <div class="dzcx-wallet-actions">
-              <NuxtLink class="dzcx-primary-link" :to="account.isReal ? '/account' : account.user.value ? '/account/wallet' : '/login'">
+              <NuxtLink class="dzcx-primary-link" :to="account.isReal ? (account.user.value ? '/account' : '/login') : account.user.value ? '/account/wallet' : '/login'">
                 <StoreIcon :name="account.isReal ? 'user' : account.user.value ? 'wallet' : 'user'" :size="18" />
                 {{ account.isReal ? (account.user.value ? L('Your account', 'حساب کاربری') : L('Sign in', 'ورود به حساب')) : account.user.value ? L('Demo wallet', 'کیف پول نمایشی') : L('Sign in', 'ورود به حساب') }}
               </NuxtLink>
@@ -295,7 +295,9 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-rec-desc a { font-size:12px; font-weight:750; overflow-wrap:anywhere; }
 .dzcx .dzcx-rec-desc small { font-size:10px; color:#a0d3db; }
 .dzcx .dzcx-rec-view { flex:0 0 auto; display:grid; place-items:center; width:30px; height:34px; color:#5de6e8; border:1px solid #27718a; border-radius:7px; }
- .dzcx .dzcx-review-link { text-decoration: none; text-align: center; }
+.dzcx .dzcx-review-link { opacity: 1; cursor: pointer; text-decoration: none; text-align: center; }
+.dzcx .dzcx-review-link:hover { filter: brightness(1.08); }
+.dzcx .dzcx-review-link:active { filter: brightness(.95); }
 .dzcx .dzcx-review-link:focus-visible { outline: 3px solid #78f5e6; outline-offset: 3px; }
 @media (max-width:1200px) {
   .dzcx .dzcx-layout { grid-template-columns:minmax(0,1fr) minmax(255px,.7fr); gap:13px; }
