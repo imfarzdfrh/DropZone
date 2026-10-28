@@ -8,6 +8,7 @@ const profileOpen = ref(false);
 const logoutError = ref('');
 const area = ref<HTMLElement | null>(null);
 const menuTrigger = ref<{ focus: () => void } | null>(null);
+const profileTrigger = ref<{ focus: () => void } | null>(null);
 const cart = useCart();
 const commerceCart = useCommerceCart();
 const commerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
@@ -25,7 +26,10 @@ function escape() {
     megaOpen.value = false;
     menuTrigger.value?.focus();
   }
-  profileOpen.value = false;
+  if (profileOpen.value) {
+    profileOpen.value = false;
+    profileTrigger.value?.focus();
+  }
 }
 function resize() {
   if (window.innerWidth >= 1100) drawerOpen.value = false;
@@ -89,6 +93,7 @@ async function logout() {
         >
         <div v-else class="dz-profile">
           <Button
+            ref="profileTrigger"
             variant="ghost"
             class="header-profile-trigger"
             :aria-expanded="profileOpen"
@@ -113,7 +118,7 @@ async function logout() {
           >
             <NuxtLink to="/account">{{ t('Account overview') }}</NuxtLink
             ><NuxtLink to="/account/profile">{{ t('Edit profile') }}</NuxtLink
-            ><NuxtLink to="/account/wallet">{{ t('Wallet') }}</NuxtLink
+            ><NuxtLink v-if="!account.isReal" to="/account/wallet">{{ t('Wallet') }}</NuxtLink
             ><NuxtLink to="/account/orders">{{ t('Orders') }}</NuxtLink
             ><NuxtLink to="/account/wishlist">{{ t('Wishlist') }}</NuxtLink
             ><NuxtLink to="/account/settings">{{ t('Settings') }}</NuxtLink
