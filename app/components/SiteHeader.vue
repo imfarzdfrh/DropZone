@@ -1,11 +1,12 @@
 <script setup lang="ts">
-const { t } = useLocale();
+const { t, locale } = useLocale();
 const route = useRoute();
 const search = ref(String(route.query.search || ''));
 const megaOpen = ref(false);
 const drawerOpen = ref(false);
 const profileOpen = ref(false);
 const logoutError = ref('');
+const signingOut = ref(false);
 const area = ref<HTMLElement | null>(null);
 const menuTrigger = ref<{ focus: () => void } | null>(null);
 const profileTrigger = ref<{ focus: () => void } | null>(null);
@@ -58,13 +59,19 @@ async function searchShop() {
   });
 }
 async function logout() {
+  if (signingOut.value) return;
+  signingOut.value = true;
   logoutError.value = '';
   try {
     await account.signOut();
     close();
     await navigateTo('/');
   } catch {
-    logoutError.value = 'Sign out failed. Please try again.';
+    logoutError.value = locale.value === 'fa'
+      ? 'خروج از حساب انجام نشد. دوباره تلاش کنید.'
+      : 'Sign out failed. Please try again.';
+  } finally {
+    signingOut.value = false;
   }
 }
 </script>
@@ -122,7 +129,7 @@ async function logout() {
             ><NuxtLink to="/account/orders">{{ t('Orders') }}</NuxtLink
             ><NuxtLink to="/account/wishlist">{{ t('Wishlist') }}</NuxtLink
             ><NuxtLink to="/account/settings">{{ t('Settings') }}</NuxtLink
-            ><p v-if="logoutError" role="alert">{{ logoutError }}</p><Button variant="danger" @click="logout"
+            ><p v-if="logoutError" role="alert">{{ logoutError }}</p><Button variant="danger" :disabled="signingOut" @click="logout"
               ><StoreIcon name="logout" :size="18" /> {{ t('Log out') }}</Button
             >
           </nav>
