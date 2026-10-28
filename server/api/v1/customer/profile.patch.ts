@@ -4,6 +4,13 @@ import {
   authNoStore, requireAuthEnabled, requireCustomer, requireCustomerOrigin,
 } from '../../../utils/customer-auth'
 
+function containsControl(value: string, allowNewline = false) {
+  return [...value].some((character) => {
+    const code = character.charCodeAt(0)
+    return code === 127 || (code < 32 && (!allowNewline || code !== 10))
+  })
+}
+
 // Email changes require separate ownership verification; this endpoint cannot change credentials.
 export default defineEventHandler(async (event) => {
   authNoStore(event)
@@ -24,9 +31,9 @@ export default defineEventHandler(async (event) => {
   const name = fields.full_name.trim().replace(/ +/g, ' ')
   const phone = fields.phone.trim()
   const bio = fields.bio.trim()
-  if (name.length < 2 || name.length > 80 || /[\u0000-\u001f\u007f]/.test(name) ||
+  if (name.length < 2 || name.length > 80 || containsControl(name) ||
       (phone !== '' && !/^\+?[0-9]{7,15}$/.test(phone)) ||
-      bio.length > 240 || /[\u0000-\u0009\u000b-\u001f\u007f]/.test(bio)) {
+      bio.length > 240 || containsControl(bio, true)) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid profile details' })
   }
   try {
