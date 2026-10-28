@@ -13,6 +13,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let server;
 let browser;
 let failCatalog = false;
+let failCart = false;
 let cartQuantity = 0;
 const seen = [];
 
@@ -57,12 +58,12 @@ function cartDto() {
     sku: variant.sku, variant_title: variant.title, quantity: cartQuantity,
     regular_price_toman: variant.price_toman, sale_price_toman: variant.sale_price_toman,
     unit_price_toman: variant.sale_price_toman,
-    line_total_toman: String(cartQuantity * 1200000),
+    line_total_toman: String(cartQuantity * Number(variant.sale_price_toman)),
     available_units: variant.available_units, is_available: true,
   }] : [];
   return {
     data: {
-      items, count: cartQuantity, subtotal_toman: String(cartQuantity * 1200000),
+      items, count: cartQuantity, subtotal_toman: String(cartQuantity * Number(variant.sale_price_toman)),
       has_inventory_issues: false, can_checkout: false,
     },
     currency: 'IRT', amountUnit: 'toman',
@@ -118,6 +119,7 @@ const mock = createServer(async (req, res) => {
     }, currency: 'IRT', amountUnit: 'toman' });
   }
   if (url.pathname === '/api/v1/cart' && req.method === 'GET') {
+    if (failCart) return respond(res, 503, { statusCode: 503, statusMessage: 'Cart unavailable' });
     return respond(res, 200, cartDto());
   }
   if (url.pathname === '/api/v1/cart/items' && req.method === 'POST' ||
@@ -195,14 +197,32 @@ try {
   await page.goto(origin + '/products/mock-headset');
   await page.getByRole('heading', { name: 'Mock Headset', exact: true }).waitFor();
   await page.locator('.dz-live-variants').waitFor();
+  // Prices may change after visiting /cart: checkout MUST refetch before displaying
+  // the subtotal, rather than trusting a cached client cart.
+  const previousReads = seen.filter((entry) => entry.path === '/api/v1/cart' && entry.method === 'GET').length;
+  variant.sale_price_toman = '1100000';
   await page.goto(origin + '/checkout');
   await page.getByRole('heading', { name: 'Review your live cart' }).waitFor();
   await page.locator('.dz-live-preview-item').first().waitFor();
   assert.match(await page.locator('.dz-live-preview-item').first().innerText(), /Mock Headset/);
+  await page.waitForFunction(() => document.querySelector('.dz-live-preview-sum')?.textContent?.includes('1,100,000'));
+  assert.ok(seen.filter((entry) => entry.path === '/api/v1/cart' && entry.method === 'GET').length > previousReads,
+    'Checkout must revalidate the authoritative cart on entry');
   assert.equal(await page.getByRole('button', { name: /Payment unavailable/i }).isDisabled(), true);
   assert.equal(await page.locator('.dz-live-preview input').count(), 0,
     'Real checkout preview must never request contact or payment details');
   assert.equal(await page.getByRole('link', { name: /Edit cart \/ quantities/i }).getAttribute('href'), '/cart');
+
+  // During an API outage the preview must hide previously cached price details;
+  // a successful explicit retry should restore the fresh quote.
+  failCart = true;
+  await page.reload();
+  await page.getByRole('alert').getByText('Your latest cart could not be verified').waitFor();
+  assert.equal(await page.locator('.dz-live-preview-sum').count(), 0,
+    'Failed revalidation must not leave stale totals visible');
+  failCart = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await page.waitForFunction(() => document.querySelector('.dz-live-preview-sum')?.textContent?.includes('1,100,000'));
 
   // A failing external API must NOT silently display demo inventory or sample prices.
   failCatalog = true;
