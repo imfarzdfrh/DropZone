@@ -43,7 +43,80 @@ try {
   await page.getByText('Added to cart.', { exact: false }).first().waitFor()
   await page.goto(origin + '/cart')
   await page.getByRole('heading', { name: 'Stage Seven Headset' }).waitFor()
-  // The journey continues in follow-up assertions below.
+  // Guest cart must transfer into the real server-owned account.
+  await page.goto(origin + '/signup')
+  await page.locator('#display-name').fill('CI User One')
+  await page.locator('#email').fill('stage7-user-one@example.test')
+  await page.locator('#password').fill('CI-only-strong-password-2026')
+  await page.locator('input[name="terms"]').check()
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.waitForURL('**/account')
+  await page.locator('.dz-dashboard').waitFor()
+  const cookies = await context.cookies(origin)
+  assert.ok(cookies.some(item => item.name === 'dz_customer_session' && item.httpOnly))
+  const ownedCart = await context.request.get(origin + '/api/v1/cart')
+  assert.equal((await ownedCart.json()).data.count, 1)
+
+  const [owner] = await sql.unsafe("SELECT id FROM commerce_customers WHERE email = 'stage7-user-one@example.test'")
+  assert.ok(owner.id, 'Browser signup must create the customer in PostgreSQL')
+  // Existing orders are read-only; fixtures here never run through checkout.
+  for (let n = 0; n < 12; n++) {
+    const state = n === 0 ? 'pending_payment' : n === 1 ? 'delivered' : 'paid'
+    const [order] = await sql.unsafe(
+      'INSERT INTO commerce_orders (customer_id,status,subtotal_toman,total_toman) VALUES ($1,$2,120000,120000) RETURNING id',
+      [owner.id, state],
+    )
+    await sql.unsafe(
+      "INSERT INTO commerce_order_items (order_id,variant_id,sku_snapshot,title_snapshot,quantity,unit_price_toman,line_total_toman) VALUES ($1,$2,'DZ-STAGE7','Stage Seven Headset',1,120000,120000)",
+      [order.id, variant.id],
+    )
+  }
+
+  await page.goto(origin + '/account/orders')
+  await page.waitForFunction(() => document.querySelectorAll('.dz-orders-v2-order').length === 10)
+  assert.match(await page.locator('.dz-orders-v2-stats').innerText(), /12/)
+  const expand = page.locator('.dz-orders-v2-details-trigger').first()
+  await expand.click()
+  assert.equal(await expand.getAttribute('aria-expanded'), 'true')
+  const detailsId = await expand.getAttribute('aria-controls')
+  assert.ok(detailsId)
+  assert.equal(await page.locator('#' + detailsId).isVisible(), true)
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.waitForFunction(() => document.querySelectorAll('.dz-orders-v2-order').length === 2)
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+
+  await page.goto(origin + '/account')
+  await page.locator('.dz-dash-recent-order').first().waitFor()
+  assert.equal(await page.locator('.dz-dash-recent-order').count(), 3)
+  assert.match(await page.locator('.dz-dash-stats').innerText(), /12/)
+
+  await page.goto(origin + '/account/profile')
+  await page.locator('#real-profile-name').fill('Updated CI User')
+  await page.locator('#real-profile-phone').fill('+989121112233')
+  await page.locator('#real-profile-bio').fill('Browser UAT fixture')
+  assert.equal(await page.locator('#real-profile-email').isEditable(), false)
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await page.getByText('Your profile was saved to your account.').waitFor()
+  await page.reload()
+  await page.waitForFunction(() => document.querySelector('#real-profile-name')?.value === 'Updated CI User')
+  assert.equal(await page.locator('#real-profile-bio').inputValue(), 'Browser UAT fixture')
+
+  await page.goto(origin + '/checkout')
+  await page.getByRole('heading', { name: 'Review your live cart' }).waitFor()
+  await page.locator('.dz-live-preview-item').first().waitFor()
+  assert.equal(await page.getByRole('button', { name: 'Payment unavailable' }).isDisabled(), true)
+  assert.equal(await page.locator('.dz-live-preview input').count(), 0)
+  const [counts] = await sql.unsafe('SELECT COUNT(*)::integer AS total FROM commerce_orders WHERE customer_id=$1', [owner.id])
+  assert.equal(counts.total, 12, 'Reviewing the cart cannot place an order')
+
+  await page.goto(origin + '/account')
+  await page.locator('.account-signout').click()
+  await page.waitForURL(origin + '/')
+  assert.equal((await context.request.get(origin + '/api/v1/customer/orders')).status(), 401)
+  await page.goto(origin + '/account/orders')
+  await page.waitForURL('**/login')
+  console.log('PASS stage7: real signup, guest cart transfer, history, pagination, profile, checkout lock, signout.')
+
 } finally {
   await browser?.close()
   server?.kill('SIGTERM')
