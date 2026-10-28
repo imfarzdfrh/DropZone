@@ -9,7 +9,7 @@ test('indexing requires explicit consent, live catalog and a verified origin', (
   const config = read('nuxt.config.ts')
   const home = read('app/pages/index.vue')
   const shop = read('app/pages/shop.vue')
-  assert.match(policy, /seoIndexEnabled === true/)
+  assert.match(policy, /String\(options\.seoIndexEnabled\) === 'true'/)
   assert.match(policy, /options\.liveCatalog && !options\.faceted/)
   assert.match(policy, /parsed\.protocol !== 'https:'/)
   assert.match(policy, /host\.endsWith\('\.example'\)/)
