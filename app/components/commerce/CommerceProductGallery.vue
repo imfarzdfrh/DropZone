@@ -12,12 +12,12 @@ const active = computed(() => images.value[selected.value] || '/images/catalog/s
 <template>
   <div class="dz-product-gallery">
     <div class="dz-live-detail-visual">
-      <img :src="api.mediaUrl(active)" :alt="title" width="800" height="640" fetchpriority="high">
+      <img :src="api.mediaUrl(active)" :alt="title" width="800" height="640" fetchpriority="high" decoding="async">
     </div>
     <div v-if="images.length > 1" class="dz-product-gallery-thumbs" :aria-label="'Product images: ' + title">
       <button v-for="(image, index) in images" :key="image" type="button" :aria-pressed="index === selected"
         :aria-label="title + ' - ' + (index + 1)" @click="selected = index">
-        <img :src="api.mediaUrl(image)" :alt="title + ' - ' + (index + 1)" width="100" height="80" loading="lazy">
+        <img :src="api.mediaUrl(image)" :alt="title + ' - ' + (index + 1)" width="100" height="80" loading="lazy" decoding="async">
       </button>
     </div>
   </div>
