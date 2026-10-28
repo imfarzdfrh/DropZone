@@ -118,6 +118,14 @@ try {
   assert.equal(await page.getByText('SAMPLE-1024').count(), 0, 'No fictional orders may appear');
   assert.equal(await page.getByRole('button', { name: 'نمایش سفارش‌های نمونه' }).count(), 0, 'Demo order toggle is intentionally removed');
 
+  // The above-the-fold hero must not compete with five other high-priority
+  // images. Visual layout remains identical at all responsive breakpoints.
+  await page.goto(base + '/');
+  assert.equal(await page.locator('.dz-showcase-product[fetchpriority="high"]').count(), 1);
+  assert.equal(await page.locator('.dz-showcase-keyboard[loading="lazy"]').count(), 1);
+  assert.equal(await page.locator('.dz-showcase-controller[loading="lazy"]').count(), 1);
+  assert.equal(await page.locator('.dz-showcase-headset[loading="lazy"]').count(), 1);
+
   // Regression matrix for narrow screens and both text directions.
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
