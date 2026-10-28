@@ -36,6 +36,7 @@ const { favorites, toggleFavorite } = useWishlist();
           width="480"
           height="360"
           loading="lazy"
+          decoding="async"
         >
       </NuxtLink>
     </div>
