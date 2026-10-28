@@ -91,7 +91,7 @@ async function signOut() {
             <div class="account-sidebar-note">
               <StoreIcon name="shield" :size="19" />
               <p>{{ account.isReal
-                ? L('Your session is secured by the server. Real purchases, payments and wallet are not enabled yet.', 'نشست حساب توسط سرور مدیریت می‌شود. خرید، پرداخت و کیف پول واقعی هنوز فعال نشده‌اند.')
+                ? L('Your session is secured by the server. Order history is read-only; new orders, payments and wallet remain unavailable.', 'نشست حساب توسط سرور مدیریت می‌شود. تاریخچه سفارش‌ها فقط خواندنی است و ثبت سفارش جدید، پرداخت و کیف پول هنوز فعال نیستند.')
                 : L('Account data is currently saved on this device. Secure customer accounts and real purchases are not enabled yet.', 'اطلاعات حساب فعلاً فقط در همین مرورگر ذخیره می‌شود. حساب امن مشتری و خرید واقعی هنوز فعال نشده‌اند.') }}</p>
             </div>
             <p v-if="logoutError" class="account-form-message account-error" role="alert">{{ logoutError }}</p>
