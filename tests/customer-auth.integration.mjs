@@ -204,7 +204,7 @@ try {
   assert.equal(otherHistory.summary.completed, 1)
   assert.equal(otherHistory.data[0].total_toman, '9000')
   assert.ok(!otherHistory.data.some(order => order.id === paidOrder.id),
-    'One customer's session cannot read another customer's order')
+    "One customer's session cannot read another customer's order")
 
   // Without verified email transport, do not pretend email was sent.
   assert.equal((await request(path + '/verify/request', { method: 'POST', cookie: auth2 })).status, 503)
