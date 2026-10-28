@@ -69,11 +69,6 @@ export function useCustomerOrders() {
           clear()
         } else if (initialized && !accountLoading && ownerId.value !== id) {
           void refresh(1)
-        } else if (initialized && !accountLoading && !loading.value &&
-                   response.value && response.value.pagination.page !== 1) {
-          // When the dashboard mounts after order pagination, always return to
-          // page one: the "recent orders" preview must never show page two.
-          void refresh(1)
         } else if (initialized && !accountLoading && !response.value && !loading.value && !error.value) {
           void refresh(1)
         }
