@@ -33,7 +33,7 @@ export default defineEventHandler(async (event) => {
     await attachGuestCart(event, tx, String(customer!.id))
     await startCustomerSession(event, tx, String(customer!.id))
     return { conflict: false as const, data: {
-      id: String(customer!.id), email, full_name: name,
+      id: String(customer!.id), email, full_name: name, phone: '', bio: '',
       created_at: (customer!.created_at as Date).toISOString(), email_verified: false,
     } }
   }).catch((error: unknown) => {
