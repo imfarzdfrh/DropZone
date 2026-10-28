@@ -59,14 +59,12 @@ useSeoMeta({
       <header class="dz-checkout-heading">
         <span class="dz-checkout-kicker">{{ L('DROPZONE / CHECKOUT', 'دراپ‌زون / تسویه‌حساب') }}</span>
         <h1>{{ L('Review your order', 'سفارشت را بررسی کن') }}</h1>
-        <p>{{ L('Review the order details. Ordering and payment are not available yet, and no details are submitted.', 'مشخصات سفارش را بررسی کن. ثبت سفارش و پرداخت فعلاً فعال نیست و اطلاعاتی ارسال نمی‌شود.') }}</p>
+        <p>{{ api.enabled
+          ? L('Review live cart prices and stock. Checkout and payment remain disabled.', 'قیمت و موجودی واقعی سبد را بررسی کن. ثبت سفارش و پرداخت همچنان غیرفعال است.')
+          : L('Review the order details. Ordering and payment are not available yet, and no details are submitted.', 'مشخصات سفارش را بررسی کن. ثبت سفارش و پرداخت فعلاً فعال نیست و اطلاعاتی ارسال نمی‌شود.') }}</p>
       </header>
 
-      <section v-if="api.enabled" class="dz-checkout-notice" role="status">
-        <h2>{{ L('Checkout is currently unavailable', 'ثبت سفارش فعلاً در دسترس نیست') }}</h2>
-        <p>{{ L('Ordering and online payment are not available yet.', 'ثبت سفارش و پرداخت آنلاین فعلاً فعال نیست.') }}</p>
-        <NuxtLink to="/cart">{{ L('Return to cart', 'بازگشت به سبد') }}</NuxtLink>
-      </section>
+      <CommerceCheckoutPreview v-if="api.enabled" />
       <section v-else-if="!cart.initialized.value" class="dz-checkout-notice" role="status">
         <h2>{{ L('Loading your cart', 'در حال دریافت سبد خرید') }}</h2>
         <p>{{ L('Restoring your cart...', 'در حال بازیابی سبد خرید...') }}</p>
