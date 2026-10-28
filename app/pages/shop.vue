@@ -2,8 +2,23 @@
 import { products } from '~/data/catalog';
 import { resolveCategory, categoryRoute } from '~/data/categories';
 import { filterProducts } from '~/utils/catalog';
+import { canIndexStorefront, verifiedStorefrontOrigin } from '~/utils/storefrontSeo';
 const { t, locale } = useLocale();
 const route = useRoute();
+const publicConfig = useRuntimeConfig().public;
+const storefrontOrigin = verifiedStorefrontOrigin(publicConfig.siteUrl);
+// Facet/search/demo pages are not canonical product catalogs.
+const faceted = computed(() => Object.keys(route.query).length > 0);
+const indexable = computed(() => canIndexStorefront({
+  siteUrl: publicConfig.siteUrl,
+  seoIndexEnabled: publicConfig.seoIndexEnabled,
+  liveCatalog: String(publicConfig.commerceCatalogEnabled) === 'true' && route.query.catalog !== 'demo',
+  faceted: faceted.value,
+}));
+useHead(() => ({
+  link: storefrontOrigin && !faceted.value
+    ? [{ rel: 'canonical', href: storefrontOrigin + '/shop' }] : [],
+}));
 // Explicit opt-in to the sample inventory. Live products remain the default.
 const commerceEnabled = computed(() =>
   String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true'
@@ -86,6 +101,8 @@ function clearFilters() {
 useSeoMeta({
   title: () => `${title.value} | Dropzone`,
   description: () => t('Browse games, accounts, digital essentials, gaming gear and complete setups.'),
+  robots: () => indexable.value ? 'index,follow' : 'noindex,follow',
+  ogUrl: () => storefrontOrigin && !faceted.value ? storefrontOrigin + '/shop' : undefined,
 });
 </script>
 <template>
