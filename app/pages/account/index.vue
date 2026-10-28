@@ -1,6 +1,23 @@
 <script setup lang="ts">
 const { locale, date } = useLocale();
 const account = useAccount();
+const orders = useCustomerOrders();
+function amount(value: string) {
+  try { return BigInt(value).toLocaleString(locale.value === 'fa' ? 'fa-IR' : 'en-US'); }
+  catch { return '—'; }
+}
+function orderStatus(value: string) {
+  const labels: Record<string, [string, string]> = {
+    pending_payment: ['Awaiting payment', 'در انتظار پرداخت'],
+    paid: ['Paid', 'پرداخت‌شده'],
+    fulfilling: ['Preparing', 'در حال آماده‌سازی'],
+    shipped: ['Shipped', 'ارسال‌شده'],
+    delivered: ['Delivered', 'تحویل‌شده'],
+    cancelled: ['Cancelled', 'لغوشده'],
+    refunded: ['Refunded', 'بازپرداخت‌شده'],
+  };
+  return (labels[value] ?? ['Unknown', 'نامشخص'])[locale.value === 'fa' ? 1 : 0];
+}
 const { favorites } = useWishlist();
 const { items: commerceFavorites } = useCommerceWishlist();
 const L = (en: string, fa: string) => (locale.value === 'fa' ? fa : en);
@@ -99,7 +116,9 @@ useSeoMeta({
             <span>{{ L('Your orders', 'سفارش‌های شما') }}</span>
             <span class="dz-dash-stat-icon"><StoreIcon name="package" :size="21" /></span>
           </div>
-          <strong>{{ account.orderCount.value.toLocaleString(locale === 'fa' ? 'fa-IR' : 'en-US') }}</strong>
+          <strong>{{ account.isReal
+            ? (orders.data.value?.summary.total.toLocaleString(locale === 'fa' ? 'fa-IR' : 'en-US') ?? (orders.loading.value ? '…' : '—'))
+            : account.orderCount.value.toLocaleString(locale === 'fa' ? 'fa-IR' : 'en-US') }}</strong>
           <NuxtLink to="/account/orders">{{ L('View history', 'مشاهده تاریخچه') }} <StoreIcon name="arrow" :size="14" /></NuxtLink>
         </article>
         <article class="dz-dash-stat dz-dash-card">
@@ -137,10 +156,36 @@ useSeoMeta({
             </div>
             <NuxtLink to="/account/orders">{{ L('All orders', 'همه سفارش‌ها') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
           </header>
-          <div class="dz-dash-orders-empty">
+          <div v-if="account.isReal && orders.loading.value && !orders.data.value"
+            class="dz-dash-orders-empty" role="status">
             <span class="dz-dash-empty-icon"><StoreIcon name="package" :size="32" /></span>
-            <h4>{{ L('No purchases to show yet', 'هنوز خرید ثبت‌شده‌ای وجود نداره') }}</h4>
-            <p>{{ L('Checkout and verified orders are not enabled yet. Your real purchases will appear here after order management is connected.', 'ثبت سفارش و پرداخت واقعی هنوز فعال نیست. بعد از اتصال سیستم سفارش‌ها، خریدهای واقعی‌ات اینجا نمایش داده می‌شن.') }}</p>
+            <h4>{{ L('Loading your order history…', 'در حال دریافت سفارش‌ها…') }}</h4>
+          </div>
+          <div v-else-if="account.isReal && orders.error.value"
+            class="dz-dash-orders-empty" role="alert">
+            <span class="dz-dash-empty-icon"><StoreIcon name="shield" :size="32" /></span>
+            <h4>{{ L('Order history is unavailable', 'تاریخچه سفارش‌ها در دسترس نیست') }}</h4>
+            <button class="dz-dash-primary" type="button" @click="orders.refresh(1)">
+              {{ L('Try again', 'تلاش دوباره') }}
+            </button>
+          </div>
+          <div v-else-if="account.isReal && orders.data.value?.data.length" class="dz-dash-recent-orders">
+            <NuxtLink v-for="order in orders.data.value.data.slice(0, 3)" :key="order.id"
+              to="/account/orders" class="dz-dash-recent-order">
+              <div>
+                <strong>{{ L('Order #', 'سفارش شماره ') }}{{ order.order_number }}</strong>
+                <small>{{ orderStatus(order.status) }} · {{ date(order.created_at, { year: 'numeric', month: 'short', day: 'numeric' }) }}</small>
+              </div>
+              <b dir="ltr">{{ amount(order.total_toman) }} {{ L('toman', 'تومان') }}</b>
+            </NuxtLink>
+            <p class="dz-dash-recent-note">{{ L('Displayed from your secure account. Checkout is not active yet.', 'این اطلاعات از حساب امن شما دریافت شده؛ پرداخت آنلاین هنوز فعال نیست.') }}</p>
+          </div>
+          <div v-else class="dz-dash-orders-empty">
+            <span class="dz-dash-empty-icon"><StoreIcon name="package" :size="32" /></span>
+            <h4>{{ L('No orders to show yet', 'هنوز سفارشی ثبت نشده') }}</h4>
+            <p>{{ account.isReal
+              ? L('There are no orders recorded for your account. Checkout is still disabled.', 'هنوز سفارشی برای حساب شما ثبت نشده و پرداخت آنلاین همچنان غیرفعال است.')
+              : L('Checkout and verified orders are not enabled yet. Your real purchases will appear here after order management is connected.', 'ثبت سفارش و پرداخت واقعی هنوز فعال نیست. بعد از اتصال سیستم سفارش‌ها، خریدهای واقعی‌ات اینجا نمایش داده می‌شن.') }}</p>
             <NuxtLink to="/shop" class="dz-dash-primary">
               <StoreIcon name="cart" :size="17" /> {{ L('Browse products', 'مشاهده محصولات') }}
             </NuxtLink>
@@ -260,7 +305,7 @@ useSeoMeta({
       <div class="dz-dash-notice" role="note">
         <StoreIcon name="shield" :size="20" />
         <p>{{ account.isReal
-          ? L('This account uses secure server-side profile storage. Email changes, avatar uploads, payments, wallet and completed order history are not available yet.', 'اطلاعات پروفایل این حساب در سرور ذخیره می‌شود. تغییر ایمیل، آپلود عکس، پرداخت، کیف پول و تاریخچه سفارش واقعی هنوز فعال نیستند.')
+          ? L('Your profile and read-only order history come from the secure server. Email changes, avatar uploads, checkout and wallet remain unavailable.', 'اطلاعات پروفایل و تاریخچه سفارش‌ها از سرور امن دریافت می‌شوند. تغییر ایمیل، آپلود عکس، پرداخت و کیف پول همچنان غیرفعال هستند.')
           : L('Important: This is a local preview account. Profile changes and wallet requests are saved only in this browser; there is no secure customer session, actual wallet money or completed purchase history yet.', 'توجه: این حساب فعلاً آزمایشی است. ویرایش پروفایل و درخواست‌های کیف پول فقط در همین مرورگر ذخیره می‌شوند؛ هنوز حساب امن مشتری، موجودی واقعی یا تاریخچه خرید تأییدشده وجود ندارد.') }}</p>
       </div>
     </div>
@@ -275,4 +320,13 @@ useSeoMeta({
 .dz-dash-profile-progress strong { color: #ffbf8c; font-size: 13px; }
 .dz-dash-progress-track { height: 7px; border-radius: 12px; background: #34445a; overflow: hidden; }
 .dz-dash-progress-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ed8544, #ffc180); }
+
+.dz-dash-recent-orders { display: grid; gap: 10px; }
+.dz-dash-recent-order { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid #30445a; border-radius: 12px; background: #142336; padding: 16px; text-decoration: none; }
+.dz-dash-recent-order:hover, .dz-dash-recent-order:focus-visible { border-color: #ba8358; }
+.dz-dash-recent-order > div { display: grid; gap: 6px; }
+.dz-dash-recent-order strong { font-size: 14px; color: #eef5ff; }
+.dz-dash-recent-order small, .dz-dash-recent-note { font-size: 12px; color: #a9bbd0; }
+.dz-dash-recent-order b { font-size: 13px; color: #ffcc99; }
+.dz-dash-recent-note { margin: 6px 0 0; }
 </style>
