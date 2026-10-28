@@ -6,7 +6,7 @@ export function verifiedStorefrontOrigin(value: unknown): string {
     const host = parsed.hostname.toLowerCase()
     if (parsed.protocol !== 'https:' || parsed.username || parsed.password ||
         parsed.pathname !== '/' || parsed.search || parsed.hash ||
-        !host.includes('.') ||
+        !host.includes('.') || /^\\d{1,3}(\\.\\d{1,3}){3}$/.test(host) ||
         host === 'localhost' || host.endsWith('.localhost') ||
         host.endsWith('.local') || host.endsWith('.test') ||
         host.endsWith('.invalid') || host.endsWith('.example') ||
