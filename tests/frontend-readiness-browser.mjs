@@ -83,6 +83,15 @@ try {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.waitForURL('**/account');
   await page.locator('.dz-dashboard').waitFor();
+  // Keyboard Escape must close the account flyout and restore trigger focus.
+  const profileTrigger = page.locator('.header-profile-trigger');
+  await profileTrigger.click();
+  await page.locator('#account-menu').waitFor();
+  await page.locator('#account-menu a').first().focus();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#account-menu').count(), 0);
+  assert.equal(await profileTrigger.evaluate((el) => el === document.activeElement), true,
+    'Account menu should return keyboard focus after Escape');
   // A local demo profile can be edited and restored after navigation.
   await page.goto(base + '/account/profile');
   await page.locator('#profile-2').fill('Test');
