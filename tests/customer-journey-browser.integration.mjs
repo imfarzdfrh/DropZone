@@ -135,7 +135,10 @@ try {
   await otherContext.close()
 
   await page.goto(origin + '/account')
-  await page.locator('.account-signout').click()
+  // Sidebar sign-out may be hidden at 390px; exercise the visible mobile
+  // account menu rather than forcing a click on an invisible control.
+  await page.locator('.header-profile-trigger').click()
+  await page.locator('#account-menu').getByRole('button', { name: 'Log out' }).click()
   await page.waitForURL(origin + '/')
   assert.equal((await context.request.get(origin + '/api/v1/customer/orders')).status(), 401)
   await page.goto(origin + '/account/orders')
