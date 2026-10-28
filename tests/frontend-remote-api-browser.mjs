@@ -188,13 +188,21 @@ try {
   await page.goto(origin + '/cart');
   await page.getByRole('heading', { name: 'Mock Headset' }).waitFor();
   assert.equal(cartQuantity, 1);
-  assert.equal(await page.getByRole('button', { name: /Checkout coming soon/i }).isDisabled(), true);
+  const reviewLink = page.getByRole('link', { name: /Review live cart without payment/i });
+  await reviewLink.waitFor();
+  assert.equal(await reviewLink.getAttribute('href'), '/checkout');
 
   await page.goto(origin + '/products/mock-headset');
   await page.getByRole('heading', { name: 'Mock Headset', exact: true }).waitFor();
   await page.locator('.dz-live-variants').waitFor();
   await page.goto(origin + '/checkout');
-  await page.getByText('Checkout is currently unavailable').waitFor();
+  await page.getByRole('heading', { name: 'Review your live cart' }).waitFor();
+  await page.locator('.dz-live-preview-item').first().waitFor();
+  assert.match(await page.locator('.dz-live-preview-item').first().innerText(), /Mock Headset/);
+  assert.equal(await page.getByRole('button', { name: /Payment unavailable/i }).isDisabled(), true);
+  assert.equal(await page.locator('.dz-live-preview input').count(), 0,
+    'Real checkout preview must never request contact or payment details');
+  assert.equal(await page.getByRole('link', { name: /Edit cart \/ quantities/i }).getAttribute('href'), '/cart');
 
   // A failing external API must NOT silently display demo inventory or sample prices.
   failCatalog = true;
@@ -207,7 +215,7 @@ try {
 
   assert.ok(seen.some((x) => x.path === '/api/v1/cart/items' && x.method === 'POST'));
   assert.deepEqual(errors, []);
-  console.log('PASS remote Commerce API: SSR storefront, media, live filter, cart add, detail, checkout lock, outage/retry; no database');
+  console.log('PASS remote Commerce API: SSR storefront, media, live filter, cart, read-only checkout review, payment lock and outage/retry; no database');
 } finally {
   await browser?.close();
   server?.kill('SIGTERM');
