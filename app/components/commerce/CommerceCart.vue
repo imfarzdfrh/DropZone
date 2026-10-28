@@ -66,16 +66,18 @@ async function quantity(variantId: string, next: number) {
           <p class="dzcx-hero-desc">{{ L('Your gear, your cart, all in one place.', 'تجهیزات انتخابی، سبد خرید و کیف پولت همه یک‌جا.') }}</p>
           <div class="dzcx-wallet">
             <div class="dzcx-wallet-caption"><StoreIcon name="wallet" :size="22" /> {{ L('Wallet information', 'اطلاعات کیف پول') }}</div>
-            <div class="dzcx-wallet-amount" dir="ltr"><strong>{{ demoBalance ?? '—' }}</strong></div>
+            <div class="dzcx-wallet-amount" dir="ltr"><strong>{{ account.isReal ? '—' : (demoBalance ?? '—') }}</strong></div>
             <p class="dzcx-wallet-disclaimer">
-              {{ account.user.value
-                ? L('This USD balance cannot be used to pay for orders priced in Toman.', 'این موجودی دلاری برای پرداخت سفارش‌های تومانی قابل استفاده نیست.')
-                : L('Sign in to view your wallet. Wallet payments are currently unavailable.', 'برای دیدن کیف پول وارد شو. پرداخت با کیف پول فعلاً در دسترس نیست.') }}
+              {{ account.isReal
+                ? L('Real wallet payments and balances are unavailable. Your cart is priced in Toman.', 'موجودی و پرداخت کیف پول واقعی هنوز فعال نیستند. قیمت سبد خرید به تومان است.')
+                : account.user.value
+                  ? L('This demo USD balance cannot pay for Toman orders.', 'این موجودی نمایشی دلاری برای پرداخت سفارش‌های تومانی قابل استفاده نیست.')
+                  : L('Sign in to view your demo wallet. Wallet payments are unavailable.', 'برای مشاهده کیف پول نمایشی وارد شو؛ پرداخت با کیف پول غیرفعال است.') }}
             </p>
             <div class="dzcx-wallet-actions">
-              <NuxtLink class="dzcx-primary-link" :to="account.user.value ? '/account/wallet' : '/login'">
-                <StoreIcon :name="account.user.value ? 'wallet' : 'user'" :size="18" />
-                {{ account.user.value ? L('Manage wallet', 'مدیریت کیف پول') : L('Sign in', 'ورود به حساب') }}
+              <NuxtLink class="dzcx-primary-link" :to="account.isReal ? '/account' : account.user.value ? '/account/wallet' : '/login'">
+                <StoreIcon :name="account.isReal ? 'user' : account.user.value ? 'wallet' : 'user'" :size="18" />
+                {{ account.isReal ? (account.user.value ? L('Your account', 'حساب کاربری') : L('Sign in', 'ورود به حساب')) : account.user.value ? L('Demo wallet', 'کیف پول نمایشی') : L('Sign in', 'ورود به حساب') }}
               </NuxtLink>
               <NuxtLink class="dzcx-ghost-link" to="/shop">
                 <StoreIcon name="cart" :size="18" />
@@ -175,8 +177,12 @@ async function quantity(variantId: string, next: number) {
             {{ L('Some items are no longer available. Review quantities and stock.', 'موجودی بعضی محصولات کافی نیست؛ تعداد را بررسی کن.') }}
           </div>
           <div class="dzcx-total"><span>{{ L('Current cart total', 'مبلغ فعلی سبد') }}</span><strong><bdi>{{ money(cart.cart.value?.data.subtotal_toman || '0') }}</bdi> {{ L('Toman', 'تومان') }}</strong></div>
-          <button type="button" class="dzcx-checkout" disabled :aria-label="L('Checkout coming soon', 'ثبت سفارش به‌زودی')">{{ L('Checkout coming soon', 'ثبت سفارش (به‌زودی)') }} <StoreIcon name="shield" :size="20" /></button>
-          <p class="dz-live-checkout-note">{{ L('Online checkout is not available yet. Your cart selections are saved.', 'پرداخت آنلاین فعلاً در دسترس نیست؛ محصولات سبد خریدت ذخیره می‌شوند.') }}</p>
+          <NuxtLink v-if="lines.length" to="/checkout" class="dzcx-checkout dzcx-review-link"
+            :aria-label="L('Review live cart without payment', 'بازبینی سبد واقعی بدون پرداخت')">
+            {{ L('Review cart details', 'بازبینی جزئیات سبد') }} <StoreIcon name="shield" :size="20" />
+          </NuxtLink>
+          <button v-else type="button" class="dzcx-checkout" disabled>{{ L('Cart is empty', 'سبد خرید خالی است') }}</button>
+          <p class="dz-live-checkout-note">{{ L('Review only. Checkout, payment and inventory reservation remain unavailable.', 'این مرحله فقط بازبینی است؛ ثبت سفارش، پرداخت و رزرو موجودی غیرفعال‌اند.') }}</p>
           <div class="dzcx-trust"><StoreIcon name="shield" :size="26" /><div><strong>{{ L('Order overview', 'نمای کلی سفارش') }}</strong><small>{{ L('No charge or inventory reservation takes place.', 'هیچ مبلغی کسر یا کالایی رزرو نمی‌شود.') }}</small></div></div>
           <div class="dzcx-perks">
             <div><StoreIcon name="cart" :size="22" /><span>{{ L('Edit items', 'ویرایش سبد') }}</span></div>
@@ -289,6 +295,8 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-rec-desc a { font-size:12px; font-weight:750; overflow-wrap:anywhere; }
 .dzcx .dzcx-rec-desc small { font-size:10px; color:#a0d3db; }
 .dzcx .dzcx-rec-view { flex:0 0 auto; display:grid; place-items:center; width:30px; height:34px; color:#5de6e8; border:1px solid #27718a; border-radius:7px; }
+ .dzcx .dzcx-review-link { text-decoration: none; text-align: center; }
+.dzcx .dzcx-review-link:focus-visible { outline: 3px solid #78f5e6; outline-offset: 3px; }
 @media (max-width:1200px) {
   .dzcx .dzcx-layout { grid-template-columns:minmax(0,1fr) minmax(255px,.7fr); gap:13px; }
   .dzcx .dzcx-rec-grid { grid-template-columns:1fr; }
