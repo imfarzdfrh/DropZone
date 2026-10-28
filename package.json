@@ -19,7 +19,8 @@
     "test:product": "node tests/product-detail-browser.mjs",
     "test:product:ssr": "node tests/product-seo-ssr.mjs",
     "test:frontend:readiness": "node tests/frontend-readiness-browser.mjs",
-    "test:frontend:remote-api": "node tests/frontend-remote-api-browser.mjs"
+    "test:frontend:remote-api": "node tests/frontend-remote-api-browser.mjs",
+    "test:customer:journey": "node tests/customer-journey-browser.integration.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",
