@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
   const result = await sql.begin(async (tx) => {
     await checkRateLimit(tx, 'login', email, ip)
     const [user] = await tx`
-      SELECT c.id::text AS id, c.email, c.full_name, c.created_at,
+      SELECT c.id::text AS id, c.email, c.full_name, c.phone, c.bio, c.created_at,
         cc.password_hash, (cc.email_verified_at IS NOT NULL) AS email_verified
       FROM commerce_customers c JOIN commerce_customer_credentials cc ON cc.customer_id = c.id
       WHERE c.email = ${email} LIMIT 1
@@ -32,6 +32,7 @@ export default defineEventHandler(async (event) => {
     await startCustomerSession(event, tx, String(user.id))
     return { rejected: false as const, data: {
       id: String(user.id), email: String(user.email), full_name: String(user.full_name || ''),
+      phone: String(user.phone || ''), bio: String(user.bio || ''),
       created_at: (user.created_at as Date).toISOString(), email_verified: Boolean(user.email_verified),
     } }
   })
