@@ -139,7 +139,10 @@ try {
   // account menu rather than forcing a click on an invisible control.
   await page.locator('.header-profile-trigger').click()
   await page.locator('#account-menu').getByRole('button', { name: 'Log out' }).click()
-  await page.waitForURL(origin + '/')
+  // AccountShell may redirect to /login as soon as the session disappears,
+  // before the header's home navigation completes. Either public destination
+  // is valid; the security invariant is that the private API returns 401.
+  await page.waitForURL(url => url.pathname === '/' || url.pathname === '/login')
   assert.equal((await context.request.get(origin + '/api/v1/customer/orders')).status(), 401)
   await page.goto(origin + '/account/orders')
   await page.waitForURL('**/login')
