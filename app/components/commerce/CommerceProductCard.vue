@@ -43,7 +43,7 @@ async function addProduct() {
         <StoreIcon name="heart" :size="20" />
       </Button>
       <NuxtLink class="dz-live-card-image" :to="'/products/' + product.slug" :aria-label="name">
-        <img :src="api.mediaUrl(product.image_url) || '/images/catalog/setup.svg'" :alt="name" width="480" height="360" loading="lazy">
+        <img :src="api.mediaUrl(product.image_url) || '/images/catalog/setup.svg'" :alt="name" width="480" height="360" loading="lazy" decoding="async">
       </NuxtLink>
     </div>
     <div class="dz-live-card-body">
