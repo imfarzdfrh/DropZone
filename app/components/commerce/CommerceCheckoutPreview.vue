@@ -202,6 +202,20 @@ onMounted(() => {
 .dz-live-preview-lock p { margin: 7px 0 0; color: #e1c9aa; font-size: 12px; line-height: 1.75; }
 .dz-live-preview-disabled { min-height: 48px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #56717d; border-radius: 11px; background: #263d48; color: #a8bec4; font-weight: 750; cursor: not-allowed; }
 .dz-live-preview-continue { display: block; margin-top: 16px; text-align: center; font-size: 13px; color: #c1d6df; }
+.dz-live-preview-link:focus-visible,
+.dz-live-preview-secondary:focus-visible,
+.dz-live-preview-continue:focus-visible,
+.dz-live-preview-item a:focus-visible {
+  outline: 3px solid #74f3e5;
+  outline-offset: 3px;
+}
+.dz-live-preview-link:disabled { opacity: .6; cursor: not-allowed; }
+.dz-live-preview-line-price { overflow-wrap: anywhere; }
+@media(max-width: 370px) {
+ .dz-live-preview-thumb { width: 65px; height: 65px; flex-basis: 65px; }
+ .dz-live-preview-thumb img { max-width: 60px; max-height: 60px; }
+ .dz-live-preview-item { gap: 10px; }
+}
 @media(max-width: 920px) { .dz-live-preview-layout { grid-template-columns: 1fr; } }
 @media(max-width: 600px) {
  .dz-live-preview-item { flex-wrap: wrap; }
