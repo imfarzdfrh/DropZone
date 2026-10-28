@@ -152,6 +152,60 @@ try {
   assert.equal((await request(path + '/signup', { method: 'POST',
     body: { name: 'Duplicate', email: 'auth-ci-one@example.test', password: 'Another strong password 456' } })).status, 409)
 
+  // Orders below are seeded ONLY into /dropzone_ci. No checkout or payment calls.
+  const ordersUrl = '/api/v1/customer/orders'
+  assert.equal((await request(ordersUrl)).status, 401)
+  assert.equal((await request(ordersUrl + '?page=0', { cookie: auth2 })).status, 400)
+  assert.equal((await request(ordersUrl + '?page=99999', { cookie: auth2 })).status, 400)
+  const initialHistory = await request(ordersUrl, { cookie: auth2 })
+  assert.equal(initialHistory.status, 200)
+  assert.match(initialHistory.headers.get('cache-control') || '', /no-store/)
+  assert.equal((await initialHistory.json()).summary.total, 0)
+
+  const [ownerOne] = await sql`SELECT id FROM commerce_customers WHERE email = 'auth-ci-one@example.test'`
+  const [ownerTwo] = await sql`SELECT id FROM commerce_customers WHERE email = 'auth-ci-two@example.test'`
+  const [firstOrder] = await sql`
+    INSERT INTO commerce_orders (customer_id,status,subtotal_toman,total_toman)
+    VALUES (${ownerOne.id},'paid',17000,17000) RETURNING id
+  `
+  await sql`
+    INSERT INTO commerce_order_items
+      (order_id,variant_id,sku_snapshot,title_snapshot,quantity,unit_price_toman,line_total_toman)
+    VALUES (${firstOrder.id},${variant.id},'DZ-ORDER-CI-01','Purchase snapshot',2,8500,17000)
+  `
+  await sql`
+    INSERT INTO commerce_orders (customer_id,status,subtotal_toman,total_toman)
+    VALUES (${ownerOne.id},'pending_payment',10000,10000)
+  `
+  await sql`
+    INSERT INTO commerce_orders (customer_id,status,subtotal_toman,total_toman)
+    VALUES (${ownerTwo.id},'delivered',9000,9000)
+  `
+  const personal = await request(ordersUrl, { cookie: auth2 })
+  assert.equal(personal.status, 200)
+  const history = await personal.json()
+  assert.equal(history.currency, 'IRT')
+  assert.equal(history.amountUnit, 'toman')
+  assert.equal(history.checkoutEnabled, false)
+  assert.equal(history.summary.total, 2)
+  assert.equal(history.summary.in_progress, 2)
+  assert.equal(history.summary.completed, 0)
+  assert.equal(history.pagination.totalPages, 1)
+  assert.equal(history.data.length, 2)
+  const paidOrder = history.data.find(order => order.status === 'paid')
+  assert.equal(paidOrder.total_toman, '17000')
+  assert.equal(paidOrder.items[0].title, 'Purchase snapshot')
+  assert.equal(paidOrder.items[0].line_total_toman, '17000')
+  assert.ok(history.data.some(order => order.status === 'pending_payment'),
+    'Unconfirmed payment must not be represented as delivered')
+  assert.equal((await (await request(ordersUrl + '?page=2', { cookie: auth2 })).json()).data.length, 0)
+  const otherHistory = (await (await request(ordersUrl, { cookie: authOther })).json())
+  assert.equal(otherHistory.summary.total, 1)
+  assert.equal(otherHistory.summary.completed, 1)
+  assert.equal(otherHistory.data[0].total_toman, '9000')
+  assert.ok(!otherHistory.data.some(order => order.id === paidOrder.id),
+    'One customer's session cannot read another customer's order')
+
   // Without verified email transport, do not pretend email was sent.
   assert.equal((await request(path + '/verify/request', { method: 'POST', cookie: auth2 })).status, 503)
   assert.equal((await request(path + '/reset/request', { method: 'POST',
@@ -205,7 +259,7 @@ try {
   const [customer] = await sql`SELECT COUNT(*)::integer AS count FROM commerce_customers
     WHERE email IN ('auth-ci-one@example.test','auth-ci-two@example.test')`
   assert.equal(Number(customer.count), 2)
-  console.log('PASS: customer auth, secure profile persistence, origin guard, account isolation and no checkout.')
+  console.log('PASS: customer auth, profile persistence, owned read-only order history, isolation, and no checkout.')
 } finally {
   server?.kill('SIGTERM')
   await sql.end({ timeout: 1 })
