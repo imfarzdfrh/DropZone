@@ -1,7 +1,18 @@
 <script setup lang="ts">
 import { products } from '~/data/catalog';
 import { storeCategories } from '~/data/categories';
+import { canIndexStorefront, verifiedStorefrontOrigin } from '~/utils/storefrontSeo';
 const { t } = useLocale();
+const publicConfig = useRuntimeConfig().public;
+const storefrontOrigin = verifiedStorefrontOrigin(publicConfig.siteUrl);
+const indexable = canIndexStorefront({
+  siteUrl: publicConfig.siteUrl,
+  seoIndexEnabled: publicConfig.seoIndexEnabled,
+  liveCatalog: String(publicConfig.commerceCatalogEnabled) === 'true',
+});
+useHead(() => ({
+  link: storefrontOrigin ? [{ rel: 'canonical', href: storefrontOrigin + '/' }] : [],
+}));
 // Keep existing homepage showcases when the real catalog is connected.
 // Demo tiles link to an explicitly labeled preview, never a live checkout.
 const demoShop = (query: Record<string, string> = {}) => ({
@@ -15,6 +26,8 @@ useSeoMeta({
   title: () => t('Dropzone — Your game. Your setup.'),
   description: () =>
     t('Explore gaming gear, digital essentials, games, PCs and more at DropZone.'),
+  robots: indexable ? 'index,follow' : 'noindex,follow',
+  ogUrl: storefrontOrigin ? storefrontOrigin + '/' : undefined,
 });
 const heroShortcuts = [
   {
@@ -107,6 +120,7 @@ const heroShortcuts = [
             width="480"
             height="360"
             fetchpriority="high"
+            decoding="async"
           />
           <img
             class="dz-showcase-product dz-showcase-monitor"
@@ -114,7 +128,8 @@ const heroShortcuts = [
             alt=""
             width="480"
             height="360"
-            fetchpriority="high"
+            loading="eager"
+            decoding="async"
           />
           <img
             class="dz-showcase-product dz-showcase-keyboard"
@@ -122,7 +137,8 @@ const heroShortcuts = [
             alt=""
             width="480"
             height="360"
-            loading="eager"
+            loading="lazy"
+            decoding="async"
           />
           <img
             class="dz-showcase-product dz-showcase-controller"
@@ -130,7 +146,8 @@ const heroShortcuts = [
             alt=""
             width="480"
             height="360"
-            loading="eager"
+            loading="lazy"
+            decoding="async"
           />
           <img
             class="dz-showcase-product dz-showcase-headset"
@@ -138,7 +155,8 @@ const heroShortcuts = [
             alt=""
             width="480"
             height="360"
-            loading="eager"
+            loading="lazy"
+            decoding="async"
           />
 
         </div>
