@@ -28,6 +28,8 @@ function statusText(status: string) {
 function toggleDetails(id: string) {
   expandedOrder.value = expandedOrder.value === id ? '' : id;
 }
+// A detail panel from a prior page must not remain expanded on the next page.
+watch(() => orders.data.value?.pagination.page, () => { expandedOrder.value = ''; });
 
 useSeoMeta({
   title: () => L('My orders | DropZone', 'سفارش‌های من | دراپ‌زون'),
@@ -85,14 +87,17 @@ useSeoMeta({
             <h3>{{ L('Your orders', 'سفارش‌های شما') }}</h3>
           </div>
         </div>
-        <div class="dz-orders-v2-list">
+        <p v-if="orders.loading.value" class="dz-orders-v2-update-status" role="status" aria-live="polite">
+          {{ L('Updating order history…', 'در حال به‌روزرسانی تاریخچه سفارش‌ها…') }}
+        </p>
+        <div class="dz-orders-v2-list" :aria-busy="orders.loading.value">
           <article v-for="order in orders.data.value.data" :key="order.id"
             class="dz-orders-v2-order">
             <div class="dz-orders-v2-order-head">
               <div class="dz-orders-v2-order-heading">
                 <strong>{{ L('Order #', 'سفارش شماره ') }}{{ order.order_number }}</strong>
                 <time :datetime="order.created_at">
-                  {{ new Date(order.created_at).toLocaleDateString(locale === 'fa' ? 'fa-IR' : 'en-US') }}
+                  {{ new Date(order.created_at).toLocaleDateString(locale === 'fa' ? 'fa-IR' : 'en-US', { timeZone: 'UTC' }) }}
                 </time>
               </div>
               <span class="dz-orders-v2-status" :data-status="order.status">
@@ -103,13 +108,17 @@ useSeoMeta({
               <span>{{ L('Total', 'مبلغ کل') }}:
                 <b dir="ltr">{{ amount(order.total_toman) }} {{ L('toman', 'تومان') }}</b>
               </span>
-              <button type="button" class="dz-dash-secondary"
+              <button type="button" class="dz-dash-secondary dz-orders-v2-details-trigger"
                 :aria-expanded="expandedOrder === order.id"
+                :aria-controls="'dz-order-details-' + order.id"
+                :aria-label="(expandedOrder === order.id
+                  ? L('Hide details for order #', 'بستن جزئیات سفارش شماره ')
+                  : L('View details for order #', 'مشاهده جزئیات سفارش شماره ')) + order.order_number"
                 @click="toggleDetails(order.id)">
                 {{ expandedOrder === order.id ? L('Hide details', 'بستن جزئیات') : L('View details', 'مشاهده جزئیات') }}
               </button>
             </div>
-            <div v-if="expandedOrder === order.id" class="dz-orders-v2-detail">
+            <div v-show="expandedOrder === order.id" :id="'dz-order-details-' + order.id" class="dz-orders-v2-detail">
               <p v-if="order.status === 'pending_payment'" class="dz-orders-v2-payment-note">
                 {{ L('Payment has not been confirmed. This is not a completed purchase.', 'پرداخت این سفارش تأیید نشده و خرید تکمیل‌شده محسوب نمی‌شود.') }}
               </p>
@@ -242,9 +251,20 @@ useSeoMeta({
 .dz-orders-v2-line > div { display: grid; gap: 5px; min-width: 0; }
 .dz-orders-v2-line strong { font-size: 13px; overflow-wrap: anywhere; }
 .dz-orders-v2-line small { color: #99adc3; font-size: 11px; }
-.dz-orders-v2-line > span, .dz-orders-v2-total-line > span:last-child { white-space: nowrap; color: #dfebf8; font-size: 12px; }
+.dz-orders-v2-line > span, .dz-orders-v2-total-line > span:last-child { color: #dfebf8; font-size: 12px; overflow-wrap: anywhere; text-align: end; }
 .dz-orders-v2-total-line { color: #a8bbd0; font-size: 12px; }
 .dz-orders-v2-pagination { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 22px; }
 .dz-orders-v2-pagination button:disabled { opacity: .45; cursor: not-allowed; }
 .dz-orders-v2-retry { margin-top: 18px; border: 0; cursor: pointer; }
+.dz-orders-v2-update-status { margin: 12px 0 0; color: #afcbd5; font-size: 13px; }
+.dz-orders-v2-details-trigger:focus-visible,
+.dz-orders-v2-pagination button:focus-visible,
+.dz-orders-v2-retry:focus-visible { outline: 3px solid #72e6e4; outline-offset: 3px; }
+@media(max-width: 500px) {
+  .dz-orders-v2-line { flex-wrap: wrap; }
+  .dz-orders-v2-line > div { flex: 1 1 100%; }
+  .dz-orders-v2-line > span { flex: 0 1 auto; margin-inline-start: auto; }
+  .dz-orders-v2-total-line > span:last-child { min-width: 0; max-width: 65%; }
+  .dz-orders-v2-order-head, .dz-orders-v2-order-bottom { align-items: flex-start; }
+}
 </style>
