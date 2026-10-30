@@ -4,30 +4,41 @@ import '~/assets/css/account-dashboard.css';
 const { locale } = useLocale();
 const route = useRoute();
 const account = useAccount();
+const logoutError = ref('');
+const signingOut = ref(false);
 const L = (en: string, fa: string) => (locale.value === 'fa' ? fa : en);
 
 const links = computed(() => [
   { label: L('Dashboard', 'داشبورد'), to: '/account', icon: 'grid' },
   { label: L('My orders', 'سفارش‌های من'), to: '/account/orders', icon: 'package' },
   { label: L('Saved items', 'علاقه‌مندی‌ها'), to: '/account/wishlist', icon: 'heart' },
-  { label: L('Wallet', 'کیف پول'), to: '/account/wallet', icon: 'wallet' },
+  ...(account.isReal ? [] : [{ label: L('Wallet', 'کیف پول'), to: '/account/wallet', icon: 'wallet' }]),
   { label: L('Profile details', 'اطلاعات حساب'), to: '/account/profile', icon: 'user' },
   { label: L('Settings', 'تنظیمات'), to: '/account/settings', icon: 'settings' },
 ]);
 
 onMounted(() => {
   watch(
-    account.isAuthenticated,
-    (authenticated) => {
-      if (!authenticated) void navigateTo('/login');
+    [account.isAuthenticated, account.initialized, account.loading],
+    ([authenticated, initialized, loading]) => {
+      if (initialized && !loading && !authenticated) void navigateTo('/login');
     },
     { immediate: true },
   );
 });
 
 async function signOut() {
-  await navigateTo('/');
-  account.signOut();
+  if (signingOut.value) return;
+  signingOut.value = true;
+  logoutError.value = '';
+  try {
+    await account.signOut();
+    await navigateTo('/');
+  } catch {
+    logoutError.value = L('Sign out failed. Please try again.', 'خروج از حساب انجام نشد. دوباره تلاش کنید.');
+  } finally {
+    signingOut.value = false;
+  }
 }
 </script>
 
@@ -79,9 +90,12 @@ async function signOut() {
           <div class="account-sidebar-bottom">
             <div class="account-sidebar-note">
               <StoreIcon name="shield" :size="19" />
-              <p>{{ L('Account data is currently saved on this device. Secure customer accounts and real purchases are not enabled yet.', 'اطلاعات حساب فعلاً فقط در همین مرورگر ذخیره می‌شود. حساب امن مشتری و خرید واقعی هنوز فعال نشده‌اند.') }}</p>
+              <p>{{ account.isReal
+                ? L('Your session is secured by the server. Real purchases, payments and wallet are not enabled yet.', 'نشست حساب توسط سرور مدیریت می‌شود. خرید، پرداخت و کیف پول واقعی هنوز فعال نشده‌اند.')
+                : L('Account data is currently saved on this device. Secure customer accounts and real purchases are not enabled yet.', 'اطلاعات حساب فعلاً فقط در همین مرورگر ذخیره می‌شود. حساب امن مشتری و خرید واقعی هنوز فعال نشده‌اند.') }}</p>
             </div>
-            <button type="button" class="account-signout" @click="signOut">
+            <p v-if="logoutError" class="account-form-message account-error" role="alert">{{ logoutError }}</p>
+            <button type="button" class="account-signout" :disabled="signingOut" @click="signOut">
               <StoreIcon name="logout" :size="18" />
               {{ L('Sign out', 'خروج از حساب') }}
             </button>

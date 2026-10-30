@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t, date } = useLocale();
+const { t, date, locale } = useLocale();
 const account = useAccount();
 const user = computed(() => account.user.value);
 const fileInput = ref<{ click: () => void; clear: () => void } | null>(null);
@@ -64,6 +64,10 @@ function clearAvatarSelection() {
 async function saveProfile() {
   successMessage.value = '';
   errorMessage.value = '';
+  if (account.isReal) {
+    errorMessage.value = 'Profile changes are not yet available for secure customer accounts.';
+    return;
+  }
   if (!/^[a-zA-Z0-9_]{3,20}$/.test(fields.username)) {
     errorMessage.value = 'Username must be 3–20 characters using letters, numbers, or underscores.';
     return;
@@ -94,7 +98,8 @@ onBeforeUnmount(() => {
 });
 useSeoMeta({
   title: () => t('Edit profile | Dropzone'),
-  description: () => t('Update your Dropzone player profile.'),
+  description: () => t('View and manage your Dropzone player profile.'),
+  robots: 'noindex,nofollow',
 });
 </script>
 
@@ -104,11 +109,13 @@ useSeoMeta({
       <CardHeader class="account-section-heading">
         <div>
           <span class="account-overline">{{ t('YOUR PLAYER CARD') }}</span>
-          <h2>{{ t('Edit profile') }}</h2>
-          <CardDescription>{{ t('Keep your player details current.') }}</CardDescription>
+          <h2>{{ account.isReal ? (locale === 'fa' ? 'اطلاعات حساب' : 'Account details') : t('Edit profile') }}</h2>
+          <CardDescription>{{ account.isReal
+            ? (locale === 'fa' ? 'ویرایش حساب امن پس از آماده‌شدن ذخیره‌سازی سرور فعال می‌شود.' : 'Editing will be available once secure server-side profile storage is ready.')
+            : t('Keep your player details current.') }}</CardDescription>
         </div>
       </CardHeader>
-      <form class="profile-edit-form" @submit.prevent="saveProfile">
+      <form v-if="!account.isReal" class="profile-edit-form" @submit.prevent="saveProfile">
         <div class="profile-avatar-editor">
           <div class="profile-avatar-preview">
             <img v-if="preview" :src="preview" :alt="t('Preview of selected avatar')" >
@@ -205,6 +212,20 @@ useSeoMeta({
           >
         </CardFooter>
       </form>
+      <section v-else class="profile-edit-form" :aria-label="locale === 'fa' ? 'جزئیات حساب امن' : 'Secure account details'">
+        <p class="account-demo-disclaimer" role="note">
+          {{ locale === 'fa'
+            ? 'این اطلاعات از نشست امن سرور دریافت شده‌اند. برای جلوگیری از نمایش ذخیره‌سازی غیرواقعی، ویرایش و آپلود تصویر تا اتصال API پروفایل غیرفعال است.'
+            : 'These details come from your secure account session. Profile editing and avatar uploads remain unavailable until server-side saving is connected.' }}
+        </p>
+        <dl class="dz-dash-details">
+          <div><dt>{{ locale === 'fa' ? 'نام و نام خانوادگی' : 'Full name' }}</dt><dd>{{ [user?.firstName, user?.lastName].filter(Boolean).join(' ') || '—' }}</dd></div>
+          <div><dt>{{ locale === 'fa' ? 'ایمیل' : 'Email address' }}</dt><dd dir="ltr">{{ user?.email || '—' }}</dd></div>
+          <div><dt>{{ locale === 'fa' ? 'نام کاربری' : 'Username' }}</dt><dd dir="ltr">@{{ user?.username }}</dd></div>
+          <div><dt>{{ locale === 'fa' ? 'وضعیت ایمیل' : 'Email status' }}</dt><dd>{{ account.emailVerified.value ? (locale === 'fa' ? 'تأییدشده' : 'Verified') : (locale === 'fa' ? 'تأییدنشده' : 'Unverified') }}</dd></div>
+        </dl>
+        <NuxtLink class="dz-dash-secondary" to="/account">{{ locale === 'fa' ? 'بازگشت به داشبورد' : 'Back to dashboard' }}</NuxtLink>
+      </section>
     </Card>
   </AccountShell>
 </template>

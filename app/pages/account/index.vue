@@ -26,6 +26,22 @@ const memberSince = computed(() =>
   user.value ? date(user.value.createdAt, { month: 'long', year: 'numeric' }) : '',
 );
 
+const verificationStatus = ref('');
+const verificationPending = ref(false);
+async function resendVerification() {
+  if (verificationPending.value) return;
+  verificationPending.value = true;
+  verificationStatus.value = '';
+  try {
+    await account.sendVerification();
+    verificationStatus.value = L('Verification email requested. Check your inbox.', 'درخواست ارسال لینک تأیید ثبت شد. ایمیلت را بررسی کن.');
+  } catch {
+    verificationStatus.value = L('Email verification is unavailable right now.', 'ارسال ایمیل تأیید فعلاً در دسترس نیست.');
+  } finally {
+    verificationPending.value = false;
+  }
+}
+
 useSeoMeta({
   title: () => L('My dashboard | DropZone', 'داشبورد من | دراپ‌زون'),
   description: () => L('View your account, saved products and order information.', 'مدیریت حساب کاربری، علاقه‌مندی‌ها و سفارش‌ها در دراپ‌زون.'),
@@ -54,7 +70,7 @@ useSeoMeta({
         </div>
         <div class="dz-dash-welcome-actions">
           <NuxtLink class="dz-dash-primary" to="/account/profile">
-            <StoreIcon name="user" :size="17" /> {{ L('Edit profile', 'ویرایش پروفایل') }}
+            <StoreIcon name="user" :size="17" /> {{ account.isReal ? L('View profile', 'مشاهده پروفایل') : L('Edit profile', 'ویرایش پروفایل') }}
           </NuxtLink>
           <NuxtLink class="dz-dash-secondary" to="/account/orders">
             <StoreIcon name="package" :size="17" /> {{ L('My orders', 'سفارش‌های من') }}
@@ -62,7 +78,22 @@ useSeoMeta({
         </div>
       </section>
 
-      <section class="dz-dash-stats" :aria-label="L('Account at a glance', 'خلاصه حساب')">
+      <section v-if="account.isReal && !account.emailVerified.value" class="dz-dash-card dz-dash-panel" aria-labelledby="dz-verify-email-heading">
+        <header class="dz-dash-panel-header">
+          <div>
+            <span class="dz-dash-overline"><StoreIcon name="shield" :size="17" /> {{ L('ACCOUNT SECURITY', 'امنیت حساب') }}</span>
+            <h3 id="dz-verify-email-heading">{{ L('Verify your email', 'ایمیل حسابت را تأیید کن') }}</h3>
+          </div>
+        </header>
+        <p>{{ L('Verify email ownership to protect your account. Purchases will remain unavailable until checkout is activated.', 'برای امنیت حساب، مالکیت ایمیل خودت را تأیید کن. خرید واقعی تا فعال‌شدن سیستم سفارش غیرفعال می‌ماند.') }}</p>
+        <button type="button" class="dz-dash-primary" :disabled="verificationPending" @click="resendVerification">
+          <StoreIcon name="mail" :size="17" />
+          {{ verificationPending ? L('Sending…', 'در حال ارسال…') : L('Send verification link', 'ارسال لینک تأیید') }}
+        </button>
+        <p v-if="verificationStatus" role="status">{{ verificationStatus }}</p>
+      </section>
+
+      <section class="dz-dash-stats" :class="{ 'dz-dash-stats-real': account.isReal }" :aria-label="L('Account at a glance', 'خلاصه حساب')">
         <article class="dz-dash-stat dz-dash-card">
           <div class="dz-dash-stat-top">
             <span>{{ L('Your orders', 'سفارش‌های شما') }}</span>
@@ -79,7 +110,7 @@ useSeoMeta({
           <strong>{{ savedCount.toLocaleString(locale === 'fa' ? 'fa-IR' : 'en-US') }}</strong>
           <NuxtLink to="/account/wishlist">{{ L('See wishlist', 'لیست علاقه‌مندی‌ها') }} <StoreIcon name="arrow" :size="14" /></NuxtLink>
         </article>
-        <article class="dz-dash-stat dz-dash-card">
+        <article v-if="!account.isReal" class="dz-dash-stat dz-dash-card">
           <div class="dz-dash-stat-top">
             <span>{{ L('Demo wallet balance', 'موجودی نمایشی کیف پول') }}</span>
             <span class="dz-dash-stat-icon"><StoreIcon name="wallet" :size="21" /></span>
@@ -87,7 +118,7 @@ useSeoMeta({
           <strong dir="ltr">${{ user.walletBalance.toFixed(2) }}</strong>
           <NuxtLink to="/account/wallet">{{ L('Wallet details', 'جزئیات کیف پول') }} <StoreIcon name="arrow" :size="14" /></NuxtLink>
         </article>
-        <article class="dz-dash-stat dz-dash-card">
+        <article v-if="!account.isReal" class="dz-dash-stat dz-dash-card">
           <div class="dz-dash-stat-top">
             <span>{{ L('Pending top-up requests', 'درخواست‌های افزایش موجودی') }}</span>
             <span class="dz-dash-stat-icon"><StoreIcon name="card" :size="21" /></span>
@@ -128,7 +159,9 @@ useSeoMeta({
               <span class="dz-dash-action-symbol"><StoreIcon name="user" :size="20" /></span>
               <span class="dz-dash-action-text">
                 <strong>{{ L('My information', 'اطلاعات شخصی') }}</strong>
-                <small>{{ L('Edit your name, contact and photo', 'ویرایش نام، شماره تماس و عکس پروفایل') }}</small>
+                <small>{{ account.isReal
+                    ? L('Profile details · editing is coming soon', 'مشخصات حساب · ویرایش به‌زودی فعال می‌شود')
+                    : L('Edit your name, contact and photo', 'ویرایش نام، شماره تماس و عکس پروفایل') }}</small>
               </span>
               <StoreIcon name="arrow" :size="16" />
             </NuxtLink>
@@ -167,7 +200,7 @@ useSeoMeta({
               <span class="dz-dash-overline">{{ L('PERSONAL DETAILS', 'مشخصات کاربری') }}</span>
               <h3>{{ L('Your information', 'اطلاعات شما') }}</h3>
             </div>
-            <NuxtLink to="/account/profile">{{ L('Edit details', 'ویرایش اطلاعات') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
+            <NuxtLink to="/account/profile">{{ account.isReal ? L('View details', 'مشاهده اطلاعات') : L('Edit details', 'ویرایش اطلاعات') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
           </header>
           <dl class="dz-dash-details">
             <div><dt>{{ L('Full name', 'نام و نام خانوادگی') }}</dt><dd>{{ [user.firstName, user.lastName].filter(Boolean).join(' ') || L('Not provided', 'ثبت نشده') }}</dd></div>
@@ -175,7 +208,7 @@ useSeoMeta({
             <div><dt>{{ L('Email address', 'ایمیل') }}</dt><dd dir="ltr">{{ user.email }}</dd></div>
             <div><dt>{{ L('Phone number', 'شماره تماس') }}</dt><dd>{{ user.phone || L('Not provided', 'ثبت نشده') }}</dd></div>
           </dl>
-          <div class="dz-dash-profile-progress">
+          <div v-if="!account.isReal" class="dz-dash-profile-progress">
             <div><span>{{ L('Profile completeness', 'تکمیل پروفایل') }}</span><strong>{{ completion }}%</strong></div>
             <div class="dz-dash-progress-track" :aria-label="L('Profile completion', 'درصد تکمیل پروفایل')" role="progressbar" :aria-valuenow="completion" aria-valuemin="0" aria-valuemax="100">
               <span :style="{ width: completion + '%' }" />
@@ -183,7 +216,7 @@ useSeoMeta({
           </div>
         </section>
 
-        <section class="dz-dash-card dz-dash-panel">
+        <section v-if="!account.isReal" class="dz-dash-card dz-dash-panel">
           <header class="dz-dash-panel-header">
             <div>
               <span class="dz-dash-overline">{{ L('RECENT ACTIVITY', 'فعالیت‌های اخیر') }}</span>
@@ -206,17 +239,37 @@ useSeoMeta({
             {{ L('No wallet requests recorded on this device.', 'هنوز درخواستی برای کیف پول در این مرورگر ثبت نشده.') }}
           </div>
         </section>
+        <section v-else class="dz-dash-card dz-dash-panel">
+          <header class="dz-dash-panel-header">
+            <div>
+              <span class="dz-dash-overline">{{ L('ACCOUNT SECURITY', 'امنیت حساب') }}</span>
+              <h3>{{ L('Secure customer session', 'نشست امن کاربری') }}</h3>
+            </div>
+            <StoreIcon name="shield" :size="23" />
+          </header>
+          <div class="dz-dash-activity-empty">
+            <StoreIcon :name="account.emailVerified.value ? 'check' : 'mail'" :size="23" />
+            {{ account.emailVerified.value
+              ? L('Your email is verified.', 'ایمیل حسابت تأیید شده است.')
+              : L('Email verification is pending.', 'ایمیل حسابت هنوز تأیید نشده است.') }}
+          </div>
+          <p>{{ L('Payments and wallet are not available yet. Your profile is securely linked to this account.', 'پرداخت و کیف پول هنوز فعال نیستند. این پروفایل به حساب کاربری سروری متصل است.') }}</p>
+        </section>
       </div>
 
       <div class="dz-dash-notice" role="note">
         <StoreIcon name="shield" :size="20" />
-        <p>{{ L('Important: This is a local preview account. Profile changes and wallet requests are saved only in this browser; there is no secure customer session, actual wallet money or completed purchase history yet.', 'توجه: این حساب فعلاً آزمایشی است. ویرایش پروفایل و درخواست‌های کیف پول فقط در همین مرورگر ذخیره می‌شوند؛ هنوز حساب امن مشتری، موجودی واقعی یا تاریخچه خرید تأییدشده وجود ندارد.') }}</p>
+        <p>{{ account.isReal
+          ? L('This is a secure customer session. Editing account details, payments, wallet and completed order history are not available yet.', 'این حساب دارای نشست امن سروری است. ویرایش اطلاعات، پرداخت، کیف پول و تاریخچه سفارش واقعی هنوز فعال نیستند.')
+          : L('Important: This is a local preview account. Profile changes and wallet requests are saved only in this browser; there is no secure customer session, actual wallet money or completed purchase history yet.', 'توجه: این حساب فعلاً آزمایشی است. ویرایش پروفایل و درخواست‌های کیف پول فقط در همین مرورگر ذخیره می‌شوند؛ هنوز حساب امن مشتری، موجودی واقعی یا تاریخچه خرید تأییدشده وجود ندارد.') }}</p>
       </div>
     </div>
   </AccountShell>
 </template>
 
 <style scoped>
+.dz-dash-stats-real { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .dz-dash-stats-real { grid-template-columns: 1fr; } }
 .dz-dash-profile-progress { margin-top: 25px; padding-top: 20px; border-top: 1px solid #334558; }
 .dz-dash-profile-progress > div:first-child { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 12px; color: #afbed0; }
 .dz-dash-profile-progress strong { color: #ffbf8c; font-size: 13px; }

@@ -76,6 +76,49 @@ export function useAccount() {
   const user = useState<AccountUser | null>('dropzone-account-user', () => null);
   const transactions = useState<WalletTransaction[]>('dropzone-wallet-transactions', () => []);
   const initialized = useState('dropzone-account-initialized', () => false);
+  const loading = useState('dropzone-account-loading', () => false);
+  const emailVerified = useState('dropzone-customer-email-verified', () => false);
+  const config = useRuntimeConfig().public;
+  const isReal = String(config.commerceCatalogEnabled) === 'true' &&
+    String(config.customerAuthEnabled) === 'true';
+  const api = useCommerceApi();
+  interface RealIdentity { id: string; email: string; full_name: string; created_at: string; email_verified: boolean }
+  function applyIdentity(identity: RealIdentity) {
+    const name = identity.full_name.trim();
+    emailVerified.value = identity.email_verified;
+    user.value = {
+      id: identity.id,
+      username: (identity.email.split('@')[0] || 'player').replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 20).padEnd(3, '_'),
+      email: identity.email, firstName: name, lastName: '', phone: '', bio: '',
+      avatar: null, walletBalance: 0, createdAt: identity.created_at,
+    };
+    transactions.value = [];
+  }
+  async function refreshSession() {
+    if (!isReal) return;
+    try {
+      const result = await api.fetch<{ data: RealIdentity }>(api.endpoint('/api/v1/customer/auth/session'));
+      applyIdentity(result.data);
+    } catch {
+      user.value = null;
+      transactions.value = [];
+      emailVerified.value = false;
+    }
+  }
+  async function submitCredentials(mode: 'login' | 'signup', email: string, password: string, name: string) {
+    if (!isReal) throw new Error('Secure customer accounts are not enabled.');
+    const url = mode === 'signup' ? '/api/v1/customer/auth/signup' : '/api/v1/customer/auth/login';
+    const result = await api.fetch<{ data: RealIdentity }>(api.endpoint(url), {
+      method: 'POST',
+      body: mode === 'signup' ? { email, password, name } : { email, password },
+    });
+    applyIdentity(result.data);
+    initialized.value = true;
+    const cart = useCommerceCart();
+    cart.initialized.value = false;
+    await cart.refresh();
+  }
+
   const isAuthenticated = computed(() => user.value !== null);
   const displayName = computed(() => {
     if (!user.value) return '';
@@ -89,6 +132,13 @@ export function useAccount() {
 
   onMounted(() => {
     if (initialized.value) return;
+    if (isReal) {
+      initialized.value = true;
+      loading.value = true;
+      try { localStorage.removeItem(accountStorageKey); } catch { /* Storage unavailable */ }
+      void refreshSession().finally(() => { loading.value = false; });
+      return;
+    }
     try {
       const saved = localStorage.getItem(accountStorageKey);
       if (saved) {
@@ -138,6 +188,7 @@ export function useAccount() {
   });
 
   function startDemoSession(email: string, username?: string) {
+    if (isReal) throw new Error('Demo sessions cannot authenticate real accounts.');
     const normalizedEmail = email.trim().toLowerCase();
     const suggestedName = username?.trim() || normalizedEmail.split('@')[0] || 'player';
     const now = new Date().toISOString();
@@ -162,6 +213,7 @@ export function useAccount() {
   function updateProfile(
     profile: Pick<AccountUser, 'username' | 'firstName' | 'lastName' | 'email' | 'phone' | 'bio'>,
   ) {
+    if (isReal) throw new Error('Profile editing is not yet connected to secure server storage.');
     if (!user.value) throw new Error('Sign in before editing your profile.');
     if (
       !/^[a-zA-Z0-9_]{3,20}$/.test(profile.username) ||
@@ -172,6 +224,7 @@ export function useAccount() {
   }
 
   async function uploadAvatar(file: File): Promise<string> {
+    if (isReal) throw new Error('Avatar upload is not yet available for real accounts.');
     const ownerId = user.value?.id;
     if (!ownerId) throw new Error('Sign in before uploading an avatar.');
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
@@ -212,6 +265,7 @@ export function useAccount() {
   }
 
   async function removeAvatar() {
+    if (isReal) throw new Error('Avatar updates are unavailable for real accounts.');
     const ownerId = user.value?.id;
     const oldAvatar = user.value?.avatar;
     if (oldAvatar) await deleteAvatarBlob(oldAvatar);
@@ -220,6 +274,7 @@ export function useAccount() {
   }
 
   function requestDeposit(amount: number) {
+    if (isReal) return false;
     if (!user.value || !validDeposit(amount)) return false;
     transactions.value = [
       {
@@ -235,15 +290,34 @@ export function useAccount() {
     return true;
   }
 
-  function signOut() {
+  async function sendVerification() {
+    if (!isReal || !user.value) throw new Error('Real sign-in required');
+    await api.fetch(api.endpoint('/api/v1/customer/auth/verify/request'), { method: 'POST' });
+  }
+  async function signOut() {
+    if (isReal) await api.fetch(api.endpoint('/api/v1/customer/auth/logout'), { method: 'POST' });
     user.value = null;
     transactions.value = [];
+    emailVerified.value = false;
+    if (isReal) {
+      const cart = useCommerceCart();
+      cart.cart.value = null;
+      cart.initialized.value = false;
+      await cart.refresh();
+    }
   }
 
   return {
     user,
     transactions,
     isAuthenticated,
+    isReal,
+    emailVerified,
+    sendVerification,
+    initialized,
+    loading,
+    refreshSession,
+    submitCredentials,
     displayName,
     orderCount,
     wishlistCount,

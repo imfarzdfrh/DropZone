@@ -42,7 +42,11 @@ useSeoMeta({
 
 <template>
   <AccountShell>
-    <div class="wallet-page-content">
+    <div v-if="account.isReal" class="account-panel" style="padding: 28px">
+      <h2>{{ t('Wallet currently unavailable') }}</h2>
+      <p>{{ t('No real funds are stored or available for spending. Payments are disabled.') }}</p>
+    </div>
+    <div v-else class="wallet-page-content">
       <Card as="section" class="wallet-card">
         <Card as="div" class="wallet-card-top">
           <span class="wallet-symbol" aria-hidden="true">◈</span

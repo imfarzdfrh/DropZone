@@ -5,6 +5,7 @@ const search = ref(String(route.query.search || ''));
 const megaOpen = ref(false);
 const drawerOpen = ref(false);
 const profileOpen = ref(false);
+const logoutError = ref('');
 const area = ref<HTMLElement | null>(null);
 const menuTrigger = ref<{ focus: () => void } | null>(null);
 const cart = useCart();
@@ -53,9 +54,14 @@ async function searchShop() {
   });
 }
 async function logout() {
-  close();
-  await navigateTo('/');
-  account.signOut();
+  logoutError.value = '';
+  try {
+    await account.signOut();
+    close();
+    await navigateTo('/');
+  } catch {
+    logoutError.value = 'Sign out failed. Please try again.';
+  }
 }
 </script>
 <template>
@@ -96,7 +102,7 @@ async function logout() {
               :name="account.displayName.value || t('Player')"
               size="sm" /><span class="dz-account-summary"
               ><b>{{ account.user.value?.username }}</b
-              ><bdi>${{ account.user.value?.walletBalance.toFixed(2) }}</bdi></span
+              ><bdi v-if="!account.isReal">${{ account.user.value?.walletBalance.toFixed(2) }}</bdi></span
             ><StoreIcon name="chevron" :size="16"
           /></Button>
           <nav
@@ -111,7 +117,7 @@ async function logout() {
             ><NuxtLink to="/account/orders">{{ t('Orders') }}</NuxtLink
             ><NuxtLink to="/account/wishlist">{{ t('Wishlist') }}</NuxtLink
             ><NuxtLink to="/account/settings">{{ t('Settings') }}</NuxtLink
-            ><Button variant="danger" @click="logout"
+            ><p v-if="logoutError" role="alert">{{ logoutError }}</p><Button variant="danger" @click="logout"
               ><StoreIcon name="logout" :size="18" /> {{ t('Log out') }}</Button
             >
           </nav>

@@ -7,6 +7,7 @@ const props = defineProps<{
 const isLogin = computed(() => props.mode === 'login');
 const showPassword = ref(false);
 const statusMessage = ref('');
+const submitting = ref(false);
 const account = useAccount();
 
 async function handleSubmit(event: SubmitEvent) {
@@ -14,6 +15,25 @@ async function handleSubmit(event: SubmitEvent) {
   const values = new FormData(form);
   const email = String(values.get('email') ?? '');
   const username = String(values.get('name') ?? '');
+  const password = String(values.get('password') ?? '');
+  if (submitting.value) return;
+  if (account.isReal) {
+    submitting.value = true;
+    statusMessage.value = '';
+    try {
+      await account.submitCredentials(props.mode, email, password, username);
+      await navigateTo('/account');
+    } catch (error: unknown) {
+      const status = (error as { statusCode?: number })?.statusCode;
+      statusMessage.value = status === 429 ? 'Too many attempts. Please try again later.'
+        : status === 401 ? 'Invalid email or password.'
+          : status === 409 ? 'An account with this email may already exist.'
+            : 'Unable to sign in. Check your account details and connection.';
+    } finally {
+      submitting.value = false;
+    }
+    return;
+  }
   account.startDemoSession(email, username || undefined);
   statusMessage.value = 'Your account page is ready. Password verification is not available yet.';
   await navigateTo('/account');
@@ -60,11 +80,9 @@ async function handleSubmit(event: SubmitEvent) {
         }}</span>
         <h1 class="py-3">{{ isLogin ? t('Welcome back.') : t('Create your account') }}</h1>
         <p class="auth-status" role="note">
-          {{
-            t(
-              'Password verification is not available yet. Avoid entering a password you use elsewhere.',
-            )
-          }}
+          {{ account.isReal
+            ? (t('Customer sessions are secured. Verify your email from your account; purchases are not available yet.'))
+            : t('Password verification is not available yet. Avoid entering a password you use elsewhere.') }}
         </p>
         <p class="auth-intro">
           {{
@@ -110,8 +128,8 @@ async function handleSubmit(event: SubmitEvent) {
                 :type="showPassword ? 'text' : 'password'"
                 name="password"
                 :autocomplete="isLogin ? 'current-password' : 'new-password'"
-                :placeholder="isLogin ? t('Enter your password') : t('At least 8 characters')"
-                :minlength="isLogin ? undefined : 8"
+                :placeholder="isLogin ? t('Enter your password') : (account.isReal ? 'At least 12 characters' : t('At least 8 characters'))"
+                :minlength="isLogin ? undefined : (account.isReal ? 12 : 8)"
                 required
               />
               <Button
@@ -136,7 +154,7 @@ async function handleSubmit(event: SubmitEvent) {
               variant="ghost"
               size="sm"
               class="auth-forgot-password"
-              @click.prevent="statusMessage = 'Password recovery is currently unavailable.'"
+              @click.prevent="account.isReal ? navigateTo('/forgot-password') : (statusMessage = 'Password recovery is currently unavailable.')"
               >{{ t('Forgot password?') }}</Button
             >
           </div>
@@ -145,7 +163,7 @@ async function handleSubmit(event: SubmitEvent) {
             <span>{{ t('I agree to the Terms of Service and Privacy Policy.') }}</span>
           </Label>
 
-          <Button class="auth-submit" type="submit" variant="primary" block>
+          <Button class="auth-submit" type="submit" variant="primary" :loading="submitting" :disabled="submitting" block>
             {{ isLogin ? t('Sign in') : t('Create account') }} <StoreIcon name="arrow" :size="18" />
           </Button>
           <p v-if="statusMessage" class="auth-status" role="status">{{ t(statusMessage) }}</p>
