@@ -2,6 +2,18 @@
 const { locale, date } = useLocale();
 const account = useAccount();
 const orders = useCustomerOrders();
+// The shared history may still be loading an older page after navigation.
+// Only the dashboard needs page one; the full history keeps its own pagination.
+onMounted(() => {
+  watch(
+    [() => orders.data.value?.pagination.page, orders.loading, account.initialized, account.loading],
+    ([page, isLoading, initialized, accountLoading]) => {
+      if (account.isReal && initialized && !accountLoading && !isLoading && page && page !== 1)
+        void orders.refresh(1);
+    },
+    { immediate: true },
+  );
+});
 function amount(value: string) {
   try { return BigInt(value).toLocaleString(locale.value === 'fa' ? 'fa-IR' : 'en-US'); }
   catch { return '—'; }

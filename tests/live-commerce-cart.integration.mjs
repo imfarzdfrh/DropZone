@@ -213,7 +213,7 @@ try {
   assert.match(preview.headers.get('content-type') || '', /text\/html/)
   const previewHtml = await preview.text()
   assert.match(previewHtml, /PRE-CHECKOUT|پیش‌نمایش سفارش|Review your live cart/)
-  assert.match(previewHtml, /Payment unavailable|پرداخت فعلاً در دسترس نیست|Loading live prices/)
+  assert.match(previewHtml, /Payment unavailable|پرداخت فعلاً در دسترس نیست|Loading live prices|Verifying the latest cart|در حال تأیید آخرین وضعیت سبد/)
   assert.doesNotMatch(previewHtml, /name="card_number"|name="cvv"|name="payment_token"/)
 
   const pdp = await (await request('/products/cart-ci-headset')).text()

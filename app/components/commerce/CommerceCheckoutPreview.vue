@@ -6,7 +6,6 @@ const { locale } = useLocale()
 const fa = computed(() => locale.value === 'fa')
 const L = (en: string, persian: string) => fa.value ? persian : en
 const cart = useCommerceCart()
-const account = useAccount()
 const api = useCommerceApi()
 const data = computed(() => cart.cart.value?.data ?? null)
 const items = computed(() => data.value?.items ?? [])
@@ -20,8 +19,36 @@ const savings = computed(() => items.value.reduce((total, item) => {
   return total + (list > sold ? (list - sold) * BigInt(item.quantity) : 0n)
 }, 0n).toString())
 
-// This is intentionally a read-only preview: no contact data, shipping data,
-// new orders, or payment requests are ever collected or submitted.
+// The initial cart snapshot can be stale after navigating from /cart. Every
+// checkout visit revalidates it. Never render cached prices as a fresh quote.
+const refreshedOnEntry = ref(false)
+const checkingLatest = ref(true)
+let firstCheckStarted = false
+
+async function checkLatestCart() {
+  if (cart.busy.value) return
+  checkingLatest.value = true
+  refreshedOnEntry.value = false
+  try {
+    await cart.refresh()
+    refreshedOnEntry.value = !!cart.cart.value && !cart.error.value
+  } finally {
+    checkingLatest.value = false
+  }
+}
+
+onMounted(() => {
+  // The shared cart composable may already be fetching on mount. Recheck only
+  // after it settles so a busy shortcut never counts as verification.
+  watch(cart.busy, (busy) => {
+    if (!busy && !firstCheckStarted) {
+      firstCheckStarted = true
+      void checkLatestCart()
+    }
+  }, { immediate: true })
+})
+
+// Read-only: no contact, delivery, order, or payment submission.
 </script>
 
 <template>
@@ -38,23 +65,24 @@ const savings = computed(() => items.value.reduce((total, item) => {
       ) }}</p>
     </div>
 
-    <div v-if="cart.error.value" class="dz-live-preview-notice" role="alert">
+    <div v-if="checkingLatest" class="dz-live-preview-notice" role="status" aria-live="polite">
+      <StoreIcon name="cart" :size="24" />
+      <div>
+        <strong>{{ L('Verifying the latest cart…', 'در حال تأیید آخرین وضعیت سبد…') }}</strong>
+        <p>{{ L('Updated prices and availability are being checked with the store.', 'قیمت و موجودی به‌روز محصولات از فروشگاه بررسی می‌شوند.') }}</p>
+      </div>
+    </div>
+
+    <div v-else-if="cart.error.value || !refreshedOnEntry"
+      class="dz-live-preview-notice" role="alert">
       <StoreIcon name="shield" :size="24" />
       <div>
         <strong>{{ L('Your latest cart could not be verified', 'آخرین وضعیت سبد خرید تأیید نشد') }}</strong>
         <p>{{ L('Do not rely on previous prices or availability. Please reload the cart.', 'به قیمت یا موجودی قبلی اعتماد نکن؛ سبد خرید را دوباره دریافت کن.') }}</p>
-        <button type="button" :disabled="cart.busy.value" class="dz-live-preview-link" @click="cart.refresh()">
+        <button type="button" :disabled="cart.busy.value" class="dz-live-preview-link"
+          @click="checkLatestCart">
           {{ L('Try again', 'تلاش دوباره') }}
         </button>
-      </div>
-    </div>
-
-    <div v-else-if="!cart.initialized.value || cart.busy.value && !data"
-      class="dz-live-preview-notice" role="status" aria-live="polite">
-      <StoreIcon name="cart" :size="24" />
-      <div>
-        <strong>{{ L('Loading live prices…', 'در حال دریافت قیمت‌ها…') }}</strong>
-        <p>{{ L('We are checking your cart with the store.', 'در حال بررسی سبد خرید با اطلاعات فروشگاه هستیم.') }}</p>
       </div>
     </div>
 
@@ -131,10 +159,6 @@ const savings = computed(() => items.value.reduce((total, item) => {
           <StoreIcon name="shield" :size="19" />
           {{ L('Payment unavailable', 'پرداخت فعلاً در دسترس نیست') }}
         </button>
-        <NuxtLink v-if="account.isReal && !account.isAuthenticated.value" to="/login"
-          class="dz-live-preview-account-link">
-          {{ L('Sign in to view your account (optional)', 'ورود به حساب کاربری (اختیاری)') }}
-        </NuxtLink>
         <NuxtLink class="dz-live-preview-continue" to="/shop">
           {{ L('Continue shopping', 'ادامه خرید') }}
         </NuxtLink>
@@ -177,8 +201,21 @@ const savings = computed(() => items.value.reduce((total, item) => {
 .dz-live-preview-lock strong, .dz-live-preview-notice strong { display: block; font-size: 13px; }
 .dz-live-preview-lock p { margin: 7px 0 0; color: #e1c9aa; font-size: 12px; line-height: 1.75; }
 .dz-live-preview-disabled { min-height: 48px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #56717d; border-radius: 11px; background: #263d48; color: #a8bec4; font-weight: 750; cursor: not-allowed; }
-.dz-live-preview-account-link, .dz-live-preview-continue { display: block; margin-top: 16px; text-align: center; font-size: 13px; color: #8fe6e4; }
-.dz-live-preview-continue { color: #c1d6df; }
+.dz-live-preview-continue { display: block; margin-top: 16px; text-align: center; font-size: 13px; color: #c1d6df; }
+.dz-live-preview-link:focus-visible,
+.dz-live-preview-secondary:focus-visible,
+.dz-live-preview-continue:focus-visible,
+.dz-live-preview-item a:focus-visible {
+  outline: 3px solid #74f3e5;
+  outline-offset: 3px;
+}
+.dz-live-preview-link:disabled { opacity: .6; cursor: not-allowed; }
+.dz-live-preview-line-price { overflow-wrap: anywhere; }
+@media(max-width: 370px) {
+ .dz-live-preview-thumb { width: 65px; height: 65px; flex-basis: 65px; }
+ .dz-live-preview-thumb img { max-width: 60px; max-height: 60px; }
+ .dz-live-preview-item { gap: 10px; }
+}
 @media(max-width: 920px) { .dz-live-preview-layout { grid-template-columns: 1fr; } }
 @media(max-width: 600px) {
  .dz-live-preview-item { flex-wrap: wrap; }
