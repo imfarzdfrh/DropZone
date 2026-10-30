@@ -207,6 +207,15 @@ try {
   assert.match(html, /dz-commerce-cart/)
   assert.match(html, /Shopping cart|سبد خرید|shopping cart/i)
   assert.doesNotMatch(html, /walletBalance/)
+  // Real checkout shows a server-cart preview, never a payment or contact form.
+  const preview = await request('/checkout', { cookie })
+  assert.equal(preview.status, 200)
+  assert.match(preview.headers.get('content-type') || '', /text\/html/)
+  const previewHtml = await preview.text()
+  assert.match(previewHtml, /PRE-CHECKOUT|پیش‌نمایش سفارش|Review your live cart/)
+  assert.match(previewHtml, /Payment unavailable|پرداخت فعلاً در دسترس نیست|Loading live prices/)
+  assert.doesNotMatch(previewHtml, /name="card_number"|name="cvv"|name="payment_token"/)
+
   const pdp = await (await request('/products/cart-ci-headset')).text()
   assert.match(pdp, /Add to cart|افزودن به سبد/)
   console.log('PASS: catalog visibility, admin readiness access, DB cart operations, pricing, stock, SSR, no checkout.')
