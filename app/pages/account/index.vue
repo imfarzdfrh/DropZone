@@ -70,7 +70,7 @@ useSeoMeta({
         </div>
         <div class="dz-dash-welcome-actions">
           <NuxtLink class="dz-dash-primary" to="/account/profile">
-            <StoreIcon name="user" :size="17" /> {{ account.isReal ? L('View profile', 'مشاهده پروفایل') : L('Edit profile', 'ویرایش پروفایل') }}
+            <StoreIcon name="user" :size="17" /> {{ L('Edit profile', 'ویرایش پروفایل') }}
           </NuxtLink>
           <NuxtLink class="dz-dash-secondary" to="/account/orders">
             <StoreIcon name="package" :size="17" /> {{ L('My orders', 'سفارش‌های من') }}
@@ -160,7 +160,7 @@ useSeoMeta({
               <span class="dz-dash-action-text">
                 <strong>{{ L('My information', 'اطلاعات شخصی') }}</strong>
                 <small>{{ account.isReal
-                    ? L('Profile details · editing is coming soon', 'مشخصات حساب · ویرایش به‌زودی فعال می‌شود')
+                    ? L('Edit your name, phone and bio', 'ویرایش نام، تلفن و توضیحات')
                     : L('Edit your name, contact and photo', 'ویرایش نام، شماره تماس و عکس پروفایل') }}</small>
               </span>
               <StoreIcon name="arrow" :size="16" />
@@ -200,7 +200,7 @@ useSeoMeta({
               <span class="dz-dash-overline">{{ L('PERSONAL DETAILS', 'مشخصات کاربری') }}</span>
               <h3>{{ L('Your information', 'اطلاعات شما') }}</h3>
             </div>
-            <NuxtLink to="/account/profile">{{ account.isReal ? L('View details', 'مشاهده اطلاعات') : L('Edit details', 'ویرایش اطلاعات') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
+            <NuxtLink to="/account/profile">{{ L('Edit details', 'ویرایش اطلاعات') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
           </header>
           <dl class="dz-dash-details">
             <div><dt>{{ L('Full name', 'نام و نام خانوادگی') }}</dt><dd>{{ [user.firstName, user.lastName].filter(Boolean).join(' ') || L('Not provided', 'ثبت نشده') }}</dd></div>
@@ -260,7 +260,7 @@ useSeoMeta({
       <div class="dz-dash-notice" role="note">
         <StoreIcon name="shield" :size="20" />
         <p>{{ account.isReal
-          ? L('This is a secure customer session. Editing account details, payments, wallet and completed order history are not available yet.', 'این حساب دارای نشست امن سروری است. ویرایش اطلاعات، پرداخت، کیف پول و تاریخچه سفارش واقعی هنوز فعال نیستند.')
+          ? L('This account uses secure server-side profile storage. Email changes, avatar uploads, payments, wallet and completed order history are not available yet.', 'اطلاعات پروفایل این حساب در سرور ذخیره می‌شود. تغییر ایمیل، آپلود عکس، پرداخت، کیف پول و تاریخچه سفارش واقعی هنوز فعال نیستند.')
           : L('Important: This is a local preview account. Profile changes and wallet requests are saved only in this browser; there is no secure customer session, actual wallet money or completed purchase history yet.', 'توجه: این حساب فعلاً آزمایشی است. ویرایش پروفایل و درخواست‌های کیف پول فقط در همین مرورگر ذخیره می‌شوند؛ هنوز حساب امن مشتری، موجودی واقعی یا تاریخچه خرید تأییدشده وجود ندارد.') }}</p>
       </div>
     </div>

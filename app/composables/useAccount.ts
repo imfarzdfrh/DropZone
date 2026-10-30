@@ -82,14 +82,18 @@ export function useAccount() {
   const isReal = String(config.commerceCatalogEnabled) === 'true' &&
     String(config.customerAuthEnabled) === 'true';
   const api = useCommerceApi();
-  interface RealIdentity { id: string; email: string; full_name: string; created_at: string; email_verified: boolean }
+  interface RealIdentity {
+    id: string; email: string; full_name: string; phone?: string; bio?: string;
+    created_at: string; email_verified: boolean;
+  }
   function applyIdentity(identity: RealIdentity) {
     const name = identity.full_name.trim();
     emailVerified.value = identity.email_verified;
     user.value = {
       id: identity.id,
       username: (identity.email.split('@')[0] || 'player').replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 20).padEnd(3, '_'),
-      email: identity.email, firstName: name, lastName: '', phone: '', bio: '',
+      email: identity.email, firstName: name, lastName: '',
+      phone: identity.phone || '', bio: identity.bio || '',
       avatar: null, walletBalance: 0, createdAt: identity.created_at,
     };
     transactions.value = [];
@@ -223,6 +227,19 @@ export function useAccount() {
     user.value = { ...user.value, ...profile, email: profile.email.trim().toLowerCase() };
   }
 
+  async function updateRealProfile(profile: { full_name: string; phone: string; bio: string }) {
+    if (!isReal || !user.value) throw new Error('Secure sign-in required.');
+    const ownerId = user.value.id;
+    const result = await api.fetch<{ data: RealIdentity }>(api.endpoint('/api/v1/customer/profile'), {
+      method: 'PATCH',
+      body: profile,
+    });
+    if (user.value?.id !== ownerId || result.data.id !== ownerId) {
+      throw new Error('Your session changed. Please reload and try again.');
+    }
+    applyIdentity(result.data);
+  }
+
   async function uploadAvatar(file: File): Promise<string> {
     if (isReal) throw new Error('Avatar upload is not yet available for real accounts.');
     const ownerId = user.value?.id;
@@ -323,6 +340,7 @@ export function useAccount() {
     wishlistCount,
     startDemoSession,
     updateProfile,
+    updateRealProfile,
     uploadAvatar,
     removeAvatar,
     requestDeposit,

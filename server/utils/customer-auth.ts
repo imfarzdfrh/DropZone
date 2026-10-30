@@ -88,7 +88,7 @@ export async function currentCustomer(event: H3Event, sql: Sql) {
  const token = getCookie(event, COOKIE)
  if (!token || !TOKEN_RE.test(token)) return null
  const [u] = await sql`
- SELECT c.id::text AS id, c.email, c.full_name, c.created_at,
+ SELECT c.id::text AS id, c.email, c.full_name, c.phone, c.bio, c.created_at,
    (cc.email_verified_at IS NOT NULL) AS email_verified
  FROM commerce_customer_sessions s
  JOIN commerce_customers c ON c.id = s.customer_id
@@ -98,6 +98,7 @@ export async function currentCustomer(event: H3Event, sql: Sql) {
  `
  return u ? {
    id: String(u.id), email: String(u.email), full_name: String(u.full_name || ''),
+   phone: String(u.phone || ''), bio: String(u.bio || ''),
    created_at: String(u.created_at instanceof Date ? u.created_at.toISOString() : u.created_at),
    email_verified: Boolean(u.email_verified),
  } : null
