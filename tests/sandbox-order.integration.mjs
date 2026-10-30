@@ -172,7 +172,55 @@ try {
   assert.equal(line.unit, '100000')
   assert.match(line.title_snapshot, /هدست تست/)
 
-  console.log('PASS stage9: guarded sandbox, locked checkout, idempotency, stock hold/cancel/settle, ownership, atomic snapshots.')
+  // True concurrent checkout: two different customers compete for just 2 units.
+  // Exactly one succeeds, and the other sees 409 without overselling stock.
+  const [racingVariant] = await sql`
+    INSERT INTO commerce_product_variants (product_id, sku, title, price_toman, stock_on_hand)
+    VALUES (${product.id}, 'DZ-STAGE9-RACE', 'Race stock', 100000, 2) RETURNING id
+  `
+  for (const who of [first, second]) {
+    await sql`
+      INSERT INTO commerce_cart_items (cart_id, variant_id, quantity)
+      VALUES (${who.cartId}, ${racingVariant.id}, 2)
+    `
+  }
+  const race = await Promise.all([
+    postOrder(first, 'cross-customer-race-first'),
+    postOrder(second, 'cross-customer-race-second'),
+  ])
+  assert.deepEqual(race.map(response => response.status).sort(), [200, 409])
+  const winningIndex = race[0].status === 200 ? 0 : 1
+  const winner = winningIndex === 0 ? first : second
+  const loser = winningIndex === 0 ? second : first
+  const winningOrder = (await race[winningIndex].json()).data
+  const [racingHold] = await sql`
+    SELECT stock_on_hand, stock_reserved FROM commerce_product_variants
+    WHERE id = ${racingVariant.id}
+  `
+  assert.equal(racingHold.stock_on_hand, 2)
+  assert.equal(racingHold.stock_reserved, 2)
+  assert.equal((await settle(winner, winningOrder.id, 'cancel')).status, 200)
+
+  // Concurrent retries by the same shopper and same key create only one order.
+  const retryPair = await Promise.all([
+    postOrder(loser, 'concurrent-identical-retry'),
+    postOrder(loser, 'concurrent-identical-retry'),
+  ])
+  assert.deepEqual(retryPair.map(response => response.status), [200, 200])
+  const replayResults = await Promise.all(retryPair.map(response => response.json()))
+  assert.equal(replayResults[0].data.id, replayResults[1].data.id)
+  assert.deepEqual(replayResults.map(x => x.data.replayed).sort(), [false, true])
+  const [singleHold] = await sql`
+    SELECT stock_reserved FROM commerce_product_variants WHERE id = ${racingVariant.id}
+  `
+  assert.equal(singleHold.stock_reserved, 2)
+  assert.equal((await settle(loser, replayResults[0].data.id, 'cancel')).status, 200)
+  const [releasedAfterRace] = await sql`
+    SELECT stock_reserved FROM commerce_product_variants WHERE id = ${racingVariant.id}
+  `
+  assert.equal(releasedAfterRace.stock_reserved, 0)
+
+  console.log('PASS stage9: guarded sandbox, locked checkout, idempotency, concurrent stock holds, cancellation, simulated success, ownership and snapshots.')
 } finally {
   server?.kill('SIGTERM')
   await sql.end({ timeout: 1 })
