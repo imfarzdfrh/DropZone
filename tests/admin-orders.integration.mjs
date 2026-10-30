@@ -42,7 +42,7 @@ try {
     const status = i === 0 ? 'pending_payment' : i === 1 ? 'delivered' : 'paid'
     const [row] = await sql`
       INSERT INTO commerce_orders (customer_id, status, subtotal_toman, total_toman, shipping_address)
-      VALUES (${customer.id},${status},240000,240000,${JSON.stringify({ secret: 'not-for-admin-view' })}::jsonb)
+      VALUES (${customer.id},${status},240000,240000,${sql.json({ secret: 'not-for-admin-view' })})
       RETURNING id, order_number
     `
     ids.push(row)
