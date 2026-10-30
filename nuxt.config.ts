@@ -11,8 +11,9 @@ export default defineNuxtConfig({
     },
   ],
 
+  // Do not ship debugging overlays or devtools instrumentation to customers.
   devtools: {
-    enabled: true,
+    enabled: process.env.NODE_ENV !== 'production',
   },
 
   app: {
@@ -33,6 +34,7 @@ export default defineNuxtConfig({
       commerceApiBaseUrl: '', // NUXT_PUBLIC_COMMERCE_API_BASE_URL: public API origin or proxy prefix.
       customerAuthEnabled: false, // NUXT_PUBLIC_CUSTOMER_AUTH_ENABLED=true after DB migration 005 and secure API.
       siteUrl: '', // Set NUXT_PUBLIC_SITE_URL to verified public HTTPS origin before enabling SEO.
+      seoIndexEnabled: false, // Explicit NUXT_PUBLIC_SEO_INDEX_ENABLED=true only after launch approval.
       supportEmail: '', // NUXT_PUBLIC_SUPPORT_EMAIL: verified business mailbox; empty means unavailable.
       socialInstagramUrl: '',
       socialTelegramUrl: '',

@@ -1,2 +1,10 @@
-User-Agent: *
-Disallow:
+User-agent: *
+# Public pages can read their own robots meta; private/API routes stay out of search.
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+Disallow: /login
+Disallow: /signup
+Disallow: /api/
+# No sitemap until the production HTTPS domain and public catalog are verified.

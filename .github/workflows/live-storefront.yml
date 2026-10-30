@@ -60,6 +60,8 @@ jobs:
         run: npm run build
       - name: Demo product SEO SSR smoke
         run: npm run test:product:ssr
+      - name: Storefront SEO release gate SSR smoke
+        run: node tests/storefront-launch-seo-ssr.mjs
       - name: Homepage sections with real PostgreSQL catalog
         env:
           DROPZONE_TEST_DATABASE_URL: postgres://dropzone_ci:ci_only_disposable@127.0.0.1:5432/dropzone_ci
