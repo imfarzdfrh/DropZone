@@ -9,7 +9,7 @@ import postgres from 'postgres'
 const db = process.env.DROPZONE_TEST_DATABASE_URL
 if (!db || new URL(db).pathname !== '/dropzone_ci')
   throw new Error('Sandbox order tests require disposable /dropzone_ci')
-const sql = postgres(db, { max: 6, prepare: false, connect_timeout: 5 })
+const sql = postgres(db, { max: 1, prepare: false, connect_timeout: 5 })
 const base = 'http://127.0.0.1:3169'
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 let server
