@@ -91,6 +91,7 @@ onMounted(async () => {
         <div class="dzadmin-actions">
           <NuxtLink class="dzadmin-button primary" to="/admin/products/new">محصول جدید</NuxtLink>
           <NuxtLink class="dzadmin-button secondary" to="/admin/products">مدیریت محصولات</NuxtLink>
+          <NuxtLink class="dzadmin-button secondary" to="/admin/orders">مشاهده سفارش‌ها (فقط خواندنی)</NuxtLink>
           <NuxtLink class="dzadmin-button secondary" to="/admin/catalog">برندها و دسته‌ها</NuxtLink>
         </div>
       </section>
