@@ -21,7 +21,8 @@
     "test:frontend:readiness": "node tests/frontend-readiness-browser.mjs",
     "test:frontend:remote-api": "node tests/frontend-remote-api-browser.mjs",
     "test:customer:journey": "node tests/customer-journey-browser.integration.mjs",
-    "test:admin:orders": "node tests/admin-orders.integration.mjs"
+    "test:admin:orders": "node tests/admin-orders.integration.mjs",
+    "test:sandbox:orders": "node tests/sandbox-order.integration.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",
