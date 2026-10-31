@@ -65,10 +65,8 @@ export function useCommerceCart() {
         (err as { statusCode?: number })?.statusCode
       error.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage ||
         'Could not update your cart.'
-      if (status === 404 || status === 409) {
-        // Stock or cart contents may have changed on the server; refresh the
-        // authoritative snapshot after releasing the mutation lock.
-      } else if (status === undefined || status >= 500 || status === 401 || status === 403) {
+      if (status !== 404 && status !== 409 &&
+          (status === undefined || status >= 500 || status === 401 || status === 403)) {
         cart.value = null
         initialized.value = false
       }
