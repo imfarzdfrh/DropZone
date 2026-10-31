@@ -134,12 +134,12 @@ useSeoMeta({
       </nav>
 
       <section v-if="loading" class="dz-sandbox-confirmation-state" role="status">
-        <StoreIcon name="loader-circle" :size="28" />
+        <StoreIcon name="package" :size="28" />
         <h1>{{ L('Loading order confirmation', 'در حال دریافت تأییدیه سفارش') }}</h1>
       </section>
 
       <section v-else-if="errorMessage && !order" class="dz-sandbox-confirmation-state" role="alert">
-        <StoreIcon name="shield-alert" :size="30" />
+        <StoreIcon name="shield" :size="30" />
         <h1>{{ L('Order confirmation unavailable', 'تأییدیه سفارش در دسترس نیست') }}</h1>
         <p>{{ errorMessage }}</p>
         <NuxtLink class="dz-sandbox-confirmation-primary" to="/shop">{{ L('Back to shop', 'بازگشت به فروشگاه') }}</NuxtLink>
@@ -161,7 +161,7 @@ useSeoMeta({
             <small>{{ L('Order number', 'شماره سفارش') }}</small>
             <strong dir="ltr">#{{ order.order_number }}</strong>
           </div>
-          <span class="dz-sandbox-confirmation-badge"><StoreIcon name="flask-conical" :size="14" /> {{ L('TEST ONLY · NO REAL PAYMENT', 'فقط آزمایشی · بدون پرداخت واقعی') }}</span>
+          <span class="dz-sandbox-confirmation-badge"><StoreIcon name="package" :size="14" /> {{ L('TEST ONLY · NO REAL PAYMENT', 'فقط آزمایشی · بدون پرداخت واقعی') }}</span>
         </header>
 
         <div class="dz-sandbox-confirmation-layout">
