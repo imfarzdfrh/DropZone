@@ -148,7 +148,7 @@ export async function cartSnapshot(sql: CartSql, cartId: string | null) {
       is_available: Boolean(row.is_active) && quantity <= availableUnits,
     }
   })
-  const subtotal = items.reduce((sum, item) => sum + BigInt(item.line_total_toman), 0n)
+  const subtotal = items.reduce((sum, item) => sum + BigInt(item.line_total_toman), BigInt(0))
   return {
     data: {
       items,
