@@ -217,9 +217,23 @@ try {
   cart = (await (await request('/api/v1/cart', { cookie })).json()).data
   assert.equal(cart.items[0].is_available, false)
   assert.equal(cart.has_inventory_issues, true)
+  const reduceAfterStockDrop = await request('/api/v1/cart/items/' + variant.id, {
+    method: 'PUT', cookie, payload: { quantity: 2 },
+  })
+  assert.equal(reduceAfterStockDrop.status, 200, 'decreasing a stale line must remain possible')
+  let reducedCart = (await reduceAfterStockDrop.json()).data
+  assert.equal(reducedCart.items[0].quantity, 2)
+  assert.equal(reducedCart.items[0].is_available, false)
+  const reduceToAvailable = await request('/api/v1/cart/items/' + variant.id, {
+    method: 'PUT', cookie, payload: { quantity: 1 },
+  })
+  assert.equal(reduceToAvailable.status, 200)
+  reducedCart = (await reduceToAvailable.json()).data
+  assert.equal(reducedCart.items[0].quantity, 1)
+  assert.equal(reducedCart.items[0].is_available, true)
   assert.equal((await request('/api/v1/cart/items/' + variant.id, {
     method: 'PUT', cookie, payload: { quantity: 2 },
-  })).status, 409)
+  })).status, 409, 'increasing above available stock must still be rejected')
   assert.equal((await request('/api/v1/cart/items/' + variant.id, {
     method: 'PUT', cookie, payload: { quantity: 0 }, origin: 'https://evil.example',
   })).status, 403)
@@ -228,6 +242,27 @@ try {
   })
   assert.equal(removed.status, 200)
   assert.equal((await removed.json()).data.count, 0)
+
+  const [inactiveVariant] = await sql`
+    INSERT INTO commerce_product_variants (product_id, sku, title, price_toman, stock_on_hand)
+    VALUES (${product.id}, 'DZ-CART-CI-INACTIVE', 'Will be deactivated', 9000000, 3)
+    RETURNING id
+  `
+  const inactiveAdded = await request('/api/v1/cart/items', {
+    method: 'POST', cookie, payload: { variant_id: inactiveVariant.id, quantity: 2 },
+  })
+  assert.equal(inactiveAdded.status, 200)
+  await sql`UPDATE commerce_product_variants SET is_active = false WHERE id = ${inactiveVariant.id}`
+  const reduceInactive = await request('/api/v1/cart/items/' + inactiveVariant.id, {
+    method: 'PUT', cookie, payload: { quantity: 1 },
+  })
+  assert.equal(reduceInactive.status, 200, 'decreasing an inactive variant must remain possible')
+  assert.equal((await reduceInactive.json()).data.items[0].is_available, false)
+  const removeInactive = await request('/api/v1/cart/items/' + inactiveVariant.id, {
+    method: 'PUT', cookie, payload: { quantity: 0 },
+  })
+  assert.equal(removeInactive.status, 200)
+  assert.equal((await removeInactive.json()).data.count, 0)
 
   const html = await (await request('/cart')).text()
   assert.match(html, /dz-commerce-cart/)
