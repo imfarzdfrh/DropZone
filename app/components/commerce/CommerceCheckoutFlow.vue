@@ -62,11 +62,13 @@ async function refreshCart() {
 }
 
 let stopReadyWatch: (() => void) | undefined
+let initialCheckStarted = false
 onMounted(() => {
   stopReadyWatch = watch(
     [account.initialized, account.loading, cart.busy],
     ([initialized, accountLoading, cartBusy]) => {
-      if (initialized && !accountLoading && !cartBusy && !refreshedOnEntry.value) {
+      if (initialized && !accountLoading && !cartBusy && !initialCheckStarted) {
+        initialCheckStarted = true
         stopReadyWatch?.()
         void refreshCart()
       }
