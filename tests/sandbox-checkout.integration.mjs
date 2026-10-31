@@ -136,6 +136,8 @@ try {
   assert.equal(created.status, 'pending_payment')
   assert.equal(created.shipping_quote_pending, true)
   assert.equal(created.paymentVerified, false)
+  assert.equal((await settle(customer, created.id, 'simulate_success')).status, 409,
+    'Physical sandbox orders cannot simulate payment before a shipping quote')
 
   const detailResponse = await getOrder(customer, created.id)
   assert.equal(detailResponse.status, 200)
