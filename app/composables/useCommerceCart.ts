@@ -63,7 +63,12 @@ export function useCommerceCart() {
 
   async function mutate(url: string, method: 'POST' | 'PUT', body: Record<string, unknown>) {
     if (!enabled) throw new Error('The live commerce cart is not enabled.')
+    const intentRevision = revision.value
     await acquire()
+    if (intentRevision !== revision.value) {
+      busy.value = false
+      throw new Error('Your cart session changed. Please try again.')
+    }
     const requestRevision = revision.value
     error.value = ''
     let result: CommerceCartResponse | null = null
