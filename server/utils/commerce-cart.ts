@@ -42,38 +42,38 @@ function tokenHash(value: string) {
 export async function cartSession(event: H3Event, sql: CartSql, create = false): Promise<string | null> {
   const customer = await currentCustomer(event, sql)
   if (customer) {
-    const [owned] = await sql`
+    const [owned] = await sql\`
       SELECT id::text AS id FROM commerce_cart_sessions
-      WHERE customer_id = ${customer.id}::uuid LIMIT 1
-    `
+      WHERE customer_id = \${customer.id}::uuid LIMIT 1
+    \`
     if (owned) return String(owned.id)
     if (!create) return null
     const token = randomBytes(32).toString('base64url')
-    const [created] = await sql`
+    const [created] = await sql\`
       INSERT INTO commerce_cart_sessions (token_hash, expires_at, customer_id)
-      VALUES (${tokenHash(token)}, now() + interval '30 days', ${customer.id}::uuid)
+      VALUES (\${tokenHash(token)}, now() + interval '30 days', \${customer.id}::uuid)
       ON CONFLICT (customer_id) WHERE customer_id IS NOT NULL
       DO UPDATE SET expires_at = GREATEST(commerce_cart_sessions.expires_at, EXCLUDED.expires_at)
       RETURNING id::text AS id
-    `
+    \`
     return String(created!.id)
   }
   const cookie = getCookie(event, COOKIE)
   if (cookie && TOKEN_RE.test(cookie)) {
-    const [existing] = await sql`
+    const [existing] = await sql\`
       SELECT id::text AS id FROM commerce_cart_sessions
-      WHERE token_hash = ${tokenHash(cookie)} AND customer_id IS NULL AND expires_at > now() LIMIT 1
-    `
+      WHERE token_hash = \${tokenHash(cookie)} AND customer_id IS NULL AND expires_at > now() LIMIT 1
+    \`
     if (existing) return String(existing.id)
   }
   if (!create) return null
 
   const token = randomBytes(32).toString('base64url')
-  const [session] = await sql`
+  const [session] = await sql\`
     INSERT INTO commerce_cart_sessions (token_hash, expires_at)
-    VALUES (${tokenHash(token)}, now() + interval '30 days')
+    VALUES (\${tokenHash(token)}, now() + interval '30 days')
     RETURNING id::text AS id
-  `
+  \`
   if (!session) throw createError({ statusCode: 503, statusMessage: 'Could not start cart session' })
   setCookie(event, COOKIE, token, {
     path: '/',
@@ -88,9 +88,9 @@ export async function cartSession(event: H3Event, sql: CartSql, create = false):
 /** All prices and stock are recalculated from Postgres. Cart never reserves inventory or creates orders. */
 export async function cartSnapshot(sql: CartSql, cartId: string | null) {
   const data = cartId
-    ? await sql`
+    ? await sql\`
       SELECT ci.variant_id::text AS variant_id, ci.quantity,
-        p.id::text AS product_id, p.slug, p.title_fa, p.title_en, p.image_url,
+        p.id::text AS product_id, p.slug, p.title_fa, p.title_en, p.image_url, p.kind,
         v.sku, v.title AS variant_title,
         v.price_toman::text AS regular_price_toman,
         v.sale_price_toman::text AS sale_price_toman,
@@ -100,9 +100,9 @@ export async function cartSnapshot(sql: CartSql, cartId: string | null) {
       JOIN commerce_product_variants v ON v.id = ci.variant_id
       JOIN commerce_products p ON p.id = v.product_id
       JOIN commerce_categories c ON c.id = p.category_id
-      WHERE ci.cart_id = ${cartId}::uuid
+      WHERE ci.cart_id = \${cartId}::uuid
       ORDER BY ci.created_at, ci.variant_id
-    `
+    \`
     : []
   const items = data.map((row) => {
     const listPrice = String(row.regular_price_toman)
@@ -118,6 +118,7 @@ export async function cartSnapshot(sql: CartSql, cartId: string | null) {
       title_fa: String(row.title_fa),
       title_en: row.title_en === null ? null : String(row.title_en),
       image_url: row.image_url === null ? null : String(row.image_url),
+      kind: String(row.kind) as 'physical' | 'digital',
       sku: String(row.sku),
       variant_title: String(row.variant_title),
       regular_price_toman: listPrice,
