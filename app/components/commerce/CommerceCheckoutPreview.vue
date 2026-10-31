@@ -17,7 +17,7 @@ const savings = computed(() => items.value.reduce((total, item) => {
   const list = BigInt(item.regular_price_toman)
   const sold = BigInt(item.unit_price_toman)
   return total + (list > sold ? (list - sold) * BigInt(item.quantity) : 0n)
-}, 0n).toString())
+}, BigInt(0)).toString())
 
 // The initial cart snapshot can be stale after navigating from /cart. Every
 // checkout visit revalidates it. Never render cached prices as a fresh quote.
