@@ -67,8 +67,8 @@ try {
     VALUES ('stage9-sandbox-gear', 'تست رزرو سفارش') RETURNING id
   `
   const [product] = await sql`
-    INSERT INTO commerce_products (category_id, slug, title_fa, status)
-    VALUES (${category.id}, 'stage9-sandbox-headset', 'هدست تست', 'active') RETURNING id
+    INSERT INTO commerce_products (category_id, slug, title_fa, kind, status)
+    VALUES (${category.id}, 'stage9-sandbox-headset', 'هدست تست', 'digital', 'active') RETURNING id
   `
   const [variant] = await sql`
     INSERT INTO commerce_product_variants (product_id, sku, title, price_toman, stock_on_hand)
