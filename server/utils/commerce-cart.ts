@@ -45,7 +45,7 @@ function cartSchemaFailure(error: unknown): never {
   const missingCartOwner = detail?.code === '42703' &&
     query.includes('commerce_cart_sessions') && query.includes('customer_id')
   const missingCartFoundation = detail?.code === '42P01' &&
-    /commerce_(cart_sessions|customer_sessions|customer_credentials|customers)/.test(query)
+    /commerce_(cart_sessions|cart_items|customer_sessions|customer_credentials|customers)/.test(query)
   if (missingCartOwner || missingCartFoundation) {
     throw createError({
       statusCode: 503,
@@ -106,6 +106,7 @@ export async function cartSession(event: H3Event, sql: CartSql, create = false):
 }
 /** All prices and stock are recalculated from Postgres. Cart never reserves inventory or creates orders. */
 export async function cartSnapshot(sql: CartSql, cartId: string | null) {
+  try {
   const data = cartId
     ? await sql`
       SELECT ci.variant_id::text AS variant_id, ci.quantity,
@@ -159,6 +160,9 @@ export async function cartSnapshot(sql: CartSql, cartId: string | null) {
     },
     amountUnit: 'toman' as const,
     currency: 'IRT' as const,
+  }
+  } catch (error) {
+    cartSchemaFailure(error)
   }
 }
 export function cartDb() { return useCommerceDb() }
