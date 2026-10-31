@@ -73,7 +73,7 @@ test('cart requests serialize and a failed revalidation never renders stale cart
   assert.match(cart, /while \(busy\.value\)/)
   assert.match(cart, /cart\.value = null/)
   assert.match(cart, /initialized\.value = false/)
-  assert.match(cart, /if \(status === 404 \|\| status === 409\) await refresh\(\)/)
+  assert.ok(cart.includes('if (requestRevision === revision.value && (status === 404 || status === 409)) await refresh()'))
   const view = read('app/components/commerce/CommerceCart.vue')
   assert.ok(view.includes('cart.initialized.value && !!cart.cart.value'))
   assert.match(cart, /function invalidate\(\)/)
