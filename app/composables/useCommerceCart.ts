@@ -24,7 +24,8 @@ export function useCommerceCart() {
   async function acquire() {
     while (busy.value) {
       await new Promise<void>((resolve) => {
-        const stop = watch(busy, (value) => {
+        let stop: () => void = () => {}
+        stop = watch(busy, (value) => {
           if (!value) {
             stop()
             resolve()
