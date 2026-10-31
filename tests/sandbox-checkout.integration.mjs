@@ -25,23 +25,23 @@ const request = (path, { method = 'GET', cookie, body, origin = base } = {}) =>
   })
 
 async function newCustomer(email, token) {
-  const [user] = await sql\`
+  const [user] = await sql`
     INSERT INTO commerce_customers (email, full_name)
-    VALUES (\${email}, 'Stage 10 Checkout Tester') RETURNING id
-  \`
-  await sql\`
+    VALUES (${email}, 'Stage 10 Checkout Tester') RETURNING id
+  `
+  await sql`
     INSERT INTO commerce_customer_credentials (customer_id, password_hash)
-    VALUES (\${user.id}, 'not-used-by-this-test')
-  \`
-  await sql\`
+    VALUES (${user.id}, 'not-used-by-this-test')
+  `
+  await sql`
     INSERT INTO commerce_customer_sessions (customer_id, token_hash, expires_at)
-    VALUES (\${user.id}, \${digest(token)}, now() + interval '1 hour')
-  \`
-  const [cart] = await sql\`
+    VALUES (${user.id}, ${digest(token)}, now() + interval '1 hour')
+  `
+  const [cart] = await sql`
     INSERT INTO commerce_cart_sessions (customer_id, token_hash, expires_at)
-    VALUES (\${user.id}, \${digest(token.replace(/A/g, 'G'))}, now() + interval '1 day')
+    VALUES (${user.id}, ${digest(token.replace(/A/g, 'G'))}, now() + interval '1 day')
     RETURNING id
-  \`
+  `
   return { id: user.id, cookie: 'dz_customer_session=' + token, cartId: cart.id }
 }
 
@@ -71,26 +71,26 @@ try {
     await sql.unsafe(readFileSync('server/db/migrations/' + name + '.sql', 'utf8'))
   }
 
-  const [category] = await sql\`
+  const [category] = await sql`
     INSERT INTO commerce_categories (slug, name_fa)
     VALUES ('stage10-sandbox-checkout', 'تست تسویه آزمایشی') RETURNING id
-  \`
-  const [physical] = await sql\`
+  `
+  const [physical] = await sql`
     INSERT INTO commerce_products (category_id, slug, title_fa, kind, status)
-    VALUES (\${category.id}, 'stage10-physical-item', 'محصول فیزیکی تست', 'physical', 'active')
+    VALUES (${category.id}, 'stage10-physical-item', 'محصول فیزیکی تست', 'physical', 'active')
     RETURNING id
-  \`
-  const [physicalVariant] = await sql\`
+  `
+  const [physicalVariant] = await sql`
     INSERT INTO commerce_product_variants (product_id, sku, title, price_toman, stock_on_hand)
-    VALUES (\${physical.id}, 'DZ-STAGE10-PHYSICAL', 'نسخه استاندارد', 125000, 4)
+    VALUES (${physical.id}, 'DZ-STAGE10-PHYSICAL', 'نسخه استاندارد', 125000, 4)
     RETURNING id
-  \`
+  `
   const customer = await newCustomer('stage10-checkout@example.test', 'C'.repeat(43))
   const other = await newCustomer('stage10-other@example.test', 'D'.repeat(43))
-  await sql\`
+  await sql`
     INSERT INTO commerce_cart_items (cart_id, variant_id, quantity)
-    VALUES (\${customer.cartId}, \${physicalVariant.id}, 2)
-  \`
+    VALUES (${customer.cartId}, ${physicalVariant.id}, 2)
+  `
 
   server = spawn(process.execPath, ['.output/server/index.mjs'], {
     env: {
@@ -162,26 +162,26 @@ try {
   assert.equal((await settle(customer, created.id, 'cancel')).status, 200)
   const cancelled = (await (await getOrder(customer, created.id)).json()).data
   assert.equal(cancelled.status, 'cancelled')
-  const [released] = await sql\`
-    SELECT stock_on_hand, stock_reserved FROM commerce_product_variants WHERE id = \${physicalVariant.id}
-  \`
+  const [released] = await sql`
+    SELECT stock_on_hand, stock_reserved FROM commerce_product_variants WHERE id = ${physicalVariant.id}
+  `
   assert.equal(released.stock_on_hand, 4)
   assert.equal(released.stock_reserved, 0)
 
-  const [digital] = await sql\`
+  const [digital] = await sql`
     INSERT INTO commerce_products (category_id, slug, title_fa, kind, status)
-    VALUES (\${category.id}, 'stage10-digital-item', 'محصول دیجیتال تست', 'digital', 'active')
+    VALUES (${category.id}, 'stage10-digital-item', 'محصول دیجیتال تست', 'digital', 'active')
     RETURNING id
-  \`
-  const [digitalVariant] = await sql\`
+  `
+  const [digitalVariant] = await sql`
     INSERT INTO commerce_product_variants (product_id, sku, title, price_toman, stock_on_hand)
-    VALUES (\${digital.id}, 'DZ-STAGE10-DIGITAL', 'کد دیجیتال', 50000, 5)
+    VALUES (${digital.id}, 'DZ-STAGE10-DIGITAL', 'کد دیجیتال', 50000, 5)
     RETURNING id
-  \`
-  await sql\`
+  `
+  await sql`
     INSERT INTO commerce_cart_items (cart_id, variant_id, quantity)
-    VALUES (\${customer.cartId}, \${digitalVariant.id}, 1)
-  \`
+    VALUES (${customer.cartId}, ${digitalVariant.id}, 1)
+  `
   const digitalResponse = await postOrder(customer, {
     idempotency_key: 'stage10-digital-order',
     expected_subtotal_toman: '50000',
