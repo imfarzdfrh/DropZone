@@ -30,7 +30,7 @@ useSeoMeta({ title: () => t('Wishlist | Dropzone'), description: () => t('Your s
         <div>
           <h2>{{ t('Your wishlist') }}</h2>
           <p>{{ commerceEnabled
-            ? (locale === 'fa' ? 'محصولات ذخیره‌شده در حساب کاربری شما.' : 'Products saved to your account.')
+            ? (locale === 'fa' ? 'محصولات ذخیره‌شده در این مرورگر.' : 'Products saved in this browser.')
             : t('Items saved in this browser.') }}</p>
         </div>
       </CardHeader>
