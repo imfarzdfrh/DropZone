@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CommerceDeal, CommerceProductDetailResponse } from '~/types/commerce'
+import type { CommerceDeal } from '~/types/commerce'
 import { formatToman } from '~/utils/commerce'
 const api = useCommerceApi()
 
@@ -17,13 +17,9 @@ const favorited = computed(() => isFavorite(props.product.id))
 
 const commerceCart = useCommerceCart()
 async function addProduct() {
-  const detail = await api.fetch<CommerceProductDetailResponse>(api.endpoint('/api/v1/products/') + encodeURIComponent(props.product.slug))
-  const available = detail.data.variants.filter((variant) => variant.available_units > 0)
-  if (!available.length) throw new Error('Product is out of stock')
-  // The advertised starting price refers to the lowest-priced available variant.
-  const priceOf = (variant: typeof available[number]) => BigInt(variant.sale_price_toman || variant.price_toman)
-  available.sort((a, b) => priceOf(a) < priceOf(b) ? -1 : priceOf(a) > priceOf(b) ? 1 : 0)
-  await commerceCart.add(available[0]!.id)
+  // A deal advertises one exact SKU/variant and price; add that same variant.
+  // The cart API revalidates its active status and stock before persisting it.
+  await commerceCart.add(props.product.variant_id)
 }
 
 </script>
