@@ -103,7 +103,7 @@ export async function startSandboxOrder(
   const [prior] = await tx`
     SELECT r.order_id::text AS id, r.expected_subtotal_toman::text AS expected,
       o.order_number::text AS order_number, o.status,
-      (o.shipping_address IS NOT DISTINCT FROM ${shippingAddress}::jsonb) AS same_shipping
+      (o.shipping_address IS NOT DISTINCT FROM ${shippingAddress ? tx.json(shippingAddress) : null}::jsonb) AS same_shipping
     FROM commerce_sandbox_order_requests r
     JOIN commerce_orders o ON o.id = r.order_id
     WHERE r.customer_id = ${customerId}::uuid AND r.request_key = ${key}
@@ -183,7 +183,7 @@ export async function startSandboxOrder(
     INSERT INTO commerce_orders
       (customer_id, status, subtotal_toman, shipping_toman, discount_toman, total_toman, shipping_address)
     VALUES (${customerId}::uuid, 'pending_payment', ${subtotal.toString()}, 0, 0, ${subtotal.toString()},
-      ${shippingAddress}::jsonb)
+      ${shippingAddress ? tx.json(shippingAddress) : null}::jsonb)
     RETURNING id::text AS id, order_number::text AS order_number
   `
   if (!order) throw createError({ statusCode: 503, statusMessage: 'Could not create sandbox order' })
