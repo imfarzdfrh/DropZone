@@ -192,11 +192,14 @@ try {
     method: 'POST', cookie, payload: { variant_id: variant.id, quantity: 8 },
   })).status, 409)
 
-  const updated = await request('/api/v1/cart/items/' + variant.id, {
-    method: 'PUT', cookie, payload: { quantity: 3 },
+  const addedAgain = await request('/api/v1/cart/items', {
+    method: 'POST', cookie, payload: { variant_id: variant.id, quantity: 1 },
   })
-  assert.equal(updated.status, 200)
-  assert.equal((await updated.json()).data.count, 3)
+  assert.equal(addedAgain.status, 200)
+  cart = (await addedAgain.json()).data
+  assert.equal(cart.count, 3, 'adding the same variant again must increment its quantity')
+  assert.equal(cart.items[0].quantity, 3)
+  assert.equal(cart.subtotal_toman, '36000000')
   const stock = await sql`SELECT stock_reserved FROM commerce_product_variants WHERE id = ${variant.id}`
   assert.equal(stock[0].stock_reserved, 0, 'a cart must not reserve stock')
 
