@@ -4,7 +4,7 @@
 
 ## فعال‌سازی کنترل‌شده در محیط توسعه
 1. ابتدا `001_commerce_foundation.sql` و `004_live_carts.sql` اعمال شده باشند.
-2. روی دیتابیس توسعه (نه تست production) `server/db/migrations/005_customer_auth.sql` را **یک بار** اجرا کنید. دستکاری غیرمجاز اطلاعات حساب ممنوع.
+2. روی دیتابیس توسعه (نه production) `server/db/migrations/005_customer_auth.sql` را اجرا کنید. این migration علاوه بر جداول احراز هویت، ستون `customer_id` را به `commerce_cart_sessions` اضافه می‌کند؛ بنابراین برای سبد خرید واقعی حتی وقتی احراز هویت خاموش است نیز الزامی است. اجرای دوباره آن امن است و سبدهای موجود را پاک نمی‌کند.
 3. متغیر `NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED=true` و `NUXT_PUBLIC_CUSTOMER_AUTH_ENABLED=true`، به‌علاوه `DATABASE_URL` معتبر و `DROPZONE_ADMIN_ORIGIN` تنظیم شود.
 4. از طریق `/signup` و `/login` تست کنید. حساب دمو از مسیر واقعی قابل ورود نیست؛ نشست سرور HttpOnly و قابل لغو است.
 
