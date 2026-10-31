@@ -100,13 +100,18 @@ export function useAccount() {
   }
   async function refreshSession() {
     if (!isReal) return;
+    const cart = useCommerceCart();
     try {
       const result = await api.fetch<{ data: RealIdentity }>(api.endpoint('/api/v1/customer/auth/session'));
       applyIdentity(result.data);
+      cart.invalidate();
+      await cart.refresh();
     } catch {
       user.value = null;
       transactions.value = [];
       emailVerified.value = false;
+      cart.invalidate();
+      await cart.refresh();
     }
   }
   async function submitCredentials(mode: 'login' | 'signup', email: string, password: string, name: string) {
@@ -119,7 +124,7 @@ export function useAccount() {
     applyIdentity(result.data);
     initialized.value = true;
     const cart = useCommerceCart();
-    cart.initialized.value = false;
+    cart.invalidate();
     await cart.refresh();
   }
 
@@ -318,8 +323,7 @@ export function useAccount() {
     emailVerified.value = false;
     if (isReal) {
       const cart = useCommerceCart();
-      cart.cart.value = null;
-      cart.initialized.value = false;
+      cart.invalidate();
       await cart.refresh();
     }
   }
