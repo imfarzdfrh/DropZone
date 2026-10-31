@@ -87,8 +87,8 @@ export async function cartSession(event: H3Event, sql: CartSql, create = false):
 
     const token = randomBytes(32).toString('base64url')
     const [session] = await sql`
-      INSERT INTO commerce_cart_sessions (token_hash, expires_at)
-      VALUES (${tokenHash(token)}, now() + interval '30 days')
+      INSERT INTO commerce_cart_sessions (token_hash, expires_at, customer_id)
+      VALUES (${tokenHash(token)}, now() + interval '30 days', NULL)
       RETURNING id::text AS id
     `
     if (!session) throw createError({ statusCode: 503, statusMessage: 'Could not start cart session' })
