@@ -100,14 +100,13 @@ const authenticated = computed(() =>
 const canSubmit = computed(() =>
   authenticated.value && refreshedOnEntry.value && !checkingLatest.value &&
   !cart.busy.value && !cart.error.value && items.value.length > 0 &&
-  !hasStockProblems.value && (!needsDelivery.value || addressValid.value) &&
   paymentMethod.value === 'sandbox' && !submitting.value,
 )
 
 async function submitOrder() {
   attempted.value = true
   errorMessage.value = ''
-  if (!canSubmit.value) return
+  if (!canSubmit.value || (needsDelivery.value && !addressValid.value) || hasStockProblems.value) return
   submitting.value = true
   try {
     const shippingAddress = needsDelivery.value ? {
