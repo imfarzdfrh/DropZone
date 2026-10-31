@@ -83,6 +83,12 @@ test('cart requests serialize and a failed revalidation never renders stale cart
   assert.match(account, /cart\.invalidate\(\)/)
 })
 
+test('deal cards add the exact SKU whose discount and price they advertise', () => {
+  const deal = read('app/components/commerce/CommerceDealCard.vue')
+  assert.match(deal, /commerceCart\.add\(props\.product\.variant_id\)/)
+  assert.doesNotMatch(deal, /available\.sort/)
+})
+
 test('demo catalog and setup builder cannot silently write to the legacy cart in live mode', () => {
   const card = read('app/components/ProductCard.vue')
   assert.match(card, /liveCommerceEnabled/)
