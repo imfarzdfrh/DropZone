@@ -162,16 +162,16 @@ useSeoMeta({
         <h2 id="dz-checkout-flow-title">{{ L('Almost ready for your next upgrade', 'برای ارتقای بعدی تقریباً آماده‌ای') }}</h2>
         <p>{{ L('Confirm the recipient and review your items. This creates a test order only; no real payment or shipment is started.', 'مشخصات گیرنده را تکمیل و محصولات را بررسی کن. این فرایند فقط سفارش آزمایشی می‌سازد و هیچ پرداخت یا ارسالی واقعی انجام نمی‌شود.') }}</p>
       </div>
-      <span class="dz-checkout-flow-badge"><StoreIcon name="flask-conical" :size="15" /> {{ L('TEST MODE', 'حالت آزمایشی') }}</span>
+      <span class="dz-checkout-flow-badge"><StoreIcon name="package" :size="15" /> {{ L('TEST MODE', 'حالت آزمایشی') }}</span>
     </header>
 
     <div v-if="checkingLatest || account.loading.value || !account.initialized.value" class="dz-checkout-flow-notice" role="status">
-      <StoreIcon name="loader-circle" :size="22" />
+      <StoreIcon name="package" :size="22" />
       <div><strong>{{ L('Preparing your checkout', 'در حال آماده‌سازی تسویه‌حساب') }}</strong><p>{{ L('Verifying your account and the latest cart prices.', 'حساب کاربری و آخرین قیمت‌های سبد در حال بررسی است.') }}</p></div>
     </div>
 
     <div v-else-if="!authenticated" class="dz-checkout-flow-notice" role="status">
-      <StoreIcon name="user-round" :size="24" />
+      <StoreIcon name="user" :size="24" />
       <div>
         <strong>{{ L('Sign in to continue', 'برای ادامه وارد حساب کاربری شو') }}</strong>
         <p>{{ L('Sandbox orders are available only to an authenticated customer account.', 'ثبت سفارش آزمایشی فقط برای حساب کاربری واردشده امکان‌پذیر است.') }}</p>
@@ -180,7 +180,7 @@ useSeoMeta({
     </div>
 
     <div v-else-if="cart.error.value || !refreshedOnEntry" class="dz-checkout-flow-notice" role="alert">
-      <StoreIcon name="shield-alert" :size="24" />
+      <StoreIcon name="shield" :size="24" />
       <div>
         <strong>{{ L('The latest cart could not be verified', 'آخرین وضعیت سبد خرید تأیید نشد') }}</strong>
         <p>{{ L('Do not use cached prices or stock information. Try again before continuing.', 'به قیمت و موجودی ذخیره‌شده اعتماد نکن. قبل از ادامه دوباره تلاش کن.') }}</p>
@@ -239,7 +239,7 @@ useSeoMeta({
             <p v-if="attempted && !addressValid" class="dz-checkout-flow-error" role="alert">{{ L('Complete the recipient, phone, province, city and address fields. Check the postal code if entered.', 'نام گیرنده، موبایل، استان، شهر و نشانی را کامل کن. در صورت وارد کردن کد پستی، آن را بررسی کن.') }}</p>
           </template>
           <div v-else class="dz-checkout-flow-digital">
-            <StoreIcon name="download-cloud" :size="22" />
+            <StoreIcon name="download" :size="22" />
             <div><strong>{{ L('Digital products', 'محصولات دیجیتال') }}</strong><p>{{ L('No delivery address is needed for the items in this cart.', 'محصولات این سبد نیازی به نشانی ارسال ندارند.') }}</p></div>
           </div>
           <p class="dz-checkout-flow-privacy">{{ L('Your address is saved only with this sandbox test order. Do not use sensitive or real personal information in a test environment.', 'نشانی فقط همراه همین سفارش آزمایشی ذخیره می‌شود. در محیط تست از اطلاعات حساس یا واقعی استفاده نکن.') }}</p>
@@ -253,7 +253,7 @@ useSeoMeta({
           <div class="dz-checkout-flow-methods">
             <label class="dz-checkout-flow-method" :class="{ selected: paymentMethod === 'sandbox' }">
               <input v-model="paymentMethod" type="radio" value="sandbox" />
-              <span class="dz-checkout-flow-method-icon"><StoreIcon name="flask-conical" :size="21" /></span>
+              <span class="dz-checkout-flow-method-icon"><StoreIcon name="package" :size="21" /></span>
               <span class="dz-checkout-flow-method-copy"><strong>{{ L('Create test order — no payment', 'ثبت سفارش آزمایشی — بدون پرداخت') }}</strong><small>{{ L('Creates a pending order and reserves stock in the disposable sandbox database.', 'یک سفارش در انتظار می‌سازد و موجودی را فقط در دیتابیس موقت رزرو می‌کند.') }}</small></span>
               <span class="dz-checkout-flow-method-tag">{{ L('Available', 'فعال') }}</span>
             </label>
@@ -269,8 +269,8 @@ useSeoMeta({
         <div v-if="errorMessage" class="dz-checkout-flow-error-box" role="alert">{{ errorMessage }}</div>
         <div v-if="attempted && hasStockProblems" class="dz-checkout-flow-error-box" role="alert">{{ L('One or more products are no longer available in the selected quantity. Return to the cart and update it.', 'موجودی یک یا چند محصول برای تعداد انتخابی کافی نیست. به سبد خرید برگرد و آن را اصلاح کن.') }}</div>
         <button class="dz-checkout-flow-submit" type="submit" :disabled="!canSubmit">
-          <StoreIcon v-if="!submitting" name="shield-check" :size="19" />
-          <StoreIcon v-else name="loader-circle" :size="19" />
+          <StoreIcon v-if="!submitting" name="shield" :size="19" />
+          <StoreIcon v-else name="package" :size="19" />
           {{ submitting ? L('Creating test order…', 'در حال ثبت سفارش آزمایشی…') : L('Create sandbox order', 'ثبت سفارش آزمایشی') }}
         </button>
         <p class="dz-checkout-flow-disclaimer">{{ L('No card details are requested. No real payment, shipment or customer charge will occur.', 'اطلاعات کارت بانکی دریافت نمی‌شود و هیچ پرداخت، ارسال یا برداشت وجه واقعی انجام نخواهد شد.') }}</p>
@@ -296,10 +296,10 @@ useSeoMeta({
             <div class="grand"><span>{{ L('Final payable amount', 'مبلغ نهایی قابل پرداخت') }}</span><strong>{{ needsDelivery ? L('Pending shipping quote', 'در انتظار محاسبه ارسال') : money(subtotal) + ' ' + L('toman', 'تومان') }}</strong></div>
           </div>
           <div class="dz-checkout-flow-stock">
-            <StoreIcon name="package-check" :size="19" />
+            <StoreIcon name="package" :size="19" />
             <span>{{ L('Stock is reserved only after the sandbox order is created.', 'موجودی فقط پس از ثبت سفارش آزمایشی رزرو می‌شود.') }}</span>
           </div>
-          <NuxtLink class="dz-checkout-flow-edit" to="/cart"><StoreIcon name="arrow-left" :size="16" /> {{ L('Edit cart', 'ویرایش سبد خرید') }}</NuxtLink>
+          <NuxtLink class="dz-checkout-flow-edit" to="/cart"><StoreIcon name="left" :size="16" /> {{ L('Edit cart', 'ویرایش سبد خرید') }}</NuxtLink>
         </section>
       </aside>
     </div>
