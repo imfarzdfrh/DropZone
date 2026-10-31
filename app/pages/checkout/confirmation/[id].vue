@@ -148,7 +148,7 @@ useSeoMeta({
       <template v-else-if="order">
         <header class="dz-sandbox-confirmation-hero" :class="{ cancelled, paid: simulatedPaid }">
           <span class="dz-sandbox-confirmation-icon">
-            <StoreIcon :name="cancelled ? 'circle-x' : simulatedPaid ? 'flask-conical' : 'clock-3'" :size="31" />
+            <StoreIcon :name="cancelled ? 'close' : 'package'" :size="31" />
           </span>
           <span class="dz-sandbox-confirmation-kicker">{{ L('DROPZONE / SANDBOX ORDER', 'دراپ‌زون / سفارش آزمایشی') }}</span>
           <h1>{{ statusText }}</h1>
@@ -198,7 +198,7 @@ useSeoMeta({
             </template>
             <p v-else class="dz-sandbox-confirmation-note">{{ L('No delivery address is needed for this digital-only order.', 'برای این سفارش دیجیتال نیازی به نشانی ارسال نیست.') }}</p>
             <div class="dz-sandbox-confirmation-payment">
-              <StoreIcon name="lock" :size="20" />
+              <StoreIcon name="card" :size="20" />
               <div><strong>{{ L('Payment not connected', 'درگاه پرداخت متصل نیست') }}</strong><p>{{ L('No card data was collected. Payment status is not verified.', 'اطلاعات کارت دریافت نشده و وضعیت پرداخت تأیید بانکی ندارد.') }}</p></div>
             </div>
           </aside>
@@ -207,7 +207,7 @@ useSeoMeta({
         <div v-if="errorMessage" class="dz-sandbox-confirmation-error" role="alert">{{ errorMessage }}</div>
         <footer class="dz-sandbox-confirmation-actions">
           <button v-if="pending" class="dz-sandbox-confirmation-cancel" type="button" :disabled="cancelling" @click="cancelOrder">
-            <StoreIcon :name="cancelling ? 'loader-circle' : 'x-circle'" :size="18" />
+            <StoreIcon :name="cancelling ? 'package' : 'close'" :size="18" />
             {{ cancelling ? L('Cancelling reservation…', 'در حال لغو رزرو…') : L('Cancel test order and release stock', 'لغو سفارش آزمایشی و آزادسازی موجودی') }}
           </button>
           <NuxtLink class="dz-sandbox-confirmation-primary" to="/shop">{{ L('Continue shopping', 'ادامه خرید') }}</NuxtLink>
