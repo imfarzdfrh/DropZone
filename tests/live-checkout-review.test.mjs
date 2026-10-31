@@ -19,7 +19,7 @@ test('sandbox checkout is explicit opt-in; normal commerce remains read-only', (
 test('sandbox checkout validates and snapshots delivery data without enabling real payment', () => {
   const flow = read('app/components/commerce/CommerceCheckoutFlow.vue')
   assert.match(flow, /await cart\.refresh\(\)/)
-  assert.match(flow, /shipping_address: shippingAddress/)
+  assert.match(flow, /shipping_address: shippingAddress\.value/)
   assert.match(flow, /api\.endpoint\('\/api\/v1\/sandbox\/orders'\)/)
   assert.match(flow, /No real payment/)
   assert.match(flow, /Pending shipping quote/)
@@ -57,4 +57,35 @@ test('real cart offers review without unlocking purchase and without a fake real
   assert.match(cart, /Checkout, payment and inventory reservation remain unavailable/)
   const dbCart = read('server/utils/commerce-cart.ts')
   assert.match(dbCart, /can_checkout: false as const/)
+})
+
+test('sandbox checkout retries reuse one idempotency key for an unchanged purchase intent', () => {
+  const flow = read('app/components/commerce/CommerceCheckoutFlow.vue')
+  assert.match(flow, /const idempotencyKey = ref\(''\)/)
+  assert.match(flow, /const checkoutIntent = computed\(/)
+  assert.match(flow, /watch\(checkoutIntent, \(\) => \{ idempotencyKey\.value = '' \}\)/)
+  assert.match(flow, /idempotency_key: checkoutIdempotencyKey\(\)/)
+  assert.doesNotMatch(flow, /idempotency_key: 'dz-stage10-' \+ crypto\.randomUUID\(\)/)
+})
+
+test('cart requests serialize and a failed revalidation never renders stale cart data', () => {
+  const cart = read('app/composables/useCommerceCart.ts')
+  assert.match(cart, /while \(busy\.value\)/)
+  assert.match(cart, /cart\.value = null/)
+  assert.match(cart, /initialized\.value = false/)
+  assert.match(cart, /if \(status === 404 \|\| status === 409\) await refresh\(\)/)
+  const view = read('app/components/commerce/CommerceCart.vue')
+  assert.match(view, /cart\.initialized\.value && !cart\.error\.value/)
+})
+
+test('demo catalog and setup builder cannot silently write to the legacy cart in live mode', () => {
+  const card = read('app/components/ProductCard.vue')
+  assert.match(card, /liveCommerceEnabled/)
+  assert.match(card, /:disabled="liveCommerceEnabled"/)
+  const builder = read('app/pages/setup-builder.vue')
+  assert.match(builder, /liveCommerceEnabled \|\| !readyToCart\.length/)
+  assert.match(builder, /not connected to live product variants/)
+  const wishlist = read('app/pages/account/wishlist.vue')
+  assert.match(wishlist, /visibleSavedItems = computed\(\(\) => commerceEnabled \? \[\] : savedItems\.value\)/)
+  assert.match(wishlist, /await commerceCart\.add\(available\[0\]!\.id\)/)
 })
