@@ -114,7 +114,7 @@ try {
   const beforeOwnerMigration = await request('/api/v1/cart', { cookie: migrationProbeCookie })
   assert.equal(beforeOwnerMigration.status, 503, 'Missing cart-owner migration must fail with an actionable status')
   const migrationError = await beforeOwnerMigration.json()
-  assert.match(migrationError.statusMessage, /005_customer_auth\\.sql/)
+  assert.ok(migrationError.statusMessage.includes('005_customer_auth.sql'))
   await sql.unsafe(readFileSync('server/db/migrations/005_customer_auth.sql', 'utf8'))
   const afterOwnerMigration = await request('/api/v1/cart', { cookie: migrationProbeCookie })
   assert.equal(afterOwnerMigration.status, 200)
