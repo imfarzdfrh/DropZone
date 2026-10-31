@@ -5,6 +5,7 @@ import { productHref } from '~/utils/productRoutes';
 const cart = useCart();
 const account = useAccount();
 const api = useCommerceApi();
+const sandboxCheckoutEnabled = String(useRuntimeConfig().public.sandboxCheckoutEnabled) === 'true';
 const { locale, t } = useLocale();
 const fa = computed(() => locale.value === 'fa');
 const L = (en: string, persian: string) => (fa.value ? persian : en);
@@ -59,12 +60,15 @@ useSeoMeta({
       <header class="dz-checkout-heading">
         <span class="dz-checkout-kicker">{{ L('DROPZONE / CHECKOUT', 'دراپ‌زون / تسویه‌حساب') }}</span>
         <h1>{{ L('Review your order', 'سفارشت را بررسی کن') }}</h1>
-        <p>{{ api.enabled
-          ? L('Review live cart prices and stock. Checkout and payment remain disabled.', 'قیمت و موجودی واقعی سبد را بررسی کن. ثبت سفارش و پرداخت همچنان غیرفعال است.')
-          : L('Review the order details. Ordering and payment are not available yet, and no details are submitted.', 'مشخصات سفارش را بررسی کن. ثبت سفارش و پرداخت فعلاً فعال نیست و اطلاعاتی ارسال نمی‌شود.') }}</p>
+        <p>{{ api.enabled && sandboxCheckoutEnabled
+          ? L('Complete delivery details and create a sandbox-only order. No real payment is taken.', 'اطلاعات تحویل را تکمیل و سفارش آزمایشی ثبت کن؛ هیچ پرداخت واقعی انجام نمی‌شود.')
+          : api.enabled
+            ? L('Review live cart prices and stock. Checkout and payment remain disabled.', 'قیمت و موجودی واقعی سبد را بررسی کن. ثبت سفارش و پرداخت همچنان غیرفعال است.')
+            : L('Review the order details. Ordering and payment are not available yet, and no details are submitted.', 'مشخصات سفارش را بررسی کن. ثبت سفارش و پرداخت فعلاً فعال نیست و اطلاعاتی ارسال نمی‌شود.') }}</p>
       </header>
 
-      <CommerceCheckoutPreview v-if="api.enabled" />
+      <CommerceCheckoutFlow v-if="api.enabled && sandboxCheckoutEnabled" />
+      <CommerceCheckoutPreview v-else-if="api.enabled" />
       <section v-else-if="!cart.initialized.value" class="dz-checkout-notice" role="status">
         <h2>{{ L('Loading your cart', 'در حال دریافت سبد خرید') }}</h2>
         <p>{{ L('Restoring your cart...', 'در حال بازیابی سبد خرید...') }}</p>
