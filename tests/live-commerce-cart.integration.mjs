@@ -33,8 +33,7 @@ try {
   await sql.unsafe(readFileSync('server/db/migrations/002_commerce_admin.sql', 'utf8'))
   await sql.unsafe(readFileSync('server/db/migrations/004_live_carts.sql', 'utf8'))
   await sql.unsafe(readFileSync('server/db/migrations/004_live_carts.sql', 'utf8'))
-  // The cart now has an optional customer owner; schema 005 is required even when auth is disabled.
-  await sql.unsafe(readFileSync('server/db/migrations/005_customer_auth.sql', 'utf8'))
+  // Seed a guest cart before 005 to prove the owner-column migration preserves it.
   const [category] = await sql`
     INSERT INTO commerce_categories (slug, name_fa, name_en)
     VALUES ('cart-ci-category', 'دسته سبد خرید', 'Cart test category')
@@ -57,6 +56,17 @@ try {
       (product_id, sku, title, price_toman, stock_on_hand)
     VALUES (${product.id}, 'DZ-CART-CI-002', 'Out', 1000000, 0)
     RETURNING id
+  `
+  const migrationProbeToken = 'S'.repeat(43)
+  const migrationProbeHash = createHash('sha256').update(migrationProbeToken).digest('hex')
+  const [migrationProbeCart] = await sql`
+    INSERT INTO commerce_cart_sessions (token_hash, expires_at)
+    VALUES (${migrationProbeHash}, now() + interval '30 days')
+    RETURNING id
+  `
+  await sql`
+    INSERT INTO commerce_cart_items (cart_id, variant_id, quantity)
+    VALUES (${migrationProbeCart.id}, ${variant.id}, 1)
   `
   // A disabled category must never expose an active product via public listing or detail.
   const [hiddenCategory] = await sql`
@@ -100,6 +110,17 @@ try {
     await sleep(150)
   }
   assert.ok(ready, 'Commerce server failed to boot')
+  const migrationProbeCookie = 'dz_commerce_cart=' + migrationProbeToken
+  const beforeOwnerMigration = await request('/api/v1/cart', { cookie: migrationProbeCookie })
+  assert.equal(beforeOwnerMigration.status, 503, 'Missing cart-owner migration must fail with an actionable status')
+  const migrationError = await beforeOwnerMigration.json()
+  assert.match(migrationError.statusMessage, /005_customer_auth\\.sql/)
+  await sql.unsafe(readFileSync('server/db/migrations/005_customer_auth.sql', 'utf8'))
+  const afterOwnerMigration = await request('/api/v1/cart', { cookie: migrationProbeCookie })
+  assert.equal(afterOwnerMigration.status, 200)
+  const restoredGuestCart = (await afterOwnerMigration.json()).data
+  assert.equal(restoredGuestCart.count, 1, 'Applying migration 005 must preserve existing guest cart rows')
+  assert.equal(restoredGuestCart.subtotal_toman, '12000000')
   const listingResponse = await request('/api/v1/products?limit=48')
   assert.equal(listingResponse.status, 200)
   const listed = await listingResponse.json()
