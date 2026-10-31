@@ -77,6 +77,8 @@ test('cart requests serialize and a failed revalidation never renders stale cart
   const view = read('app/components/commerce/CommerceCart.vue')
   assert.ok(view.includes('cart.initialized.value && !!cart.cart.value'))
   assert.match(cart, /function invalidate\(\)/)
+  assert.match(cart, /const intentRevision = revision\.value/)
+  assert.match(cart, /if \(intentRevision !== revision\.value\)/)
   const account = read('app/composables/useAccount.ts')
   assert.match(account, /cart\.invalidate\(\)/)
 })
