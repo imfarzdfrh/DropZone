@@ -107,60 +107,60 @@ export async function cartSession(event: H3Event, sql: CartSql, create = false):
 /** All prices and stock are recalculated from Postgres. Cart never reserves inventory or creates orders. */
 export async function cartSnapshot(sql: CartSql, cartId: string | null) {
   try {
-  const data = cartId
-    ? await sql`
-      SELECT ci.variant_id::text AS variant_id, ci.quantity,
-        p.id::text AS product_id, p.slug, p.title_fa, p.title_en, p.image_url, p.kind,
-        v.sku, v.title AS variant_title,
-        v.price_toman::text AS regular_price_toman,
-        v.sale_price_toman::text AS sale_price_toman,
-        GREATEST(v.stock_on_hand - v.stock_reserved, 0)::integer AS available_units,
-        (p.status = 'active' AND v.is_active = true AND c.is_active = true) AS is_active
-      FROM commerce_cart_items ci
-      JOIN commerce_product_variants v ON v.id = ci.variant_id
-      JOIN commerce_products p ON p.id = v.product_id
-      JOIN commerce_categories c ON c.id = p.category_id
-      WHERE ci.cart_id = ${cartId}::uuid
-      ORDER BY ci.created_at, ci.variant_id
-    `
-    : []
-  const items = data.map((row) => {
-    const listPrice = String(row.regular_price_toman)
-    const salePrice = row.sale_price_toman === null ? null : String(row.sale_price_toman)
-    const unitPrice = salePrice !== null && BigInt(salePrice) < BigInt(listPrice) ? salePrice : listPrice
-    const quantity = Number(row.quantity)
-    const availableUnits = Number(row.available_units)
+    const data = cartId
+      ? await sql`
+        SELECT ci.variant_id::text AS variant_id, ci.quantity,
+          p.id::text AS product_id, p.slug, p.title_fa, p.title_en, p.image_url, p.kind,
+          v.sku, v.title AS variant_title,
+          v.price_toman::text AS regular_price_toman,
+          v.sale_price_toman::text AS sale_price_toman,
+          GREATEST(v.stock_on_hand - v.stock_reserved, 0)::integer AS available_units,
+          (p.status = 'active' AND v.is_active = true AND c.is_active = true) AS is_active
+        FROM commerce_cart_items ci
+        JOIN commerce_product_variants v ON v.id = ci.variant_id
+        JOIN commerce_products p ON p.id = v.product_id
+        JOIN commerce_categories c ON c.id = p.category_id
+        WHERE ci.cart_id = ${cartId}::uuid
+        ORDER BY ci.created_at, ci.variant_id
+      `
+      : []
+    const items = data.map((row) => {
+      const listPrice = String(row.regular_price_toman)
+      const salePrice = row.sale_price_toman === null ? null : String(row.sale_price_toman)
+      const unitPrice = salePrice !== null && BigInt(salePrice) < BigInt(listPrice) ? salePrice : listPrice
+      const quantity = Number(row.quantity)
+      const availableUnits = Number(row.available_units)
+      return {
+        variant_id: String(row.variant_id),
+        quantity,
+        product_id: String(row.product_id),
+        slug: String(row.slug),
+        title_fa: String(row.title_fa),
+        title_en: row.title_en === null ? null : String(row.title_en),
+        image_url: row.image_url === null ? null : String(row.image_url),
+        kind: String(row.kind) as 'physical' | 'digital',
+        sku: String(row.sku),
+        variant_title: String(row.variant_title),
+        regular_price_toman: listPrice,
+        sale_price_toman: salePrice,
+        unit_price_toman: unitPrice,
+        line_total_toman: (BigInt(unitPrice) * BigInt(quantity)).toString(),
+        available_units: availableUnits,
+        is_available: Boolean(row.is_active) && quantity <= availableUnits,
+      }
+    })
+    const subtotal = items.reduce((sum, item) => sum + BigInt(item.line_total_toman), BigInt(0))
     return {
-      variant_id: String(row.variant_id),
-      quantity,
-      product_id: String(row.product_id),
-      slug: String(row.slug),
-      title_fa: String(row.title_fa),
-      title_en: row.title_en === null ? null : String(row.title_en),
-      image_url: row.image_url === null ? null : String(row.image_url),
-      kind: String(row.kind) as 'physical' | 'digital',
-      sku: String(row.sku),
-      variant_title: String(row.variant_title),
-      regular_price_toman: listPrice,
-      sale_price_toman: salePrice,
-      unit_price_toman: unitPrice,
-      line_total_toman: (BigInt(unitPrice) * BigInt(quantity)).toString(),
-      available_units: availableUnits,
-      is_available: Boolean(row.is_active) && quantity <= availableUnits,
+      data: {
+        items,
+        count: items.reduce((sum, item) => sum + item.quantity, 0),
+        subtotal_toman: subtotal.toString(),
+        has_inventory_issues: items.some((item) => !item.is_available),
+        can_checkout: false as const,
+      },
+      amountUnit: 'toman' as const,
+      currency: 'IRT' as const,
     }
-  })
-  const subtotal = items.reduce((sum, item) => sum + BigInt(item.line_total_toman), BigInt(0))
-  return {
-    data: {
-      items,
-      count: items.reduce((sum, item) => sum + item.quantity, 0),
-      subtotal_toman: subtotal.toString(),
-      has_inventory_issues: items.some((item) => !item.is_available),
-      can_checkout: false as const,
-    },
-    amountUnit: 'toman' as const,
-    currency: 'IRT' as const,
-  }
   } catch (error) {
     cartSchemaFailure(error)
   }
