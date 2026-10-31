@@ -110,6 +110,11 @@ try {
     await sleep(150)
   }
   assert.ok(ready, 'Commerce server failed to boot')
+  const firstAddWithoutOwnerMigration = await request('/api/v1/cart/items', {
+    method: 'POST', payload: { variant_id: variant.id, quantity: 1 },
+  })
+  assert.equal(firstAddWithoutOwnerMigration.status, 503,
+    'A new guest cart must not be created against a schema missing customer_id')
   const migrationProbeCookie = 'dz_commerce_cart=' + migrationProbeToken
   const beforeOwnerMigration = await request('/api/v1/cart', { cookie: migrationProbeCookie })
   assert.equal(beforeOwnerMigration.status, 503, 'Missing cart-owner migration must fail with an actionable status')
