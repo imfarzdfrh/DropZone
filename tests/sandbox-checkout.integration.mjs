@@ -131,8 +131,9 @@ try {
     expected_subtotal_toman: '250000',
     shipping_address: address,
   })
-  assert.equal(createdResponse.status, 200)
-  const created = (await createdResponse.json()).data
+  const createdText = await createdResponse.text()
+  assert.equal(createdResponse.status, 200, createdText)
+  const created = JSON.parse(createdText).data
   assert.equal(created.status, 'pending_payment')
   assert.equal(created.shipping_quote_pending, true)
   assert.equal(created.paymentVerified, false)
