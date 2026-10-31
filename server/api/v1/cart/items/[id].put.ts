@@ -24,15 +24,20 @@ export default defineEventHandler(async (event) => {
       await tx`DELETE FROM commerce_cart_items WHERE cart_id = ${session}::uuid AND variant_id = ${id}::uuid`
     } else {
       const [variant] = await tx`
-        SELECT (v.stock_on_hand - v.stock_reserved)::integer AS available_units
+        SELECT (v.stock_on_hand - v.stock_reserved)::integer AS available_units,
+          (v.is_active = true AND p.status = 'active' AND c.is_active = true) AS is_active
         FROM commerce_product_variants v
         JOIN commerce_products p ON p.id = v.product_id
         JOIN commerce_categories c ON c.id = p.category_id
-        WHERE v.id = ${id}::uuid AND v.is_active = true
-          AND p.status = 'active' AND c.is_active = true
+        WHERE v.id = ${id}::uuid
         FOR UPDATE OF v
       `
-      if (!variant || quantity > Number(variant.available_units)) {
+      const currentQuantity = Number(existing.quantity)
+      const isNotIncreasing = quantity <= currentQuantity
+      // A cart is not a reservation: always let customers reduce or remove
+      // stale lines after stock drops or a product is deactivated.
+      if (!variant || (!isNotIncreasing &&
+          (!variant.is_active || quantity > Number(variant.available_units)))) {
         throw createError({ statusCode: 409, statusMessage: 'Requested quantity exceeds available stock or product is unavailable' })
       }
       await tx`
