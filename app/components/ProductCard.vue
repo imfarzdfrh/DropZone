@@ -8,6 +8,7 @@ const onSale = computed(() => isDiscounted(props.product));
 const percent = computed(() => discountPercent(props.product));
 const saved = computed(() => discountSaving(props.product));
 const { addToCart } = useCart();
+const liveCommerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
 const { favorites, toggleFavorite } = useWishlist();
 </script>
 <template>
@@ -55,12 +56,16 @@ const { favorites, toggleFavorite } = useWishlist();
       <AddToCartMotionButton
         block
         tone="outline"
+        :disabled="liveCommerceEnabled"
         :action="() => addToCart(product.id)"
-        :label="t('Add to cart')"
+        :label="liveCommerceEnabled ? (locale === 'fa' ? 'فقط پیش‌نمایش' : 'Preview only') : t('Add to cart')"
         :success-label="t('Added to cart')"
         :error-label="locale === 'fa' ? 'افزودن ناموفق بود' : 'Could not add'"
         :aria-label="`${t('Add')} ${t(product.name)} ${t('to cart')}`"
       />
+      <small v-if="liveCommerceEnabled" class="dz-demo-cart-notice">
+        {{ locale === 'fa' ? 'این کالای نمونه به سبد خرید واقعی اضافه نمی‌شود.' : 'Sample items are not connected to the live cart.' }}
+      </small>
     </CardContent>
   </Card>
 </template>
