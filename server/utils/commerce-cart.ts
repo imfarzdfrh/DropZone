@@ -90,7 +90,7 @@ export async function cartSnapshot(sql: CartSql, cartId: string | null) {
   const data = cartId
     ? await sql`
       SELECT ci.variant_id::text AS variant_id, ci.quantity,
-        p.id::text AS product_id, p.slug, p.title_fa, p.title_en, p.image_url,
+        p.id::text AS product_id, p.slug, p.title_fa, p.title_en, p.image_url, p.kind,
         v.sku, v.title AS variant_title,
         v.price_toman::text AS regular_price_toman,
         v.sale_price_toman::text AS sale_price_toman,
@@ -118,6 +118,7 @@ export async function cartSnapshot(sql: CartSql, cartId: string | null) {
       title_fa: String(row.title_fa),
       title_en: row.title_en === null ? null : String(row.title_en),
       image_url: row.image_url === null ? null : String(row.image_url),
+      kind: String(row.kind) as 'physical' | 'digital',
       sku: String(row.sku),
       variant_title: String(row.variant_title),
       regular_price_toman: listPrice,

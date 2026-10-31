@@ -82,6 +82,7 @@ export interface CommerceCartLine {
   title_fa: string
   title_en: string | null
   image_url: string | null
+  kind: 'physical' | 'digital'
   sku: string
   variant_title: string
   quantity: number

@@ -4,12 +4,34 @@ import { readFileSync } from 'node:fs'
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
 
-test('real commerce checkout shows read-only server cart review, demo checkout unchanged', () => {
+test('sandbox checkout is explicit opt-in; normal commerce remains read-only', () => {
   const checkout = read('app/pages/checkout.vue')
-  assert.match(checkout, /<CommerceCheckoutPreview v-if="api\.enabled"\s*\/>/)
+  assert.match(checkout, /sandboxCheckoutEnabled/)
+  assert.match(checkout, /<CommerceCheckoutFlow v-if="api\.enabled && sandboxCheckoutEnabled"\s*\/>/)
+  assert.match(checkout, /<CommerceCheckoutPreview v-else-if="api\.enabled"\s*\/>/)
   assert.match(checkout, /v-else-if="!cart\.initialized\.value"/)
   assert.match(checkout, /@submit\.prevent="review"/)
   assert.match(checkout, /Pay securely — coming soon/)
+  const config = read('nuxt.config.ts')
+  assert.match(config, /sandboxCheckoutEnabled: process\.env\.NUXT_PUBLIC_SANDBOX_CHECKOUT_ENABLED === 'true'/)
+})
+
+test('sandbox checkout validates and snapshots delivery data without enabling real payment', () => {
+  const flow = read('app/components/commerce/CommerceCheckoutFlow.vue')
+  assert.match(flow, /await cart\.refresh\(\)/)
+  assert.match(flow, /shipping_address: shippingAddress/)
+  assert.match(flow, /api\.endpoint\('\/api\/v1\/sandbox\/orders'\)/)
+  assert.match(flow, /No real payment/)
+  assert.match(flow, /Pending shipping quote/)
+  assert.match(flow, /paymentMethod\.value === 'sandbox'/)
+  assert.doesNotMatch(flow, /chargeCustomer|paymentIntent|checkout\.post/i)
+  const confirmation = read('app/pages/checkout/confirmation/[id].vue')
+  assert.match(confirmation, /api\.endpoint\('\/api\/v1\/sandbox\/orders\//)
+  assert.match(confirmation, /outcome: 'cancel'/)
+  assert.match(confirmation, /payment_verified: false/)
+  const sandbox = read('server/utils/sandbox-order.ts')
+  assert.match(sandbox, /dropzone_ci.*dropzone_sandbox/)
+  assert.match(sandbox, /shipping quote must be finalized before simulated payment/i)
 })
 
 test('live preview reads server-owned prices/stock and cannot collect payment or contact data', () => {
