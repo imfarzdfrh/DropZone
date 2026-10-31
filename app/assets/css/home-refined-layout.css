@@ -1,0 +1,596 @@
+/* DropZone homepage refinement
+ * A slightly smaller, centered hero with a dedicated outside shortcut rail.
+ * The original illustration layers and existing commerce sections stay intact.
+ */
+
+.dz-store .dz-home-main {
+  position: relative;
+  width: 100%;
+  max-width: 1568px;
+  margin-inline: auto;
+}
+
+.dz-store .dz-showcase-hero {
+  width: min(1280px, calc(100% - 144px));
+  max-width: 1280px;
+  min-height: 548px;
+  margin-block: 22px 0;
+  margin-inline-start: auto;
+  margin-inline-end: 144px;
+  grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.02fr);
+  border-radius: 26px;
+  box-shadow:
+    0 24px 70px rgb(0 0 0 / 25%),
+    inset 0 1px rgb(255 255 255 / 7%);
+}
+
+.dz-store .dz-showcase-art {
+  min-height: 548px;
+}
+
+.dz-showcase-hero .dz-hero-copy {
+  padding: 42px 52px 38px;
+}
+
+html[dir='rtl'] .dz-showcase-hero .dz-hero-copy {
+  padding: 42px 52px 38px;
+  text-align: right;
+}
+
+.dz-showcase-hero .dz-hero-copy h1 {
+  margin: 22px 0 16px;
+  font-size: clamp(44px, 4.1vw, 66px);
+  line-height: 1.16;
+  letter-spacing: -0.045em;
+}
+
+html[lang='fa'] .dz-showcase-hero .dz-hero-copy h1 {
+  margin: 20px 0 15px;
+  font-size: clamp(39px, 3.75vw, 64px);
+  line-height: 1.42;
+  letter-spacing: 0;
+}
+
+.dz-showcase-hero .dz-hero-copy > p {
+  max-width: 500px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.dz-showcase-hero .dz-showcase-actions {
+  gap: 10px;
+  margin-top: 24px !important;
+}
+
+.dz-showcase-hero .dz-showcase-actions .ui-button {
+  min-height: 48px;
+  padding-inline: 19px;
+  font-size: 13px;
+}
+
+.dz-showcase-browse {
+  margin-top: 36px;
+}
+
+.dz-showcase-browse > span {
+  margin-bottom: 10px;
+  font-size: 11px;
+}
+
+.dz-showcase-chips {
+  gap: 8px;
+}
+
+.dz-showcase-chips > a {
+  min-height: 35px;
+  padding: 7px 11px;
+  font-size: 11px;
+}
+
+/* Keep the three quick links outside the hero, as a separate compact rail. */
+@media (min-width: 1200px) {
+  .dz-store .dz-home-sidecar {
+    position: absolute;
+    z-index: 8;
+    top: 126px;
+    inset-inline-end: 0;
+    width: 132px;
+    max-width: none;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .dz-store .dz-home-sidecar-item {
+    min-height: 91px;
+    padding: 11px 9px;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 14px;
+  }
+
+  .dz-store .dz-home-sidecar-logo {
+    width: 33px;
+    height: 33px;
+    margin: 0 0 4px;
+    border-radius: 9px;
+  }
+
+  .dz-store .dz-home-sidecar-logo img {
+    inset: 2px;
+    width: 29px;
+    height: 29px;
+  }
+
+  .dz-store .dz-home-sidecar-copy {
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .dz-store .dz-home-sidecar-copy strong {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .dz-store .dz-home-sidecar-copy small {
+    font-size: 9px;
+    line-height: 1.45;
+  }
+
+  .dz-store .dz-home-sidecar-item > .store-icon {
+    inset-inline-end: 9px;
+    top: 9px;
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* A balanced service bar and a category row that matches the new hero scale. */
+.dz-store .store-layout {
+  padding: 26px 36px 68px;
+  gap: 24px;
+}
+
+.dz-store .dz-service-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 10px;
+  border: 1px solid rgb(104 151 194 / 18%);
+  border-bottom: 1px solid rgb(104 151 194 / 24%);
+  border-radius: 15px;
+  background:
+    radial-gradient(ellipse at 50% 0, rgb(61 142 204 / 10%), transparent 72%),
+    linear-gradient(135deg, rgb(17 29 46 / 88%), rgb(10 17 30 / 92%));
+}
+
+.dz-store .dz-service-strip > div {
+  position: relative;
+  min-width: 0;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-inline: 13px;
+}
+
+.dz-store .dz-service-strip > div:not(:last-child)::after {
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-end: 0;
+  width: 1px;
+  background: rgb(126 166 202 / 16%);
+  content: '';
+}
+
+.dz-store .dz-service-strip svg {
+  width: 21px;
+  height: 21px;
+  color: #67dff0;
+}
+
+.dz-store .dz-service-strip strong {
+  color: #edf4ff;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.dz-store .dz-service-strip small {
+  margin-top: 3px;
+  color: #9eafc5;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.dz-store .dz-home-categories-section {
+  margin-top: 32px;
+}
+
+.dz-store .dz-home-categories-heading {
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.dz-store .dz-home-categories-heading .section-kicker {
+  display: block;
+  margin-bottom: 5px;
+  color: #9aabc1;
+  font-family: var(--dz-font-persian), sans-serif;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.dz-store .dz-home-categories-heading h2 {
+  margin: 0;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid #ffa04f;
+  color: #f3f6ff;
+  font-family: var(--dz-font-persian), sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.dz-store .dz-home-category-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #aab9ce;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: color 180ms ease;
+}
+
+.dz-store .dz-home-category-all .store-icon {
+  color: #ff9c4c;
+}
+
+.dz-store .dz-home-category-all:hover {
+  color: #fff;
+}
+
+.dz-store .dz-category-tiles.dz-home-category-tiles {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+html[dir='rtl'] .dz-store .dz-category-tiles.dz-home-category-tiles {
+  direction: rtl;
+}
+
+.dz-store .dz-category-tiles > a.dz-home-category-card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid rgb(79 137 190 / 27%);
+  border-radius: 15px;
+  color: #f1f5ff;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgb(45 113 164 / 18%), transparent 68%),
+    linear-gradient(155deg, #111f32, #0d1728 76%);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 5%),
+    0 10px 24px rgb(0 0 0 / 13%);
+  text-decoration: none;
+  transition:
+    transform 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.dz-store .dz-home-category-art {
+  position: relative;
+  min-width: 0;
+  height: 126px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 78%, rgb(41 157 213 / 14%), transparent 66%),
+    linear-gradient(180deg, rgb(24 42 64 / 35%), rgb(8 17 31 / 12%));
+}
+
+.dz-store .dz-home-category-art::before {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, transparent 49.7%, rgb(255 255 255 / 3%) 50%, transparent 50.3%),
+    radial-gradient(circle at 50% 90%, rgb(255 153 77 / 13%), transparent 50%);
+  content: '';
+  pointer-events: none;
+}
+
+.dz-store .dz-home-category-glow {
+  position: absolute;
+  width: 74%;
+  height: 60%;
+  border-radius: 50%;
+  background: rgb(61 178 229 / 13%);
+  filter: blur(24px);
+  pointer-events: none;
+}
+
+.dz-store .dz-home-category-art img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 126px;
+  max-width: 100%;
+  object-fit: contain;
+  padding: 10px 13px 0;
+  filter: drop-shadow(0 13px 11px rgb(0 0 0 / 38%));
+  transition: transform 240ms ease;
+}
+
+.dz-store .dz-home-category-art img[src*='/brands/'] {
+  width: 100px;
+  height: 100px;
+  padding: 0;
+  filter: drop-shadow(0 10px 16px rgb(0 0 0 / 30%));
+}
+
+.dz-store .dz-home-category-meta {
+  position: relative;
+  z-index: 2;
+  min-height: 47px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-top: 1px solid rgb(91 146 193 / 18%);
+  background: linear-gradient(180deg, rgb(12 23 39 / 85%), rgb(10 18 31 / 98%));
+}
+
+.dz-store .dz-home-category-meta strong {
+  min-width: 0;
+  color: #edf3ff;
+  font-family: var(--dz-font-persian), sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.dz-store .dz-home-category-meta .store-icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: #ffab5f;
+}
+
+.dz-store .dz-category-tiles > a.dz-home-category-card:hover,
+.dz-store .dz-category-tiles > a.dz-home-category-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgb(90 202 231 / 62%);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 8%),
+    0 16px 30px rgb(0 0 0 / 24%),
+    0 0 18px rgb(69 185 225 / 10%);
+}
+
+.dz-store .dz-home-category-card:hover .dz-home-category-art img,
+.dz-store .dz-home-category-card:focus-visible .dz-home-category-art img {
+  transform: scale(1.055);
+}
+
+/* Tablet and laptop widths: move the shortcut rail below the hero, never over it. */
+@media (max-width: 1199px) {
+  .dz-store .dz-showcase-hero {
+    width: calc(100% - 48px);
+    max-width: 1280px;
+    min-height: 520px;
+    margin: 20px auto 0;
+  }
+
+  .dz-store .dz-showcase-art {
+    min-height: 520px;
+  }
+
+  .dz-store .dz-home-sidecar {
+    position: static;
+    width: calc(100% - 48px);
+    max-width: 1280px;
+    margin: 12px auto 0;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .dz-store .dz-home-sidecar-item {
+    min-width: 0;
+    min-height: 78px;
+    flex: 1 1 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    padding: 10px 12px;
+  }
+
+  .dz-store .dz-home-sidecar-logo {
+    flex: none;
+    margin: 0;
+  }
+
+  .dz-store .dz-home-sidecar-copy strong {
+    font-size: 10px;
+  }
+
+  .dz-store .dz-home-sidecar-copy small {
+    font-size: 9px;
+  }
+
+  .dz-store .dz-home-sidecar-item > .store-icon {
+    position: static;
+    margin-inline-start: auto;
+  }
+}
+
+@media (max-width: 950px) {
+  .dz-store .dz-showcase-hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .dz-store .dz-showcase-art {
+    min-height: 390px;
+  }
+
+  .dz-showcase-hero .dz-hero-copy,
+  html[dir='rtl'] .dz-showcase-hero .dz-hero-copy {
+    padding: 36px 38px 16px;
+  }
+
+  html[lang='fa'] .dz-showcase-hero .dz-hero-copy h1 {
+    font-size: clamp(38px, 6.5vw, 58px);
+  }
+
+  .dz-store .store-layout {
+    padding-inline: 24px;
+  }
+
+  .dz-store .dz-category-tiles.dz-home-category-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .dz-store .dz-showcase-hero {
+    width: calc(100% - 28px);
+    margin-top: 14px;
+    border-radius: 20px;
+  }
+
+  .dz-showcase-hero .dz-hero-copy,
+  html[dir='rtl'] .dz-showcase-hero .dz-hero-copy {
+    padding: 28px 22px 10px;
+  }
+
+  .dz-showcase-hero .dz-hero-copy h1 {
+    margin: 18px 0 12px;
+    font-size: clamp(40px, 10vw, 56px);
+  }
+
+  html[lang='fa'] .dz-showcase-hero .dz-hero-copy h1 {
+    font-size: clamp(34px, 8.8vw, 47px);
+    line-height: 1.48;
+  }
+
+  .dz-store .dz-showcase-art {
+    min-height: 315px;
+  }
+
+  .dz-store .dz-home-sidecar {
+    width: calc(100% - 28px);
+    gap: 8px;
+  }
+
+  .dz-store .dz-home-sidecar-item {
+    min-height: 66px;
+    padding: 9px 11px;
+  }
+
+  .dz-store .store-layout {
+    padding: 20px 18px 44px;
+  }
+
+  .dz-store .dz-service-strip {
+    grid-template-columns: 1fr;
+    gap: 7px;
+    padding: 12px;
+  }
+
+  .dz-store .dz-service-strip > div {
+    min-height: 48px;
+    padding-inline: 8px;
+  }
+
+  .dz-store .dz-service-strip > div:not(:last-child)::after {
+    inset-block: auto 0;
+    inset-inline: 8px;
+    width: auto;
+    height: 1px;
+  }
+
+  .dz-store .dz-home-categories-section {
+    margin-top: 26px;
+  }
+
+  .dz-store .dz-home-categories-heading h2 {
+    font-size: 20px;
+  }
+
+  .dz-store .dz-category-tiles.dz-home-category-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dz-store .dz-home-category-art,
+  .dz-store .dz-home-category-art img {
+    height: 112px;
+  }
+
+  .dz-store .dz-home-category-meta {
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+
+  .dz-store .dz-home-category-meta strong {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .dz-store .dz-home-sidecar {
+    flex-direction: column;
+  }
+
+  .dz-store .dz-home-sidecar-item {
+    width: 100%;
+    min-height: 64px;
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: start;
+  }
+
+  .dz-store .dz-home-sidecar-copy {
+    align-items: flex-start;
+    text-align: start;
+  }
+
+  .dz-store .dz-home-sidecar-logo {
+    margin: 0;
+  }
+
+  .dz-store .dz-home-sidecar-item > .store-icon {
+    position: static;
+    margin-inline-start: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dz-store .dz-home-category-card,
+  .dz-store .dz-home-category-art img,
+  .dz-store .dz-home-category-all {
+    transition: none;
+  }
+
+  .dz-store .dz-category-tiles > a.dz-home-category-card:hover {
+    transform: none;
+  }
+}
