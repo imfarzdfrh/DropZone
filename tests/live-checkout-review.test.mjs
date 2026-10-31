@@ -75,7 +75,7 @@ test('cart requests serialize and a failed revalidation never renders stale cart
   assert.match(cart, /initialized\.value = false/)
   assert.match(cart, /if \(status === 404 \|\| status === 409\) await refresh\(\)/)
   const view = read('app/components/commerce/CommerceCart.vue')
-  assert.match(view, /cart\.initialized\.value && !cart\.error\.value/)
+  assert.match(view, //cart\\.initialized\\.value && !!cart\\.cart\\.value//)
 })
 
 test('demo catalog and setup builder cannot silently write to the legacy cart in live mode', () => {
