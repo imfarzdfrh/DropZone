@@ -163,7 +163,7 @@ export async function startSandboxOrder(
   if (!requiresDelivery && shippingAddress)
     throw createError({ statusCode: 400, statusMessage: 'Digital-only orders do not accept a delivery address' })
 
-  let subtotal = 0n
+  let subtotal = BigInt(0)
   const snapshots = lines.map(row => {
     const regular = BigInt(String(row.regular_price_toman))
     const sale = row.sale_price_toman === null ? null : BigInt(String(row.sale_price_toman))
@@ -177,7 +177,7 @@ export async function startSandboxOrder(
       unit: unit.toString(), quantity,
       lineTotal: (unit * BigInt(quantity)).toString() }
   })
-  if (subtotal <= 0n || subtotal.toString() !== expected)
+  if (subtotal <= BigInt(0) || subtotal.toString() !== expected)
     throw createError({ statusCode: 409, statusMessage: 'Cart price changed; review it again' })
 
   const [order] = await tx`
