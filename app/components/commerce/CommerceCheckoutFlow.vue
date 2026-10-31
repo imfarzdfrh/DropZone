@@ -189,7 +189,7 @@ useSeoMeta({
     </div>
 
     <div v-else-if="!items.length" class="dz-checkout-flow-notice">
-      <StoreIcon name="shopping-cart" :size="24" />
+      <StoreIcon name="cart" :size="24" />
       <div>
         <strong>{{ L('Your cart is empty', 'سبد خرید خالی است') }}</strong>
         <p>{{ L('Add a product before starting checkout.', 'برای شروع تسویه‌حساب ابتدا محصولی به سبد اضافه کن.') }}</p>
@@ -259,7 +259,7 @@ useSeoMeta({
             </label>
             <label class="dz-checkout-flow-method disabled" aria-disabled="true">
               <input type="radio" value="bank" disabled />
-              <span class="dz-checkout-flow-method-icon"><StoreIcon name="lock" :size="21" /></span>
+              <span class="dz-checkout-flow-method-icon"><StoreIcon name="card" :size="21" /></span>
               <span class="dz-checkout-flow-method-copy"><strong>{{ L('Bank gateway', 'درگاه بانکی') }}</strong><small>{{ L('Real payment is not connected and cannot be selected.', 'پرداخت واقعی متصل نیست و قابل انتخاب نیست.') }}</small></span>
               <span class="dz-checkout-flow-method-tag">{{ L('Coming soon', 'به‌زودی') }}</span>
             </label>
