@@ -7,6 +7,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const MONEY = /^(0|[1-9][0-9]{0,17})$/
 
 export interface SandboxShippingAddress {
+  [key: string]: string | null
   recipient_name: string
   phone: string
   province: string
