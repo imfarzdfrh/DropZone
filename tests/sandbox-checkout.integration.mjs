@@ -102,7 +102,7 @@ try {
       NUXT_PUBLIC_CUSTOMER_AUTH_ENABLED: 'true',
       DROPZONE_SANDBOX_ORDERS_ENABLED: 'true',
     },
-    stdio: 'ignore',
+    stdio: 'inherit',
   })
   let ready = false
   for (let i = 0; i < 120; i++) {
