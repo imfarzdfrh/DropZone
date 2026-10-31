@@ -98,7 +98,7 @@ async function quantity(variantId: string, next: number) {
       </div>
       <CommerceLoadingGrid v-if="!cart.initialized.value && !cart.error.value" :count="2" />
 
-      <div v-if="cart.initialized.value && !cart.error.value" class="dzcx-layout">
+      <div v-if="cart.initialized.value && !!cart.cart.value" class="dzcx-layout">
         <section class="dzcx-items" :dir="fa ? 'rtl' : 'ltr'" :aria-label="L('Cart items', 'محصولات سبد')">
           <header class="dzcx-section-title">
             <div class="dzcx-title-group">
