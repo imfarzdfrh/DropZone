@@ -21,22 +21,6 @@ html[lang='fa'] .account-overline, html[lang='fa'] .dz-header-note,
 html[lang='fa'] .dz-hero-foot, html[lang='fa'] .dz-art-label > span,
 html[lang='fa'] .auth-kicker { font-family: Tahoma, 'Segoe UI', sans-serif; letter-spacing: 0; font-size: 12px; }
 
-.dz-locale-switch {
-  display: inline-flex; align-items: center; flex: none; gap: 2px;
-  padding: 3px; border: 1px solid var(--dz-border, #333d47);
-  border-radius: 9px; background: #0c1118; direction: ltr;
-}
-.dz-locale-option {
-  min-height: 38px; min-width: 42px; padding: 4px 9px; border: 0;
-  border-radius: 6px; background: transparent; color: #adb5bf;
-  font-size: 13px; font-weight: 700; line-height: 1.2; cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
-}
-.dz-locale-option[aria-pressed='true'] {
-  background: var(--dz-accent, #efac49); color: #15191e;
-  box-shadow: 0 2px 14px #efac4930;
-}
-.dz-locale-option:focus-visible { outline: 2px solid var(--dz-accent, #efac49); outline-offset: 3px; }
 .dz-auth-locale { position: absolute; inset-block-start: 22px; inset-inline-end: 24px; z-index: 5; }
 /* Keep the existing right sidebar on both languages; localize its content only. */
 html[dir='rtl'] .store-layout { direction: ltr; }
@@ -95,8 +79,6 @@ html[dir='rtl'] .dz-section-heading::after, html[dir='rtl'] .dz-header::after { 
 html[dir='rtl'] .dz-category-tiles > a > svg:last-child { transform: scaleX(-1); }
 html[dir='rtl'] .dz-category-tiles > a:hover > svg:last-child { transform: translateX(-4px) scaleX(-1); }
 @media (max-width: 760px) {
-  .dz-locale-switch { padding: 2px; }
-  .dz-locale-option { min-height: 38px; min-width: 34px; padding: 3px 4px; font-size: 12px; }
   html[dir='rtl'] .dz-hero-copy { padding-inline: 22px; }
   html[dir='rtl'] .dz-art-label { right: 20px; }
   html[dir='rtl'] .dz-hero-hud { left: 12px; }
@@ -104,7 +86,6 @@ html[dir='rtl'] .dz-category-tiles > a:hover > svg:last-child { transform: trans
   html[lang='fa'] .dz-hero h1 { font-size: clamp(36px, 9vw, 48px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dz-locale-option { transition: none; }
   html[dir='rtl'] .ui-drawer[open] .drawer-panel { animation: none !important; }
 }
 
