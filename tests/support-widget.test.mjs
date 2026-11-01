@@ -47,3 +47,14 @@ test('support chat translations cover the main interface', () => {
     assert.ok(translations.includes(JSON.stringify(phrase) + ':'), phrase);
   }
 });
+
+
+test('chat launcher keeps compact neon glass styling and readable mobile touch size', () => {
+  const widget = read('app/components/SupportChatWidget.vue');
+  assert.match(widget, /MessageCircleMore/);
+  assert.match(widget, /background:\s*\n\s*radial-gradient\(/);
+  assert.match(widget, /\.dz-chat-launcher\s*\{[^}]*width: 52px;[^}]*height: 52px;/s);
+  assert.match(widget, /@media \(max-width: 640px\)\s*\{[\s\S]*?\.dz-chat-launcher\s*\{[^}]*width: 48px;[^}]*height: 48px;/);
+  assert.doesNotMatch(widget, /linear-gradient\(145deg, #f5b85f, #e89735\)/);
+  assert.match(widget, /@click="togglePanel"/);
+});
