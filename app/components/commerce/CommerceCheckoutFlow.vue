@@ -41,6 +41,7 @@ const refreshedOnEntry = ref(false)
 const submitting = ref(false)
 const errorMessage = ref('')
 const paymentMethod = ref<'sandbox' | 'bank'>('sandbox')
+const idempotencyKey = ref('')
 
 watch(() => account.user.value, user => {
   if (!user) return
@@ -94,6 +95,32 @@ const addressValid = computed(() =>
   address.address.trim().length >= 8 &&
   (!normalizedPostal.value || /^[0-9]{5,12}$/.test(normalizedPostal.value)),
 )
+
+const shippingAddress = computed(() => needsDelivery.value ? {
+  recipient_name: address.recipient_name.trim(),
+  phone: normalizedPhone.value,
+  province: address.province.trim(),
+  city: address.city.trim(),
+  address: address.address.trim(),
+  postal_code: normalizedPostal.value || null,
+  delivery_note: address.delivery_note.trim() || null,
+} : null)
+
+// Keep the same idempotency key if the network fails after the server has
+// created the order. A changed cart, stock snapshot or address starts a new intent.
+const checkoutIntent = computed(() => JSON.stringify({
+  customer_id: account.user.value?.id ?? null,
+  items: items.value.map(line => [
+    line.variant_id, line.quantity, line.unit_price_toman,
+    line.available_units, line.is_available,
+  ]),
+  shipping_address: shippingAddress.value,
+}))
+watch(checkoutIntent, () => { idempotencyKey.value = '' })
+function checkoutIdempotencyKey() {
+  if (!idempotencyKey.value) idempotencyKey.value = 'dz-stage10-' + crypto.randomUUID()
+  return idempotencyKey.value
+}
 const authenticated = computed(() =>
   account.isReal && account.initialized.value && !account.loading.value && !!account.user.value,
 )
@@ -109,23 +136,14 @@ async function submitOrder() {
   if (!canSubmit.value || (needsDelivery.value && !addressValid.value) || hasStockProblems.value) return
   submitting.value = true
   try {
-    const shippingAddress = needsDelivery.value ? {
-      recipient_name: address.recipient_name.trim(),
-      phone: normalizedPhone.value,
-      province: address.province.trim(),
-      city: address.city.trim(),
-      address: address.address.trim(),
-      postal_code: normalizedPostal.value || null,
-      delivery_note: address.delivery_note.trim() || null,
-    } : null
     const result = await api.fetch<{ data: { id: string } }>(
       api.endpoint('/api/v1/sandbox/orders'),
       {
         method: 'POST',
         body: {
-          idempotency_key: 'dz-stage10-' + crypto.randomUUID(),
+          idempotency_key: checkoutIdempotencyKey(),
           expected_subtotal_toman: subtotal.value,
-          shipping_address: shippingAddress,
+          shipping_address: shippingAddress.value,
         },
       },
     )

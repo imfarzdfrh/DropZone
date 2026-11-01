@@ -23,7 +23,7 @@ const savings = computed(() => {
     const regular = BigInt(line.regular_price_toman)
     const price = BigInt(line.unit_price_toman)
     return sum + (regular > price ? (regular - price) * BigInt(line.quantity) : 0n)
-  }, 0n)
+  }, BigInt(0))
   return amount.toString()
 })
 const { data: recommended } = await useFetch<CommerceProductsResponse>(api.endpoint('/api/v1/products'), {
@@ -98,7 +98,7 @@ async function quantity(variantId: string, next: number) {
       </div>
       <CommerceLoadingGrid v-if="!cart.initialized.value && !cart.error.value" :count="2" />
 
-      <div v-if="cart.initialized.value" class="dzcx-layout">
+      <div v-if="cart.initialized.value && !!cart.cart.value" class="dzcx-layout">
         <section class="dzcx-items" :dir="fa ? 'rtl' : 'ltr'" :aria-label="L('Cart items', 'محصولات سبد')">
           <header class="dzcx-section-title">
             <div class="dzcx-title-group">

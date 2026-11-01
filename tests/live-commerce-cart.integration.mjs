@@ -33,8 +33,7 @@ try {
   await sql.unsafe(readFileSync('server/db/migrations/002_commerce_admin.sql', 'utf8'))
   await sql.unsafe(readFileSync('server/db/migrations/004_live_carts.sql', 'utf8'))
   await sql.unsafe(readFileSync('server/db/migrations/004_live_carts.sql', 'utf8'))
-  // The cart now has an optional customer owner; schema 005 is required even when auth is disabled.
-  await sql.unsafe(readFileSync('server/db/migrations/005_customer_auth.sql', 'utf8'))
+  // Seed a guest cart before 005 to prove the owner-column migration preserves it.
   const [category] = await sql`
     INSERT INTO commerce_categories (slug, name_fa, name_en)
     VALUES ('cart-ci-category', 'دسته سبد خرید', 'Cart test category')
@@ -57,6 +56,17 @@ try {
       (product_id, sku, title, price_toman, stock_on_hand)
     VALUES (${product.id}, 'DZ-CART-CI-002', 'Out', 1000000, 0)
     RETURNING id
+  `
+  const migrationProbeToken = 'S'.repeat(43)
+  const migrationProbeHash = createHash('sha256').update(migrationProbeToken).digest('hex')
+  const [migrationProbeCart] = await sql`
+    INSERT INTO commerce_cart_sessions (token_hash, expires_at)
+    VALUES (${migrationProbeHash}, now() + interval '30 days')
+    RETURNING id
+  `
+  await sql`
+    INSERT INTO commerce_cart_items (cart_id, variant_id, quantity)
+    VALUES (${migrationProbeCart.id}, ${variant.id}, 1)
   `
   // A disabled category must never expose an active product via public listing or detail.
   const [hiddenCategory] = await sql`
@@ -100,6 +110,22 @@ try {
     await sleep(150)
   }
   assert.ok(ready, 'Commerce server failed to boot')
+  const firstAddWithoutOwnerMigration = await request('/api/v1/cart/items', {
+    method: 'POST', payload: { variant_id: variant.id, quantity: 1 },
+  })
+  assert.equal(firstAddWithoutOwnerMigration.status, 503,
+    'A new guest cart must not be created against a schema missing customer_id')
+  const migrationProbeCookie = 'dz_commerce_cart=' + migrationProbeToken
+  const beforeOwnerMigration = await request('/api/v1/cart', { cookie: migrationProbeCookie })
+  assert.equal(beforeOwnerMigration.status, 503, 'Missing cart-owner migration must fail with an actionable status')
+  const migrationError = await beforeOwnerMigration.json()
+  assert.ok(migrationError.statusMessage.includes('005_customer_auth.sql'))
+  await sql.unsafe(readFileSync('server/db/migrations/005_customer_auth.sql', 'utf8'))
+  const afterOwnerMigration = await request('/api/v1/cart', { cookie: migrationProbeCookie })
+  assert.equal(afterOwnerMigration.status, 200)
+  const restoredGuestCart = (await afterOwnerMigration.json()).data
+  assert.equal(restoredGuestCart.count, 1, 'Applying migration 005 must preserve existing guest cart rows')
+  assert.equal(restoredGuestCart.subtotal_toman, '12000000')
   const listingResponse = await request('/api/v1/products?limit=48')
   assert.equal(listingResponse.status, 200)
   const listed = await listingResponse.json()
@@ -166,11 +192,14 @@ try {
     method: 'POST', cookie, payload: { variant_id: variant.id, quantity: 8 },
   })).status, 409)
 
-  const updated = await request('/api/v1/cart/items/' + variant.id, {
-    method: 'PUT', cookie, payload: { quantity: 3 },
+  const addedAgain = await request('/api/v1/cart/items', {
+    method: 'POST', cookie, payload: { variant_id: variant.id, quantity: 1 },
   })
-  assert.equal(updated.status, 200)
-  assert.equal((await updated.json()).data.count, 3)
+  assert.equal(addedAgain.status, 200)
+  cart = (await addedAgain.json()).data
+  assert.equal(cart.count, 3, 'adding the same variant again must increment its quantity')
+  assert.equal(cart.items[0].quantity, 3)
+  assert.equal(cart.subtotal_toman, '36000000')
   const stock = await sql`SELECT stock_reserved FROM commerce_product_variants WHERE id = ${variant.id}`
   assert.equal(stock[0].stock_reserved, 0, 'a cart must not reserve stock')
 
@@ -191,9 +220,23 @@ try {
   cart = (await (await request('/api/v1/cart', { cookie })).json()).data
   assert.equal(cart.items[0].is_available, false)
   assert.equal(cart.has_inventory_issues, true)
+  const reduceAfterStockDrop = await request('/api/v1/cart/items/' + variant.id, {
+    method: 'PUT', cookie, payload: { quantity: 2 },
+  })
+  assert.equal(reduceAfterStockDrop.status, 200, 'decreasing a stale line must remain possible')
+  let reducedCart = (await reduceAfterStockDrop.json()).data
+  assert.equal(reducedCart.items[0].quantity, 2)
+  assert.equal(reducedCart.items[0].is_available, false)
+  const reduceToAvailable = await request('/api/v1/cart/items/' + variant.id, {
+    method: 'PUT', cookie, payload: { quantity: 1 },
+  })
+  assert.equal(reduceToAvailable.status, 200)
+  reducedCart = (await reduceToAvailable.json()).data
+  assert.equal(reducedCart.items[0].quantity, 1)
+  assert.equal(reducedCart.items[0].is_available, true)
   assert.equal((await request('/api/v1/cart/items/' + variant.id, {
     method: 'PUT', cookie, payload: { quantity: 2 },
-  })).status, 409)
+  })).status, 409, 'increasing above available stock must still be rejected')
   assert.equal((await request('/api/v1/cart/items/' + variant.id, {
     method: 'PUT', cookie, payload: { quantity: 0 }, origin: 'https://evil.example',
   })).status, 403)
@@ -202,6 +245,27 @@ try {
   })
   assert.equal(removed.status, 200)
   assert.equal((await removed.json()).data.count, 0)
+
+  const [inactiveVariant] = await sql`
+    INSERT INTO commerce_product_variants (product_id, sku, title, price_toman, stock_on_hand)
+    VALUES (${product.id}, 'DZ-CART-CI-INACTIVE', 'Will be deactivated', 9000000, 3)
+    RETURNING id
+  `
+  const inactiveAdded = await request('/api/v1/cart/items', {
+    method: 'POST', cookie, payload: { variant_id: inactiveVariant.id, quantity: 2 },
+  })
+  assert.equal(inactiveAdded.status, 200)
+  await sql`UPDATE commerce_product_variants SET is_active = false WHERE id = ${inactiveVariant.id}`
+  const reduceInactive = await request('/api/v1/cart/items/' + inactiveVariant.id, {
+    method: 'PUT', cookie, payload: { quantity: 1 },
+  })
+  assert.equal(reduceInactive.status, 200, 'decreasing an inactive variant must remain possible')
+  assert.equal((await reduceInactive.json()).data.items[0].is_available, false)
+  const removeInactive = await request('/api/v1/cart/items/' + inactiveVariant.id, {
+    method: 'PUT', cookie, payload: { quantity: 0 },
+  })
+  assert.equal(removeInactive.status, 200)
+  assert.equal((await removeInactive.json()).data.count, 0)
 
   const html = await (await request('/cart')).text()
   assert.match(html, /dz-commerce-cart/)

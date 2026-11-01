@@ -12,6 +12,7 @@ import { brandsForSlot, filterByBrand, setupBrandLabel } from '~/data/setup/bran
 const { locale } = useLocale();
 const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
 const cart = useCart();
+const liveCommerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
 const router = useRouter();
 const selection = ref<SetupSelection>({
   desk: 'desk-carbon', monitor: 'monitor-horizon', keyboard: 'keyboard-strike',
@@ -207,6 +208,13 @@ async function share() {
   }
 }
 function addAvailable() {
+  if (liveCommerceEnabled) {
+    message.value = L(
+      'This builder uses preview inventory and is not connected to live product variants. Choose items from the live shop to add them to your cart.',
+      'این سازنده هنوز به مدل‌ها و موجودی واقعی متصل نیست. برای افزودن محصول به سبد خرید، از فروشگاه واقعی انتخاب کن.',
+    );
+    return;
+  }
   if (!readyToCart.value.length) {
     message.value = L('No selected items match live catalog entries.', 'هیچ‌کدام از آیتم‌های انتخابی در کاتالوگ فروش وجود ندارند.');
     return;
@@ -408,10 +416,15 @@ function addAvailable() {
               </span>
               <strong><bdi>${{ numberFmt(total) }}</bdi></strong>
             </div>
-            <button class="studio-add-cart" type="button" :disabled="!readyToCart.length || isBusy" @click="addAvailable">
+            <button class="studio-add-cart" type="button" :disabled="liveCommerceEnabled || !readyToCart.length || isBusy" @click="addAvailable">
               <StoreIcon name="cart" :size="17" />
-              {{ L(`Add ${readyToCart.length} catalog items to cart`, `افزودن ${readyToCart.length} محصول موجود به سبد خرید`) }}
+              {{ liveCommerceEnabled
+                ? L('Live catalog connection coming soon', 'اتصال به کاتالوگ واقعی به‌زودی')
+                : L(`Add ${readyToCart.length} catalog items to cart`, `افزودن ${readyToCart.length} محصول موجود به سبد خرید`) }}
             </button>
+            <p v-if="liveCommerceEnabled" class="studio-summary-note">
+              {{ L('This configurator is a preview and cannot add sample items to the live cart.', 'این سازنده نمایشی است و فعلاً نمی‌تواند قطعات نمونه را به سبد خرید واقعی اضافه کند.') }}
+            </p>
             <div class="studio-inspector-actions">
               <button class="studio-save-btn" type="button" @click="saveBuild"><StoreIcon name="check" :size="16" />{{ L('Save setup', 'ذخیره ستاپ') }}</button>
               <button class="studio-share-btn" type="button" @click="share"><StoreIcon name="share" :size="16" />{{ L('Share', 'اشتراک‌گذاری') }}</button>

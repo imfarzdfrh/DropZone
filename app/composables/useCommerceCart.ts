@@ -6,41 +6,112 @@ export function useCommerceCart() {
   const busy = useState('dropzone-commerce-cart-busy', () => false)
   const initialized = useState('dropzone-commerce-cart-initialized', () => false)
   const error = useState('dropzone-commerce-cart-error', () => '')
+  const revision = useState<number>('dropzone-commerce-cart-revision', () => 0)
   const enabled = api.enabled
   const count = computed(() => cart.value?.data.count ?? 0)
 
-  async function refresh() {
-    if (!enabled || busy.value) return
+  // Drop any snapshot fetched under a previous guest/customer identity.
+  // In-flight requests carry the old revision and cannot repopulate stale data.
+  function invalidate() {
+    revision.value += 1
+    cart.value = null
+    initialized.value = false
+    error.value = ''
+  }
+
+  // Serialize refreshes and mutations. A second click waits for the first
+  // request instead of being discarded or leaving the header/cart out of sync.
+  async function acquire() {
+    while (busy.value) {
+      await new Promise<void>((resolve) => {
+        let stop: () => void = () => {}
+        stop = watch(busy, (value) => {
+          if (!value) {
+            stop()
+            resolve()
+          }
+        }, { flush: 'sync' })
+      })
+    }
     busy.value = true
+  }
+
+  async function refresh() {
+    if (!enabled) return null
+    await acquire()
+    const requestRevision = revision.value
     error.value = ''
     try {
-      cart.value = await api.fetch<CommerceCartResponse>(api.endpoint('/api/v1/cart'))
+      const result = await api.fetch<CommerceCartResponse>(api.endpoint('/api/v1/cart'))
+      if (requestRevision !== revision.value) return null
+      cart.value = result
       initialized.value = true
+      return result
     } catch (err: unknown) {
+      if (requestRevision !== revision.value) return null
+      // Never keep showing a previous customer's or a stale cart after a
+      // failed server revalidation. The next retry restores it from Postgres.
+      cart.value = null
+      initialized.value = false
       error.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage ||
         'Could not load your shopping cart.'
+      return null
     } finally {
       busy.value = false
     }
   }
 
   async function mutate(url: string, method: 'POST' | 'PUT', body: Record<string, unknown>) {
-    if (busy.value) throw new Error('Cart is already updating')
-    busy.value = true
+    if (!enabled) throw new Error('The live commerce cart is not enabled.')
+    const intentRevision = revision.value
+    await acquire()
+    if (intentRevision !== revision.value) {
+      busy.value = false
+      throw new Error('Your cart session changed. Please try again.')
+    }
+    const requestRevision = revision.value
     error.value = ''
+    let result: CommerceCartResponse | null = null
+    let failed = false
+    let failure: unknown
     try {
-      const result = await api.fetch<CommerceCartResponse>(api.endpoint(url), { method, body })
-      cart.value = result
-      initialized.value = true
-      return result
+      const response = await api.fetch<CommerceCartResponse>(api.endpoint(url), { method, body })
+      if (requestRevision !== revision.value) {
+        failed = true
+        failure = new Error('Your cart session changed. Refresh the cart before continuing.')
+      } else {
+        result = response
+        cart.value = response
+        initialized.value = true
+      }
     } catch (err: unknown) {
-      error.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage ||
-        'Could not update your cart.'
-      throw err
+      failed = true
+      failure = err
+      if (requestRevision === revision.value) {
+        const status = (err as { statusCode?: number; data?: { statusCode?: number } })?.data?.statusCode ??
+          (err as { statusCode?: number })?.statusCode
+        error.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage ||
+          'Could not update your cart.'
+        if (status !== 404 && status !== 409 &&
+            (status === undefined || status >= 500 || status === 401 || status === 403)) {
+          cart.value = null
+          initialized.value = false
+        }
+      } else {
+        failure = new Error('Your cart session changed. Refresh the cart before continuing.')
+      }
     } finally {
       busy.value = false
     }
+    if (failed) {
+      const status = (failure as { statusCode?: number; data?: { statusCode?: number } })?.data?.statusCode ??
+        (failure as { statusCode?: number })?.statusCode
+      if (requestRevision === revision.value && (status === 404 || status === 409)) await refresh()
+      throw failure
+    }
+    return result!
   }
+
   function add(variantId: string, quantity = 1) {
     return mutate('/api/v1/cart/items', 'POST', { variant_id: variantId, quantity })
   }
@@ -48,5 +119,5 @@ export function useCommerceCart() {
     return mutate('/api/v1/cart/items/' + encodeURIComponent(variantId), 'PUT', { quantity })
   }
   onMounted(() => { if (enabled && !initialized.value) void refresh() })
-  return { cart, count, busy, error, refresh, add, setQuantity, initialized }
+  return { cart, count, busy, error, refresh, invalidate, add, setQuantity, initialized }
 }
