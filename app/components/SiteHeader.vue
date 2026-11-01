@@ -143,17 +143,19 @@ async function logout() {
             >
           </nav>
         </div>
-        <Button
-          variant="ghost"
-          to="/cart"
-          :aria-label="t('Shopping cart')"
-          :title="t('Shopping cart')"
-          class="dz-cart dz-header-cart-button"
-        >
-          <StoreIcon name="bag" :size="21" />
-          <span class="sr-only">{{ t('Cart') }}</span>
-          <b v-if="cartCount > 0" class="dz-header-cart-count">{{ cartCount > 99 ? '99+' : cartCount }}</b>
-        </Button>
+        <span class="dz-header-cart-wrap">
+          <Button
+            variant="ghost"
+            to="/cart"
+            :aria-label="t('Shopping cart')"
+            :title="t('Shopping cart')"
+            class="dz-cart dz-header-cart-button"
+          >
+            <StoreIcon name="cart" :size="22" />
+            <span class="sr-only">{{ t('Cart') }}</span>
+          </Button>
+          <b v-if="cartCount > 0" class="dz-header-cart-count" aria-hidden="true">{{ cartCount > 99 ? '99+' : cartCount }}</b>
+        </span>
       </div>
     </div>
     <div class="dz-header-nav">
@@ -244,11 +246,20 @@ async function logout() {
   display: none;
 }
 
+.dz-header .dz-header-cart-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
 .dz-header .dz-header-cart-count {
   position: absolute;
-  z-index: 2;
-  top: -7px;
-  inset-inline-end: -7px;
+  z-index: 3;
+  top: -6px;
+  inset-inline-end: -6px;
+  pointer-events: none;
   display: grid;
   place-items: center;
   min-width: 19px;
