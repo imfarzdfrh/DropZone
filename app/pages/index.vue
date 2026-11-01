@@ -54,12 +54,12 @@ const heroShortcuts = [
 ];
 
 const categoryArtwork: Record<string, string> = {
-  accounts: '/images/catalog/controller.svg',
-  digital: '/images/brands/playstation-plus.svg',
-  games: '/images/brands/steam.svg',
-  computers: '/images/setup/gpu.svg',
-  monitors: '/images/catalog/monitor.svg',
-  peripherals: '/images/catalog/pc.svg',
+  accounts: '/images/home/categories/steam-badge.png',
+  digital: '/images/home/categories/playstation-plus.png',
+  games: '/images/home/categories/game-covers.png',
+  computers: '/images/home/categories/rgb-gaming-pc.png',
+  monitors: '/images/home/categories/curved-gaming-monitor.png',
+  peripherals: '/images/home/categories/gaming-headset.png',
 };
 
 const homeCategoryOrder = ['accounts', 'digital', 'games', 'computers', 'monitors', 'peripherals'];
