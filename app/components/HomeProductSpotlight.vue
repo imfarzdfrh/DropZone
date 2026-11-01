@@ -168,19 +168,6 @@ function onTouchEnd(event: TouchEvent) {
 
       <div :key="activeSlide.id" class="dz-spotlight-main">
         <div class="dz-spotlight-copy" aria-live="polite" aria-atomic="true">
-          <div class="dz-spotlight-topline">
-            <span class="dz-spotlight-glass-tag">
-              <span aria-hidden="true" class="dz-spotlight-live-dot" />
-              {{ commerceEnabled ? (fa ? 'محصولات فروشگاه' : 'STORE SELECTION') : (fa ? 'محصولات منتخب' : 'FEATURED PRODUCTS') }}
-            </span>
-            <span class="dz-spotlight-counter" dir="ltr">
-              {{ String(activeIndex + 1).padStart(2, '0') }}
-              <span>/</span>
-              {{ String(slides.length).padStart(2, '0') }}
-            </span>
-          </div>
-
-          <p class="dz-spotlight-product-category">{{ activeSlide.category }}</p>
           <h3>{{ activeSlide.title }}</h3>
           <p class="dz-spotlight-description">{{ activeSlide.description }}</p>
 
