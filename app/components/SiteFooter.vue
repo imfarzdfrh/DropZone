@@ -256,17 +256,11 @@ const socialLinks = [
   --dz-social-glow: rgb(145 70 255 / 43%);
 }
 
+/* Unconfigured profiles are non-clickable spans, but keep the original
+ * monochrome-to-brand neon preview when hovered. */
 .dz-social-link[aria-disabled='true'] {
   cursor: default;
-  opacity: .82;
 }
-.dz-social-link[aria-disabled='true']:hover {
-  transform: none;
-  border-color: #46505b;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
-}
-.dz-social-link[aria-disabled='true']:hover::before { opacity: 0; }
-.dz-social-link[aria-disabled='true']:hover svg { transform: none; }
 @media (max-width: 760px) {
   .dz-footer-social-links {
     gap: 12px;
