@@ -197,7 +197,6 @@ function onTouchEnd(event: TouchEvent) {
           <div class="dz-spotlight-stage-halo" aria-hidden="true" />
           <div class="dz-spotlight-stage-ring" aria-hidden="true" />
           <div class="dz-spotlight-stage-orbit" aria-hidden="true" />
-          <span class="dz-spotlight-stage-label" aria-hidden="true">DROPZONE / 0{{ activeIndex + 1 }}</span>
           <NuxtLink :to="activeSlide.href" class="dz-spotlight-image-link" :aria-label="activeSlide.title">
             <img
               :src="activeSlide.image"
