@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Headphones, Mail, MessageCircle, Send, X } from '@lucide/vue';
+import { Headphones, Mail, MessageCircleMore, Send, X } from '@lucide/vue';
 
 const { t, locale } = useLocale();
 const { supportEmail, supportAvailable } = useSupportContact();
@@ -165,8 +165,8 @@ watch(
       aria-controls="dz-support-panel"
       @click="togglePanel"
     >
-      <X v-if="isOpen" :size="25" aria-hidden="true" />
-      <MessageCircle v-else :size="27" aria-hidden="true" />
+      <X v-if="isOpen" :size="21" :stroke-width="1.9" aria-hidden="true" />
+      <MessageCircleMore v-else :size="24" :stroke-width="1.8" aria-hidden="true" />
       <span v-if="!isOpen" class="dz-chat-tooltip" aria-hidden="true">
         {{ t('Chat with support') }}
       </span>
@@ -180,7 +180,7 @@ watch(
   z-index: 90;
   inset-inline-end: clamp(16px, 3vw, 30px);
   bottom: max(20px, env(safe-area-inset-bottom));
-  width: 58px;
+  width: 52px;
   font-family: inherit;
   line-height: 1.5;
 }
@@ -190,20 +190,50 @@ watch(
   isolation: isolate;
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  border: 1px solid rgb(255 213 138 / 60%);
-  border-radius: 20px;
-  background: linear-gradient(145deg, #f5b85f, #e89735);
-  color: #15202c;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid rgb(102 193 226 / 44%);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 18% 5%, rgb(57 182 225 / 20%), transparent 65%),
+    linear-gradient(155deg, #182b40, #0d192b 84%);
+  color: #e2f8ff;
   cursor: pointer;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 40%), 0 0 23px rgb(245 171 74 / 20%);
-  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 9%),
+    0 12px 28px rgb(0 0 0 / 28%),
+    0 0 18px rgb(40 177 215 / 9%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease, color 200ms ease;
 }
-.dz-chat-launcher:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 34px rgb(0 0 0 / 48%), 0 0 24px rgb(91 245 229 / 22%);
-  border-color: #5bf5e5;
+
+/* A tiny brand accent instead of a large orange block or misleading online dot. */
+.dz-chat-launcher::before {
+  position: absolute;
+  top: 9px;
+  inset-inline-start: 10px;
+  width: 13px;
+  height: 2px;
+  border-radius: 2px;
+  background: #ffac62;
+  box-shadow: 0 0 9px rgb(255 172 98 / 27%);
+  content: '';
+  pointer-events: none;
+}
+.dz-chat-launcher:hover,
+.dz-chat-launcher[aria-expanded='true'] {
+  transform: translateY(-2px);
+  color: #fff;
+  border-color: rgb(100 224 243 / 76%);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 13%),
+    0 14px 30px rgb(0 0 0 / 34%),
+    0 0 23px rgb(44 211 234 / 23%);
+}
+.dz-chat-launcher:active {
+  transform: translateY(0);
 }
 .dz-chat-launcher:focus-visible,
 .dz-chat-panel :is(button, a):focus-visible {
@@ -241,11 +271,11 @@ watch(
   width: min(375px, calc(100vw - 32px));
   max-height: min(620px, calc(100dvh - 116px));
   overflow: hidden;
-  border: 1px solid rgb(91 245 229 / 28%);
+  border: 1px solid rgb(103 189 224 / 30%);
   border-radius: 19px;
   color: #f3f6fa;
-  background: #141d28;
-  box-shadow: 0 22px 64px rgb(0 0 0 / 57%), 0 0 24px rgb(91 245 229 / 8%);
+  background: #111e2e;
+  box-shadow: 0 22px 60px rgb(0 0 0 / 51%), 0 0 25px rgb(44 193 226 / 9%);
   text-align: start;
 }
 .dz-chat-header {
@@ -255,8 +285,8 @@ watch(
   justify-content: space-between;
   gap: 12px;
   padding: 15px 18px;
-  background: linear-gradient(110deg, #222e3b, #192632);
-  border-bottom: 1px solid #2e4552;
+  background: linear-gradient(110deg, #21364b, #15263a);
+  border-bottom: 1px solid rgb(108 165 197 / 24%);
 }
 .dz-chat-heading {
   display: flex;
@@ -461,7 +491,14 @@ watch(
   .dz-chat-widget {
     inset-inline-end: 14px;
     bottom: max(14px, env(safe-area-inset-bottom));
+    width: 48px;
   }
+  .dz-chat-launcher {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+  }
+  .dz-chat-tooltip { display: none; }
   .dz-chat-panel {
     width: min(370px, calc(100vw - 28px));
     max-height: calc(100dvh - 102px);
