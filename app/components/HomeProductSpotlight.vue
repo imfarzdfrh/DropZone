@@ -133,10 +133,6 @@ function onTouchEnd(event: TouchEvent) {
   >
     <header class="dz-spotlight-section-head">
       <div>
-        <span class="dz-spotlight-overline">
-          <span class="dz-spotlight-overline-mark" aria-hidden="true" />
-          {{ fa ? 'منتخب دراپ‌زون / ویترین گیمینگ' : 'DROPZONE / THE SPOTLIGHT' }}
-        </span>
         <h2 id="dz-product-spotlight-title">{{ fa ? 'ویترین محصولات ویژه' : 'The gaming spotlight' }}</h2>
       </div>
       <p>
