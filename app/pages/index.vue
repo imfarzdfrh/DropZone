@@ -195,7 +195,6 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             <strong>{{ t(item.label) }}</strong>
             <small>{{ t(item.caption) }}</small>
           </span>
-          <StoreIcon name="arrow" :size="14" />
         </NuxtLink>
       </aside>
       <StoreLayout>
