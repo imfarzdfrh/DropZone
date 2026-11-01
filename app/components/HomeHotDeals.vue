@@ -13,12 +13,7 @@ const dealsHref = computed(() => props.demoCatalog ? '/shop?catalog=demo&collect
     <div class="dz-hot-deals-aura" aria-hidden="true" />
     <header class="dz-hot-deals-header">
       <div class="dz-hot-deals-copy">
-        <p class="dz-hot-deals-kicker">
-          <span class="dz-hot-deals-pulse" aria-hidden="true" />
-          {{ t('HOT DEALS') }}
-        </p>
         <h2 id="dz-hot-deals-title"><span aria-hidden="true">🔥</span> {{ t('Hot deals') }}</h2>
-        <p>{{ t('Special prices on selected gaming gear.') }}</p>
       </div>
       <Button variant="outline"  :to="dealsHref" class="dz-hot-deals-view-all">
         {{ t('View all deals') }}
