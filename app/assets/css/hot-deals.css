@@ -159,8 +159,6 @@ html[lang='fa'] .dz-store .dz-hot-deals-header h2 { font-family: var(--dz-font-p
 @media (max-width: 370px) {
   .dz-hot-deals-grid { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) {
-  }
 
 /* Real PostgreSQL deal cards reuse Hot Deals artwork; amounts are always Toman. */
 .dz-live-hot-deals .dz-live-deals-grid { margin-top: 22px; gap: 14px; }
