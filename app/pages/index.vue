@@ -245,7 +245,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
                 <img
                   :src="categoryArtwork[category.id] ?? '/images/catalog/setup.svg'"
                   alt=""
-                  width="480"
+                  width="640"
                   height="360"
                   loading="lazy"
                   decoding="async"
