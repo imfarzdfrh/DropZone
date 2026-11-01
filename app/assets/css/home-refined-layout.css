@@ -613,3 +613,45 @@ html[dir='rtl'] .dz-service-strip > div {
   object-fit: cover;
   filter: none;
 }
+
+/* Homepage vertical rhythm: comfortable spacing between complete sections. */
+.dz-store .dz-home-main {
+  --dz-home-section-gap: 76px;
+  --dz-home-first-section-gap: 48px;
+}
+
+/* Keep the spacing within this homepage only. Other storefront pages,
+   product card grids, and the sidebar retain their existing layout. */
+.dz-store .dz-home-main .store-main > :is(.dz-section, .dz-product-spotlight, .dz-digital-banner) {
+  margin-block-start: var(--dz-home-section-gap);
+  margin-block-end: 0;
+}
+
+/* The benefit strip is visually linked to the hero; the category row gets
+   a smaller introduction gap than the following showcases. */
+.dz-store .dz-home-main .store-main > .dz-home-categories-section {
+  margin-block-start: var(--dz-home-first-section-gap);
+}
+
+/* Section headings should not feel glued to the cards beneath them. */
+.dz-store .dz-home-categories-heading {
+  margin-bottom: 22px;
+}
+
+@media (max-width: 1199px) {
+  .dz-store .dz-home-main {
+    --dz-home-section-gap: 60px;
+    --dz-home-first-section-gap: 42px;
+  }
+}
+
+@media (max-width: 760px) {
+  .dz-store .dz-home-main {
+    --dz-home-section-gap: 44px;
+    --dz-home-first-section-gap: 34px;
+  }
+
+  .dz-store .dz-home-categories-heading {
+    margin-bottom: 18px;
+  }
+}
