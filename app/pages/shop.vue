@@ -12,17 +12,17 @@ const faceted = computed(() => Object.keys(route.query).length > 0);
 const indexable = computed(() => canIndexStorefront({
   siteUrl: publicConfig.siteUrl,
   seoIndexEnabled: publicConfig.seoIndexEnabled,
-  liveCatalog: String(publicConfig.commerceCatalogEnabled) === 'true' && route.query.catalog !== 'demo',
+  liveCatalog: String(publicConfig.commerceCatalogEnabled) === 'true',
   faceted: faceted.value,
 }));
 useHead(() => ({
   link: storefrontOrigin && !faceted.value
     ? [{ rel: 'canonical', href: storefrontOrigin + '/shop' }] : [],
 }));
-// Explicit opt-in to the sample inventory. Live products remain the default.
+// The real catalog switch cannot be bypassed by a public query parameter.
+// Sample data remains available only when the local demo mode is explicitly enabled.
 const commerceEnabled = computed(() =>
-  String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true'
-  && route.query.catalog !== 'demo',
+  String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true',
 );
 const router = useRouter();
 const getQuery = (key: string) =>
