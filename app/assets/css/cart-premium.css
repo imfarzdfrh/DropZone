@@ -104,11 +104,14 @@
 .dzc-page .dzc-count { display: inline-grid; place-items: center; min-width: 25px; height: 25px; padding: 0 5px; border-radius: 8px; color: #061e25; background: var(--dzc-cyan); font-size: 12px; font-weight: 850; }
 .dzc-page .dzc-browse.ui-button { min-height: 42px; color: #d1e2ed; font-size: 12px; border-color: #334755; background: transparent; border-radius: 10px; }
 .dzc-page .dzc-tablehead, .dzc-page .dzc-line {
-  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(95px, .65fr) minmax(100px, .7fr) 46px;
-  align-items: center; gap: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 114px minmax(140px, .7fr) 46px;
+  align-items: center;
+  column-gap: 22px;
+  row-gap: 16px;
 }
 .dzc-page .dzc-tablehead { padding: 13px 14px; border: 1px solid #213444; border-radius: 11px; background: #192938; color: #b4c8d4; font-size: 12px; }
-.dzc-page .dzc-line { min-height: 125px; border-bottom: 1px solid #213544; padding: 17px 5px; }
+.dzc-page .dzc-line { min-height: 125px; border-bottom: 1px solid #213544; padding: 22px 6px; }
 .dzc-page .dzc-line:last-of-type { border-bottom: 0; }
 .dzc-page .dzc-product { display: flex; align-items: center; gap: 13px; min-width: 0; }
 .dzc-page .dzc-thumb { width: 94px; height: 90px; flex: 0 0 auto; display: grid; place-items: center; padding: 5px; border: 1px solid #2d4b5b; border-radius: 13px; background: #192c3a; overflow: hidden; }
@@ -122,7 +125,7 @@
 .dzc-page .dzc-quantity .ui-button { min-height: 40px; min-width: 35px; width: 35px; padding: 0; border: 0; border-radius: 0; background: #1b3040; color: #e3fbfd; }
 .dzc-page .dzc-quantity .ui-button:disabled { opacity: .4; }
 .dzc-page .dzc-quantity > span { min-width: 34px; text-align: center; color: #fff; font: 700 14px system-ui, sans-serif; }
-.dzc-page .dzc-line-price { display: grid; gap: 6px; justify-items: start; }
+.dzc-page .dzc-line-price { display: grid; min-width: 0; gap: 8px; justify-items: start; }
 .dzc-page .dzc-line-price strong { color: #f0f6ff; font-size: 17px; white-space: nowrap; }
 .dzc-page .dzc-line-price small { color: #a6b6c2; font-size: 11px; }
 .dzc-page .dzc-remove.ui-button { width: 42px; min-height: 42px; padding: 0; border-radius: 10px; border-color: #354859; color: #a7b5c2; background: #162533; }
@@ -183,7 +186,7 @@
 .dzc-page .dzc-hero .ui-button:hover, .dzc-page .dzc-checkout:hover { filter: brightness(1.07); }
 @media (max-width: 1180px) {
   .dzc-page .dzc-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, .7fr); }
-  .dzc-page .dzc-tablehead, .dzc-page .dzc-line { grid-template-columns: minmax(0, 1.6fr) 105px 110px 44px; gap: 8px; }
+  .dzc-page .dzc-tablehead, .dzc-page .dzc-line { grid-template-columns: minmax(0, 1fr) 110px minmax(120px, .7fr) 44px; column-gap: 16px; row-gap: 16px; }
   .dzc-page .dzc-rec-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 950px) {
@@ -212,8 +215,8 @@
   .dzc-page .dzc-items, .dzc-page .dzc-summary { border-radius: 15px; padding: 15px; }
   .dzc-page .dzc-tablehead { display: none; }
   .dzc-page .dzc-line {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center; gap: 12px; padding: 16px 0;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(130px,auto);
+    align-items: center; column-gap: 20px; row-gap: 18px; padding: 21px 0;
   }
   .dzc-page .dzc-line { position: relative; }
   .dzc-page .dzc-product { grid-column: 1 / -1; padding-inline-end: 46px; }
@@ -227,6 +230,19 @@
   }
   .dzc-page .dzc-rec-grid { grid-template-columns: 1fr; }
   .dzc-page .dzc-benefits > div { min-height: 78px; padding: 6px; }
+}
+@media (max-width: 520px) {
+  .dzc-page .dzc-line { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+  .dzc-page .dzc-product { grid-column: 1; grid-row: 1; }
+  .dzc-page .dzc-quantity { grid-column: 1; grid-row: 2; justify-self: start; }
+  .dzc-page .dzc-line-price {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: stretch;
+    justify-items: start;
+    padding-top: 12px;
+    border-top: 1px solid #263f4e;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .dzc-page *, .dzc-page *::before, .dzc-page *::after { animation: none !important; transition: none !important; }
