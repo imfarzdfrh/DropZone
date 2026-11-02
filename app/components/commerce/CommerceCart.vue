@@ -270,7 +270,7 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-section-title p { color:#9aafbd; font-size:12px; margin:3px 0 0; }
 .dzcx .dzcx-count { font-size:12px; border-radius:7px; padding:3px 7px; background:#2de4e1; color:#05242a; }
 .dzcx .dzcx-continue { display:inline-flex; align-items:center; gap:6px; border:1px solid #354f5c; padding:10px 12px; border-radius:9px; color:#d8f7f9; font-size:12px; }
-.dzcx .dzcx-tablehead { display:grid; grid-template-columns:minmax(0,1.5fr) 110px minmax(145px,.7fr) 40px; gap:12px; padding:12px; border:1px solid #294351; border-radius:9px; background:#1a2c3a; font-size:12px; color:#c4d2da; }
+.dzcx .dzcx-tablehead { display:grid; grid-template-columns:minmax(0,1fr) 124px minmax(200px,.74fr) 40px; gap:24px; padding:12px; border:1px solid #294351; border-radius:9px; background:#1a2c3a; font-size:12px; color:#c4d2da; }
 .dzcx .dz-live-cart-items { display:grid; gap:0; }
 .dzcx .dz-live-cart-line.dzcx-line {
   display:grid;
