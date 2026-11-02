@@ -148,5 +148,35 @@
     "licenseUrl": "",
     "provider": "ASUS",
     "file": ""
+  },
+  {
+    "slug": "sony-dualsense-edge-wireless-controller",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/DualSense_Edge_Controller.jpg?width=960",
+    "source": "https://commons.wikimedia.org/wiki/File:DualSense_Edge_Controller.jpg",
+    "author": "Sonson2",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "provider": "Wikimedia Commons",
+    "file": "DualSense Edge Controller.jpg"
+  },
+  {
+    "slug": "nintendo-nintendo-switch-2-pro-controller",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Nintendo_Switch_2_Pro_Controller.jpg?width=960",
+    "source": "https://commons.wikimedia.org/wiki/File:Nintendo_Switch_2_Pro_Controller.jpg",
+    "author": "Kyu3a",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "provider": "Wikimedia Commons",
+    "file": "Nintendo Switch 2 Pro Controller.jpg"
+  },
+  {
+    "slug": "meta-quest-3s",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Meta_Quest_3s_with_controllers.jpg?width=960",
+    "source": "https://commons.wikimedia.org/wiki/File:Meta_Quest_3s_with_controllers.jpg",
+    "author": "Loafhouse",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "provider": "Wikimedia Commons",
+    "file": "Meta Quest 3s with controllers.jpg"
   }
 ]

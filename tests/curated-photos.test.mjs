@@ -10,7 +10,7 @@ const sql = readFileSync(join(root, 'server/db/seeds/003_curated_product_photos.
 const products = readFileSync(join(root, 'server/db/seeds/002_curated_gaming_catalog.sql'), 'utf8')
 
 test('all curated images are model-matched and have a source record', () => {
-  assert.equal(data.length, 15)
+  assert.equal(data.length, 18)
   assert.equal(new Set(data.map(item => item.slug)).size, data.length)
   for (const photo of data) {
     assert.match(photo.url, /^https:\/\//)

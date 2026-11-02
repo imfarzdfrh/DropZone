@@ -18,7 +18,10 @@ WITH photos (slug, url) AS (
   ('logitech-g29-driving-force-racing-wheel', 'https://commons.wikimedia.org/wiki/Special:FilePath/Logitech_G29_steering_wheel.jpg?width=960'),
   ('sony-playstation-vr2', 'https://commons.wikimedia.org/wiki/Special:FilePath/PlayStation_VR2.jpg?width=960'),
   ('meta-quest-3', 'https://commons.wikimedia.org/wiki/Special:FilePath/Meta_Quest_3_front_View.jpg?width=960'),
-  ('asus-tuf-gaming-vg27aq3a', 'https://dlcdnwebimgs.asus.com/gain/b6351479-db37-4f8e-9311-be37b14b01ae/')
+  ('asus-tuf-gaming-vg27aq3a', 'https://dlcdnwebimgs.asus.com/gain/b6351479-db37-4f8e-9311-be37b14b01ae/'),
+  ('sony-dualsense-edge-wireless-controller', 'https://commons.wikimedia.org/wiki/Special:FilePath/DualSense_Edge_Controller.jpg?width=960'),
+  ('nintendo-nintendo-switch-2-pro-controller', 'https://commons.wikimedia.org/wiki/Special:FilePath/Nintendo_Switch_2_Pro_Controller.jpg?width=960'),
+  ('meta-quest-3s', 'https://commons.wikimedia.org/wiki/Special:FilePath/Meta_Quest_3s_with_controllers.jpg?width=960')
 )
 UPDATE commerce_products AS p
 SET image_url = photos.url,
