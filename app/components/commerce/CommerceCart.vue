@@ -272,7 +272,18 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-continue { display:inline-flex; align-items:center; gap:6px; border:1px solid #354f5c; padding:10px 12px; border-radius:9px; color:#d8f7f9; font-size:12px; }
 .dzcx .dzcx-tablehead { display:grid; grid-template-columns:minmax(0,1.5fr) 110px minmax(145px,.7fr) 40px; gap:12px; padding:12px; border:1px solid #294351; border-radius:9px; background:#1a2c3a; font-size:12px; color:#c4d2da; }
 .dzcx .dz-live-cart-items { display:grid; gap:0; }
-.dzcx .dz-live-cart-line.dzcx-line { display:grid; grid-template-columns:minmax(0,1.5fr) 110px minmax(145px,.7fr) 40px; align-items:center; gap:12px; padding:17px 4px; border:0; border-bottom:1px solid #223a48; border-radius:0; background:transparent; }
+.dzcx .dz-live-cart-line.dzcx-line {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 124px minmax(200px,.74fr) 40px;
+  align-items:center;
+  column-gap:24px;
+  row-gap:18px;
+  padding:24px 8px;
+  border:0;
+  border-bottom:1px solid #223a48;
+  border-radius:0;
+  background:transparent;
+}
 .dzcx .dzcx-product { display:flex; align-items:center; gap:12px; min-width:0; }
 .dzcx .dz-live-cart-thumb.dzcx-thumb { flex:0 0 auto; width:84px; min-height:86px; border:1px solid #2e515c; border-radius:11px; background:#192c39; overflow:hidden; }
 .dzcx .dzcx-thumb img { width:100%; height:83px; object-fit:contain; }
@@ -285,8 +296,29 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dz-live-cart-quantity.dzcx-quantity { width:max-content; display:flex; flex-wrap:nowrap; gap:0; margin:0; border:1px solid #35515c; border-radius:8px; overflow:hidden; background:#102331; }
 .dzcx .dzcx-quantity button { min-width:44px; min-height:44px; border:0; border-radius:0; background:#1d3545; color:#ecffff; padding:0; }
 .dzcx .dzcx-quantity strong { min-width:32px; font-size:14px; text-align:center; }
-.dzcx .dz-live-cart-pricing.dzcx-pricing { display:grid; align-content:center; gap:5px; text-align:start; }
-.dzcx .dzcx-pricing strong { font-size:18px; color:#f5d49e; white-space:normal; }
+.dzcx .dz-live-cart-pricing.dzcx-pricing {
+  display:grid;
+  min-width:0;
+  align-content:center;
+  justify-self:stretch;
+  gap:7px;
+  text-align:start;
+}
+.dzcx .dzcx-pricing strong {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:3px 6px;
+  font-size:17px;
+  color:#f5d49e;
+  white-space:normal;
+}
+.dzcx .dzcx-pricing bdi {
+  white-space:nowrap;
+  direction:ltr;
+  unicode-bidi:isolate;
+  font-variant-numeric:tabular-nums;
+}
 .dzcx .dzcx-pricing strong small { font-size:11px; font-weight:500; color:#a6c3cc; }
 .dzcx .dzcx-pricing > small,.dzcx .dzcx-pricing del { font-size:11px; color:#9bb1c0; }
 .dzcx .dz-live-cart-remove.dzcx-remove { min-width:40px; height:40px; display:grid; place-items:center; border:1px solid #345260; border-radius:9px; background:#152a38; color:#c1d5df; padding:0; cursor:pointer; }
@@ -333,7 +365,12 @@ async function quantity(variantId: string, next: number) {
 @media (max-width:1200px) {
   .dzcx .dzcx-layout { grid-template-columns:minmax(0,1fr) minmax(255px,.7fr); gap:13px; }
   .dzcx .dzcx-rec-grid { grid-template-columns:1fr; }
-  .dzcx .dz-live-cart-line.dzcx-line,.dzcx .dzcx-tablehead { grid-template-columns:minmax(0,1.5fr) 105px minmax(110px,.7fr) 40px; gap:9px; }
+  .dzcx .dz-live-cart-line.dzcx-line,
+.dzcx .dzcx-tablehead {
+  grid-template-columns:minmax(0,1fr) 124px minmax(190px,.74fr) 40px;
+  column-gap:18px;
+}
+.dzcx .dz-live-cart-line.dzcx-line { row-gap:18px; }
 }
 @media (max-width:960px) {
   .dzcx .dzcx-layout { grid-template-columns:1fr; }
@@ -357,7 +394,13 @@ async function quantity(variantId: string, next: number) {
   .dzcx .dzcx-layout { gap:15px; margin-top:14px; }
   .dzcx .dzcx-items,.dzcx .dzcx-summary { padding:14px; }
   .dzcx .dzcx-tablehead { display:none; }
-  .dzcx .dz-live-cart-line.dzcx-line { grid-template-columns:minmax(0,1fr) auto; gap:10px; position:relative; }
+  .dzcx .dz-live-cart-line.dzcx-line {
+    grid-template-columns:minmax(0,1fr) minmax(190px,auto);
+    column-gap:24px;
+    row-gap:18px;
+    padding:21px 6px;
+    position:relative;
+  }
   .dzcx .dzcx-product { grid-column:1/-1; padding-inline-end:44px; }
   .dzcx .dzcx-quantity { grid-column:1; grid-row:2; }
   .dzcx .dzcx-pricing { grid-column:2; grid-row:2; justify-items:end; }
@@ -366,6 +409,24 @@ async function quantity(variantId: string, next: number) {
   .dzcx .dzcx-section-title { align-items:start; }
   .dzcx .dzcx-thumb { width:70px!important; min-height:70px!important; }
   .dzcx .dzcx-thumb img { height:68px!important; }
+}
+@media (max-width: 520px) {
+  /* Stacking prevents long Toman prices from touching quantity controls. */
+  .dzcx .dz-live-cart-line.dzcx-line {
+    grid-template-columns:minmax(0,1fr);
+    row-gap:16px;
+    padding-block:22px;
+  }
+  .dzcx .dzcx-product { grid-column:1; grid-row:1; }
+  .dzcx .dzcx-quantity { grid-column:1; grid-row:2; justify-self:start; }
+  .dzcx .dzcx-pricing {
+    grid-column:1;
+    grid-row:3;
+    justify-self:stretch;
+    justify-items:start;
+    padding-block-start:13px;
+    border-top:1px solid #2b4652;
+  }
 }
 @media (prefers-reduced-motion:reduce) {
   .dzcx *, .dzcx *::before, .dzcx *::after { transition:none!important; animation:none!important; }
