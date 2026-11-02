@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import type { CommerceDeal } from '~/types/commerce'
 import { formatToman } from '~/utils/commerce'
+import { productPhotoUrl } from '~/utils/curatedProductImages'
 const api = useCommerceApi()
 
 const props = defineProps<{ product: CommerceDeal }>()
 const { locale } = useLocale()
 const fa = computed(() => locale.value === 'fa')
 const name = computed(() => fa.value ? props.product.title_fa : (props.product.title_en || props.product.title_fa))
+const productImage = computed(() => api.mediaUrl(productPhotoUrl(props.product.slug, props.product.image_url)))
+const imageFailed = ref(false)
+watch(productImage, () => { imageFailed.value = false })
 const regularPrice = computed(() => formatToman(props.product.regular_price_toman, fa.value ? 'fa' : 'en'))
 const salePrice = computed(() => formatToman(props.product.sale_price_toman, fa.value ? 'fa' : 'en'))
 const saved = computed(() => formatToman(props.product.saved_amount_toman, fa.value ? 'fa' : 'en'))
@@ -43,7 +47,8 @@ async function addProduct() {
         <span class="dz-live-deal-badge" :aria-label="fa ? percent + ' درصد تخفیف' : percent + ' percent off'">
           {{ percent }}% OFF
         </span>
-        <img :src="api.mediaUrl(product.image_url) || '/images/catalog/setup.svg'" :alt="name" width="480" height="360" loading="lazy" decoding="async">
+        <img v-if="productImage && !imageFailed" :src="productImage" :alt="name" width="480" height="360" loading="lazy" decoding="async" @error="imageFailed = true">
+        <span v-else class="dz-live-photo-missing">{{ fa ? 'تصویر واقعی این مدل در حال تکمیل است' : 'Model photo coming soon' }}</span>
       </NuxtLink>
     </div>
     <div class="dz-live-card-body">

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CommerceProduct, CommerceProductDetailResponse } from '~/types/commerce'
 import { formatToman } from '~/utils/commerce'
-import { catalogFallbackImage } from '~/utils/catalogImages'
+import { productPhotoUrl } from '~/utils/curatedProductImages'
 const api = useCommerceApi()
 
 const props = defineProps<{ product: CommerceProduct }>()
@@ -11,6 +11,9 @@ const name = computed(() => (fa.value ? props.product.title_fa : (props.product.
 const description = computed(() => props.product.description_fa || (fa.value ? 'اطلاعات بیشتر در صفحه محصول' : 'More details on the product page'))
 const price = computed(() => formatToman(props.product.starting_price_toman, fa.value ? 'fa' : 'en'))
 const inStock = computed(() => props.product.available_units > 0)
+const productImage = computed(() => api.mediaUrl(productPhotoUrl(props.product.slug, props.product.image_url)))
+const imageFailed = ref(false)
+watch(productImage, () => { imageFailed.value = false })
 const hasPrice = computed(() => !!props.product.starting_price_toman && props.product.starting_price_toman !== '0')
 const canPurchase = computed(() => inStock.value && hasPrice.value)
 
@@ -46,7 +49,8 @@ async function addProduct() {
         <StoreIcon name="heart" :size="20" />
       </Button>
       <NuxtLink class="dz-live-card-image" :to="'/products/' + product.slug" :aria-label="name">
-        <img :src="api.mediaUrl(product.image_url) || catalogFallbackImage(product.category_slug)" :alt="name" width="480" height="360" loading="lazy" decoding="async">
+        <img v-if="productImage && !imageFailed" :src="productImage" :alt="name" width="480" height="360" loading="lazy" decoding="async" @error="imageFailed = true">
+        <span v-else class="dz-live-photo-missing">{{ fa ? 'تصویر واقعی این مدل در حال تکمیل است' : 'Model photo coming soon' }}</span>
       </NuxtLink>
     </div>
     <div class="dz-live-card-body">
