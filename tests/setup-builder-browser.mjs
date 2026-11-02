@@ -300,7 +300,8 @@ try {
   assert.equal(await page.locator('.cart-line').count(), 4);
 
   await page.goto(base + '/setup-builder');
-  await page.getByRole('button', { name: 'فارسی' }).click();
+  await page.locator('.dz-language-trigger').click();
+  await page.getByRole('button', { name: 'فارسی', exact: true }).click();
   await page.locator('.studio-stage').waitFor();
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   await page.locator('.focused-floating-specs').waitFor();
@@ -339,7 +340,8 @@ try {
     });
   });
   assert.equal(mobileSpecsInside, true, 'Mobile spec panels should stay inside the image frame');
-  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  await page.locator('.dz-language-trigger').click();
+  await page.getByRole('button', { name: 'English', exact: true }).click();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
     'No English mobile horizontal overflow');
   await page.emulateMedia({ reducedMotion: 'reduce' });
