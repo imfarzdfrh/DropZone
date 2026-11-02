@@ -87,9 +87,16 @@ async function quantity(variantId: string, next: number) {
           </div>
         </div>
         <div class="dzcx-hero-art" aria-hidden="true">
-          <div class="dzcx-art-stamp"><span>{{ L('DROPZONE / GAMING STORE', 'دراپ‌زون / فروشگاه گیمینگ') }}</span><strong v-if="fa">بیشتر بازی کن<br>هوشمندانه‌تر خرید کن</strong><strong v-else>PLAY<br>MORE<br>PAY LESS</strong></div>
+          <img
+            class="dzcx-hero-image"
+            src="/images/cart/cart-showcase.png"
+            alt=""
+            width="1254"
+            height="1254"
+            decoding="async"
+            fetchpriority="low"
+          >
         </div>
-        <span class="dzcx-hero-status">{{ L('ORDER SUMMARY', 'خلاصه سفارش') }}</span>
       </section>
 
       <div v-if="cart.error.value || note" class="dzcx-feedback dz-live-empty" role="alert">
@@ -225,11 +232,35 @@ async function quantity(variantId: string, next: number) {
 }
 .dzcx .dzcx-primary-link { background:linear-gradient(110deg,#23e1f1,#4ce8bb); border-color:transparent; color:#06212c; }
 .dzcx .dzcx-ghost-link { color:#defcff; background:#0c2534a6; }
-.dzcx .dzcx-hero-art { position:relative; min-height:260px; border-radius:12px; background:linear-gradient(90deg,#0a24315e,#05182321), url('/images/auth/gaming-bg.jpg') center/cover; mask-image:linear-gradient(90deg,transparent,#000 20%); }
-.dzcx .dzcx-art-stamp { position:absolute; bottom:20px; right:16px; text-align:right; direction:ltr; text-shadow:0 0 19px #20eece66; }
-.dzcx .dzcx-art-stamp span { font:800 10px system-ui,sans-serif; letter-spacing:.12em; color:#f4b664; }
-.dzcx .dzcx-art-stamp strong { display:block; margin-top:8px; font:900 clamp(25px,3.1vw,46px)/.98 system-ui,sans-serif; color:#dcfffb; }
-.dzcx .dzcx-hero-status { position:absolute; inset-inline-end:16px; inset-block-start:16px; z-index:3; padding:6px 11px; border:1px solid #8deee970; border-radius:30px; background:#092330de; font-size:11px; color:#d6fef8; }
+.dzcx .dzcx-hero-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 260px;
+  padding: 12px 18px;
+  isolation: isolate;
+}
+.dzcx .dzcx-hero-art::before {
+  position: absolute;
+  z-index: -1;
+  width: 80%;
+  height: 70%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(44 218 229 / 14%), rgb(242 179 84 / 7%) 43%, transparent 75%);
+  filter: blur(17px);
+  pointer-events: none;
+  content: '';
+}
+.dzcx .dzcx-hero-image {
+  display: block;
+  width: min(100%, 310px);
+  height: auto;
+  max-height: 310px;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 21px rgb(0 0 0 / 25%));
+}
 .dzcx .dzcx-layout { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(290px,.85fr); direction:ltr; gap:20px; margin-top:22px; align-items:start; }
 .dzcx .dzcx-items,.dzcx .dzcx-summary { min-width:0; border:1px solid #294450; border-radius:17px; padding:clamp(16px,2vw,24px); background:linear-gradient(145deg,#0e2030,#0b1723); box-shadow:0 10px 35px #0003; }
 .dzcx .dzcx-section-title { display:flex; gap:16px; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:20px; }
@@ -312,7 +343,15 @@ async function quantity(variantId: string, next: number) {
 @media (max-width:720px) {
   .dzcx .dzcx-shell { padding:12px 12px 48px; }
   .dzcx .dzcx-hero { grid-template-columns:1fr; min-height:0; padding:18px; border-radius:16px; }
-  .dzcx .dzcx-hero-art { display:none; }
+  .dzcx .dzcx-hero-art {
+    display:grid;
+    min-height:0;
+    padding:0 16px 8px;
+  }
+  .dzcx .dzcx-hero-image {
+    width:min(100%,215px);
+    max-height:180px;
+  }
   .dzcx .dzcx-wallet { padding:16px; }
   .dzcx .dzcx-wallet-amount strong { font-size:32px; }
   .dzcx .dzcx-layout { gap:15px; margin-top:14px; }
