@@ -13,11 +13,11 @@ const indexable = canIndexStorefront({
 useHead(() => ({
   link: storefrontOrigin ? [{ rel: 'canonical', href: storefrontOrigin + '/' }] : [],
 }));
-// Keep existing homepage showcases when the real catalog is connected.
-// Demo tiles link to an explicitly labeled preview, never a live checkout.
+// Link category and collection tiles to the active catalog. Never force a
+// demo product preview from the real storefront.
 const demoShop = (query: Record<string, string> = {}) => ({
   path: '/shop',
-  query: { ...(commerceEnabled ? { catalog: 'demo' } : {}), ...query },
+  query,
 });
 const commerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
 const featured = products.filter((product) => product.featured);
@@ -262,7 +262,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
         <CommerceHotDeals v-if="commerceEnabled" />
         <HomeHotDeals v-else :products="products" />
         <CommerceHome v-if="commerceEnabled" />
-        <section class="dz-section">
+        <section v-if="!commerceEnabled" class="dz-section">
           <div class="dz-section-heading">
             <div>
               <span class="section-kicker">{{ t('THE EDIT') }}</span>
@@ -293,7 +293,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             loading="lazy"
           />
         </section>
-        <section class="dz-section">
+        <section v-if="!commerceEnabled" class="dz-section">
           <div class="dz-section-heading">
             <div>
               <span class="section-kicker">{{ t('DISCOVER MORE') }}</span>
