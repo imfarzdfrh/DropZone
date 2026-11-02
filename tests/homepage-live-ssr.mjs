@@ -1,4 +1,4 @@
-// Real integration regression: live DB-enabled home must keep all original homepage sections.
+// Real integration regression: live DB-enabled home must keep brand layout without selling fictional sample products.
 // CI-only disposable Postgres database: never point this at a developer's local DB.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -139,8 +139,11 @@ try {
   const home = await homeResponse.text()
   for (const marker of [
     'dz-hero', 'dz-service-strip', 'dz-category-tiles', 'dz-hot-deals',
-    'dz-live-home', 'THE EDIT', 'dz-digital-banner', 'Selected products',
+    'dz-live-home', 'dz-digital-banner',
   ]) assert.ok(home.includes(marker), 'Missing homepage section: ' + marker)
+  // Live storefront must keep designed sections, but not render fake product cards.
+  assert.doesNotMatch(home, /Pulse Wireless Headset|Strike 75 Mechanical Keyboard/)
+  assert.doesNotMatch(home, />THE EDIT<|>Selected products</)
   assert.match(home, /Homepage Smoke Monitor/)
   assert.match(home, /shop\?collection=deals/)
   assert.match(home, /11[,.]500[,.]000/)
@@ -169,10 +172,12 @@ try {
   assert.equal((await (await fetch(base + '/api/v1/products/deals?page=2&limit=1')).json()).data.length, 0)
   const sampleShop = await fetch(base + '/shop?catalog=demo&collection=deals')
   assert.equal(sampleShop.status, 200)
-  assert.match(await sampleShop.text(), /Pulse Wireless Headset/)
-  const demoDetails = await fetch(base + '/product/forge-gaming-desktop-109')
-  assert.equal(demoDetails.status, 200)
-  assert.match(await demoDetails.text(), /NOT FOR SALE/)
+  const sampleHtml = await sampleShop.text()
+  assert.match(sampleHtml, /Homepage Smoke Monitor/)
+  assert.doesNotMatch(sampleHtml, /Pulse Wireless Headset/)
+  const demoDetails = await fetch(base + '/product/forge-gaming-desktop-109', { redirect: 'manual' })
+  assert.ok([301, 302, 303, 307, 308].includes(demoDetails.status), 'Legacy demo detail must redirect to the real shop')
+  assert.match(demoDetails.headers.get('location') || '', /\/shop(?:[?#]|$)/)
   const liveShop = await fetch(base + '/shop')
   assert.equal(liveShop.status, 200)
   assert.match(await liveShop.text(), /Homepage Smoke Monitor/)
