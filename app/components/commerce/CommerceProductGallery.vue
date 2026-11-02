@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { galleryImages } from '~/utils/productMediaClient'
+import { catalogFallbackImage } from '~/utils/catalogImages'
 const api = useCommerceApi()
 
-const props = defineProps<{ images?: string[] | null; cover?: string | null; title: string }>()
+const props = defineProps<{ images?: string[] | null; cover?: string | null; category?: string; title: string }>()
 const images = computed(() => galleryImages(props.images, props.cover))
 const selected = ref(0)
 watch(images, () => { selected.value = 0 })
-const active = computed(() => images.value[selected.value] || '/images/catalog/setup.svg')
+const active = computed(() => images.value[selected.value] || catalogFallbackImage(props.category || ''))
 </script>
 
 <template>
