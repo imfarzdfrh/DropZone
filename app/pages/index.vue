@@ -33,23 +33,23 @@ const heroShortcuts = [
   {
     id: 'faceit',
     label: 'FACEIT Premium',
-    caption: 'Buy premium accounts',
+    caption: 'FACEIT membership',
     icon: '/images/brands/faceit.svg',
-    to: '/shop?category=accounts&subcategory=game-accounts',
+    to: '/shop?category=digital&search=FACEIT',
   },
   {
     id: 'psplus',
     label: 'PlayStation Plus',
-    caption: 'Buy membership accounts',
+    caption: 'PlayStation Plus plans',
     icon: '/images/brands/playstation-plus.svg',
-    to: '/shop?category=digital',
+    to: '/shop?category=digital&search=PlayStation',
   },
   {
     id: 'steam',
     label: 'Steam',
-    caption: 'Buy Steam accounts',
+    caption: 'Steam Wallet cards',
     icon: '/images/brands/steam.svg',
-    to: '/shop?category=accounts&subcategory=steam-accounts',
+    to: '/shop?category=digital&search=Steam',
   },
 ];
 
