@@ -110,7 +110,15 @@ function beginCheckout() {
           </div>
         </div>
         <div class="dzc-hero-art" aria-hidden="true">
-          <div class="dzc-art-copy"><span>{{ L('DROPZONE / CHECKOUT', 'دراپ‌زون / سبد خرید') }}</span><strong v-if="fa">بیشتر بازی کن<br>هوشمندانه‌تر خرید کن</strong><strong v-else>PLAY<br>MORE<br>PAY LESS</strong></div>
+          <img
+            class="dzc-hero-image"
+            src="/images/cart/cart-showcase.png"
+            alt=""
+            width="1254"
+            height="1254"
+            decoding="async"
+            fetchpriority="low"
+          >
         </div>
         
       </section>
