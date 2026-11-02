@@ -49,12 +49,16 @@ test('support chat translations cover the main interface', () => {
 });
 
 
-test('chat launcher keeps compact neon glass styling and readable mobile touch size', () => {
+test('compact neon robot launcher keeps touch accessibility and email fallback', () => {
   const widget = read('app/components/SupportChatWidget.vue');
-  assert.match(widget, /MessageCircleMore/);
-  assert.match(widget, /background:\s*\n\s*radial-gradient\(/);
-  assert.match(widget, /\.dz-chat-launcher\s*\{[^}]*width: 52px;[^}]*height: 52px;/s);
-  assert.match(widget, /@media \(max-width: 640px\)\s*\{[\s\S]*?\.dz-chat-launcher\s*\{[^}]*width: 48px;[^}]*height: 48px;/);
+  assert.doesNotMatch(widget, /MessageCircleMore/);
+  assert.match(widget, /class="dz-chat-robot"/);
+  assert.match(widget, /dz-chat-robot-(face|ear|eye|mic)/);
+  assert.match(widget, /@keyframes dz-chat-soft-glow/);
+  assert.match(widget, /backdrop-filter:\s*blur\(14px\)/);
+  assert.match(widget, /\.dz-chat-launcher\s*\{[^}]*width: 46px;[^}]*height: 46px;/s);
+  assert.match(widget, /@media \(max-width: 640px\)\s*\{[\s\S]*?\.dz-chat-launcher\s*\{[^}]*width: 46px;[^}]*height: 46px;/);
+  assert.match(widget, /@media \(prefers-reduced-motion: reduce\)/);
   assert.doesNotMatch(widget, /linear-gradient\(145deg, #f5b85f, #e89735\)/);
   assert.match(widget, /@click="togglePanel"/);
 });
