@@ -23,7 +23,7 @@ test('all curated images are model-matched and have a source record', () => {
 
 test('Commons photos declare reuse license and source links', () => {
   for (const photo of data.filter(item => item.provider === 'Wikimedia Commons')) {
-    assert.match(photo.license, /^(CC |Public Domain)/)
+    assert.match(photo.license, /^(CC(?:0| )|Public Domain)/)
     assert.match(photo.licenseUrl, /^https:\/\/creativecommons\.org\//)
   }
 })
