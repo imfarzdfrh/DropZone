@@ -234,7 +234,7 @@ watch(
 /* Thin animated accent rim, kept behind the robot without covering it. */
 .dz-chat-launcher::before {
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   inset: -1px;
   padding: 1px;
   border-radius: inherit;
@@ -254,7 +254,7 @@ watch(
 
 .dz-chat-launcher::after {
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   inset: 5px;
   border-radius: 11px;
   background: radial-gradient(circle at 24% 18%, rgb(51 207 231 / 13%), transparent 65%);
@@ -263,6 +263,8 @@ watch(
 }
 
 .dz-chat-robot {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 34px;
   height: 34px;
@@ -304,6 +306,8 @@ watch(
   stroke-width: 1;
 }
 .dz-chat-close-icon {
+  position: relative;
+  z-index: 1;
   color: #e7f9ff;
 }
 
