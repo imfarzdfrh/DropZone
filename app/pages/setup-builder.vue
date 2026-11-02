@@ -303,7 +303,7 @@ function addAvailable() {
                 <span class="studio-product-copy">
                   <span class="studio-product-brand">{{ partBrand(activeSlot, option.part.brand) }}</span>
                   <span class="studio-product-name">{{ L(option.part.name, option.part.faName) }}</span>
-                  <span class="studio-product-cost"><bdi>${{ numberFmt(option.part.price) }}</bdi></span>
+                  <span class="studio-product-cost"><bdi v-if="!liveCommerceEnabled">${{ numberFmt(option.part.price) }}</bdi><span v-else>{{ L("Price unavailable", "قیمت نامشخص") }}</span></span>
                   <span v-if="!option.compatible" class="studio-tile-warning">{{ L('CONFLICT', 'ناسازگار') }}</span>
                   <span v-else-if="index === 0 && isPcArea" class="studio-tile-recommended">✦ {{ L('RECOMMENDED', 'پیشنهادی') }}</span>
                 </span>
@@ -383,7 +383,7 @@ function addAvailable() {
                 <strong>{{ L(part.name, part.faName) }}</strong>
                 <small>{{ titleFor(part.slot) }}</small>
               </span>
-              <bdi>${{ numberFmt(part.price) }}</bdi>
+              <bdi v-if="!liveCommerceEnabled">${{ numberFmt(part.price) }}</bdi><span v-else>{{ L("Unpriced", "بدون قیمت") }}</span>
             </button>
 
             <div class="studio-system-report">
@@ -414,7 +414,7 @@ function addAvailable() {
               <span>{{ L('Estimated setup total', 'مجموع برآورد ستاپ') }}
                 <small>{{ L('Estimated prices', 'قیمت‌های تخمینی') }}</small>
               </span>
-              <strong><bdi>${{ numberFmt(total) }}</bdi></strong>
+              <strong v-if="!liveCommerceEnabled"><bdi>${{ numberFmt(total) }}</bdi></strong><strong v-else>{{ L("Not yet priced", "در انتظار قیمت واقعی") }}</strong>
             </div>
             <button class="studio-add-cart" type="button" :disabled="liveCommerceEnabled || !readyToCart.length || isBusy" @click="addAvailable">
               <StoreIcon name="cart" :size="17" />
