@@ -313,6 +313,7 @@ watch(
 
 .dz-chat-launcher:hover,
 .dz-chat-launcher[aria-expanded='true'] {
+  animation: none;
   transform: translateY(-3px);
   border-color: rgb(101 228 247 / 78%);
   box-shadow:
