@@ -204,12 +204,14 @@ added AS (
   FROM curated seed
   JOIN commerce_categories category ON category.slug = seed.category_slug AND category.is_active = true
   JOIN commerce_brands brand ON brand.slug = seed.brand_slug AND brand.is_active = true
+  WHERE true -- disambiguate INSERT ... SELECT ... ON CONFLICT in PostgreSQL
   ON CONFLICT (slug) DO NOTHING
   RETURNING id, slug
 )
 INSERT INTO commerce_product_variants (product_id, sku, title, price_toman, stock_on_hand, is_active)
 SELECT id, 'DZ-CAT-' || upper(slug), 'مدل پایه (نیازمند تأیید قیمت و موجودی)', 0, 0, true
 FROM added
+WHERE true -- disambiguate INSERT ... SELECT ... ON CONFLICT in PostgreSQL
 ON CONFLICT (sku) DO NOTHING;
 
 COMMIT;
