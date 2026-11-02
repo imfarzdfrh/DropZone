@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Headphones, Mail, MessageCircle, Send, X } from '@lucide/vue';
+import { Headphones, Mail, Send, X } from '@lucide/vue';
 
 const { t, locale } = useLocale();
 const { supportEmail, supportAvailable } = useSupportContact();
@@ -165,8 +165,27 @@ watch(
       aria-controls="dz-support-panel"
       @click="togglePanel"
     >
-      <X v-if="isOpen" :size="25" aria-hidden="true" />
-      <MessageCircle v-else :size="27" aria-hidden="true" />
+      <X v-if="isOpen" class="dz-chat-close-icon" :size="20" :stroke-width="1.9" aria-hidden="true" />
+      <svg
+        v-else
+        class="dz-chat-robot"
+        viewBox="0 0 48 48"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <!-- Custom inline icon: crisp at 46 px; no external image request. -->
+        <path class="dz-chat-robot-antenna" d="M24 8V5" stroke-linecap="round" />
+        <circle class="dz-chat-robot-antenna-tip" cx="24" cy="4.1" r="2" />
+        <path class="dz-chat-robot-band" d="M9 25v-1a15 15 0 0 1 30 0v1" stroke-linecap="round" />
+        <rect class="dz-chat-robot-face" x="12.5" y="13" width="23" height="24" rx="9" />
+        <rect class="dz-chat-robot-ear" x="7" y="23" width="6" height="11" rx="3" />
+        <rect class="dz-chat-robot-ear" x="35" y="23" width="6" height="11" rx="3" />
+        <rect class="dz-chat-robot-eye" x="19" y="23" width="3.7" height="7" rx="1.85" />
+        <rect class="dz-chat-robot-eye" x="26" y="23" width="3.7" height="7" rx="1.85" />
+        <path class="dz-chat-robot-mic" d="M39 33v2a5 5 0 0 1-5 5h-5" stroke-linecap="round" />
+        <rect class="dz-chat-robot-mic-tip" x="25" y="37.6" width="7" height="4.5" rx="2.25" />
+      </svg>
       <span v-if="!isOpen" class="dz-chat-tooltip" aria-hidden="true">
         {{ t('Chat with support') }}
       </span>
@@ -180,35 +199,165 @@ watch(
   z-index: 90;
   inset-inline-end: clamp(16px, 3vw, 30px);
   bottom: max(20px, env(safe-area-inset-bottom));
-  width: 58px;
+  width: 46px;
   font-family: inherit;
   line-height: 1.5;
 }
 
+/* Compact frosted-glass launcher with a two-tone neon headset robot. */
 .dz-chat-launcher {
   position: relative;
   isolation: isolate;
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  border: 1px solid rgb(255 213 138 / 60%);
-  border-radius: 20px;
-  background: linear-gradient(145deg, #f5b85f, #e89735);
-  color: #15202c;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid rgb(105 204 226 / 44%);
+  border-radius: 15px;
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 11%), transparent 32%) padding-box,
+    linear-gradient(150deg, rgb(20 49 69 / 94%), rgb(10 19 35 / 96%) 70%, rgb(51 35 27 / 90%)) border-box;
+  color: #e6faff;
   cursor: pointer;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 40%), 0 0 23px rgb(245 171 74 / 20%);
-  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    0 10px 25px rgb(0 0 0 / 28%),
+    -3px -3px 16px rgb(55 215 240 / 12%),
+    3px 4px 17px rgb(255 161 69 / 10%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: transform 230ms ease, box-shadow 230ms ease, border-color 230ms ease;
+  animation: dz-chat-soft-glow 5s ease-in-out infinite;
 }
-.dz-chat-launcher:hover {
+
+/* Thin animated accent rim, kept behind the robot without covering it. */
+.dz-chat-launcher::before {
+  position: absolute;
+  z-index: 0;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(from 20deg,
+    rgb(255 174 84 / 92%), transparent 72deg,
+    rgb(61 211 241 / 20%) 150deg, rgb(53 215 236 / 93%) 225deg,
+    transparent 302deg, rgb(255 174 84 / 92%));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  content: '';
+  pointer-events: none;
+  opacity: .76;
+  transition: opacity 220ms ease;
+}
+
+.dz-chat-launcher::after {
+  position: absolute;
+  z-index: 0;
+  inset: 5px;
+  border-radius: 11px;
+  background: radial-gradient(circle at 24% 18%, rgb(51 207 231 / 13%), transparent 65%);
+  content: '';
+  pointer-events: none;
+}
+
+.dz-chat-robot {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 34px;
+  height: 34px;
+  overflow: visible;
+  filter: drop-shadow(0 0 4px rgb(71 220 241 / 23%));
+  transition: transform 240ms cubic-bezier(.2,.8,.2,1.2), filter 240ms ease;
+}
+
+.dz-chat-robot-face {
+  fill: rgb(8 22 38 / 68%);
+  stroke: #d1faff;
+  stroke-width: 2;
+}
+.dz-chat-robot-band,
+.dz-chat-robot-antenna {
+  stroke: #7de5fa;
+  stroke-width: 2.2;
+}
+.dz-chat-robot-antenna-tip {
+  fill: #ffc36d;
+  filter: drop-shadow(0 0 2px rgb(255 188 98 / 70%));
+}
+.dz-chat-robot-ear {
+  fill: #26bfe6;
+  stroke: #8cf4ff;
+  stroke-width: 1.4;
+}
+.dz-chat-robot-eye {
+  fill: #85f6ff;
+  filter: drop-shadow(0 0 2px rgb(96 226 246 / 70%));
+}
+.dz-chat-robot-mic {
+  stroke: #ffc579;
+  stroke-width: 2;
+}
+.dz-chat-robot-mic-tip {
+  fill: #ffb658;
+  stroke: #ffe8ac;
+  stroke-width: 1;
+}
+.dz-chat-close-icon {
+  position: relative;
+  z-index: 1;
+  color: #e7f9ff;
+}
+
+.dz-chat-launcher:hover,
+.dz-chat-launcher[aria-expanded='true'] {
+  animation: none;
   transform: translateY(-3px);
-  box-shadow: 0 16px 34px rgb(0 0 0 / 48%), 0 0 24px rgb(91 245 229 / 22%);
-  border-color: #5bf5e5;
+  border-color: rgb(101 228 247 / 78%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 22%),
+    0 14px 26px rgb(0 0 0 / 36%),
+    -3px -3px 20px rgb(55 215 240 / 28%),
+    4px 5px 22px rgb(255 161 69 / 20%);
+}
+
+.dz-chat-launcher:hover::before,
+.dz-chat-launcher:focus-visible::before {
+  opacity: 1;
+}
+
+.dz-chat-launcher:hover .dz-chat-robot,
+.dz-chat-launcher:focus-visible .dz-chat-robot {
+  transform: translateY(-1px) scale(1.06);
+  filter: drop-shadow(0 0 5px rgb(71 220 241 / 44%));
+}
+
+.dz-chat-launcher:active {
+  transform: translateY(0) scale(.97);
 }
 .dz-chat-launcher:focus-visible,
 .dz-chat-panel :is(button, a):focus-visible {
   outline: 2px solid #5bf5e5;
   outline-offset: 3px;
+}
+
+@keyframes dz-chat-soft-glow {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 18%),
+      0 10px 25px rgb(0 0 0 / 28%),
+      -3px -3px 16px rgb(55 215 240 / 12%),
+      3px 4px 17px rgb(255 161 69 / 10%);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 18%),
+      0 10px 25px rgb(0 0 0 / 28%),
+      -3px -3px 20px rgb(55 215 240 / 24%),
+      3px 4px 19px rgb(255 161 69 / 18%);
+  }
 }
 .dz-chat-tooltip {
   position: absolute;
@@ -241,11 +390,11 @@ watch(
   width: min(375px, calc(100vw - 32px));
   max-height: min(620px, calc(100dvh - 116px));
   overflow: hidden;
-  border: 1px solid rgb(91 245 229 / 28%);
+  border: 1px solid rgb(103 189 224 / 30%);
   border-radius: 19px;
   color: #f3f6fa;
-  background: #141d28;
-  box-shadow: 0 22px 64px rgb(0 0 0 / 57%), 0 0 24px rgb(91 245 229 / 8%);
+  background: #111e2e;
+  box-shadow: 0 22px 60px rgb(0 0 0 / 51%), 0 0 25px rgb(44 193 226 / 9%);
   text-align: start;
 }
 .dz-chat-header {
@@ -255,8 +404,8 @@ watch(
   justify-content: space-between;
   gap: 12px;
   padding: 15px 18px;
-  background: linear-gradient(110deg, #222e3b, #192632);
-  border-bottom: 1px solid #2e4552;
+  background: linear-gradient(110deg, #21364b, #15263a);
+  border-bottom: 1px solid rgb(108 165 197 / 24%);
 }
 .dz-chat-heading {
   display: flex;
@@ -461,7 +610,14 @@ watch(
   .dz-chat-widget {
     inset-inline-end: 14px;
     bottom: max(14px, env(safe-area-inset-bottom));
+    width: 46px;
   }
+  .dz-chat-launcher {
+    width: 46px;
+    height: 46px;
+    border-radius: 15px;
+  }
+  .dz-chat-tooltip { display: none; }
   .dz-chat-panel {
     width: min(370px, calc(100vw - 28px));
     max-height: calc(100dvh - 102px);
@@ -478,7 +634,15 @@ watch(
   .dz-chat-pop-leave-active {
     transition: none;
   }
-  .dz-chat-launcher:hover {
+  .dz-chat-launcher,
+  .dz-chat-robot {
+    animation: none;
+  }
+  .dz-chat-robot {
+    transition: none;
+  }
+  .dz-chat-launcher:hover,
+  .dz-chat-launcher:hover .dz-chat-robot {
     transform: none;
   }
 }

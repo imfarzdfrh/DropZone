@@ -1,6 +1,13 @@
 <script setup lang="ts">
 const { t, locale } = useLocale();
 const route = useRoute();
+// Query-aware navigation: /shop?collection=featured must not activate both links.
+const isFeaturedNavActive = computed(
+  () => route.path === '/shop' && route.query.collection === 'featured',
+);
+const isShopNavActive = computed(
+  () => route.path === '/shop' && !isFeaturedNavActive.value,
+);
 const search = ref(String(route.query.search || ''));
 const megaOpen = ref(false);
 const drawerOpen = ref(false);
@@ -14,6 +21,7 @@ const cart = useCart();
 const commerceCart = useCommerceCart();
 const commerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
 const account = useAccount();
+const cartCount = computed(() => commerceEnabled ? commerceCart.count.value : cart.count.value);
 function close() {
   megaOpen.value = false;
   drawerOpen.value = false;
@@ -93,16 +101,25 @@ async function logout() {
           ><StoreIcon name="search"
         /></Button>
       </form>
-      <div class="dz-header-actions">
+      <div class="dz-header-actions dz-header-actions-refined">
         <LocaleSwitcher />
-        <Button v-if="!account.isAuthenticated.value" variant="ghost" to="/login" class="dz-signin"
-          ><StoreIcon name="user" /><span>{{ t('Sign in') }}</span></Button
+        <Button
+          v-if="!account.isAuthenticated.value"
+          variant="ghost"
+          to="/login"
+          class="dz-signin dz-header-login-button"
+          :aria-label="t('Sign in')"
+          :title="t('Sign in')"
         >
+          <StoreIcon name="user" :size="20" />
+          <span class="sr-only">{{ t('Sign in') }}</span>
+        </Button>
         <div v-else class="dz-profile">
           <Button
             ref="profileTrigger"
             variant="ghost"
-            class="header-profile-trigger"
+            class="header-profile-trigger dz-profile-compact"
+            :aria-label="account.displayName.value || t('Player')"
             :aria-expanded="profileOpen"
             aria-controls="account-menu"
             @click="
@@ -113,9 +130,8 @@ async function logout() {
               :avatar="account.user.value?.avatar ?? null"
               :name="account.displayName.value || t('Player')"
               size="sm" /><span class="dz-account-summary"
-              ><b>{{ account.user.value?.username }}</b
-              ><bdi v-if="!account.isReal">${{ account.user.value?.walletBalance.toFixed(2) }}</bdi></span
-            ><StoreIcon name="chevron" :size="16"
+              ><b>{{ account.user.value?.username || account.displayName.value || t('Player') }}</b></span
+            ><StoreIcon name="chevron" :size="14"
           /></Button>
           <nav
             v-if="profileOpen"
@@ -134,10 +150,19 @@ async function logout() {
             >
           </nav>
         </div>
-        <Button variant="ghost" to="/cart" :aria-label="t('Shopping cart')" class="dz-cart"
-          ><StoreIcon name="cart" /><span class="dz-cart-label">{{ t('Cart') }}</span
-          ><b>{{ commerceEnabled ? commerceCart.count.value : cart.count.value }}</b></Button
-        >
+        <span class="dz-header-cart-wrap">
+          <Button
+            variant="ghost"
+            to="/cart"
+            :aria-label="t('Shopping cart')"
+            :title="t('Shopping cart')"
+            class="dz-cart dz-header-cart-button"
+          >
+            <StoreIcon name="cart" :size="22" />
+            <span class="sr-only">{{ t('Cart') }}</span>
+          </Button>
+          <b v-if="cartCount > 0" class="dz-header-cart-count" aria-hidden="true">{{ cartCount > 99 ? '99+' : cartCount }}</b>
+        </span>
       </div>
     </div>
     <div class="dz-header-nav">
@@ -162,12 +187,12 @@ async function logout() {
         ><StoreIcon name="menu" />{{ t('Categories') }}</Button
       >
       <nav :aria-label="t('Main navigation')">
-        <NuxtLink to="/shop" :aria-current="route.path === '/shop' ? 'page' : undefined">{{
+        <NuxtLink to="/shop" :aria-current="isShopNavActive ? 'page' : 'false'">{{
           t('Shop all')
         }}</NuxtLink
         ><NuxtLink
           to="/shop?collection=featured"
-          :aria-current="route.query.collection === 'featured' ? 'page' : 'false'"
+          :aria-current="isFeaturedNavActive ? 'page' : 'false'"
           >{{ t('Featured') }}</NuxtLink
         ><a
           href="/setup-builder"
@@ -192,3 +217,118 @@ async function logout() {
     /></Drawer>
   </header>
 </template>
+
+<style scoped>
+/* Compact utility controls: no wallet noise, large language tabs or cart label. */
+.dz-header .dz-header-actions-refined {
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.dz-header .dz-header-login-button.ui-button,
+.dz-header .dz-header-cart-button.ui-button {
+  position: relative;
+  flex: none;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: 1px solid rgb(130 157 190 / 22%);
+  border-radius: 13px;
+  color: #e2ebf7;
+  background: rgb(25 38 54 / 55%);
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+}
+
+.dz-header .dz-header-login-button.ui-button:hover,
+.dz-header .dz-header-cart-button.ui-button:hover {
+  border-color: rgb(96 208 230 / 56%);
+  color: #fff;
+  background: rgb(30 54 72 / 80%);
+}
+
+.dz-header .dz-header-login-button :deep(.ui-button-liquid),
+.dz-header .dz-header-cart-button :deep(.ui-button-liquid) {
+  display: none;
+}
+
+.dz-header .dz-header-cart-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.dz-header .dz-header-cart-count {
+  position: absolute;
+  z-index: 3;
+  top: -6px;
+  inset-inline-end: -6px;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  width: auto;
+  height: 19px;
+  padding: 0 4px;
+  border: 2px solid #0d1421;
+  border-radius: 999px;
+  color: #181d26;
+  background: #ffac57;
+  font: 800 10px/1 ui-sans-serif, system-ui, sans-serif;
+}
+
+.dz-header .dz-profile .dz-profile-compact.ui-button {
+  min-height: 42px;
+  padding: 4px 10px 4px 5px;
+  border: 1px solid rgb(130 157 190 / 20%);
+  border-radius: 13px;
+  color: #e3edf8;
+  background: rgb(25 38 54 / 42%);
+  gap: 8px;
+}
+
+.dz-header .dz-profile .dz-profile-compact.ui-button:hover,
+.dz-header .dz-profile .dz-profile-compact.ui-button[aria-expanded='true'] {
+  border-color: rgb(96 208 230 / 40%);
+  background: rgb(30 54 72 / 75%);
+}
+
+.dz-header .dz-profile-compact :deep(.ui-button-liquid) { display: none; }
+.dz-header .dz-profile-compact .dz-account-summary {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.dz-header .dz-profile-compact .dz-account-summary b {
+  display: block;
+  max-width: 92px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #e1eaf5;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.dz-header .dz-profile-compact > .store-icon { color: #8ea5b9; }
+
+@media (max-width: 760px) {
+  .dz-header .dz-header-actions-refined { gap: 6px; }
+  .dz-header .dz-profile-compact .dz-account-summary { display: none; }
+  .dz-header .dz-profile .dz-profile-compact.ui-button {
+    padding: 4px;
+    width: 42px;
+    min-width: 42px;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dz-header .dz-header-login-button.ui-button,
+  .dz-header .dz-header-cart-button.ui-button { transition: none; }
+}
+</style>

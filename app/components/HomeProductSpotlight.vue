@@ -133,10 +133,6 @@ function onTouchEnd(event: TouchEvent) {
   >
     <header class="dz-spotlight-section-head">
       <div>
-        <span class="dz-spotlight-overline">
-          <span class="dz-spotlight-overline-mark" aria-hidden="true" />
-          {{ fa ? 'منتخب دراپ‌زون / ویترین گیمینگ' : 'DROPZONE / THE SPOTLIGHT' }}
-        </span>
         <h2 id="dz-product-spotlight-title">{{ fa ? 'ویترین محصولات ویژه' : 'The gaming spotlight' }}</h2>
       </div>
       <p>
@@ -172,19 +168,6 @@ function onTouchEnd(event: TouchEvent) {
 
       <div :key="activeSlide.id" class="dz-spotlight-main">
         <div class="dz-spotlight-copy" aria-live="polite" aria-atomic="true">
-          <div class="dz-spotlight-topline">
-            <span class="dz-spotlight-glass-tag">
-              <span aria-hidden="true" class="dz-spotlight-live-dot" />
-              {{ commerceEnabled ? (fa ? 'محصولات فروشگاه' : 'STORE SELECTION') : (fa ? 'محصولات منتخب' : 'FEATURED PRODUCTS') }}
-            </span>
-            <span class="dz-spotlight-counter" dir="ltr">
-              {{ String(activeIndex + 1).padStart(2, '0') }}
-              <span>/</span>
-              {{ String(slides.length).padStart(2, '0') }}
-            </span>
-          </div>
-
-          <p class="dz-spotlight-product-category">{{ activeSlide.category }}</p>
           <h3>{{ activeSlide.title }}</h3>
           <p class="dz-spotlight-description">{{ activeSlide.description }}</p>
 
@@ -214,7 +197,6 @@ function onTouchEnd(event: TouchEvent) {
           <div class="dz-spotlight-stage-halo" aria-hidden="true" />
           <div class="dz-spotlight-stage-ring" aria-hidden="true" />
           <div class="dz-spotlight-stage-orbit" aria-hidden="true" />
-          <span class="dz-spotlight-stage-label" aria-hidden="true">DROPZONE / 0{{ activeIndex + 1 }}</span>
           <NuxtLink :to="activeSlide.href" class="dz-spotlight-image-link" :aria-label="activeSlide.title">
             <img
               :src="activeSlide.image"

@@ -13,7 +13,6 @@ const { data, error, refresh, status } = await useFetch<CommerceProductsResponse
   <section class="dz-section dz-live-home" aria-labelledby="dz-live-home-title">
     <div class="dz-section-heading">
       <div>
-        <span class="section-kicker">{{ fa ? 'تازه‌ترین‌ها / فروشگاه دراپ‌زون' : 'THE LATEST / DROPZONE STORE' }}</span>
         <h2 id="dz-live-home-title">{{ fa ? 'تازه‌ترین محصولات' : 'Latest products' }}</h2>
       </div>
       <Button variant="ghost" to="/shop">{{ fa ? 'مشاهده فروشگاه' : 'Browse the store' }} <StoreIcon name="arrow" :size="18" /></Button>

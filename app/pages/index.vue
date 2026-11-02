@@ -2,7 +2,7 @@
 import { products } from '~/data/catalog';
 import { storeCategories } from '~/data/categories';
 import { canIndexStorefront, verifiedStorefrontOrigin } from '~/utils/storefrontSeo';
-const { t } = useLocale();
+const { t, locale } = useLocale();
 const publicConfig = useRuntimeConfig().public;
 const storefrontOrigin = verifiedStorefrontOrigin(publicConfig.siteUrl);
 const indexable = canIndexStorefront({
@@ -52,6 +52,21 @@ const heroShortcuts = [
     to: '/shop?category=accounts&subcategory=steam-accounts',
   },
 ];
+
+const categoryArtwork: Record<string, string> = {
+  accounts: '/images/home/categories/steam-badge.png',
+  digital: '/images/home/categories/playstation-plus.png',
+  games: '/images/home/categories/game-covers.png',
+  computers: '/images/home/categories/rgb-gaming-pc.png',
+  monitors: '/images/home/categories/curved-gaming-monitor.png',
+  peripherals: '/images/home/categories/gaming-headset.png',
+};
+
+const homeCategoryOrder = ['accounts', 'digital', 'games', 'computers', 'monitors', 'peripherals'];
+const homepageCategories = homeCategoryOrder.flatMap((id) => {
+  const category = storeCategories.find((item) => item.id === id);
+  return category ? [category] : [];
+});
 </script>
 <template>
   <div class="storefront dz-store">
@@ -180,7 +195,6 @@ const heroShortcuts = [
             <strong>{{ t(item.label) }}</strong>
             <small>{{ t(item.caption) }}</small>
           </span>
-          <StoreIcon name="arrow" :size="14" />
         </NuxtLink>
       </aside>
       <StoreLayout>
@@ -206,21 +220,42 @@ const heroShortcuts = [
             >
           </div>
         </div>
-        <section class="dz-section">
-          <div class="dz-section-heading">
+        <section class="dz-section dz-home-categories-section">
+          <div class="dz-section-heading dz-home-categories-heading">
             <div>
-              <span class="section-kicker">{{ t('PICK YOUR NEXT UPGRADE') }}</span>
-              <h2>{{ t('One store. Every side of gaming.') }}</h2>
+              <span class="section-kicker">{{
+                locale === 'fa' ? 'دسته‌بندی‌های محبوب' : 'DISCOVER BY CATEGORY'
+              }}</span>
+              <h2>{{ locale === 'fa' ? 'دسته‌بندی محصولات' : 'Shop by category' }}</h2>
             </div>
+            <NuxtLink class="dz-home-category-all" :to="demoShop()">
+              {{ locale === 'fa' ? 'مشاهده همه' : 'View all' }}
+              <StoreIcon name="arrow" :size="17" />
+            </NuxtLink>
           </div>
-          <div class="dz-category-tiles">
+          <div class="dz-category-tiles dz-home-category-tiles">
             <NuxtLink
-              v-for="category in storeCategories"
+              v-for="category in homepageCategories"
               :key="category.id"
               :to="demoShop({ category: category.id })"
-              ><StoreIcon :name="category.icon" :size="28" /><strong>{{ t(category.label) }}</strong
-              ><StoreIcon name="arrow" :size="18"
-            /></NuxtLink>
+              class="dz-home-category-card"
+            >
+              <span class="dz-home-category-art" aria-hidden="true">
+                <span class="dz-home-category-glow" />
+                <img
+                  :src="categoryArtwork[category.id] ?? '/images/catalog/setup.svg'"
+                  alt=""
+                  width="640"
+                  height="360"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </span>
+              <span class="dz-home-category-meta">
+                <strong>{{ t(category.label) }}</strong>
+                <StoreIcon name="arrow" :size="17" />
+              </span>
+            </NuxtLink>
           </div>
         </section>
         <HomeProductSpotlight :demo-products="featured" :commerce-enabled="commerceEnabled" />
@@ -284,3 +319,4 @@ const heroShortcuts = [
 <style src="../assets/css/hot-deals.css"></style>
 <style src="../assets/css/home-showcase-hero.css"></style>
 <style src="../assets/css/home-product-spotlight.css"></style>
+<style src="../assets/css/home-refined-layout.css"></style>

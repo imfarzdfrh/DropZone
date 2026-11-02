@@ -141,7 +141,9 @@
   background: var(--dz-motion-accent); transform: scaleX(0); transform-origin: left;
   transition: transform 240ms var(--dz-ease-out);
 }
-.dz-header-nav > nav a:hover::after, .dz-header-nav > nav a[aria-current='page']::after,
+/* Keep the underline exclusively for the current route.
+   Hover still highlights text, but cannot create a second active underline. */
+.dz-header-nav > nav a[aria-current='page']::after,
 .dz-footer nav a:hover::after { transform: scaleX(1); }
 .dz-search { transition: border-color 200ms, box-shadow 200ms; }
 .dz-search:focus-within { box-shadow: 0 0 0 3px #efac4924, 0 0 24px #efac4916; }

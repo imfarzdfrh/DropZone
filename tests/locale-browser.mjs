@@ -4,6 +4,13 @@ import { spawn } from 'node:child_process';
 
 const port = 3113;
 const base = `http://127.0.0.1:${port}`;
+async function selectLanguage(page, lang) {
+  const trigger = page.locator('.dz-language-trigger');
+  await trigger.click();
+  assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
+  await page.getByRole('button', { name: lang === 'fa' ? 'فارسی' : 'English', exact: true }).click();
+  assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+}
 const server = spawn(process.execPath, ['.output/server/index.mjs'], {
   env: { ...process.env, PORT: String(port), HOST: '127.0.0.1' },
   stdio: 'ignore',
@@ -28,7 +35,7 @@ try {
   await page.goto(base + '/');
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
-  await page.getByRole('button', { name: 'فارسی' }).click();
+  await selectLanguage(page, 'fa');
   assert.equal(await page.locator('html').getAttribute('lang'), 'fa');
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   await page.getByRole('heading', { name: 'یک فروشگاه برای تمام دنیای گیمینگ.' }).waitFor();
@@ -50,14 +57,14 @@ try {
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   assert.ok(await page.locator('.cart-line').count() > 0);
 
-  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  await selectLanguage(page, 'en');
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   await page.goto(base + '/shop');
   await page.getByRole('heading', { name: 'The gaming store' }).waitFor();
 
   await page.setViewportSize({ width: 390, height: 844 });
   for (const lang of ['fa', 'en']) {
-    if (lang === 'fa') await page.getByRole('button', { name: 'فارسی' }).click();
+    if (lang === 'fa') await selectLanguage(page, 'fa');
     for (const path of ['/', '/shop', '/cart', '/support', '/how-it-works']) {
       await page.goto(base + path);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,

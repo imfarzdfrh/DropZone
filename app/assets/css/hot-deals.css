@@ -33,41 +33,16 @@
   margin-bottom: 14px;
 }
 .dz-hot-deals-copy { min-width: 0; }
-.dz-hot-deals-kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #ffb180 !important;
-  font: 800 11px/1.4 ui-monospace, monospace !important;
-  letter-spacing: .11em;
-  margin: 0 0 9px !important;
-}
-.dz-hot-deals-pulse {
-  display: inline-block;
-  flex: none;
-  width: 8px;
-  height: 8px;
-  background: #ff7652;
-  border-radius: 50%;
-  box-shadow: 0 0 0 5px #ff76522a, 0 0 18px #ff7652a0;
-  animation: dz-deal-glow 2.9s ease-in-out infinite;
-}
-.dz-hot-deals-header h2 {
+.dz-store .dz-hot-deals-header h2 {
   display: flex;
   align-items: center;
   gap: 11px;
   margin: 0 0 10px;
   color: #fff4e8;
   font-size: clamp(25px, 3vw, 34px);
-  font-weight: 750;
+  font-weight: 900;
 }
 .dz-hot-deals-header h2 > span { font-size: .8em; }
-.dz-hot-deals-copy > p:last-child {
-  color: #c5b4b2;
-  font-size: 14px;
-  line-height: 1.6;
-  margin: 0;
-}
 .dz-hot-deals-view-all.ui-button {
   display: inline-flex;
   gap: 9px;
@@ -169,11 +144,8 @@
 }
 .dz-price-saving bdi { color: #b6e8c7; font-weight: 750; }
 html[dir='rtl'] .dz-hot-deals { direction: rtl; }
-html[lang='fa'] .dz-hot-deals-kicker, html[lang='fa'] .dz-hot-deals-footer,
-html[lang='fa'] .dz-hot-deals-header h2 { font-family: Tahoma, 'Segoe UI', sans-serif !important; letter-spacing: 0; }
-@keyframes dz-deal-glow {
-  50% { opacity: .5; box-shadow: 0 0 0 10px #ff765200, 0 0 8px #ff765280; }
-}
+html[lang='fa'] .dz-hot-deals-footer { font-family: Tahoma, 'Segoe UI', sans-serif; letter-spacing: 0; }
+html[lang='fa'] .dz-store .dz-hot-deals-header h2 { font-family: var(--dz-font-persian), Tahoma, sans-serif; font-weight: 900; letter-spacing: 0; }
 @media (max-width: 760px) {
   .dz-hot-deals { padding: 21px 14px 17px; margin-block: 30px 36px; }
   .dz-hot-deals-header { align-items: start; flex-wrap: wrap; }
@@ -186,9 +158,6 @@ html[lang='fa'] .dz-hot-deals-header h2 { font-family: Tahoma, 'Segoe UI', sans-
 }
 @media (max-width: 370px) {
   .dz-hot-deals-grid { grid-template-columns: minmax(0, 1fr); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dz-hot-deals-pulse { animation: none; }
 }
 
 /* Real PostgreSQL deal cards reuse Hot Deals artwork; amounts are always Toman. */
