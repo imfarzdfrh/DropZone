@@ -17,6 +17,7 @@ const description = computed(() => product.value?.description_fa || '')
 const specs = computed(() => Object.entries(product.value?.specifications || {}))
 const money = (price: string | null | undefined) => formatToman(price, fa.value ? 'fa' : 'en')
 const discounted = isValidDiscount
+const hasPrice = (amount: string) => /^[1-9][0-9]*$/.test(amount)
 const commerceCart = useCommerceCart()
 const cartFeedback = ref('')
 const cartFailure = ref('')
@@ -107,7 +108,7 @@ useSeoMeta({
           </div>
         </section>
         <div v-else-if="product" class="dz-live-detail">
-          <CommerceProductGallery :images="product.image_urls" :cover="product.image_url" :title="title" />
+          <CommerceProductGallery :images="product.image_urls" :cover="product.image_url" :category="product.category_slug" :title="title" />
           <div class="dz-live-detail-info">
             <span class="section-kicker">DROPZONE / PRODUCT</span>
             <p class="dz-live-brand">{{ product.brand_name || product.category_name_fa }}</p>
@@ -126,14 +127,15 @@ useSeoMeta({
                   </div>
                   <div class="dz-live-variant-price">
                     <del v-if="discounted(variant.price_toman, variant.sale_price_toman)"><bdi>{{ money(variant.price_toman) }}</bdi></del>
-                    <strong><bdi>{{ money(variant.sale_price_toman || variant.price_toman) }}</bdi> {{ fa ? 'تومان' : 'Toman' }}</strong>
+                    <strong v-if="hasPrice(variant.price_toman)"><bdi>{{ money(variant.sale_price_toman || variant.price_toman) }}</bdi> {{ fa ? 'تومان' : 'Toman' }}</strong>
+                    <strong v-else>{{ fa ? 'قیمت نامشخص' : 'Price unavailable' }}</strong>
                     <AddToCartMotionButton
                       class="mt-2"
                       tone="primary"
                       size="sm"
-                      :disabled="commerceCart.busy.value || variant.available_units < 1"
+                      :disabled="commerceCart.busy.value || variant.available_units < 1 || !hasPrice(variant.price_toman)"
                       :action="() => addToCart(variant.id)"
-                      :label="variant.available_units > 0 ? (fa ? 'افزودن به سبد' : 'Add to cart') : (fa ? 'ناموجود' : 'Out of stock')"
+                      :label="variant.available_units < 1 ? (fa ? 'ناموجود' : 'Out of stock') : !hasPrice(variant.price_toman) ? (fa ? 'قیمت نامشخص' : 'Price unavailable') : (fa ? 'افزودن به سبد' : 'Add to cart')"
                       :success-label="fa ? 'به سبد اضافه شد' : 'Added to cart'"
                       :error-label="fa ? 'افزودن ناموفق بود' : 'Could not add'"
                     />
