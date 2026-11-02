@@ -1,6 +1,13 @@
 <script setup lang="ts">
 const { t, locale } = useLocale();
 const route = useRoute();
+// Query-aware navigation: /shop?collection=featured must not activate both links.
+const isFeaturedNavActive = computed(
+  () => route.path === '/shop' && route.query.collection === 'featured',
+);
+const isShopNavActive = computed(
+  () => route.path === '/shop' && !isFeaturedNavActive.value,
+);
 const search = ref(String(route.query.search || ''));
 const megaOpen = ref(false);
 const drawerOpen = ref(false);
@@ -180,12 +187,12 @@ async function logout() {
         ><StoreIcon name="menu" />{{ t('Categories') }}</Button
       >
       <nav :aria-label="t('Main navigation')">
-        <NuxtLink to="/shop" :aria-current="route.path === '/shop' ? 'page' : undefined">{{
+        <NuxtLink to="/shop" :aria-current="isShopNavActive ? 'page' : 'false'">{{
           t('Shop all')
         }}</NuxtLink
         ><NuxtLink
           to="/shop?collection=featured"
-          :aria-current="route.query.collection === 'featured' ? 'page' : 'false'"
+          :aria-current="isFeaturedNavActive ? 'page' : 'false'"
           >{{ t('Featured') }}</NuxtLink
         ><a
           href="/setup-builder"
