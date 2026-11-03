@@ -1,45 +1,78 @@
 <script setup lang="ts">
 import AdminShell from '~/components/admin/AdminShell.vue'
+import { productPhotoUrl, curatedPhoto } from '~/utils/curatedProductImages'
 const api = useCommerceApi()
 
 definePageMeta({ layout: false, middleware: ['commerce-admin'] })
 useHead({ title: 'مدیریت محصولات | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
 
 interface ProductRow {
-  id: string; title_fa: string; slug: string; image_url: string | null;
-  status: 'draft' | 'active' | 'archived'; category_name_fa: string;
-  brand_name: string | null; starting_price_toman: string | null;
-  available_units: number; variant_count: number
+  id: string
+  title_fa: string
+  title_en: string | null
+  slug: string
+  image_url: string | null
+  status: 'draft' | 'active' | 'archived'
+  category_slug: string
+  category_name_fa: string
+  brand_name: string | null
+  starting_price_toman: string | null
+  available_units: number
+  variant_count: number
 }
+interface Category { slug: string; name_fa: string }
 const products = ref<ProductRow[]>([])
+const categories = ref<Category[]>([])
 const page = ref(1)
+const limit = ref(20)
 const totalPages = ref(1)
 const total = ref(0)
 const q = ref('')
 const status = ref('')
+const category = ref('')
 const loading = ref(false)
 const error = ref('')
-
+const imageFailures = ref<Record<string, boolean>>({})
+const first = computed(() => total.value ? (page.value - 1) * limit.value + 1 : 0)
+const last = computed(() => Math.min(total.value, page.value * limit.value))
 function toman(amount: string | null) {
-  return amount === null ? '—' : `${new Intl.NumberFormat('fa-IR').format(BigInt(amount))} تومان`
+  return !amount || amount === '0' ? 'قیمت ثبت نشده' : new Intl.NumberFormat('fa-IR').format(BigInt(amount)) + ' تومان'
+}
+function imageOf(p: ProductRow) {
+  return api.mediaUrl(productPhotoUrl(p.slug, p.image_url))
+}
+function applyFilter() { page.value = 1; void load() }
+function goPage(delta: number) {
+  if (loading.value) return
+  page.value = Math.max(1, Math.min(totalPages.value, page.value + delta))
+  void load()
 }
 async function load() {
   loading.value = true
   error.value = ''
   try {
-    const result = await api.fetch<{ data: ProductRow[]; pagination: { total: number; totalPages: number } }>(api.endpoint('/api/v1/admin/products'), {
-      query: { q: q.value, status: status.value, page: page.value },
-    })
+    const result = await api.fetch<{ data: ProductRow[]; pagination: { total: number; totalPages: number } }>(
+      api.endpoint('/api/v1/admin/products'),
+      { query: { q: q.value.trim(), status: status.value, category: category.value, page: page.value, limit: limit.value } },
+    )
     products.value = result.data
     total.value = result.pagination.total
     totalPages.value = Math.max(1, result.pagination.totalPages)
+    imageFailures.value = {}
+    if (page.value > totalPages.value) {
+      page.value = totalPages.value
+      await load()
+    }
   } catch {
-    error.value = 'لیست محصولات بارگذاری نشد.'
+    error.value = 'لیست محصولات دریافت نشد؛ اتصال پنل و دیتابیس را بررسی کن.'
   } finally { loading.value = false }
 }
-function applyFilter() { page.value = 1; void load() }
-function goPage(delta: number) { page.value += delta; void load() }
-onMounted(() => { void load() })
+onMounted(() => {
+  void load()
+  void api.fetch<{ data: Category[] }>(api.endpoint('/api/v1/categories'))
+    .then(result => { categories.value = result.data })
+    .catch(() => { /* Category filtering remains optional. */ })
+})
 </script>
 
 <template>
@@ -47,23 +80,32 @@ onMounted(() => { void load() })
     <div class="dzadmin-section-head">
       <div>
         <p class="dzadmin-kicker">INVENTORY MANAGEMENT / 02</p>
-        <h1 class="dzadmin-heading">محصولات فروشگاه</h1>
-        <p class="dzadmin-description">مدیریت وضعیت انتشار، قیمت، مشخصات و موجودی واقعی محصولات.</p>
+        <h1 class="dzadmin-heading">تمام محصولات فروشگاه</h1>
+        <p class="dzadmin-description">کاتالوگ واقعی دیتابیس؛ از همین فهرست هر محصول را ویرایش کن، تصویر آپلود کن و قیمت یا موجودی را تغییر بده.</p>
       </div>
       <NuxtLink class="dzadmin-button primary" to="/admin/products/new">＋ محصول جدید</NuxtLink>
     </div>
     <section class="dzadmin-card">
       <form class="dzadmin-toolbar" @submit.prevent="applyFilter">
-        <input v-model="q" class="dzadmin-search" type="search" placeholder="جستجو با نام یا اسلاگ محصول..." aria-label="جستجوی محصولات">
-        <select v-model="status" aria-label="فیلتر وضعیت" @change="applyFilter">
+        <input v-model="q" class="dzadmin-search" type="search" placeholder="جستجوی محصول، برند یا SKU..." aria-label="جستجوی محصولات">
+        <select v-model="category" aria-label="دسته‌بندی محصولات" @change="applyFilter">
+          <option value="">همه دسته‌ها</option>
+          <option v-for="item in categories" :key="item.slug" :value="item.slug">{{ item.name_fa }}</option>
+        </select>
+        <select v-model="status" aria-label="فیلتر وضعیت محصول" @change="applyFilter">
           <option value="">همه وضعیت‌ها</option>
           <option value="active">فعال</option>
           <option value="draft">پیش‌نویس</option>
           <option value="archived">آرشیو</option>
         </select>
-        <button class="dzadmin-button secondary" type="submit">جستجو</button>
+        <select v-model.number="limit" aria-label="تعداد محصولات در صفحه" @change="applyFilter">
+          <option :value="20">۲۰ محصول</option>
+          <option :value="50">۵۰ محصول</option>
+        </select>
+        <button class="dzadmin-button secondary" type="submit" :disabled="loading">جستجو</button>
+        <button class="dzadmin-button ghost" type="button" :disabled="loading" @click="load">↻ به‌روزرسانی</button>
       </form>
-      <p class="dzadmin-note">{{ total }} محصول ثبت‌شده</p>
+      <p class="dzadmin-note" aria-live="polite">{{ loading ? 'در حال بارگذاری…' : 'نمایش ' + first + ' تا ' + last + ' از ' + total + ' محصول ثبت‌شده' }}</p>
       <div v-if="error" class="dzadmin-notice" role="alert">{{ error }}</div>
       <div class="dzadmin-table-wrap">
         <table class="dzadmin-table">
@@ -72,21 +114,31 @@ onMounted(() => { void load() })
             <tr v-for="p in products" :key="p.id">
               <td>
                 <div class="dzadmin-product">
-                  <div class="dzadmin-product-thumb"><img v-if="p.image_url" :src="p.image_url" :alt="p.title_fa"><span v-else>▣</span></div>
-                  <div><strong>{{ p.title_fa }}</strong><small>{{ p.slug }}</small></div>
+                  <NuxtLink class="dzadmin-product-thumb" :to="'/admin/products/' + p.id" :aria-label="'ویرایش ' + p.title_fa">
+                    <img v-if="imageOf(p) && !imageFailures[p.id]" :src="imageOf(p)" :alt="p.title_fa" loading="lazy" @error="imageFailures[p.id] = true">
+                    <span v-else>بدون عکس</span>
+                  </NuxtLink>
+                  <div>
+                    <strong>{{ p.title_fa }}</strong>
+                    <small>{{ p.slug }}</small>
+                    <small v-if="!p.image_url && curatedPhoto(p.slug)">عکس پیشنهادی؛ هنوز در دیتابیس ذخیره نشده</small>
+                  </div>
                 </div>
               </td>
               <td>{{ p.category_name_fa }}<div class="dzadmin-note">{{ p.brand_name || 'بدون برند' }}</div></td>
               <td>{{ toman(p.starting_price_toman) }}</td>
-              <td>{{ p.available_units }} <small class="dzadmin-note">({{ p.variant_count }} مدل)</small></td>
+              <td><span :class="{ 'dzadmin-no-stock': p.available_units === 0 }">{{ p.available_units ? p.available_units + ' عدد' : 'ناموجود' }}</span><small class="dzadmin-note"> ({{ p.variant_count }} SKU)</small></td>
               <td><span class="dzadmin-badge" :class="p.status">{{ p.status === 'active' ? 'فعال' : p.status === 'draft' ? 'پیش‌نویس' : 'آرشیو' }}</span></td>
-              <td><NuxtLink :to="`/admin/products/${p.id}`">ویرایش ←</NuxtLink></td>
+              <td class="dzadmin-row-actions">
+                <NuxtLink class="dzadmin-button secondary" :to="'/admin/products/' + p.id">ویرایش / عکس</NuxtLink>
+                <NuxtLink v-if="p.status === 'active'" :to="'/products/' + p.slug" target="_blank" aria-label="مشاهده در فروشگاه">مشاهده ↗</NuxtLink>
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div v-if="!loading && !products.length" class="dzadmin-empty">محصولی با این فیلتر پیدا نشد. می‌تونی اولین محصول رو اضافه کنی.</div>
-      <div class="dzadmin-actions" style="justify-content:space-between;margin-top:20px">
+      <div v-if="!loading && !products.length" class="dzadmin-empty">محصولی با فیلتر انتخابی پیدا نشد. برای دیدن همه کالاها فیلترها را پاک کن.</div>
+      <div class="dzadmin-actions dzadmin-pagination">
         <button class="dzadmin-button ghost" type="button" :disabled="loading || page <= 1" @click="goPage(-1)">صفحه قبل</button>
         <span class="dzadmin-note">صفحه {{ page }} از {{ totalPages }}</span>
         <button class="dzadmin-button ghost" type="button" :disabled="loading || page >= totalPages" @click="goPage(1)">صفحه بعد</button>

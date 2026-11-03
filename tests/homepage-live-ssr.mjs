@@ -202,7 +202,44 @@ try {
   assert.match(galleryHtml, /dz-product-gallery-thumbs/)
   assert.match(galleryHtml, /front.webp/)
   assert.match(galleryHtml, /back.webp/)
-  console.log('PASS: live deals, same-variant prices, exclusions, admin updates, homepage and shop.')
+  // Authenticated admin list exposes seeded products with a reliable, filterable count.
+  const listResponse = await fetch(base + '/api/v1/admin/products?category=homepage-smoke-monitors&page=1&limit=20', {
+    headers: { Cookie: cookie },
+  })
+  assert.equal(listResponse.status, 200)
+  const list = await listResponse.json()
+  assert.ok(list.pagination.total >= 1)
+  assert.ok(list.data.some(row => row.id === product.id))
+  assert.equal((await fetch(base + '/api/v1/admin/products')).status, 401)
+
+  // Newly uploaded media can be selected as the product's cover, and reordered safely.
+  const updateBody = {
+    slug: 'homepage-smoke-monitor',
+    category_slug: 'homepage-smoke-monitors',
+    brand_slug: null,
+    title_fa: 'مانیتور تستی',
+    title_en: 'Homepage Smoke Monitor',
+    description_fa: 'تصاویر آپلودی مدیر فروشگاه',
+    kind: 'physical',
+    status: 'active',
+    specifications: {},
+    image_urls: [uploadedUrl, ...urls],
+  }
+  const changed = await fetch(base + '/api/v1/admin/products/' + product.id, {
+    method: 'PUT',
+    headers: { Origin: base, Cookie: cookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify(updateBody),
+  })
+  assert.equal(changed.status, 200)
+  const details = await fetch(base + '/api/v1/admin/products/' + product.id, { headers: { Cookie: cookie } })
+  assert.equal(details.status, 200)
+  const revised = (await details.json()).data
+  assert.equal(revised.image_url, uploadedUrl)
+  assert.deepEqual(revised.image_urls, [uploadedUrl, ...urls])
+  const publicDetails = (await (await fetch(base + '/api/v1/products/homepage-smoke-monitor')).json()).data
+  assert.equal(publicDetails.image_url, uploadedUrl)
+  assert.deepEqual(publicDetails.image_urls, [uploadedUrl, ...urls])
+  console.log('PASS: live deals, same-variant prices, admin catalog filters, authenticated photo upload and saved cover.')
 } finally {
   server?.kill('SIGTERM')
   await sql.end({ timeout: 1 })
