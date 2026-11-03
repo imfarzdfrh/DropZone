@@ -73,6 +73,23 @@ try {
       updated_at = now()
   `
 
+
+  // A two-photo model previously stretched both thumbnails across the entire row.
+  await sql`
+    INSERT INTO commerce_products (
+      slug, category_id, title_fa, title_en, kind, status, image_url, image_urls
+    ) VALUES (
+      'gallery-ci-two-photos', ${category.id}::uuid,
+      'محصول دو تصویری', 'Two Photo Product', 'physical', 'active',
+      ${images[0]}, ${sql.json(images.slice(0, 2))}
+    )
+    ON CONFLICT (slug) DO UPDATE SET
+      image_url = EXCLUDED.image_url,
+      image_urls = EXCLUDED.image_urls,
+      status = 'active',
+      updated_at = now()
+  `
+
   server = spawn(process.execPath, ['.output/server/index.mjs'], {
     env: {
       ...process.env, PORT: String(port), HOST: '127.0.0.1',
@@ -123,6 +140,28 @@ try {
   await desktop.keyboard.press('Escape')
   await desktop.locator('.dz-gallery-lightbox[open]').waitFor({ state: 'hidden' })
 
+
+  // Visual regression: thumbs must remain ~68px, not expand to half-page tiles.
+  await desktop.goto(base + '/products/gallery-ci-two-photos')
+  await desktop.locator('.dz-gallery-thumb').first().waitFor()
+  assert.equal(await desktop.locator('.dz-gallery-thumb').count(), 2)
+  const thumbMetrics = await desktop.locator('.dz-gallery-thumb').evaluateAll(els => {
+    const rects = els.map(el => el.getBoundingClientRect())
+    const stageRect = document.querySelector('.dz-gallery-stage').getBoundingClientRect()
+    return {
+      widths: rects.map(rect => rect.width),
+      heights: rects.map(rect => rect.height),
+      stageCenter: (stageRect.left + stageRect.right) / 2,
+      thumbsCenter: (rects[0].left + rects[rects.length - 1].right) / 2,
+    }
+  })
+  assert.ok(thumbMetrics.widths.every(width => width >= 60 && width <= 78),
+    'Two-photo thumbnails must be compact, not stretch with the gallery width')
+  assert.ok(thumbMetrics.heights.every(height => height >= 60 && height <= 78),
+    'Two-photo thumbnail height must stay compact')
+  assert.ok(Math.abs(thumbMetrics.thumbsCenter - thumbMetrics.stageCenter) < 3,
+    'The compact thumbnails should be horizontally centered')
+
   // Regression for the user's screenshot: a one-photo product used to land
   // in the empty left-arrow rail, shrinking the photo to ~48px.
   await desktop.goto(base + '/products/gallery-ci-single-photo')
@@ -165,6 +204,17 @@ try {
   await waitForImage(mobile, images[1])
   const stageWidth = await mobile.locator('.dz-gallery-stage').evaluate(el => el.getBoundingClientRect().width)
   assert.ok(stageWidth <= 390, 'Mobile photo gallery must fit the viewport')
+
+  await mobile.goto(base + '/products/gallery-ci-two-photos')
+  await mobile.locator('.dz-gallery-thumb').first().waitFor()
+  const mobileThumbSizes = await mobile.locator('.dz-gallery-thumb').evaluateAll(els => els.map(el => {
+    const rect = el.getBoundingClientRect()
+    return { width: rect.width, height: rect.height }
+  }))
+  assert.equal(mobileThumbSizes.length, 2)
+  assert.ok(mobileThumbSizes.every(rect => rect.width >= 43 && rect.width <= 58 && rect.height <= 58),
+    'Mobile thumbnail tiles must stay compact')
+
   await mobile.goto(base + '/products/gallery-ci-single-photo')
   await mobile.locator('.dz-gallery-product-image').waitFor()
   const mobileGeometry = await mobile.locator('.dz-gallery-stage').evaluate(stage => {

@@ -162,7 +162,7 @@ function restoreZoomFocus() { zoomButton.value?.focus() }
         @click="pageThumbnails(-1)"
       ><ChevronLeft :size="21" aria-hidden="true" /></button>
 
-      <div class="dz-product-gallery-thumbs" role="group" :style="{ '--dz-gallery-columns': Math.min(images.length, PRODUCT_THUMBNAIL_WINDOW) }" :aria-label="fa ? 'انتخاب تصویر محصول' : 'Choose product image'">
+      <div class="dz-product-gallery-thumbs" role="group" :aria-label="fa ? 'انتخاب تصویر محصول' : 'Choose product image'">
         <button
           v-for="thumb in visibleThumbs"
           :key="thumb.url"
