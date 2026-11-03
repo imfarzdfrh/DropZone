@@ -58,6 +58,21 @@ try {
       updated_at = now()
   `
 
+  await sql`
+    INSERT INTO commerce_products (
+      slug, category_id, title_fa, title_en, kind, status, image_url, image_urls
+    ) VALUES (
+      'gallery-ci-single-photo', ${category.id}::uuid,
+      'محصول تک تصویری', 'Single Photo Product', 'physical', 'active',
+      ${images[0]}, ${sql.json([images[0]])}
+    )
+    ON CONFLICT (slug) DO UPDATE SET
+      image_url = EXCLUDED.image_url,
+      image_urls = EXCLUDED.image_urls,
+      status = 'active',
+      updated_at = now()
+  `
+
   server = spawn(process.execPath, ['.output/server/index.mjs'], {
     env: {
       ...process.env, PORT: String(port), HOST: '127.0.0.1',
@@ -108,6 +123,30 @@ try {
   await desktop.keyboard.press('Escape')
   await desktop.locator('.dz-gallery-lightbox[open]').waitFor({ state: 'hidden' })
 
+  // Regression for the user's screenshot: a one-photo product used to land
+  // in the empty left-arrow rail, shrinking the photo to ~48px.
+  await desktop.goto(base + '/products/gallery-ci-single-photo')
+  await desktop.locator('.dz-gallery-product-image').waitFor()
+  assert.equal(await desktop.locator('.dz-gallery-arrow').count(), 0)
+  assert.equal(await desktop.locator('.dz-gallery-thumb').count(), 0)
+  const desktopGeometry = await desktop.locator('.dz-gallery-stage').evaluate(stage => {
+    const stageRect = stage.getBoundingClientRect()
+    const frameRect = stage.querySelector('.dz-gallery-frame').getBoundingClientRect()
+    const imgRect = stage.querySelector('.dz-gallery-product-image').getBoundingClientRect()
+    return {
+      stageWidth: stageRect.width,
+      frameWidth: frameRect.width,
+      imageWidth: imgRect.width,
+      frameCenterOffset: Math.abs((frameRect.left + frameRect.right)/2 - (stageRect.left + stageRect.right)/2),
+    }
+  })
+  assert.ok(desktopGeometry.frameWidth > desktopGeometry.stageWidth * .60,
+    'Single-image gallery must use the full center column, not the 48px arrow rail')
+  assert.ok(desktopGeometry.imageWidth > desktopGeometry.stageWidth * .55,
+    'Single product image must fill its gallery stage rather than appear as a tiny thumbnail')
+  assert.ok(desktopGeometry.frameCenterOffset < 2,
+    'Single-image gallery must remain centered')
+
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   mobile.on('pageerror', error => errors.push(error.message))
   await mobile.goto(base + '/products/gallery-ci-six-photos')
@@ -126,8 +165,23 @@ try {
   await waitForImage(mobile, images[1])
   const stageWidth = await mobile.locator('.dz-gallery-stage').evaluate(el => el.getBoundingClientRect().width)
   assert.ok(stageWidth <= 390, 'Mobile photo gallery must fit the viewport')
+  await mobile.goto(base + '/products/gallery-ci-single-photo')
+  await mobile.locator('.dz-gallery-product-image').waitFor()
+  const mobileGeometry = await mobile.locator('.dz-gallery-stage').evaluate(stage => {
+    const rect = stage.getBoundingClientRect()
+    const image = stage.querySelector('.dz-gallery-product-image').getBoundingClientRect()
+    return {
+      stageWidth: rect.width,
+      imageWidth: image.width,
+      imageCenterOffset: Math.abs((image.left + image.right)/2 - (rect.left + rect.right)/2),
+    }
+  })
+  assert.ok(mobileGeometry.imageWidth > mobileGeometry.stageWidth * .5,
+    'Single product image must not shrink on mobile')
+  assert.ok(mobileGeometry.imageCenterOffset < 2, 'Single product image must be centered on mobile')
+
   assert.deepEqual(errors, [])
-  console.log('PASS: real model gallery renders 6 media files, arrow and keyboard navigation, thumbnail paging, lightbox and mobile swipe.')
+  console.log('PASS: six-photo navigation, fullscreen, touch swipe; centered full-size one-photo gallery on desktop and mobile.')
 } finally {
   if (browser) await browser.close()
   server?.kill('SIGTERM')

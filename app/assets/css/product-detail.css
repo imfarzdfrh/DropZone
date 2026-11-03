@@ -70,7 +70,14 @@
   overflow:hidden; outline-offset:3px;
 }
 .dz-product-page .dz-gallery-stage:focus-visible { outline:3px solid var(--dz-accent, #efa951); }
-.dz-product-page .dz-gallery-frame { min-width:0; height:100%; display:grid;place-items:center;overflow:hidden; }
+/* The frame MUST occupy column 2 even when a product has only one photo.
+   Without arrows, implicit grid placement would put it into the 48px left rail. */
+.dz-product-page .dz-gallery-frame {
+  grid-column:2; grid-row:1; min-width:0; width:100%; height:100%;
+  display:grid;place-items:center;overflow:hidden;
+}
+.dz-product-page .dz-gallery-previous { grid-column:1; grid-row:1; }
+.dz-product-page .dz-gallery-next-button { grid-column:3; grid-row:1; }
 .dz-product-page .dz-gallery-zoom {
   position:relative; width:100%;height:100%;min-width:0;min-height:0;
   display:grid;place-items:center; border:0; padding:14px 2px; background:transparent;
