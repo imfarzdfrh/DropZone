@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { CommerceProductDetailResponse, CommerceProductsResponse } from '~/types/commerce'
 import { formatToman, isValidDiscount } from '~/utils/commerce'
+import { galleryImages } from '~/utils/productMediaClient'
+import { productPhotoUrl } from '~/utils/curatedProductImages'
 const api = useCommerceApi()
 
 const route = useRoute()
@@ -51,7 +53,8 @@ const canonical = computed(() => siteOrigin.value && product.value
   : '')
 const productImage = computed(() => {
   if (!product.value) return ''
-  const raw = api.mediaUrl(product.value.image_url) || '/images/catalog/setup.svg'
+  const cover = productPhotoUrl(product.value.slug, product.value.image_url)
+  const raw = api.mediaUrl(galleryImages(product.value.image_urls, cover)[0])
   if (!siteOrigin.value) return raw
   try { return new URL(raw, siteOrigin.value).href } catch { return '' }
 })
@@ -59,7 +62,7 @@ useHead(() => {
   if (!canonical.value || !product.value) return {}
   const schema = [
     { '@context': 'https://schema.org', '@type': 'Product', name: title.value,
-      description: description.value || title.value, image: [productImage.value], url: canonical.value },
+      description: description.value || title.value, ...(productImage.value ? { image: [productImage.value] } : {}), url: canonical.value },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin.value + '/' },
       { '@type': 'ListItem', position: 2, name: 'Shop', item: siteOrigin.value + '/shop' },

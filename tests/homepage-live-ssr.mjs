@@ -200,6 +200,10 @@ try {
   // Already consumed the original response above; request again for gallery SSR.
   const galleryHtml = await (await fetch(base + '/products/homepage-smoke-monitor')).text()
   assert.match(galleryHtml, /dz-product-gallery-thumbs/)
+  assert.match(galleryHtml, /dz-gallery-stage/)
+  assert.match(galleryHtml, /dz-gallery-count/)
+  assert.match(galleryHtml, /Previous image|تصویر قبلی/)
+  assert.match(galleryHtml, /Next image|تصویر بعدی/)
   assert.match(galleryHtml, /front.webp/)
   assert.match(galleryHtml, /back.webp/)
   // Authenticated admin list exposes seeded products with a reliable, filterable count.
