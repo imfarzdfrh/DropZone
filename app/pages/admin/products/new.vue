@@ -22,6 +22,7 @@ const variant = reactive({
 })
 const specRows = ref<SpecificationRow[]>([])
 const imageUrls = ref<string[]>([])
+const uploadingImages = ref(false)
 const categoryName = computed(() =>
   categories.value.find((category) => category.slug === product.category_slug)?.name_fa || '',
 )
@@ -39,6 +40,7 @@ onMounted(async () => {
 })
 
 async function submit() {
+  if (uploadingImages.value) return
   error.value = ''
   const result = collectSpecifications(specRows.value)
   if (result.error) {
@@ -97,7 +99,7 @@ async function submit() {
           <div class="dzadmin-field"><label for="title-fa">نام فارسی *</label><input id="title-fa" v-model="product.title_fa" required placeholder="مانیتور گیمینگ ASUS"></div>
           <div class="dzadmin-field"><label for="title-en">نام انگلیسی</label><input id="title-en" v-model="product.title_en" dir="ltr" placeholder="ASUS Gaming Monitor"></div>
           <div class="dzadmin-field"><label for="product-slug">آدرس انگلیسی (slug) *</label><input id="product-slug" v-model="product.slug" dir="ltr" pattern="[a-z0-9]+(-[a-z0-9]+)*" required placeholder="asus-gaming-monitor"></div>
-          <div class="dzadmin-field wide"><AdminProductGallery v-model="imageUrls" /></div>
+          <div class="dzadmin-field wide"><AdminProductGallery v-model="imageUrls" :product-slug="product.slug" :disabled="loading" @busy-change="uploadingImages = $event" /></div>
           <div class="dzadmin-field"><label for="category">دسته‌بندی *</label>
             <select id="category" v-model="product.category_slug" required>
               <option disabled value="">انتخاب دسته‌بندی</option>
@@ -133,7 +135,7 @@ async function submit() {
         <p class="dzadmin-note">همه قیمت‌ها بر حسب تومان ذخیره می‌شن؛ قیمت مرورگر هرگز مبنای تأیید پرداخت نیست.</p>
       </section>
       <div class="dzadmin-actions">
-        <button class="dzadmin-button primary" type="submit" :disabled="loading || !categories.length">{{ loading ? 'در حال ذخیره...' : 'ثبت محصول در دیتابیس ←' }}</button>
+        <button class="dzadmin-button primary" type="submit" :disabled="loading || uploadingImages || !categories.length">{{ uploadingImages ? 'آپلود عکس در حال انجام است...' : loading ? 'در حال ذخیره...' : 'ثبت محصول و تصاویر در دیتابیس ←' }}</button>
         <NuxtLink class="dzadmin-button ghost" to="/admin/products">انصراف</NuxtLink>
       </div>
     </form>

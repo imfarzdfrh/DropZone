@@ -235,3 +235,17 @@
   .dz-live-variant { padding: 12px; }
   .dz-live-variant-price { width: 100%; text-align: start; }
 }
+
+/* An absent model-specific photo is explicitly labeled, never replaced with a different product image. */
+.dz-live-photo-missing {
+  display: grid; place-content: center; text-align: center;
+  width: 100%; min-height: 160px; max-width: 100%;
+  padding: 24px; color: var(--dz-muted); font-size: 13px; line-height: 1.9;
+  border: 1px dashed var(--dz-border); border-radius: 12px;
+  background: linear-gradient(125deg, transparent, color-mix(in srgb, var(--dz-accent) 8%, transparent));
+}
+.dz-product-gallery .dz-live-photo-missing { min-height: 300px; }
+.dz-live-photo-credit { margin: 2px 0 14px; font-size: 11px; line-height: 1.8; color: var(--dz-muted); }
+.dz-live-photo-credit a { color: var(--dz-muted); text-decoration: underline; text-underline-offset: 3px; }
+.dz-live-photo-credit a:hover { color: var(--dz-accent); }
+.dz-spotlight-stage .dz-live-photo-missing { max-width: 360px; }

@@ -28,6 +28,7 @@ const categoryName = computed(() =>
   categories.value.find((category) => category.slug === product.value?.category_slug)?.name_fa || '',
 )
 const imageUrls = ref<string[]>([])
+const uploadingImages = ref(false)
 const loading = ref(false)
 const error = ref('')
 const success = ref('')
@@ -69,7 +70,7 @@ onMounted(async () => {
 })
 
 async function saveProduct() {
-  if (!product.value) return
+  if (!product.value || uploadingImages.value) return
   error.value = ''; success.value = ''
   const result = collectSpecifications(specRows.value)
   if (result.error) { error.value = result.error; return }
@@ -78,10 +79,15 @@ async function saveProduct() {
   try {
     const { variants: _variants, id: _id, ...payload } = product.value
     await api.fetch(api.endpoint(`/api/v1/admin/products/${id}`), { method: 'PUT', body: { ...payload, image_url: imageUrls.value[0] || null, image_urls: imageUrls.value, specifications } })
-    success.value = 'اطلاعات محصول ذخیره شد.'
+    success.value = 'اطلاعات و تصاویر محصول ذخیره شدند و در فروشگاه نمایش داده می‌شوند.'
     await loadProduct()
   } catch (err: unknown) { error.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'ذخیره محصول ناموفق بود.' }
   finally { loading.value = false }
+}
+
+async function reloadVariants() {
+  const response = await api.fetch<{ data: Product }>(api.endpoint(`/api/v1/admin/products/${id}`))
+  if (product.value) product.value.variants = response.data.variants
 }
 
 async function saveVariant(variant: Variant) {
@@ -97,7 +103,7 @@ async function saveVariant(variant: Variant) {
       },
     })
     success.value = `تغییرات مدل ${variant.sku} ذخیره شد.`
-    await loadProduct()
+    await reloadVariants()
   } catch (err: unknown) { error.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'ذخیره قیمت یا موجودی ناموفق بود.' }
   finally { loading.value = false }
 }
@@ -111,7 +117,7 @@ async function addVariant() {
     Object.assign(newVariant, { sku: '', title: '', price_toman: '', sale_price_toman: '', stock_on_hand: 0 })
     success.value = 'مدل جدید اضافه شد.'
     adding.value = false
-    await loadProduct()
+    await reloadVariants()
   } catch (err: unknown) { error.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'ایجاد مدل ناموفق بود.' }
   finally { loading.value = false }
 }
@@ -138,7 +144,7 @@ async function addVariant() {
             <div class="dzadmin-field"><label for="edit-name">نام فارسی</label><input id="edit-name" v-model="product.title_fa" required></div>
             <div class="dzadmin-field"><label for="edit-name-en">نام انگلیسی</label><input id="edit-name-en" v-model="product.title_en" dir="ltr"></div>
             <div class="dzadmin-field"><label for="edit-slug">آدرس محصول</label><input id="edit-slug" v-model="product.slug" dir="ltr" pattern="[a-z0-9]+(-[a-z0-9]+)*" required></div>
-            <div class="dzadmin-field wide"><AdminProductGallery v-model="imageUrls" /></div>
+            <div class="dzadmin-field wide"><AdminProductGallery v-model="imageUrls" :product-slug="product.slug" :disabled="loading" @busy-change="uploadingImages = $event" /></div>
             <div class="dzadmin-field"><label for="edit-category">دسته‌بندی</label><select id="edit-category" v-model="product.category_slug"><option v-for="c in categories" :key="c.slug" :value="c.slug">{{ c.name_fa }}</option></select></div>
             <div class="dzadmin-field"><label for="edit-brand">برند</label><select id="edit-brand" v-model="product.brand_slug"><option :value="null">بدون برند</option><option v-for="b in brands" :key="b.slug" :value="b.slug">{{ b.name }}</option></select></div>
             <div class="dzadmin-field"><label for="edit-kind">نوع محصول</label><select id="edit-kind" v-model="product.kind"><option value="physical">فیزیکی</option><option value="digital">دیجیتال</option></select></div>
@@ -150,7 +156,7 @@ async function addVariant() {
               :category-name="categoryName"
             />
           </div>
-          <button class="dzadmin-button primary" type="submit" :disabled="loading">ذخیره اطلاعات محصول</button>
+          <button class="dzadmin-button primary" type="submit" :disabled="loading || uploadingImages">{{ uploadingImages ? 'آپلود تصاویر در حال انجام است...' : loading ? 'در حال ذخیره...' : 'ذخیره اطلاعات و تصاویر محصول' }}</button>
         </form>
       </section>
       <div class="dzadmin-spacer" />

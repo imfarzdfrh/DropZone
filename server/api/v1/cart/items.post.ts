@@ -22,6 +22,7 @@ export default defineEventHandler(async (event) => {
       JOIN commerce_categories c ON c.id = p.category_id
       WHERE v.id = ${id}::uuid AND v.is_active = true
         AND p.status = 'active' AND c.is_active = true
+        AND v.price_toman > 0 AND COALESCE(v.sale_price_toman, v.price_toman) > 0
       FOR UPDATE OF v
     `
     if (!variant) throw createError({ statusCode: 404, statusMessage: 'Product variant unavailable' })

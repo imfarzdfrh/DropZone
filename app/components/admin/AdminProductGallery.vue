@@ -1,87 +1,175 @@
 <script setup lang="ts">
 import { MAX_PRODUCT_IMAGES } from '~/utils/productMediaClient'
-const api = useCommerceApi()
+import { curatedPhoto } from '~/utils/curatedProductImages'
 
-const props = defineProps<{ modelValue: string[] }>()
-const emit = defineEmits<{ 'update:modelValue': [urls: string[]] }>()
+const api = useCommerceApi()
+const props = withDefaults(defineProps<{
+  modelValue: string[]
+  productSlug?: string
+  disabled?: boolean
+}>(), { productSlug: '', disabled: false })
+const emit = defineEmits<{
+  'update:modelValue': [urls: string[]]
+  'busy-change': [busy: boolean]
+}>()
+
 const urlInput = ref('')
 const busy = ref(false)
 const error = ref('')
+const failedImages = ref<Record<string, boolean>>({})
+const suggested = computed(() => curatedPhoto(props.productSlug))
+const canSuggest = computed(() => suggested.value && !props.modelValue.includes(suggested.value.url))
+const atLimit = computed(() => props.modelValue.length >= MAX_PRODUCT_IMAGES)
+const locked = computed(() => busy.value || props.disabled)
+
 function put(urls: string[]) { emit('update:modelValue', urls) }
 function addUrl() {
+  if (locked.value) return
   error.value = ''
   const value = urlInput.value.trim()
   try {
     const url = new URL(value)
-    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error('Invalid')
-    if (props.modelValue.length >= MAX_PRODUCT_IMAGES || props.modelValue.includes(value)) throw new Error('Limit')
-    put([...props.modelValue, value]); urlInput.value = ''
-  } catch { error.value = 'آدرس عکس باید HTTP/HTTPS معتبر و غیرتکراری باشد (حداکثر ۶ تصویر).' }
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error('Invalid URL')
+    if (atLimit.value || props.modelValue.includes(value)) throw new Error('Limit')
+    put([...props.modelValue, value])
+    urlInput.value = ''
+  } catch { error.value = 'آدرس عکس معتبر و غیرتکراری وارد کن (حداکثر ۶ عکس).' }
 }
-function remove(index: number) { put(props.modelValue.filter((_, i) => i !== index)) }
+function addSuggested() {
+  if (locked.value || !suggested.value) return
+  if (atLimit.value) { error.value = 'برای انتخاب عکس پیشنهادی ابتدا یک تصویر را حذف کن.'; return }
+  error.value = ''
+  put([suggested.value.url, ...props.modelValue])
+}
+function remove(index: number) {
+  if (!locked.value) put(props.modelValue.filter((_, i) => i !== index))
+}
+function setCover(index: number) {
+  if (locked.value || index === 0) return
+  const next = [...props.modelValue]
+  const [selected] = next.splice(index, 1)
+  if (selected) { next.unshift(selected); put(next) }
+}
 function move(index: number, direction: number) {
+  if (locked.value) return
   const next = [...props.modelValue]
   const destination = index + direction
   if (destination < 0 || destination >= next.length) return
   ;[next[index], next[destination]] = [next[destination]!, next[index]!]
   put(next)
 }
-async function upload(event: Event) {
-  const input = event.target as HTMLInputElement
-  const files = Array.from(input.files || [])
-  if (!files.length) return
+function sourceOf(url: string) {
+  const photo = suggested.value
+  return photo?.url === url ? photo : null
+}
+async function uploadFiles(files: File[]) {
+  if (locked.value || !files.length) return
   error.value = ''
   if (files.length + props.modelValue.length > MAX_PRODUCT_IMAGES) {
-    error.value = 'حداکثر ۶ تصویر برای هر محصول قابل ثبت است.'
-    input.value = ''
+    error.value = 'حداکثر ۶ عکس برای هر محصول قابل ثبت است؛ تعداد عکس‌های انتخابی را کم کن.'
     return
   }
   busy.value = true
+  emit('busy-change', true)
   try {
-    const result = [...props.modelValue]
+    const updated = [...props.modelValue]
     for (const file of files) {
-      if (file.size > 3 * 1024 * 1024) throw new Error('بیشترین حجم هر تصویر ۳ مگابایت است.')
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('فقط JPG، PNG و WebP مجاز هستند.')
+      if (!file.size || file.size > 3 * 1024 * 1024) throw new Error('حجم هر عکس باید حداکثر ۳ مگابایت باشد.')
       const form = new FormData()
       form.append('file', file)
-      const response = await api.fetch<{ data: { url: string } }>(api.endpoint('/api/v1/admin/media'), { method: 'POST', body: form })
-      result.push(response.data.url)
-      put([...result])
+      const response = await api.fetch<{ data: { url: string } }>(api.endpoint('/api/v1/admin/media'), {
+        method: 'POST',
+        body: form,
+      })
+      if (!/^\/api\/v1\/product-media\/[a-f0-9-]+\.(?:jpg|png|webp)$/.test(response.data.url)) throw new Error('پاسخ آپلود نامعتبر بود.')
+      updated.push(response.data.url)
+      put([...updated])
     }
-  } catch (e: unknown) {
-    error.value = (e as { data?: { statusMessage?: string }; message?: string }).data?.statusMessage ||
-      (e as Error).message || 'آپلود عکس انجام نشد.'
+  } catch (err: unknown) {
+    const response = err as { data?: { statusMessage?: string }; message?: string }
+    error.value = response.data?.statusMessage || response.message || 'آپلود تصویر ناموفق بود.'
   } finally {
     busy.value = false
-    input.value = ''
+    emit('busy-change', false)
   }
+}
+function onFileChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const files = Array.from(input.files ?? [])
+  void uploadFiles(files).finally(() => { input.value = '' })
+}
+function onDrop(event: DragEvent) {
+  if (!locked.value) void uploadFiles(Array.from(event.dataTransfer?.files ?? []))
 }
 </script>
 
 <template>
   <div class="dzadmin-media">
-    <label class="dzadmin-media-title">گالری محصول (تصویر اول، تصویر اصلی است)</label>
-    <p class="dzadmin-note">تا ۶ عکس JPG، PNG یا WebP با حجم حداکثر ۳ مگابایت؛ می‌توانی از فایل یا لینک استفاده کنی.</p>
-    <div v-if="modelValue.length" class="dzadmin-gallery-grid">
-      <div v-for="(url, i) in modelValue" :key="url" class="dzadmin-gallery-item">
-        <img :src="url" :alt="'تصویر ' + (i + 1)" loading="lazy">
-        <span v-if="i === 0" class="dzadmin-gallery-cover">تصویر اصلی</span>
-        <div class="dzadmin-gallery-actions">
-          <button type="button" class="dzadmin-button ghost" :disabled="busy || i === 0" :aria-label="'جابه‌جایی تصویر ' + (i + 1) + ' به جلو'" @click="move(i, -1)">↑</button>
-          <button type="button" class="dzadmin-button ghost" :disabled="busy || i === modelValue.length - 1" :aria-label="'جابه‌جایی تصویر ' + (i + 1) + ' به عقب'" @click="move(i, 1)">↓</button>
-          <button type="button" class="dzadmin-button ghost" :disabled="busy" :aria-label="'حذف تصویر ' + (i + 1)" @click="remove(i)">×</button>
+    <div class="dzadmin-media-header">
+      <div>
+        <div class="dzadmin-media-title">تصاویر محصول <small>({{ modelValue.length }}/{{ MAX_PRODUCT_IMAGES }})</small></div>
+        <p class="dzadmin-note">عکس اول، تصویر اصلی فروشگاه است. می‌توانی از کامپیوتر آپلود کنی، لینک اضافه کنی یا عکس پیشنهادی همان مدل را انتخاب کنی.</p>
+      </div>
+    </div>
+
+    <div
+      v-if="!atLimit"
+      class="dzadmin-media-drop"
+      :class="{ 'is-busy': busy }"
+      @dragover.prevent
+      @drop.prevent="onDrop"
+    >
+      <span class="dzadmin-media-drop-icon" aria-hidden="true">＋</span>
+      <strong>{{ busy ? 'در حال آپلود تصاویر...' : 'آپلود عکس از کامپیوتر' }}</strong>
+      <span>فایل را انتخاب کن یا اینجا بکش و رها کن</span>
+      <label class="dzadmin-button secondary">
+        {{ busy ? 'در حال ارسال...' : 'انتخاب فایل عکس' }}
+        <input class="dzadmin-media-file" type="file" accept="image/jpeg,image/png,image/webp" multiple :disabled="locked" aria-label="انتخاب تصاویر محصول" @change="onFileChange">
+      </label>
+      <small>JPG / PNG / WebP · حداکثر ۳ مگابایت برای هر عکس</small>
+    </div>
+
+    <div v-if="canSuggest" class="dzadmin-suggested-photo">
+      <div class="dzadmin-suggested-photo-preview">
+        <img v-if="!failedImages[suggested!.url]" :src="suggested!.url" alt="عکس پیشنهادی همان مدل" loading="lazy" @error="failedImages[suggested!.url] = true">
+        <span v-else>پیش‌نمایش در دسترس نیست</span>
+      </div>
+      <div>
+        <strong>عکس واقعی پیشنهادی برای این مدل</strong>
+        <p class="dzadmin-note">منبع: {{ suggested!.author }} / {{ suggested!.provider }}. قبل از استفاده تجاری مجوز را بررسی کن.</p>
+        <div class="dzadmin-actions">
+          <button type="button" class="dzadmin-button secondary" :disabled="locked || atLimit" @click="addSuggested">استفاده به‌عنوان عکس اصلی</button>
+          <a class="dzadmin-media-link" :href="suggested!.source" target="_blank" rel="noopener noreferrer">مشاهده منبع تصویر</a>
         </div>
       </div>
     </div>
-    <div v-if="modelValue.length < MAX_PRODUCT_IMAGES" class="dzadmin-gallery-add">
-      <label class="dzadmin-button secondary">
-        {{ busy ? 'در حال آپلود...' : '＋ آپلود تصویر' }}
-        <input type="file" accept="image/png,image/jpeg,image/webp" multiple :disabled="busy" class="dzadmin-media-file" @change="upload">
-      </label>
-      <div class="dzadmin-gallery-link">
-        <input v-model="urlInput" type="url" dir="ltr" placeholder="https://example.com/photo.webp" :disabled="busy" @keydown.enter.prevent="addUrl">
-        <button type="button" class="dzadmin-button ghost" :disabled="busy" @click="addUrl">افزودن لینک</button>
+
+    <div v-if="modelValue.length" class="dzadmin-gallery-grid">
+      <div v-for="(url, i) in modelValue" :key="url" class="dzadmin-gallery-item">
+        <div class="dzadmin-gallery-preview">
+          <img v-if="!failedImages[url]" :src="api.mediaUrl(url)" :alt="'تصویر محصول ' + (i + 1)" loading="lazy" @error="failedImages[url] = true">
+          <span v-else class="dzadmin-gallery-image-error">پیش‌نمایش تصویر در دسترس نیست</span>
+          <span v-if="i === 0" class="dzadmin-gallery-cover">تصویر اصلی</span>
+        </div>
+        <div class="dzadmin-gallery-actions">
+          <button v-if="i !== 0" type="button" class="dzadmin-button secondary" :disabled="locked" @click="setCover(i)">انتخاب اصلی</button>
+          <button type="button" class="dzadmin-button ghost" :disabled="locked || i === 0" :aria-label="'انتقال عکس ' + (i + 1) + ' به جلو'" @click="move(i, -1)">↑</button>
+          <button type="button" class="dzadmin-button ghost" :disabled="locked || i === modelValue.length - 1" :aria-label="'انتقال عکس ' + (i + 1) + ' به عقب'" @click="move(i, 1)">↓</button>
+          <button type="button" class="dzadmin-button ghost" :disabled="locked" :aria-label="'حذف عکس ' + (i + 1) + ' از گالری'" @click="remove(i)">×</button>
+        </div>
+        <a v-if="sourceOf(url)" class="dzadmin-media-link" :href="sourceOf(url)!.source" target="_blank" rel="noopener noreferrer">
+          منبع: {{ sourceOf(url)!.author }} ({{ sourceOf(url)!.license }})
+        </a>
       </div>
     </div>
-    <p v-if="error" role="alert" class="dzadmin-notice">{{ error }}</p>
+    <p v-else class="dzadmin-note">هنوز عکسی برای این محصول ذخیره نشده است.</p>
+
+    <div v-if="!atLimit" class="dzadmin-gallery-link">
+      <input v-model="urlInput" type="url" dir="ltr" placeholder="https://example.com/product.webp" :disabled="locked" aria-label="لینک مستقیم عکس" @keydown.enter.prevent="addUrl">
+      <button class="dzadmin-button ghost" type="button" :disabled="locked || !urlInput.trim()" @click="addUrl">افزودن لینک عکس</button>
+    </div>
+    <p class="dzadmin-note">پس از آپلود، تغییر ترتیب یا انتخاب عکس اصلی، حتماً دکمه «ذخیره اطلاعات محصول» را بزن تا عکس‌ها به این محصول متصل شوند.</p>
+    <p v-if="error" class="dzadmin-notice" role="alert">{{ error }}</p>
   </div>
 </template>

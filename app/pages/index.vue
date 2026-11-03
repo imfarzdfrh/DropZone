@@ -13,11 +13,11 @@ const indexable = canIndexStorefront({
 useHead(() => ({
   link: storefrontOrigin ? [{ rel: 'canonical', href: storefrontOrigin + '/' }] : [],
 }));
-// Keep existing homepage showcases when the real catalog is connected.
-// Demo tiles link to an explicitly labeled preview, never a live checkout.
-const demoShop = (query: Record<string, string> = {}) => ({
+// Link category and collection tiles to the active catalog. Never force a
+// demo product preview from the real storefront.
+const shopLink = (query: Record<string, string> = {}) => ({
   path: '/shop',
-  query: { ...(commerceEnabled ? { catalog: 'demo' } : {}), ...query },
+  query,
 });
 const commerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
 const featured = products.filter((product) => product.featured);
@@ -33,27 +33,28 @@ const heroShortcuts = [
   {
     id: 'faceit',
     label: 'FACEIT Premium',
-    caption: 'Buy premium accounts',
+    caption: 'FACEIT membership',
     icon: '/images/brands/faceit.svg',
-    to: '/shop?category=accounts&subcategory=game-accounts',
+    to: '/shop?category=digital&search=FACEIT',
   },
   {
     id: 'psplus',
     label: 'PlayStation Plus',
-    caption: 'Buy membership accounts',
+    caption: 'PlayStation Plus plans',
     icon: '/images/brands/playstation-plus.svg',
-    to: '/shop?category=digital',
+    to: '/shop?category=digital&search=PlayStation',
   },
   {
     id: 'steam',
     label: 'Steam',
-    caption: 'Buy Steam accounts',
+    caption: 'Steam Wallet cards',
     icon: '/images/brands/steam.svg',
-    to: '/shop?category=accounts&subcategory=steam-accounts',
+    to: '/shop?category=digital&search=Steam',
   },
 ];
 
 const categoryArtwork: Record<string, string> = {
+  consoles: '/images/catalog/console.svg',
   accounts: '/images/home/categories/steam-badge.png',
   digital: '/images/home/categories/playstation-plus.png',
   games: '/images/home/categories/game-covers.png',
@@ -62,7 +63,9 @@ const categoryArtwork: Record<string, string> = {
   peripherals: '/images/home/categories/gaming-headset.png',
 };
 
-const homeCategoryOrder = ['accounts', 'digital', 'games', 'computers', 'monitors', 'peripherals'];
+const homeCategoryOrder = commerceEnabled
+  ? ['consoles', 'digital', 'games', 'computers', 'monitors', 'peripherals']
+  : ['accounts', 'digital', 'games', 'computers', 'monitors', 'peripherals'];
 const homepageCategories = homeCategoryOrder.flatMap((id) => {
   const category = storeCategories.find((item) => item.id === id);
   return category ? [category] : [];
@@ -105,9 +108,9 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             <span>{{ t('Explore your next upgrade') }}</span>
             <div class="dz-showcase-chips">
               <NuxtLink
-                v-for="category in storeCategories.slice(0, 6)"
+                v-for="category in (commerceEnabled ? homepageCategories : storeCategories.slice(0, 6))"
                 :key="category.id"
-                :to="demoShop({ category: category.id })"
+                :to="shopLink({ category: category.id })"
               >
                 <StoreIcon :name="category.icon" :size="16" />
                 {{ t(category.label) }}
@@ -228,7 +231,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
               }}</span>
               <h2>{{ locale === 'fa' ? 'دسته‌بندی محصولات' : 'Shop by category' }}</h2>
             </div>
-            <NuxtLink class="dz-home-category-all" :to="demoShop()">
+            <NuxtLink class="dz-home-category-all" :to="shopLink()">
               {{ locale === 'fa' ? 'مشاهده همه' : 'View all' }}
               <StoreIcon name="arrow" :size="17" />
             </NuxtLink>
@@ -237,7 +240,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             <NuxtLink
               v-for="category in homepageCategories"
               :key="category.id"
-              :to="demoShop({ category: category.id })"
+              :to="shopLink({ category: category.id })"
               class="dz-home-category-card"
             >
               <span class="dz-home-category-art" aria-hidden="true">
@@ -262,13 +265,13 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
         <CommerceHotDeals v-if="commerceEnabled" />
         <HomeHotDeals v-else :products="products" />
         <CommerceHome v-if="commerceEnabled" />
-        <section class="dz-section">
+        <section v-if="!commerceEnabled" class="dz-section">
           <div class="dz-section-heading">
             <div>
               <span class="section-kicker">{{ t('THE EDIT') }}</span>
               <h2>{{ t('Upgrade your everyday.') }}</h2>
             </div>
-            <Button variant="ghost" :to="demoShop({ collection: 'featured' })"
+            <Button variant="ghost" :to="shopLink({ collection: 'featured' })"
               >{{ t('All featured') }} <StoreIcon name="arrow" :size="18"
             /></Button>
           </div>
@@ -293,7 +296,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             loading="lazy"
           />
         </section>
-        <section class="dz-section">
+        <section v-if="!commerceEnabled" class="dz-section">
           <div class="dz-section-heading">
             <div>
               <span class="section-kicker">{{ t('DISCOVER MORE') }}</span>
@@ -301,7 +304,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
                 {{ t('Selected products') }}
               </h2>
             </div>
-            <Button variant="ghost" :to="demoShop({ collection: 'popular' })"
+            <Button variant="ghost" :to="shopLink({ collection: 'popular' })"
               >{{ t('View selection') }} <StoreIcon name="arrow" :size="18"
             /></Button>
           </div>

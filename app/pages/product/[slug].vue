@@ -2,6 +2,14 @@
 import { products } from '~/data/catalog';
 import { getProductBySlug } from '~/utils/productRoutes';
 
+definePageMeta({
+  middleware: [() => {
+    if (String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true') {
+      return navigateTo('/shop');
+    }
+  }],
+});
+
 // This URL is a clearly identified, noindex demonstration listing, not an active store product.
 const slug = String(useRoute().params.slug || '');
 const product = getProductBySlug(slug, products);

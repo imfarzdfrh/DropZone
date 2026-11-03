@@ -1,4 +1,4 @@
-// Real integration regression: live DB-enabled home must keep all original homepage sections.
+// Real integration regression: live DB-enabled home must keep brand layout without selling fictional sample products.
 // CI-only disposable Postgres database: never point this at a developer's local DB.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -139,8 +139,11 @@ try {
   const home = await homeResponse.text()
   for (const marker of [
     'dz-hero', 'dz-service-strip', 'dz-category-tiles', 'dz-hot-deals',
-    'dz-live-home', 'THE EDIT', 'dz-digital-banner', 'Selected products',
+    'dz-live-home', 'dz-digital-banner',
   ]) assert.ok(home.includes(marker), 'Missing homepage section: ' + marker)
+  // Live storefront must keep designed sections, but not render fake product cards.
+  assert.doesNotMatch(home, /Pulse Wireless Headset|Strike 75 Mechanical Keyboard/)
+  assert.doesNotMatch(home, />THE EDIT<|>Selected products</)
   assert.match(home, /Homepage Smoke Monitor/)
   assert.match(home, /shop\?collection=deals/)
   assert.match(home, /11[,.]500[,.]000/)
@@ -169,10 +172,12 @@ try {
   assert.equal((await (await fetch(base + '/api/v1/products/deals?page=2&limit=1')).json()).data.length, 0)
   const sampleShop = await fetch(base + '/shop?catalog=demo&collection=deals')
   assert.equal(sampleShop.status, 200)
-  assert.match(await sampleShop.text(), /Pulse Wireless Headset/)
-  const demoDetails = await fetch(base + '/product/forge-gaming-desktop-109')
-  assert.equal(demoDetails.status, 200)
-  assert.match(await demoDetails.text(), /NOT FOR SALE/)
+  const sampleHtml = await sampleShop.text()
+  assert.match(sampleHtml, /Homepage Smoke Monitor/)
+  assert.doesNotMatch(sampleHtml, /Pulse Wireless Headset/)
+  const demoDetails = await fetch(base + '/product/forge-gaming-desktop-109', { redirect: 'manual' })
+  assert.ok([301, 302, 303, 307, 308].includes(demoDetails.status), 'Legacy demo detail must redirect to the real shop')
+  assert.match(demoDetails.headers.get('location') || '', /\/shop(?:[?#]|$)/)
   const liveShop = await fetch(base + '/shop')
   assert.equal(liveShop.status, 200)
   assert.match(await liveShop.text(), /Homepage Smoke Monitor/)
@@ -195,9 +200,50 @@ try {
   // Already consumed the original response above; request again for gallery SSR.
   const galleryHtml = await (await fetch(base + '/products/homepage-smoke-monitor')).text()
   assert.match(galleryHtml, /dz-product-gallery-thumbs/)
+  assert.match(galleryHtml, /dz-gallery-stage/)
+  assert.match(galleryHtml, /dz-gallery-count/)
+  assert.match(galleryHtml, /Previous image|تصویر قبلی/)
+  assert.match(galleryHtml, /Next image|تصویر بعدی/)
   assert.match(galleryHtml, /front.webp/)
   assert.match(galleryHtml, /back.webp/)
-  console.log('PASS: live deals, same-variant prices, exclusions, admin updates, homepage and shop.')
+  // Authenticated admin list exposes seeded products with a reliable, filterable count.
+  const listResponse = await fetch(base + '/api/v1/admin/products?category=homepage-smoke-monitors&page=1&limit=20', {
+    headers: { Cookie: cookie },
+  })
+  assert.equal(listResponse.status, 200)
+  const list = await listResponse.json()
+  assert.ok(list.pagination.total >= 1)
+  assert.ok(list.data.some(row => row.id === product.id))
+  assert.equal((await fetch(base + '/api/v1/admin/products')).status, 401)
+
+  // Newly uploaded media can be selected as the product's cover, and reordered safely.
+  const updateBody = {
+    slug: 'homepage-smoke-monitor',
+    category_slug: 'homepage-smoke-monitors',
+    brand_slug: null,
+    title_fa: 'مانیتور تستی',
+    title_en: 'Homepage Smoke Monitor',
+    description_fa: 'تصاویر آپلودی مدیر فروشگاه',
+    kind: 'physical',
+    status: 'active',
+    specifications: {},
+    image_urls: [uploadedUrl, ...urls],
+  }
+  const changed = await fetch(base + '/api/v1/admin/products/' + product.id, {
+    method: 'PUT',
+    headers: { Origin: base, Cookie: cookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify(updateBody),
+  })
+  assert.equal(changed.status, 200)
+  const details = await fetch(base + '/api/v1/admin/products/' + product.id, { headers: { Cookie: cookie } })
+  assert.equal(details.status, 200)
+  const revised = (await details.json()).data
+  assert.equal(revised.image_url, uploadedUrl)
+  assert.deepEqual(revised.image_urls, [uploadedUrl, ...urls])
+  const publicDetails = (await (await fetch(base + '/api/v1/products/homepage-smoke-monitor')).json()).data
+  assert.equal(publicDetails.image_url, uploadedUrl)
+  assert.deepEqual(publicDetails.image_urls, [uploadedUrl, ...urls])
+  console.log('PASS: live deals, same-variant prices, admin catalog filters, authenticated photo upload and saved cover.')
 } finally {
   server?.kill('SIGTERM')
   await sql.end({ timeout: 1 })

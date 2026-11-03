@@ -25,7 +25,8 @@ export default defineEventHandler(async (event) => {
     } else {
       const [variant] = await tx`
         SELECT (v.stock_on_hand - v.stock_reserved)::integer AS available_units,
-          (v.is_active = true AND p.status = 'active' AND c.is_active = true) AS is_active
+          (v.is_active = true AND p.status = 'active' AND c.is_active = true
+           AND v.price_toman > 0 AND COALESCE(v.sale_price_toman, v.price_toman) > 0) AS is_active
         FROM commerce_product_variants v
         JOIN commerce_products p ON p.id = v.product_id
         JOIN commerce_categories c ON c.id = p.category_id

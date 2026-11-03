@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, ArrowUpRight } from '@lucide/vue';
 import type { CommerceProductsResponse } from '~/types/commerce';
 import type { Product } from '~/types/product';
 import { formatToman } from '~/utils/commerce';
+import { productPhotoUrl } from '~/utils/curatedProductImages';
 import { productHref } from '~/utils/productRoutes';
 
 const props = defineProps<{
@@ -57,16 +58,18 @@ const slides = computed<SpotlightSlide[]>(() => {
         ? (product.description_fa || 'جزئیات و مشخصات کامل محصول را در فروشگاه ببینید.')
         : 'Explore the details and available options for this product.',
       category: product.brand_name || (fa.value ? product.category_name_fa : 'Gaming essentials'),
-      image: api.mediaUrl(product.image_url) || '/images/catalog/setup.svg',
+      image: api.mediaUrl(productPhotoUrl(product.slug, product.image_url)),
       href: '/products/' + encodeURIComponent(product.slug),
-      price: product.starting_price_toman
+      price: product.starting_price_toman && product.starting_price_toman !== '0'
         ? formatToman(product.starting_price_toman, locale.value)
         : null,
       unit: fa.value ? 'تومان' : 'Toman',
-      note: product.available_units > 0
-        ? (fa.value ? 'موجود در فروشگاه' : 'In stock')
-        : (fa.value ? 'در حال حاضر ناموجود' : 'Currently out of stock'),
-      available: product.available_units > 0,
+      note: product.available_units < 1
+        ? (fa.value ? 'ناموجود' : 'Out of stock')
+        : !product.starting_price_toman || product.starting_price_toman === '0'
+          ? (fa.value ? 'در انتظار اعلام قیمت' : 'Price to be confirmed')
+          : (fa.value ? 'موجود در فروشگاه' : 'In stock'),
+      available: product.available_units > 0 && !!product.starting_price_toman && product.starting_price_toman !== '0',
       theme: palettes[index % palettes.length]!,
     }));
   }
@@ -91,6 +94,7 @@ const slides = computed<SpotlightSlide[]>(() => {
 });
 
 const activeIndex = ref(0);
+const failedImages = ref<Record<string, boolean>>({});
 const activeSlide = computed(() => slides.value[activeIndex.value] ?? null);
 watch(() => slides.value.length, (length) => {
   if (activeIndex.value >= length) activeIndex.value = 0;
@@ -199,13 +203,16 @@ function onTouchEnd(event: TouchEvent) {
           <div class="dz-spotlight-stage-orbit" aria-hidden="true" />
           <NuxtLink :to="activeSlide.href" class="dz-spotlight-image-link" :aria-label="activeSlide.title">
             <img
+              v-if="activeSlide.image && !failedImages[activeSlide.id]"
               :src="activeSlide.image"
               :alt="activeSlide.title"
               width="700"
               height="580"
               loading="lazy"
               decoding="async"
+              @error="failedImages[activeSlide.id] = true"
             />
+            <span v-else class="dz-live-photo-missing">{{ fa ? 'تصویر واقعی این محصول به‌زودی' : 'Real model photo coming soon' }}</span>
           </NuxtLink>
           <span class="dz-spotlight-stage-mark" aria-hidden="true">DZ<span>®</span></span>
         </div>

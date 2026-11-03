@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CommerceProduct, CommerceProductDetailResponse } from '~/types/commerce'
 import { formatToman } from '~/utils/commerce'
+import { productPhotoUrl } from '~/utils/curatedProductImages'
 const api = useCommerceApi()
 
 const props = defineProps<{ product: CommerceProduct }>()
@@ -10,6 +11,11 @@ const name = computed(() => (fa.value ? props.product.title_fa : (props.product.
 const description = computed(() => props.product.description_fa || (fa.value ? 'اطلاعات بیشتر در صفحه محصول' : 'More details on the product page'))
 const price = computed(() => formatToman(props.product.starting_price_toman, fa.value ? 'fa' : 'en'))
 const inStock = computed(() => props.product.available_units > 0)
+const productImage = computed(() => api.mediaUrl(productPhotoUrl(props.product.slug, props.product.image_url)))
+const imageFailed = ref(false)
+watch(productImage, () => { imageFailed.value = false })
+const hasPrice = computed(() => !!props.product.starting_price_toman && props.product.starting_price_toman !== '0')
+const canPurchase = computed(() => inStock.value && hasPrice.value)
 
 const { isFavorite, toggleFavorite } = useCommerceWishlist()
 const favorited = computed(() => isFavorite(props.product.id))
@@ -43,7 +49,8 @@ async function addProduct() {
         <StoreIcon name="heart" :size="20" />
       </Button>
       <NuxtLink class="dz-live-card-image" :to="'/products/' + product.slug" :aria-label="name">
-        <img :src="api.mediaUrl(product.image_url) || '/images/catalog/setup.svg'" :alt="name" width="480" height="360" loading="lazy" decoding="async">
+        <img v-if="productImage && !imageFailed" :src="productImage" :alt="name" width="480" height="360" loading="lazy" decoding="async" @error="imageFailed = true">
+        <span v-else class="dz-live-photo-missing">{{ fa ? 'تصویر واقعی این مدل در حال تکمیل است' : 'Model photo coming soon' }}</span>
       </NuxtLink>
     </div>
     <div class="dz-live-card-body">
@@ -51,8 +58,8 @@ async function addProduct() {
       <h3><NuxtLink :to="'/products/' + product.slug">{{ name }}</NuxtLink></h3>
       <p>{{ description }}</p>
       <div class="dz-live-meta">
-        <strong v-if="product.starting_price_toman" class="dz-live-price"><bdi>{{ price }}</bdi> <small>{{ fa ? 'تومان' : 'Toman' }}</small></strong>
-        <span v-else class="dz-live-price">{{ price }}</span>
+        <strong v-if="hasPrice" class="dz-live-price"><bdi>{{ price }}</bdi> <small>{{ fa ? 'تومان' : 'Toman' }}</small></strong>
+        <span v-else class="dz-live-price">{{ fa ? 'قیمت نامشخص' : 'Price unavailable' }}</span>
         <span class="dz-live-stock" :class="{ 'out': !inStock }">
           {{ inStock ? (fa ? 'موجود' : 'In stock') : (fa ? 'ناموجود' : 'Out of stock') }}
         </span>
@@ -60,9 +67,9 @@ async function addProduct() {
       <AddToCartMotionButton
         block
         tone="outline"
-        :disabled="commerceCart.busy.value || !inStock"
+        :disabled="commerceCart.busy.value || !canPurchase"
         :action="addProduct"
-        :label="fa ? 'افزودن به سبد خرید' : 'Add to cart'"
+        :label="!inStock ? (fa ? 'ناموجود' : 'Out of stock') : !hasPrice ? (fa ? 'قیمت نامشخص' : 'Price unavailable') : (fa ? 'افزودن به سبد خرید' : 'Add to cart')"
         :success-label="fa ? 'به سبد اضافه شد' : 'Added to cart'"
         :error-label="fa ? 'افزودن ناموفق بود' : 'Could not add'"
         :aria-label="fa ? 'افزودن ' + name + ' به سبد خرید' : 'Add ' + name + ' to cart'"

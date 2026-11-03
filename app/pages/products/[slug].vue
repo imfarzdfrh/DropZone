@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { CommerceProductDetailResponse, CommerceProductsResponse } from '~/types/commerce'
 import { formatToman, isValidDiscount } from '~/utils/commerce'
+import { galleryImages } from '~/utils/productMediaClient'
+import { productPhotoUrl } from '~/utils/curatedProductImages'
 const api = useCommerceApi()
 
 const route = useRoute()
@@ -17,6 +19,7 @@ const description = computed(() => product.value?.description_fa || '')
 const specs = computed(() => Object.entries(product.value?.specifications || {}))
 const money = (price: string | null | undefined) => formatToman(price, fa.value ? 'fa' : 'en')
 const discounted = isValidDiscount
+const hasPrice = (amount: string) => /^[1-9][0-9]*$/.test(amount)
 const commerceCart = useCommerceCart()
 const cartFeedback = ref('')
 const cartFailure = ref('')
@@ -50,7 +53,8 @@ const canonical = computed(() => siteOrigin.value && product.value
   : '')
 const productImage = computed(() => {
   if (!product.value) return ''
-  const raw = api.mediaUrl(product.value.image_url) || '/images/catalog/setup.svg'
+  const cover = productPhotoUrl(product.value.slug, product.value.image_url)
+  const raw = api.mediaUrl(galleryImages(product.value.image_urls, cover)[0])
   if (!siteOrigin.value) return raw
   try { return new URL(raw, siteOrigin.value).href } catch { return '' }
 })
@@ -58,7 +62,7 @@ useHead(() => {
   if (!canonical.value || !product.value) return {}
   const schema = [
     { '@context': 'https://schema.org', '@type': 'Product', name: title.value,
-      description: description.value || title.value, image: [productImage.value], url: canonical.value },
+      description: description.value || title.value, ...(productImage.value ? { image: [productImage.value] } : {}), url: canonical.value },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin.value + '/' },
       { '@type': 'ListItem', position: 2, name: 'Shop', item: siteOrigin.value + '/shop' },
@@ -107,7 +111,7 @@ useSeoMeta({
           </div>
         </section>
         <div v-else-if="product" class="dz-live-detail">
-          <CommerceProductGallery :images="product.image_urls" :cover="product.image_url" :title="title" />
+          <CommerceProductGallery :images="product.image_urls" :cover="product.image_url" :category="product.category_slug" :slug="product.slug" :title="title" />
           <div class="dz-live-detail-info">
             <span class="section-kicker">DROPZONE / PRODUCT</span>
             <p class="dz-live-brand">{{ product.brand_name || product.category_name_fa }}</p>
@@ -126,14 +130,15 @@ useSeoMeta({
                   </div>
                   <div class="dz-live-variant-price">
                     <del v-if="discounted(variant.price_toman, variant.sale_price_toman)"><bdi>{{ money(variant.price_toman) }}</bdi></del>
-                    <strong><bdi>{{ money(variant.sale_price_toman || variant.price_toman) }}</bdi> {{ fa ? 'تومان' : 'Toman' }}</strong>
+                    <strong v-if="hasPrice(variant.price_toman)"><bdi>{{ money(variant.sale_price_toman || variant.price_toman) }}</bdi> {{ fa ? 'تومان' : 'Toman' }}</strong>
+                    <strong v-else>{{ fa ? 'قیمت نامشخص' : 'Price unavailable' }}</strong>
                     <AddToCartMotionButton
                       class="mt-2"
                       tone="primary"
                       size="sm"
-                      :disabled="commerceCart.busy.value || variant.available_units < 1"
+                      :disabled="commerceCart.busy.value || variant.available_units < 1 || !hasPrice(variant.price_toman)"
                       :action="() => addToCart(variant.id)"
-                      :label="variant.available_units > 0 ? (fa ? 'افزودن به سبد' : 'Add to cart') : (fa ? 'ناموجود' : 'Out of stock')"
+                      :label="variant.available_units < 1 ? (fa ? 'ناموجود' : 'Out of stock') : !hasPrice(variant.price_toman) ? (fa ? 'قیمت نامشخص' : 'Price unavailable') : (fa ? 'افزودن به سبد' : 'Add to cart')"
                       :success-label="fa ? 'به سبد اضافه شد' : 'Added to cart'"
                       :error-label="fa ? 'افزودن ناموفق بود' : 'Could not add'"
                     />
