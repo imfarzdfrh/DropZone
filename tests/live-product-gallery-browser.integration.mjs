@@ -137,6 +137,26 @@ try {
 
   await desktop.locator('.dz-gallery-zoom').click()
   await desktop.locator('.dz-gallery-lightbox[open]').waitFor()
+
+  // Modal regression: native dialog must cover the viewport and the image
+  // must fill its central gallery column, not the 50px left arrow rail.
+  const multiModal = await desktop.locator('.dz-gallery-lightbox[open]').evaluate(dialog => {
+    const modal = dialog.getBoundingClientRect()
+    const stage = dialog.querySelector('.dz-gallery-lightbox-inner').getBoundingClientRect()
+    const image = dialog.querySelector('.dz-gallery-lightbox-image').getBoundingClientRect()
+    const styles = getComputedStyle(dialog.querySelector('.dz-gallery-lightbox-image'))
+    return { modalWidth: modal.width, modalHeight: modal.height,
+      viewportWidth: innerWidth, viewportHeight: innerHeight,
+      imageWidth: image.width, imageHeight: image.height,
+      centerDelta: Math.abs((image.left + image.right) / 2 - (stage.left + stage.right) / 2),
+      fit: styles.objectFit }
+  })
+  assert.ok(multiModal.modalWidth >= multiModal.viewportWidth - 2, 'Fullscreen dialog must span desktop viewport width')
+  assert.ok(multiModal.modalHeight >= multiModal.viewportHeight - 2, 'Fullscreen dialog must span desktop viewport height')
+  assert.ok(multiModal.imageWidth >= multiModal.modalWidth * .65, 'Enlarged image must fill center column on desktop')
+  assert.ok(multiModal.imageHeight >= multiModal.modalHeight * .75, 'Enlarged image must fill modal height on desktop')
+  assert.ok(multiModal.centerDelta < 3, 'Enlarged image must be horizontally centered')
+  assert.equal(multiModal.fit, 'contain')
   await desktop.keyboard.press('Escape')
   await desktop.locator('.dz-gallery-lightbox[open]').waitFor({ state: 'hidden' })
 
@@ -186,6 +206,24 @@ try {
   assert.ok(desktopGeometry.frameCenterOffset < 2,
     'Single-image gallery must remain centered')
 
+  await desktop.locator('.dz-gallery-zoom').click()
+  await desktop.locator('.dz-gallery-lightbox[open]').waitFor()
+  const singleModal = await desktop.locator('.dz-gallery-lightbox[open]').evaluate(dialog => {
+    const root = dialog.getBoundingClientRect()
+    const image = dialog.querySelector('.dz-gallery-lightbox-image').getBoundingClientRect()
+    return {
+      width: root.width, height: root.height,
+      imageWidth: image.width, imageHeight: image.height,
+      centerDelta: Math.abs((image.left + image.right) / 2 - (root.left + root.right) / 2),
+    }
+  })
+  assert.equal(await desktop.locator('.dz-gallery-lightbox-nav').count(), 0)
+  assert.ok(singleModal.imageWidth >= singleModal.width * .65, 'Single-photo fullscreen image must not land in empty left rail')
+  assert.ok(singleModal.imageHeight >= singleModal.height * .75, 'Single-photo fullscreen image must be tall')
+  assert.ok(singleModal.centerDelta < 3, 'Single-photo fullscreen image must be centered')
+  await desktop.keyboard.press('Escape')
+  await desktop.locator('.dz-gallery-lightbox[open]').waitFor({ state: 'hidden' })
+
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   mobile.on('pageerror', error => errors.push(error.message))
   await mobile.goto(base + '/products/gallery-ci-six-photos')
@@ -230,8 +268,26 @@ try {
     'Single product image must not shrink on mobile')
   assert.ok(mobileGeometry.imageCenterOffset < 2, 'Single product image must be centered on mobile')
 
+  await mobile.locator('.dz-gallery-zoom').click()
+  await mobile.locator('.dz-gallery-lightbox[open]').waitFor()
+  const mobileModal = await mobile.locator('.dz-gallery-lightbox[open]').evaluate(dialog => {
+    const box = dialog.getBoundingClientRect()
+    const image = dialog.querySelector('.dz-gallery-lightbox-image').getBoundingClientRect()
+    return {
+      width: box.width, height: box.height, viewportWidth: innerWidth, viewportHeight: innerHeight,
+      imageWidth: image.width,
+      centerDelta: Math.abs((box.left + box.right) / 2 - (image.left + image.right) / 2),
+    }
+  })
+  assert.ok(mobileModal.width >= mobileModal.viewportWidth - 2, 'Lightbox must cover mobile viewport width')
+  assert.ok(mobileModal.height >= mobileModal.viewportHeight - 2, 'Lightbox must cover mobile viewport height')
+  assert.ok(mobileModal.imageWidth >= mobileModal.width * .65, 'Mobile single-photo fullscreen image must be wide')
+  assert.ok(mobileModal.centerDelta < 3, 'Mobile fullscreen photo must be centered')
+  await mobile.locator('.dz-gallery-lightbox-close').click()
+  await mobile.locator('.dz-gallery-lightbox[open]').waitFor({ state: 'hidden' })
+
   assert.deepEqual(errors, [])
-  console.log('PASS: six-photo navigation, fullscreen, touch swipe; centered full-size one-photo gallery on desktop and mobile.')
+  console.log('PASS: one and multi-photo viewport-filling fullscreen, centered images, close/Escape, desktop/mobile gallery navigation.')
 } finally {
   if (browser) await browser.close()
   server?.kill('SIGTERM')

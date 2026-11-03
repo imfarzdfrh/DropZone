@@ -216,12 +216,12 @@ function restoreZoomFocus() { zoomButton.value?.focus() }
         <button type="button" class="dz-gallery-lightbox-close" :aria-label="fa ? 'بستن تصویر' : 'Close image'" @click="closeLightbox">
           <X :size="23" aria-hidden="true" />
         </button>
-        <button v-if="canNavigate" type="button" class="dz-gallery-lightbox-nav" :aria-label="fa ? 'تصویر قبلی' : 'Previous image'" @click="previous">
+        <button v-if="canNavigate" type="button" class="dz-gallery-lightbox-nav dz-gallery-lightbox-prev" :aria-label="fa ? 'تصویر قبلی' : 'Previous image'" @click="previous">
           <ChevronLeft :size="26" aria-hidden="true" />
         </button>
         <img v-if="active && !failedImages[active]" class="dz-gallery-lightbox-image" :src="imageSource" :alt="title + ' — ' + (selected + 1)">
         <span v-else class="dz-gallery-lightbox-message">{{ fa ? 'تصویر در دسترس نیست' : 'Image unavailable' }}</span>
-        <button v-if="canNavigate" type="button" class="dz-gallery-lightbox-nav" :aria-label="fa ? 'تصویر بعدی' : 'Next image'" @click="next">
+        <button v-if="canNavigate" type="button" class="dz-gallery-lightbox-nav dz-gallery-lightbox-next" :aria-label="fa ? 'تصویر بعدی' : 'Next image'" @click="next">
           <ChevronRight :size="26" aria-hidden="true" />
         </button>
         <span class="dz-gallery-lightbox-count" dir="ltr">{{ photoCount }}</span>
