@@ -19,6 +19,11 @@ test('passwords are hashed, customer sessions revoke, origin is required', () =>
   assert.match(source, /revoked_at = now/)
   assert.match(source, /getHeader\(event, 'origin'\)/)
   assert.match(source, /customer_id IS NULL/)
+  assert.match(source, /pg_advisory_xact_lock\(hashtextextended\(\$\{email\}, 3205\)\)/)
+})
+test('email recovery throttling also serializes requests across IPs', () => {
+  const source = read('server/utils/customer-actions.ts')
+  assert.match(source, /pg_advisory_xact_lock\(hashtextextended\(\$\{email\}, 987433\)\)/)
 })
 test('no actual payments are enabled by auth', () => {
   const cart = read('server/utils/commerce-cart.ts')
