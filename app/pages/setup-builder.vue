@@ -1,20 +1,27 @@
 <script setup lang="ts">
 import {
   setupSlots, slotLabels, selectableSetupSlots, internalSetupSlots,
-  getSetupPart, type SetupSelection, type SetupSlot,
+  getSetupPart, setupParts, type SetupPart, type SetupSelection, type SetupSlot,
 } from '~/data/setup/parts';
 import {
   evaluateSetup, recommendParts, catalogReadyIds, estimatedPowerRequirement, selectedParts,
 } from '~/utils/setupCompatibility';
 import { setupShowcaseArtwork } from '~/utils/setupShowcase';
 import { brandsForSlot, filterByBrand, setupBrandLabel } from '~/data/setup/brands';
+import type { SetupBrand } from '~/data/setup/brands';
 
 const { locale } = useLocale();
 const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
 const cart = useCart();
+const liveCart = useCommerceCart();
 const liveCommerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
 const router = useRouter();
-const selection = ref<SetupSelection>({
+const { data: liveResponse, error: liveLoadError, status: liveLoadStatus } = useFetch<{ data: SetupPart[] }>(
+  '/api/v1/setup/parts', { immediate: liveCommerceEnabled, server: false },
+);
+const allParts = computed<SetupPart[]>(() => liveCommerceEnabled ? (liveResponse.value?.data ?? []) : setupParts);
+const pendingSelectionRaw = ref<unknown>(null);
+const selection = ref<SetupSelection>(liveCommerceEnabled ? {} : {
   desk: 'desk-carbon', monitor: 'monitor-horizon', keyboard: 'keyboard-strike',
   mouse: 'mouse-vector', case: 'case-flow', motherboard: 'mb-asus-b650',
 });
@@ -37,7 +44,14 @@ const STORAGE_KEY = 'dropzone-setup-builder-v1';
 const BRAND_FILTER_KEY = 'dropzone-setup-brand-filters-v1';
 const brandFilters = ref<Partial<Record<SetupSlot, string>>>({});
 const activeBrand = computed(() => brandFilters.value[activeSlot.value] ?? 'all');
-const activeBrandList = computed(() => brandsForSlot(activeSlot.value));
+const activeBrandList = computed<readonly SetupBrand[]>(() => {
+  if (!liveCommerceEnabled) return brandsForSlot(activeSlot.value);
+  const brands = [...new Set(allParts.value.filter(part => part.slot === activeSlot.value).map(part => part.brand))];
+  return brands.map(id => {
+    const known = brandsForSlot(activeSlot.value).find(item => item.id === id);
+    return known ?? { id, en: id, fa: id };
+  });
+});
 const brandCounts = computed<Record<string, number>>(() => {
   const result: Record<string, number> = {};
   for (const item of candidates.value) {
@@ -47,7 +61,7 @@ const brandCounts = computed<Record<string, number>>(() => {
 });
 const visibleCandidates = computed(() => filterByBrand(candidates.value, activeBrand.value));
 function setBrand(slot: SetupSlot, brandId: string) {
-  if (brandId !== 'all' && !brandsForSlot(slot).some((item) => item.id === brandId)) return;
+  if (brandId !== 'all' && !(liveCommerceEnabled ? activeBrandList.value : brandsForSlot(slot)).some((item) => item.id === brandId)) return;
   brandFilters.value = { ...brandFilters.value, [slot]: brandId };
   // A brand facet only filters available models. It never silently changes
   // the already selected PC component or bypasses compatibility checks.
@@ -55,7 +69,7 @@ function setBrand(slot: SetupSlot, brandId: string) {
 }
 const partBrand = (slot: SetupSlot, brand: string) =>
   setupBrandLabel(slot, brand, locale.value === 'fa');
-const selected = (slot: SetupSlot) => getSetupPart(selection.value[slot]);
+const selected = (slot: SetupSlot) => getSetupPart(selection.value[slot], allParts.value);
 const titleFor = (slot: SetupSlot) =>
   locale.value === 'fa' ? slotLabels[slot].fa : slotLabels[slot].en;
 
@@ -67,14 +81,17 @@ useSeoMeta({
   ),
 });
 
-const compatibility = computed(() => evaluateSetup(selection.value));
+const compatibility = computed(() => evaluateSetup(selection.value, allParts.value));
 const issues = computed(() => compatibility.value.issues);
-const chosenParts = computed(() => selectedParts(selection.value));
+const chosenParts = computed(() => selectedParts(selection.value, allParts.value));
 const total = computed(() => chosenParts.value.reduce((sum, part) => sum + part.price, 0));
-const readyToCart = computed(() => catalogReadyIds(selection.value));
+const totalToman = computed(() => chosenParts.value.reduce((sum, part) => sum + BigInt(part.priceToman ?? '0'), 0n));
+const moneyToman = (amount: string | bigint) => BigInt(amount).toLocaleString(locale.value === 'fa' ? 'fa-IR' : 'en-US');
+const liveReady = computed(() => chosenParts.value.filter(part => part.catalogVariantId && (part.availableUnits ?? 0) > 0));
+const readyToCart = computed(() => catalogReadyIds(selection.value, allParts.value));
 const previewOnlyCount = computed(() => chosenParts.value.filter((part) => !part.catalogId).length);
-const estimateWatts = computed(() => estimatedPowerRequirement(selection.value));
-const candidates = computed(() => recommendParts(selection.value, activeSlot.value));
+const estimateWatts = computed(() => estimatedPowerRequirement(selection.value, allParts.value));
+const candidates = computed(() => recommendParts(selection.value, activeSlot.value, allParts.value));
 const visibleSlots = computed<SetupSlot[]>(() => activeTab.value === 'studio'
   ? selectableSetupSlots : ['case', ...internalSetupSlots]);
 
@@ -91,7 +108,7 @@ const changeSlot = (slot: SetupSlot) => {
   }
 };
 function choosePart(slot: SetupSlot, id: string) {
-  const part = getSetupPart(id);
+  const part = getSetupPart(id, allParts.value);
   if (!part || part.slot !== slot) return;
   selection.value = { ...selection.value, [slot]: id };
   message.value = L('Selection updated.', 'انتخاب به‌روزرسانی شد.');
@@ -113,7 +130,7 @@ function validSelection(value: unknown): SetupSelection {
   const safe: SetupSelection = {};
   for (const slot of setupSlots) {
     const id = source[slot];
-    if (typeof id === 'string' && id.length < 64 && getSetupPart(id)?.slot === slot) {
+    if (typeof id === 'string' && id.length < 64 && getSetupPart(id, allParts.value)?.slot === slot) {
       safe[slot] = id;
     }
   }
@@ -135,23 +152,32 @@ onMounted(() => {
         const safe: Partial<Record<SetupSlot, string>> = {};
         for (const slot of setupSlots) {
           const id = source[slot];
-          if (typeof id === 'string' && (id === 'all' || brandsForSlot(slot).some((brand) => brand.id === id))) {
+          if (typeof id === 'string' && (id === 'all' || (liveCommerceEnabled ? [...new Set(allParts.value.filter(part => part.slot === slot).map(part => part.brand))].includes(id) : brandsForSlot(slot).some(brand => brand.id === id)))) {
             safe[slot] = id;
           }
         }
         brandFilters.value = safe;
       }
     }
-    if (Object.keys(shared).length) {
-      selection.value = validSelection(shared);
-    } else {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) selection.value = validSelection(JSON.parse(stored));
-    }
+    const stored = localStorage.getItem(STORAGE_KEY);
+    const raw = Object.keys(shared).length ? shared : stored ? JSON.parse(stored) as unknown : null;
+    if (liveCommerceEnabled) {
+      pendingSelectionRaw.value = raw;
+      if (liveResponse.value) {
+        selection.value = validSelection(raw);
+        pendingSelectionRaw.value = null;
+      }
+    } else if (raw) selection.value = validSelection(raw);
   } catch {
     /* Private browsing, corrupt storage, and malformed links use safe defaults. */
   }
   hydrated.value = true;
+});
+watch(liveResponse, (response) => {
+  if (liveCommerceEnabled && response && hydrated.value && pendingSelectionRaw.value !== null) {
+    selection.value = validSelection(pendingSelectionRaw.value);
+    pendingSelectionRaw.value = null;
+  }
 });
 watch(selection, (value) => {
   if (!hydrated.value) return;
@@ -184,13 +210,15 @@ function clearBuild() {
 }
 function reset() {
   brandFilters.value = {};
-  selection.value = {
+  selection.value = liveCommerceEnabled ? {} : {
     desk: 'desk-carbon', monitor: 'monitor-horizon', keyboard: 'keyboard-strike',
     mouse: 'mouse-vector', case: 'case-flow', motherboard: 'mb-asus-b650',
   };
   changeSlot('monitor');
   void router.replace({ path: '/setup-builder', query: {} });
-  message.value = L('Original setup restored.', 'ستاپ اولیه بازگردانی شد.');
+  message.value = liveCommerceEnabled
+    ? L('New live setup ready.', 'ستاپ جدید واقعی آماده انتخاب است.')
+    : L('Original sample setup restored.', 'ستاپ نمونه اولیه بازگردانی شد.');
 }
 async function share() {
   if (!import.meta.client) return;
@@ -198,7 +226,7 @@ async function share() {
   url.search = '';
   for (const slot of setupSlots) {
     const id = selection.value[slot];
-    if (id && getSetupPart(id)?.slot === slot) url.searchParams.set(slot, id);
+    if (id && getSetupPart(id, allParts.value)?.slot === slot) url.searchParams.set(slot, id);
   }
   try {
     await navigator.clipboard.writeText(url.toString());
@@ -207,12 +235,31 @@ async function share() {
     message.value = L('Clipboard unavailable. Copy the page URL from your browser.', 'کپی خودکار ممکن نیست. لینک را از نوار آدرس مرورگر بردار.');
   }
 }
-function addAvailable() {
+async function addAvailable() {
   if (liveCommerceEnabled) {
-    message.value = L(
-      'This builder uses preview inventory and is not connected to live product variants. Choose items from the live shop to add them to your cart.',
-      'این سازنده هنوز به مدل‌ها و موجودی واقعی متصل نیست. برای افزودن محصول به سبد خرید، از فروشگاه واقعی انتخاب کن.',
-    );
+    if (compatibility.value.verdict === 'incompatible') {
+      message.value = L('Fix the verified compatibility conflict first.', 'ابتدا ناسازگاری قطعی را برطرف کن.');
+      return;
+    }
+    if (!liveReady.value.length || isBusy.value) return;
+    isBusy.value = true;
+    let added = 0;
+    try {
+      for (const part of liveReady.value) {
+        if (!part.catalogVariantId) continue;
+        await liveCart.add(part.catalogVariantId);
+        added++;
+      }
+      message.value = L(
+        added + ' live products added individually. ' + (compatibility.value.verdict === 'unknown' ? 'Full PC compatibility is NOT verified.' : 'Compatibility checks passed.'),
+        added + ' محصول واقعی به سبد افزوده شد. ' + (compatibility.value.verdict === 'unknown' ? 'سازگاری کامل سیستم هنوز تأیید نشده است.' : 'بررسی‌های سازگاری موفق بودند.'),
+      );
+    } catch {
+      message.value = L(
+        added + ' items added; the next product failed stock or cart validation. Review your cart.',
+        added + ' محصول اضافه شد؛ افزودن محصول بعدی به دلیل موجودی یا اعتبارسنجی سبد ناموفق بود. سبد را بررسی کن.',
+      );
+    } finally { isBusy.value = false; }
     return;
   }
   if (!readyToCart.value.length) {
@@ -296,21 +343,26 @@ function addAvailable() {
                 :title="L(option.reasonEn, option.reasonFa)"
                 @click="choosePart(activeSlot, option.part.id)">
                 <span class="studio-product-art" :style="{ '--part-color': option.part.accent }">
-                  <img v-if="studioPicture(activeSlot)" class="studio-product-image" :src="studioPicture(activeSlot)" alt="" loading="lazy" width="120" height="90">
+                  <img v-if="option.part.imageUrl || studioPicture(activeSlot)" class="studio-product-image" :src="option.part.imageUrl || studioPicture(activeSlot)" :alt="option.part.imageUrl ? L(option.part.name, option.part.faName) : ''" loading="lazy" width="120" height="90">
                   <span v-else class="studio-product-art-symbol" aria-hidden="true">{{ slotLabels[activeSlot].icon }}</span>
                   <span v-if="selection[activeSlot] === option.part.id" class="studio-product-selected" aria-hidden="true">✓</span>
                 </span>
                 <span class="studio-product-copy">
                   <span class="studio-product-brand">{{ partBrand(activeSlot, option.part.brand) }}</span>
                   <span class="studio-product-name">{{ L(option.part.name, option.part.faName) }}</span>
-                  <span class="studio-product-cost"><bdi v-if="!liveCommerceEnabled">${{ numberFmt(option.part.price) }}</bdi><span v-else>{{ L("Price unavailable", "قیمت نامشخص") }}</span></span>
+                  <span class="studio-product-cost">
+                    <bdi v-if="liveCommerceEnabled && option.part.priceToman">{{ moneyToman(option.part.priceToman) }} {{ L('Toman', 'تومان') }}</bdi>
+                    <bdi v-else-if="!liveCommerceEnabled">${{ numberFmt(option.part.price) }}</bdi>
+                    <span v-else>{{ L('Price unavailable', 'قیمت نامشخص') }}</span>
+                  </span>
+                  <span v-if="liveCommerceEnabled && !option.part.availableUnits" class="studio-tile-warning">{{ L('OUT OF STOCK', 'ناموجود') }}</span>
                   <span v-if="option.verdict === 'incompatible'" class="studio-tile-warning">{{ L('CONFLICT', 'ناسازگار') }}</span>
                   <span v-else-if="option.verdict === 'unknown' && isPcArea" class="studio-tile-recommended">{{ L('VERIFY', 'نیاز به بررسی') }}</span>
                   <span v-else-if="option.verdict === 'compatible'" class="studio-tile-recommended">✓ {{ L('VERIFIED', 'تأییدشده') }}</span>
                 </span>
               </button>
               <div v-if="!visibleCandidates.length" class="studio-brand-empty" role="status">
-                <strong>{{ L('No models found for this brand', 'هنوز مدلی از این برند پیدا نشده') }}</strong>
+                <strong>{{ liveCommerceEnabled ? L('No verified-catalogue model available', 'مدل ثبت‌شده در کاتالوگ یافت نشد') : L('No models found for this brand', 'هنوز مدلی از این برند پیدا نشده') }}</strong>
                 <p>{{ L('There are no matching products in this category. Your current selection has been saved.', 'در حال حاضر محصولی از این برند موجود نیست. انتخاب قبلی شما حفظ می‌شود.') }}</p>
                 <button type="button" @click="setBrand(activeSlot, 'all')">{{ L('Show all brands', 'نمایش همه برندها') }}</button>
               </div>
@@ -383,9 +435,9 @@ function addAvailable() {
               <span class="studio-summary-item-dot" :class="{ active: activeSlot === part.slot }" aria-hidden="true" />
               <span class="studio-summary-item-copy">
                 <strong>{{ L(part.name, part.faName) }}</strong>
-                <small>{{ titleFor(part.slot) }}</small>
+                <small>{{ titleFor(part.slot) }} <span v-if="liveCommerceEnabled && !part.availableUnits">{{ L(' · Out of stock', ' · ناموجود') }}</span></small>
               </span>
-              <bdi v-if="!liveCommerceEnabled">${{ numberFmt(part.price) }}</bdi><span v-else>{{ L("Unpriced", "بدون قیمت") }}</span>
+              <bdi v-if="liveCommerceEnabled && part.priceToman">{{ moneyToman(part.priceToman) }} {{ L('Toman', 'تومان') }}</bdi><bdi v-else-if="!liveCommerceEnabled">${{ numberFmt(part.price) }}</bdi><span v-else>{{ L('Unpriced', 'بدون قیمت') }}</span>
             </button>
 
             <div class="studio-system-report">
@@ -431,22 +483,26 @@ function addAvailable() {
               <span>{{ L('Estimated setup total', 'مجموع برآورد ستاپ') }}
                 <small>{{ L('Estimated prices', 'قیمت‌های تخمینی') }}</small>
               </span>
-              <strong v-if="!liveCommerceEnabled"><bdi>${{ numberFmt(total) }}</bdi></strong><strong v-else>{{ L("Not yet priced", "در انتظار قیمت واقعی") }}</strong>
+              <strong v-if="liveCommerceEnabled"><bdi>{{ moneyToman(totalToman) }} {{ L('Toman', 'تومان') }}</bdi></strong><strong v-else><bdi>${{ numberFmt(total) }}</bdi></strong>
             </div>
-            <button class="studio-add-cart" type="button" :disabled="liveCommerceEnabled || !readyToCart.length || isBusy" @click="addAvailable">
+            <button class="studio-add-cart" type="button" :disabled="isBusy || (liveCommerceEnabled ? !liveReady.length || compatibility.verdict === 'incompatible' : !readyToCart.length)" @click="addAvailable">
               <StoreIcon name="cart" :size="17" />
               {{ liveCommerceEnabled
-                ? L('Live catalog connection coming soon', 'اتصال به کاتالوگ واقعی به‌زودی')
+                ? L('Add ' + liveReady.length + ' live items to cart', 'افزودن ' + liveReady.length + ' کالای واقعی به سبد')
                 : L(`Add ${readyToCart.length} catalog items to cart`, `افزودن ${readyToCart.length} محصول موجود به سبد خرید`) }}
             </button>
             <p v-if="liveCommerceEnabled" class="studio-summary-note">
-              {{ L('This configurator is a preview and cannot add sample items to the live cart.', 'این سازنده نمایشی است و فعلاً نمی‌تواند قطعات نمونه را به سبد خرید واقعی اضافه کند.') }}
+              {{ liveLoadError
+                ? L('Live catalogue unavailable; no sample products are substituted.', 'کاتالوگ واقعی در دسترس نیست؛ کالای نمونه جایگزین نمی‌شود.')
+                : liveLoadStatus === 'pending'
+                  ? L('Loading live inventory...', 'در حال دریافت موجودی واقعی...')
+                  : L('Live prices and stock come from the store database. Unknown compatibility requires manual verification before assembly.', 'قیمت و موجودی از دیتابیس فروشگاه می‌آیند؛ برای سازگاری نامشخص قبل از مونتاژ بررسی فنی لازم است.') }}
             </p>
             <div class="studio-inspector-actions">
               <button class="studio-save-btn" type="button" @click="saveBuild"><StoreIcon name="check" :size="16" />{{ L('Save setup', 'ذخیره ستاپ') }}</button>
               <button class="studio-share-btn" type="button" @click="share"><StoreIcon name="share" :size="16" />{{ L('Share', 'اشتراک‌گذاری') }}</button>
             </div>
-            <p v-if="previewOnlyCount" class="studio-summary-note">{{ L(`${previewOnlyCount} components are not available for purchase yet.`, `${previewOnlyCount} قطعه فعلاً برای خرید در دسترس نیست.`) }}</p>
+            <p v-if="previewOnlyCount && !liveCommerceEnabled" class="studio-summary-note">{{ L(`${previewOnlyCount} components are not available for purchase yet.`, `${previewOnlyCount} قطعه فعلاً برای خرید در دسترس نیست.`) }}</p>
             <p v-if="message" class="studio-message" role="status">{{ message }}</p>
           </div>
         </aside>
