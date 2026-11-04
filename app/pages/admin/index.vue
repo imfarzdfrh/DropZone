@@ -9,7 +9,7 @@ useHead({ title: 'داشبورد مدیریت | DROPZONE', meta: [{ name: 'robot
 interface Readiness {
   launch_ready: boolean
   checks: { key: string; label: string; ready: boolean }[]
-  catalog: { active_categories: number; published_products: number; in_stock_products: number; products_without_cover: number }
+  catalog: { active_categories: number; published_products: number; in_stock_products: number; priced_in_stock_products: number; unpriced_in_stock_products: number; catalog_candidates: number; products_without_cover: number }
   note: string
 }
 const readiness = ref<Readiness | null>(null)
@@ -87,7 +87,14 @@ onMounted(async () => {
           دسته‌های فعال: {{ readiness.catalog.active_categories }} /
           محصولات فعال: {{ readiness.catalog.published_products }} /
           دارای موجودی: {{ readiness.catalog.in_stock_products }} /
+          دارای موجودی و قیمت مثبت: {{ readiness.catalog.priced_in_stock_products }} /
+          دارای موجودی ولی قیمت صفر: {{ readiness.catalog.unpriced_in_stock_products }} /
           بدون تصویر اصلی: {{ readiness.catalog.products_without_cover }}
+        </p>
+        <p class="dzadmin-note">
+          کاندیدهای بررسی برای فروش (قیمت مثبت + موجودی + تصویر اصلی): <strong>{{ readiness.catalog.catalog_candidates }}</strong>.
+          این عدد به معنی تأیید صحت قیمت، مجوز تصویر یا فعال‌بودن پرداخت نیست.
+          برای تکمیل اطلاعات، <NuxtLink to="/admin/products">مدیریت محصولات</NuxtLink> را باز کن.
         </p>
         <p class="dzadmin-note">{{ readiness.note }}</p>
       </template>

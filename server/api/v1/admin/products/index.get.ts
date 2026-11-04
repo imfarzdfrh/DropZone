@@ -21,6 +21,12 @@ export default defineEventHandler(async (event) => {
         c.slug AS category_slug, c.name_fa AS category_name_fa,
         b.slug AS brand_slug, b.name AS brand_name,
         COUNT(v.id)::integer AS variant_count,
+        COALESCE(BOOL_OR(
+          p.status = 'active' AND c.is_active = true
+          AND NULLIF(TRIM(COALESCE(p.image_url, '')), '') IS NOT NULL
+          AND v.stock_on_hand > v.stock_reserved
+          AND COALESCE(v.sale_price_toman, v.price_toman) > 0
+        ), false) AS catalog_candidate,
         MIN(NULLIF(COALESCE(v.sale_price_toman, v.price_toman), 0))::text AS starting_price_toman,
         COALESCE(SUM(GREATEST(v.stock_on_hand - v.stock_reserved, 0)), 0)::integer AS available_units
       FROM commerce_products p

@@ -23,7 +23,8 @@
     "test:customer:journey": "node tests/customer-journey-browser.integration.mjs",
     "test:admin:orders": "node tests/admin-orders.integration.mjs",
     "test:sandbox:orders": "node tests/sandbox-order.integration.mjs",
-    "test:sandbox:checkout": "node tests/sandbox-checkout.integration.mjs"
+    "test:sandbox:checkout": "node tests/sandbox-checkout.integration.mjs",
+    "preflight:phase1": "node scripts/phase1-preflight.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",

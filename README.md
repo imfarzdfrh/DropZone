@@ -1,42 +1,64 @@
 # DropZone
 
-A Nuxt 4 / Vue 3 gaming storefront prototype with Tailwind CSS, shared UI components,
-cart, browser-local wishlist, demo account, avatar storage and wallet previews.
+Nuxt 4 / Vue 3 gaming storefront with a demo mode and an opt-in PostgreSQL Commerce
+backend. The repository includes a customer authentication API, server-backed cart,
+admin product/media editor, customer order history (read-only), and isolated
+sandbox-only checkout tests. **Real checkout, bank payments and delivery are not live.**
 
 ## Development
 
-Use Node.js 22.18+ or Node.js 24.
+Requires Node.js 22.18+ or Node.js 24.
 
-```bash
+~~~bash
 npm ci
 npm run dev
-```
+~~~
+
+Demo storefront mode runs without a database. Demo accounts, wallet and sample cart
+are not a real identity or purchase system. In PostgreSQL Commerce mode, customers
+sign in with server-verified credentials and revocable HttpOnly sessions. The
+PostgreSQL schema must be migrated and validated before turning on the real mode.
 
 ## Verification
 
-```bash
+~~~bash
 npm run lint
 npm run typecheck
 npm test
 npm run build
 npx playwright install chromium
 npm run test:e2e
-```
+~~~
 
-The browser smoke test starts the production build on port 3100. It checks cart totals
-and persistence, demo login/signup/logout, profile edits with avatar upload/removal,
-wishlist, wallet request persistence, filtering/sorting, mobile overflow and corrupt
-account recovery. Remote image/font requests are blocked for deterministic testing;
-external asset availability is not tested. `CHROMIUM_EXECUTABLE` can select a local
-Chromium binary in a constrained Linux environment.
+Disposable PostgreSQL integration suites **require** DROPZONE_TEST_DATABASE_URL
+with an exact database name of dropzone_ci and must never run against developer
+or production data. The repository's GitHub Actions workflow provisions an isolated
+CI database for these tests.
 
-## Demo boundaries
+## Phase 1 — preparing the actual store (read-only preflight)
 
-There is no authentication backend, order service, checkout provider or support delivery.
-Passwords are not verified or stored. Each demo sign-in creates a new sample account.
-Account and wallet records live in localStorage; avatars live in IndexedDB. Cart and
-wishlist are shared within the browser, not tied to a server-side user identity.
-Deposits only create pending sample records; no money is charged or credited.
-Support contact details and product images are placeholders.
+Read [Phase 1 migration/catalog/customer UAT guide](docs/PHASE1_COMMERCE_READINESS_20261104.fa.md).
+With an explicitly reviewed local development DATABASE_URL:
 
-For the audit and fixes, see [docs/AUDIT.fa.md](docs/AUDIT.fa.md).
+~~~bash
+node --env-file=.env scripts/phase1-preflight.mjs
+# or when DATABASE_URL is already exported:
+npm run preflight:phase1
+~~~
+
+The preflight reads schema and catalog counts only; it never changes data.
+It distinguishes priced/stocked products from products with zero price or missing
+cover images. These are manual-review **candidates**, not approved sale items.
+
+See [Customer auth rollout](docs/CUSTOMER_AUTH_ROLLOUT.fa.md),
+[Curated catalogue](docs/CURATED_GAMING_CATALOG.fa.md),
+and [Go-live program](https://github.com/imfarzdfrh/DropZone/issues/31).
+
+## Important restrictions
+
+- Never enable sandbox-only order flags on a production database or public origin.
+- Never apply migration 008_sandbox_order_holds.sql to dropzone_dev/production.
+- No payment flow is authorized merely because customer login or catalog works.
+- Store private secrets only in server-side environment or secret management.
+- The real storefront requires HTTPS, verified email, backups and operational UAT
+  before accepting customers and money.

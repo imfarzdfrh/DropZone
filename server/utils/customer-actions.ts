@@ -76,6 +76,8 @@ export async function expireActionToken(sql: Sql, token: string) {
 export async function limitAction(event: H3Event, sql: Sql, email: string, purpose: Action) {
   const ipHash = peerHash(event)
   await sql`SELECT pg_advisory_xact_lock(hashtextextended(${ipHash}, 987432))`
+  // Serialize by email too: token requests from multiple IPs share one allowance.
+  await sql`SELECT pg_advisory_xact_lock(hashtextextended(${email}, 987433))`
   const [rate] = await sql`
     SELECT
      (SELECT COUNT(*)::integer FROM commerce_customer_action_attempts

@@ -19,6 +19,7 @@ interface ProductRow {
   starting_price_toman: string | null
   available_units: number
   variant_count: number
+  catalog_candidate: boolean
 }
 interface Category { slug: string; name_fa: string }
 const products = ref<ProductRow[]>([])
@@ -128,7 +129,12 @@ onMounted(() => {
               <td>{{ p.category_name_fa }}<div class="dzadmin-note">{{ p.brand_name || 'بدون برند' }}</div></td>
               <td>{{ toman(p.starting_price_toman) }}</td>
               <td><span :class="{ 'dzadmin-no-stock': p.available_units === 0 }">{{ p.available_units ? p.available_units + ' عدد' : 'ناموجود' }}</span><small class="dzadmin-note"> ({{ p.variant_count }} SKU)</small></td>
-              <td><span class="dzadmin-badge" :class="p.status">{{ p.status === 'active' ? 'فعال' : p.status === 'draft' ? 'پیش‌نویس' : 'آرشیو' }}</span></td>
+              <td>
+                <span class="dzadmin-badge" :class="p.status">{{ p.status === 'active' ? 'فعال' : p.status === 'draft' ? 'پیش‌نویس' : 'آرشیو' }}</span>
+                <small class="dzadmin-note" style="display:block;margin-top:6px">
+                  {{ p.catalog_candidate ? 'کاندید بررسی فروش' : 'قیمت، موجودی، تصویر یا وضعیت نیازمند بررسی' }}
+                </small>
+              </td>
               <td class="dzadmin-row-actions">
                 <NuxtLink class="dzadmin-button secondary" :to="'/admin/products/' + p.id">ویرایش / عکس</NuxtLink>
                 <NuxtLink v-if="p.status === 'active'" :to="'/products/' + p.slug" target="_blank" aria-label="مشاهده در فروشگاه">مشاهده ↗</NuxtLink>
