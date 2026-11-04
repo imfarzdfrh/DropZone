@@ -1,5 +1,5 @@
 import {
-  getSetupPart, partsForSlot, type SetupPart, type SetupSelection, type SetupSlot,
+  getSetupPart, partsForSlot, setupParts, type SetupPart, type SetupSelection, type SetupSlot,
 } from '~/data/setup/parts';
 
 /**
@@ -37,16 +37,16 @@ export const essentialPcSlots: SetupSlot[] = [
   'case', 'motherboard', 'cpu', 'gpu', 'ram', 'psu', 'cooler', 'storage',
 ];
 
-export function selectedParts(selection: SetupSelection): SetupPart[] {
+export function selectedParts(selection: SetupSelection, inventory: readonly SetupPart[] = setupParts): SetupPart[] {
   return Object.values(selection)
-    .map((id) => getSetupPart(id))
+    .map((id) => getSetupPart(id, inventory))
     .filter((part): part is SetupPart => !!part);
 }
 
 /** Current power estimate is advisory ONLY; TDP is not actual maximum draw. */
-export function estimatedPowerRequirement(selection: SetupSelection): number {
-  const cpu = getSetupPart(selection.cpu);
-  const gpu = getSetupPart(selection.gpu);
+export function estimatedPowerRequirement(selection: SetupSelection, inventory: readonly SetupPart[] = setupParts): number {
+  const cpu = getSetupPart(selection.cpu, inventory);
+  const gpu = getSetupPart(selection.gpu, inventory);
   if (!cpu && !gpu) return 0;
   const sum = (cpu?.cpuWatts ?? 0) + (gpu?.gpuWatts ?? 0) + 140;
   return Math.max(Math.ceil(sum * 1.25 / 50) * 50, gpu?.recommendedPsu ?? 0);
@@ -59,17 +59,17 @@ function verified(part: SetupPart | undefined, field: keyof SetupPart): boolean 
     && part.verifiedFields?.includes(field));
 }
 
-export function evaluateSetup(selection: SetupSelection): SetupEvaluation {
-  const m = getSetupPart(selection.motherboard);
-  const cpu = getSetupPart(selection.cpu);
-  const ram = getSetupPart(selection.ram);
-  const gpu = getSetupPart(selection.gpu);
-  const pcCase = getSetupPart(selection.case);
-  const cooler = getSetupPart(selection.cooler);
-  const psu = getSetupPart(selection.psu);
-  const monitor = getSetupPart(selection.monitor);
-  const storage = getSetupPart(selection.storage);
-  const missingSlots = essentialPcSlots.filter(slot => !getSetupPart(selection[slot]));
+export function evaluateSetup(selection: SetupSelection, inventory: readonly SetupPart[] = setupParts): SetupEvaluation {
+  const m = getSetupPart(selection.motherboard, inventory);
+  const cpu = getSetupPart(selection.cpu, inventory);
+  const ram = getSetupPart(selection.ram, inventory);
+  const gpu = getSetupPart(selection.gpu, inventory);
+  const pcCase = getSetupPart(selection.case, inventory);
+  const cooler = getSetupPart(selection.cooler, inventory);
+  const psu = getSetupPart(selection.psu, inventory);
+  const monitor = getSetupPart(selection.monitor, inventory);
+  const storage = getSetupPart(selection.storage, inventory);
+  const missingSlots = essentialPcSlots.filter(slot => !getSetupPart(selection[slot], inventory));
   const issues: SetupIssue[] = [];
   const verifiedRules: string[] = [];
   const pendingRules: string[] = [];
@@ -164,7 +164,7 @@ export function evaluateSetup(selection: SetupSelection): SetupEvaluation {
     'Required GPU power connectors are not available on the PSU.',
     'کانکتورهای برق لازم کارت گرافیک روی پاور موجود نیست.');
 
-  const estimate = estimatedPowerRequirement(selection);
+  const estimate = estimatedPowerRequirement(selection, inventory);
   if (psu?.psuWatts && estimate > psu.psuWatts) {
     issues.push({
       key: 'psu-estimate', severity: 'warning', evidence: 'estimate',
@@ -189,15 +189,15 @@ export function evaluateSetup(selection: SetupSelection): SetupEvaluation {
   return { verdict, issues, verifiedRules, pendingRules, missingSlots };
 }
 
-export function analyzeSetup(selection: SetupSelection): SetupIssue[] {
-  return evaluateSetup(selection).issues;
+export function analyzeSetup(selection: SetupSelection, inventory: readonly SetupPart[] = setupParts): SetupIssue[] {
+  return evaluateSetup(selection, inventory).issues;
 }
 
 /** Candidate recommendations must not use unknown as synonymous with compatible. */
-export function recommendParts(selection: SetupSelection, slot: SetupSlot): RecommendedPart[] {
+export function recommendParts(selection: SetupSelection, slot: SetupSlot, inventory: readonly SetupPart[] = setupParts): RecommendedPart[] {
   const weight = (v: SetupVerdict) => v === 'compatible' ? 0 : v === 'unknown' ? 1 : 2;
-  return partsForSlot(slot).map((part) => {
-    const evaluation = evaluateSetup({ ...selection, [slot]: part.id });
+  return partsForSlot(slot, inventory).map((part) => {
+    const evaluation = evaluateSetup({ ...selection, [slot]: part.id }, inventory);
     const issues = evaluation.issues.filter(issue => issue.slots.includes(slot));
     const first = issues.find(issue => issue.severity === 'error') ?? issues[0];
     const reasonEn = first?.en ?? (evaluation.verdict === 'compatible'
@@ -215,8 +215,8 @@ export function recommendParts(selection: SetupSelection, slot: SetupSlot): Reco
 }
 
 /** Legacy DEMO shopping only. Never use this mapping for the live commerce cart. */
-export function catalogReadyIds(selection: SetupSelection): number[] {
-  return selectedParts(selection)
+export function catalogReadyIds(selection: SetupSelection, inventory: readonly SetupPart[] = setupParts): number[] {
+  return selectedParts(selection, inventory)
     .filter(part => typeof part.catalogId === 'number')
     .map(part => part.catalogId!);
 }
