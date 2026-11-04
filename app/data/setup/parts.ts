@@ -58,6 +58,18 @@ export interface SetupPart {
   storageInterfaces?: Array<'M2_NVME' | 'SATA'>;
   storageInterface?: 'M2_NVME' | 'SATA';
   supportedCpuIds?: string[];
+  /** Dimension checks for exact SKU/revision, never inferred from the brand. */
+  supportedPsuForms?: Array<'ATX' | 'SFX' | 'SFX-L'>;
+  psuFormFactor?: 'ATX' | 'SFX' | 'SFX-L';
+  maxPsuLength?: number;
+  psuLength?: number;
+  ramSlots?: number;
+  ramModules?: number;
+  maxGpuSlots?: number;
+  gpuSlots?: number;
+  m2Lengths?: number[];
+  storageLengthMm?: number;
+
   monitorResolution?: '1080p' | '1440p';
   gpuTier?: 'entry' | 'balanced' | 'high';
 }
