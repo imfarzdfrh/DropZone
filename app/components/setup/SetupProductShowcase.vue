@@ -6,6 +6,7 @@ import { setupBrandLabel } from '~/data/setup/brands';
 const props = defineProps<{
   setupSlot: SetupSlot;
   part?: SetupPart;
+  liveCommerceEnabled?: boolean;
   accent: string;
   canNavigate?: boolean;
   modelIndex?: number;
@@ -65,14 +66,21 @@ const summary = computed(() => props.part
               <h2 class="focused-product-name" aria-live="polite">{{ model }}</h2>
               <p class="focused-product-summary">{{ summary }}</p>
             </div>
-            <div v-if="part" class="focused-product-price">
-              <span>{{ L('Estimated price', 'قیمت تخمینی') }}</span>
+            <div v-if="part && !liveCommerceEnabled" class="focused-product-price">
+              <span>{{ L('Demo price (not live)', 'قیمت نمونه (غیرواقعی)') }}</span>
               <strong><bdi>${{ part.price.toLocaleString('en-US') }}</bdi></strong>
             </div>
           </div>
 
           <div class="focused-product-bottom-row">
-            <p class="focused-product-inline-disclaimer">{{ L('Check manufacturer specifications before purchasing.', 'پیش از خرید، مشخصات محصول را از سازنده بررسی کنید.') }}</p>
+            <p class="focused-product-inline-disclaimer">
+              {{ part?.specSourceUrl
+                ? L('Only cited fields are verified; other specs are examples.', 'فقط مشخصات مستند تأیید شده‌اند؛ بقیه نمونه‌اند.')
+                : L('Illustrative specs; not manufacturer verified.', 'مشخصات نمونه‌اند و توسط سازنده تأیید نشده‌اند.') }}
+              <a v-if="part?.specSourceUrl" :href="part.specSourceUrl" target="_blank" rel="noopener noreferrer">
+                {{ L('Official source', 'منبع رسمی') }}
+              </a>
+            </p>
           </div>
         </div>
 
