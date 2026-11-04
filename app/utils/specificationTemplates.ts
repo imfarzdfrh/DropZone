@@ -39,6 +39,8 @@ const templates: SpecificationTemplate[] = [
       { key: 'boostClockMHz', label: 'فرکانس بوست', type: 'number', unit: 'MHz', placeholder: '2475' },
       { key: 'powerW', label: 'توان مصرفی', type: 'number', unit: 'وات', placeholder: '220' },
       { key: 'lengthMm', label: 'طول کارت', type: 'number', unit: 'میلی‌متر', placeholder: '300' },
+      { key: 'recommendedPsuW', label: 'پاور توصیه‌شده سازنده', type: 'number', unit: 'وات' },
+      { key: 'requiredPowerConnectors', label: 'کانکتورهای لازم گرافیک', placeholder: 'PCIe8,PCIe8' },
       { key: 'ports', label: 'خروجی تصویر', placeholder: 'HDMI, DisplayPort' },
     ],
   },
@@ -102,6 +104,7 @@ const templates: SpecificationTemplate[] = [
       { key: 'capacityGB', label: 'ظرفیت', type: 'number', unit: 'GB', placeholder: '1000' },
       { key: 'storageType', label: 'نوع ذخیره‌سازی', type: 'select', options: ['NVMe SSD', 'SATA SSD', 'HDD'] },
       { key: 'interface', label: 'رابط اتصال', placeholder: 'PCIe 4.0 x4' },
+      { key: 'storageInterface', label: 'رابط سازگاری قابل بررسی', type: 'select', options: ['M2_NVME', 'SATA'] },
       { key: 'readSpeedMBs', label: 'سرعت خواندن', type: 'number', unit: 'MB/s', placeholder: '7000' },
       { key: 'writeSpeedMBs', label: 'سرعت نوشتن', type: 'number', unit: 'MB/s', placeholder: '6000' },
     ],
@@ -117,6 +120,23 @@ const templates: SpecificationTemplate[] = [
     ],
   },
   {
+    id: 'psu', title: 'منبع تغذیه',
+    fields: [
+      { key: 'psuWatts', label: 'توان نامی واقعی', type: 'number', unit: 'وات' },
+      { key: 'powerConnectors', label: 'کانکتورهای بومی پاور', placeholder: 'PCIe8,PCIe8,12VHPWR' },
+      { key: 'efficiency', label: 'رده بازدهی', placeholder: '80 PLUS Gold' },
+      { key: 'formFactor', label: 'فرم پاور', placeholder: 'ATX' },
+    ],
+  },
+  {
+    id: 'cooler', title: 'خنک‌کننده پردازنده',
+    fields: [
+      { key: 'coolerHeightMm', label: 'ارتفاع خنک‌کننده', type: 'number', unit: 'میلی‌متر' },
+      { key: 'supportedSockets', label: 'سوکت‌ها با پایه همراه', placeholder: 'AM5,LGA1700' },
+      { key: 'coolerType', label: 'نوع خنک‌کننده', type: 'select', options: ['Air', 'AIO'] },
+    ],
+  },
+  {
     id: 'motherboard', title: 'مادربرد',
     fields: [
       { key: 'socket', label: 'سوکت پردازنده', placeholder: 'AM5' },
@@ -125,6 +145,8 @@ const templates: SpecificationTemplate[] = [
       { key: 'ramType', label: 'نسل رم', type: 'select', options: ['DDR4', 'DDR5'] },
       { key: 'ramSlots', label: 'تعداد اسلات رم', type: 'number', placeholder: '4' },
       { key: 'm2Slots', label: 'تعداد درگاه M.2', type: 'number', placeholder: '2' },
+      { key: 'storageInterfaces', label: 'رابط‌های حافظه', placeholder: 'M2_NVME,SATA' },
+      { key: 'supportedCpuIds', label: 'شناسه پردازنده‌های تأییدشده (در صورت وجود)', placeholder: 'exact IDs from manufacturer CPU list' },
     ],
   },
 ]
@@ -145,6 +167,8 @@ export function getSpecificationTemplate(categorySlug: string, categoryName = ''
   else if (match(/(?:^|-)(ram|memory|memory-kits?)(?:$|-)/, /حافظه رم|رم کامپیوتر/)) id = 'ram'
   else if (match(/(?:^|-)(ssds?|hdds?|storage|hard-drives?)(?:$|-)/, /اس اس دی|هارد دیسک|حافظه ذخیره/)) id = 'storage'
   else if (match(/(?:^|-)(headsets?|headphones?)(?:$|-)/, /هدست|هدفون/)) id = 'headset'
+  else if (match(/(?:^|-)(psus?|power-supplies|power-supply)(?:$|-)/, /منبع تغذیه|پاور کامپیوتر/)) id = 'psu'
+  else if (match(/(?:^|-)(cpu-coolers?|coolers?|air-coolers?|liquid-coolers?)(?:$|-)/, /خنک‌کننده پردازنده|کولر پردازنده/)) id = 'cooler'
   else if (match(/(?:^|-)(motherboards?|mainboards?)(?:$|-)/, /مادربرد/)) id = 'motherboard'
   return templates.find((item) => item.id === id) || null
 }
