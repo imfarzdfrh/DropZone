@@ -1,7 +1,7 @@
 import { createError, defineEventHandler, readBody, setHeader } from 'h3'
-import { requireAdmin, requireAdminOrigin } from '../../../../utils/admin-guard'
-import { dbError, invalid, money, objectBody, stock, uuid } from '../../../../utils/admin-validation'
-import { useCommerceDb } from '../../../../utils/commerce-db'
+import { requireAdmin, requireAdminOrigin } from '../../../../../utils/admin-guard'
+import { dbError, invalid, money, objectBody, stock, uuid } from '../../../../../utils/admin-validation'
+import { useCommerceDb } from '../../../../../utils/commerce-db'
 
 interface BatchItem {
   id: string
