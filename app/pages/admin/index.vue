@@ -96,8 +96,6 @@ onMounted(async () => {
           این عدد به معنی تأیید صحت قیمت، مجوز تصویر یا فعال‌بودن پرداخت نیست.
           برای تکمیل اطلاعات، <NuxtLink to="/admin/products">مدیریت محصولات</NuxtLink> را باز کن.
         </p>
-        <p class="dzadmin-description" style="display:none">
-        </p>
         <p class="dzadmin-note">{{ readiness.note }}</p>
       </template>
     </section>
