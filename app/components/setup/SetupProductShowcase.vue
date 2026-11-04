@@ -34,7 +34,7 @@ const specs = computed(() => setupSpecsFor(props.part));
 const leftSpecs = computed(() => specs.value.slice(0, Math.ceil(specs.value.length / 2)));
 const rightSpecs = computed(() => specs.value.slice(Math.ceil(specs.value.length / 2)));
 const brandName = computed(() => props.part ? setupBrandLabel(props.setupSlot, props.part.brand, locale.value === 'fa') : '');
-const image = computed(() => setupShowcaseArtwork[props.setupSlot]);
+const image = computed(() => props.part?.imageUrl || setupShowcaseArtwork[props.setupSlot]);
 const model = computed(() => props.part ? L(props.part.name, props.part.faName) : L('No model selected', 'مدلی انتخاب نشده'));
 const summary = computed(() => props.part
   ? L(props.part.detail, props.part.faDetail)
@@ -104,7 +104,7 @@ const summary = computed(() => props.part
               <img
                 v-if="part"
                 :src="image"
-                :alt="L(`Illustration of ${part.name}`, `تصویر نمایشی ${part.faName}`)"
+                 :alt="part.imageUrl ? L(part.name, part.faName) : L(`Illustration of ${part.name}`, `تصویر نمایشی ${part.faName}`)"
                 class="focused-product-image"
                 :class="`focused-art-${setupSlot}`"
                 width="480"
