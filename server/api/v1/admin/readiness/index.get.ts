@@ -35,19 +35,43 @@ export default defineEventHandler(async (event) => {
           JOIN commerce_product_variants v ON v.product_id = p.id
           WHERE p.status = 'active' AND v.is_active = true
             AND v.stock_on_hand > v.stock_reserved) AS in_stock_products,
+        (SELECT COUNT(DISTINCT p.id)::integer FROM commerce_products p
+          JOIN commerce_categories c ON c.id = p.category_id AND c.is_active = true
+          JOIN commerce_product_variants v ON v.product_id = p.id
+          WHERE p.status = 'active' AND v.is_active = true
+            AND v.stock_on_hand > v.stock_reserved
+            AND COALESCE(v.sale_price_toman, v.price_toman) > 0
+        ) AS priced_in_stock_products,
+        (SELECT COUNT(DISTINCT p.id)::integer FROM commerce_products p
+          JOIN commerce_categories c ON c.id = p.category_id AND c.is_active = true
+          JOIN commerce_product_variants v ON v.product_id = p.id
+          WHERE p.status = 'active' AND v.is_active = true
+            AND v.stock_on_hand > v.stock_reserved
+            AND COALESCE(v.sale_price_toman, v.price_toman) = 0
+        ) AS unpriced_in_stock_products,
+        (SELECT COUNT(DISTINCT p.id)::integer FROM commerce_products p
+          JOIN commerce_categories c ON c.id = p.category_id AND c.is_active = true
+          JOIN commerce_product_variants v ON v.product_id = p.id
+          WHERE p.status = 'active' AND v.is_active = true
+            AND v.stock_on_hand > v.stock_reserved
+            AND COALESCE(v.sale_price_toman, v.price_toman) > 0
+            AND NULLIF(TRIM(COALESCE(p.image_url, '')), '') IS NOT NULL
+        ) AS catalog_candidates,
         (SELECT COUNT(*)::integer FROM commerce_products p
           JOIN commerce_categories c ON c.id = p.category_id AND c.is_active = true
           WHERE p.status = 'active' AND NULLIF(TRIM(COALESCE(p.image_url, '')), '') IS NULL
         ) AS products_without_cover
     `
-    const stockReady = Number(counts?.in_stock_products || 0) > 0
+    // A stocked item with a zero/placeholder price or no real cover is not launch-ready.
+    // This is an operational candidate count, NOT approval of price, images or delivery.
+    const catalogCandidateReady = Number(counts?.catalog_candidates || 0) > 0
     const publicOriginReady = configuredOrigin(process.env.NUXT_PUBLIC_SITE_URL, true)
     const adminOriginReady = configuredOrigin(process.env.DROPZONE_ADMIN_ORIGIN, process.env.NODE_ENV === 'production')
     const catalogEnabled = Boolean(process.env.DATABASE_URL) &&
-      process.env.NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED !== 'false'
+      process.env.NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED === 'true'
     const checks = [
       { key: 'database', label: 'اتصال دیتابیس', ready: true },
-      { key: 'catalog', label: 'کاتالوگ واقعی و فعال', ready: catalogEnabled && stockReady },
+      { key: 'catalog', label: 'کاتالوگ واقعی و فعال', ready: catalogEnabled && catalogCandidateReady },
       { key: 'public_origin', label: 'آدرس عمومی HTTPS', ready: publicOriginReady },
       { key: 'admin_origin', label: 'Origin امن پنل مدیریت', ready: adminOriginReady },
       { key: 'media_storage', label: 'فضای دائمی تصاویر محصول', ready: Boolean(process.env.DROPZONE_UPLOAD_DIR) },
@@ -65,6 +89,9 @@ export default defineEventHandler(async (event) => {
           active_categories: Number(counts?.categories || 0),
           published_products: Number(counts?.published_products || 0),
           in_stock_products: Number(counts?.in_stock_products || 0),
+          priced_in_stock_products: Number(counts?.priced_in_stock_products || 0),
+          unpriced_in_stock_products: Number(counts?.unpriced_in_stock_products || 0),
+          catalog_candidates: Number(counts?.catalog_candidates || 0),
           products_without_cover: Number(counts?.products_without_cover || 0),
         },
         note: 'این چک‌لیست جایگزین تست پرداخت، امنیت، بکاپ و تأیید مالک نیست.',
