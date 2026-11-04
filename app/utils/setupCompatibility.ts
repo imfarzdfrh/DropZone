@@ -165,6 +165,35 @@ export function evaluateSetup(selection: SetupSelection, inventory: readonly Set
     'Required GPU power connectors are not available on the PSU.',
     'کانکتورهای برق لازم کارت گرافیک روی پاور موجود نیست.');
 
+  check('psu-form-factor', pcCase, 'supportedPsuForms', psu, 'psuFormFactor',
+    (a, b) => a.includes(b), ['case', 'psu'],
+    'PSU form factor ' + (psu?.psuFormFactor ?? '?') + ' is not supported by the case.',
+    'نوع پاور ' + (psu?.psuFormFactor ?? '؟') + ' در کیس پشتیبانی نمی‌شود.');
+
+  check('psu-clearance', pcCase, 'maxPsuLength', psu, 'psuLength',
+    (a, b) => b <= a, ['case', 'psu'],
+    'PSU length exceeds the case power-supply clearance.',
+    'طول پاور از فضای مجاز کیس بیشتر است.');
+
+  check('ram-slots', m, 'ramSlots', ram, 'ramModules',
+    (a, b) => a >= b, ['motherboard', 'ram'],
+    'RAM kit uses more modules than available motherboard slots.',
+    'تعداد ماژول‌های رم بیشتر از اسلات‌های مادربرد است.');
+
+  check('gpu-thickness', pcCase, 'maxGpuSlots', gpu, 'gpuSlots',
+    (a, b) => a >= b, ['case', 'gpu'],
+    'GPU thickness exceeds available expansion-slot clearance.',
+    'ضخامت کارت گرافیک از فضای اسلات‌های کیس بیشتر است.');
+
+  if (storage?.storageInterface === 'M2_NVME') {
+    check('storage-m2-length', m, 'm2Lengths', storage, 'storageLengthMm',
+      (a, b) => a.includes(b), ['motherboard', 'storage'],
+      'M.2 SSD module length is not supported by the motherboard.',
+      'طول ماژول SSD نوع M.2 با مادربرد سازگار نیست.');
+  } else if (!storage?.storageInterface) {
+    pendingRules.push('storage-m2-length');
+  }
+
   const estimate = estimatedPowerRequirement(selection, inventory);
   if (psu?.psuWatts && estimate > psu.psuWatts) {
     issues.push({
