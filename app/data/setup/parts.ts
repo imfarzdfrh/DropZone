@@ -10,7 +10,7 @@ export const setupSlots = [
 export type SetupSlot = (typeof setupSlots)[number];
 export type SetupSelection = Partial<Record<SetupSlot, string>>;
 export type MemoryType = 'DDR4' | 'DDR5';
-export type SocketType = 'AM5' | 'LGA1700';
+export type SocketType = 'AM4' | 'AM5' | 'LGA1700' | 'LGA1851';
 export type FormFactor = 'ATX' | 'mATX' | 'ITX';
 
 export interface SetupPart {
@@ -21,6 +21,12 @@ export interface SetupPart {
   name: string;
   faName: string;
   price: number;
+  /** Server-sourced live commerce values: never convert Toman BigInt to a floating-point dollar price. */
+  priceToman?: string;
+  catalogVariantId?: string;
+  availableUnits?: number;
+  catalogSlug?: string;
+  imageUrl?: string;
   detail: string;
   faDetail: string;
   accent: string;
@@ -103,11 +109,11 @@ export const setupParts: SetupPart[] = [
   { id: 'storage-2tb', brand: 'demo', slot: 'storage', name: '2 TB NVMe SSD', faName: 'SSD دو ترابایت NVMe', price: 139, detail: 'M.2 NVMe · sample drive', faDetail: 'M.2 NVMe · حافظه نمونه', accent: '#8e9cc9' },
 ];
 
-export const getSetupPart = (id: string | undefined): SetupPart | undefined =>
-  setupParts.find((part) => part.id === id);
+export const getSetupPart = (id: string | undefined, inventory: readonly SetupPart[] = setupParts): SetupPart | undefined =>
+  inventory.find((part) => part.id === id);
 
-export const partsForSlot = (slot: SetupSlot): SetupPart[] =>
-  setupParts.filter((part) => part.slot === slot);
+export const partsForSlot = (slot: SetupSlot, inventory: readonly SetupPart[] = setupParts): SetupPart[] =>
+  inventory.filter((part) => part.slot === slot);
 
 export const selectableSetupSlots: SetupSlot[] = ['desk', 'monitor', 'keyboard', 'mouse', 'case'];
 export const internalSetupSlots: SetupSlot[] = ['motherboard', 'cpu', 'gpu', 'ram', 'psu', 'cooler', 'storage'];
