@@ -4,7 +4,7 @@ import {
   getSetupPart, type SetupSelection, type SetupSlot,
 } from '~/data/setup/parts';
 import {
-  analyzeSetup, recommendParts, catalogReadyIds, estimatedPowerRequirement, selectedParts,
+  evaluateSetup, recommendParts, catalogReadyIds, estimatedPowerRequirement, selectedParts,
 } from '~/utils/setupCompatibility';
 import { setupShowcaseArtwork } from '~/utils/setupShowcase';
 import { brandsForSlot, filterByBrand, setupBrandLabel } from '~/data/setup/brands';
@@ -67,8 +67,8 @@ useSeoMeta({
   ),
 });
 
-const issues = computed(() => analyzeSetup(selection.value));
-const blockingIssues = computed(() => issues.value.filter((item) => item.severity === 'error'));
+const compatibility = computed(() => evaluateSetup(selection.value));
+const issues = computed(() => compatibility.value.issues);
 const chosenParts = computed(() => selectedParts(selection.value));
 const total = computed(() => chosenParts.value.reduce((sum, part) => sum + part.price, 0));
 const readyToCart = computed(() => catalogReadyIds(selection.value));
@@ -242,7 +242,7 @@ function addAvailable() {
         <div class="studio-toolbar-title">
           <span class="studio-eyebrow"><span class="studio-symbol">✦</span> DROPZONE LAB / {{ L('INTERACTIVE BUILDER', 'سازنده تعاملی') }}</span>
           <h1>{{ L('Build Your', 'ستاپ رویایی') }} <em>{{ L('Dream Setup', 'خودتو بساز') }}</em></h1>
-          <p>{{ L('Choose a category, pick a model, and review your setup—all in one place.', 'اول دسته‌بندی رو انتخاب کن، بعد مدل دلخواهت رو بزن و همون‌جا نتیجه رو ببین.') }}</p>
+          <p>{{ L('Choose exact models and see verified conflicts, unknown checks and source evidence.', 'مدل دقیق را انتخاب کن و ناسازگاری تأییدشده، بررسی‌های نامشخص و منابع مشخصات را ببین.') }}</p>
         </div>
         <div class="studio-toolbar-actions">
 
@@ -288,9 +288,9 @@ function addAvailable() {
               <small>{{ L(`${availableSlotParts} options`, `${availableSlotParts} انتخاب`) }}</small>
             </div>
             <div ref="productList" class="studio-library-scroll">
-              <button v-for="(option, index) in visibleCandidates" :key="option.part.id" type="button"
+              <button v-for="option in visibleCandidates" :key="option.part.id" type="button"
                 class="studio-product-tile"
-                :class="{ selected: selection[activeSlot] === option.part.id, conflict: !option.compatible }"
+                :class="{ selected: selection[activeSlot] === option.part.id, conflict: option.verdict === 'incompatible' }"
                 :aria-pressed="selection[activeSlot] === option.part.id"
                 :aria-label="L(option.part.name, option.part.faName)"
                 :title="L(option.reasonEn, option.reasonFa)"
@@ -304,8 +304,9 @@ function addAvailable() {
                   <span class="studio-product-brand">{{ partBrand(activeSlot, option.part.brand) }}</span>
                   <span class="studio-product-name">{{ L(option.part.name, option.part.faName) }}</span>
                   <span class="studio-product-cost"><bdi v-if="!liveCommerceEnabled">${{ numberFmt(option.part.price) }}</bdi><span v-else>{{ L("Price unavailable", "قیمت نامشخص") }}</span></span>
-                  <span v-if="!option.compatible" class="studio-tile-warning">{{ L('CONFLICT', 'ناسازگار') }}</span>
-                  <span v-else-if="index === 0 && isPcArea" class="studio-tile-recommended">✦ {{ L('RECOMMENDED', 'پیشنهادی') }}</span>
+                  <span v-if="option.verdict === 'incompatible'" class="studio-tile-warning">{{ L('CONFLICT', 'ناسازگار') }}</span>
+                  <span v-else-if="option.verdict === 'unknown' && isPcArea" class="studio-tile-recommended">{{ L('VERIFY', 'نیاز به بررسی') }}</span>
+                  <span v-else-if="option.verdict === 'compatible'" class="studio-tile-recommended">✓ {{ L('VERIFIED', 'تأییدشده') }}</span>
                 </span>
               </button>
               <div v-if="!visibleCandidates.length" class="studio-brand-empty" role="status">
@@ -326,6 +327,7 @@ function addAvailable() {
           <SetupProductShowcase
             :setup-slot="activeSlot"
             :part="selected(activeSlot)"
+            :live-commerce-enabled="liveCommerceEnabled"
             :accent="accent"
             :model-index="currentModelIndex"
             :model-count="visibleCandidates.length"
@@ -388,19 +390,34 @@ function addAvailable() {
 
             <div class="studio-system-report">
               <div class="studio-report-title">
-                <span>{{ L('Basic compatibility checks', 'بررسی اولیه سازگاری') }}</span>
-                <span :class="blockingIssues.length ? 'studio-status-bad' : 'studio-status-good'">
-                  {{ blockingIssues.length ? L('Review required', 'نیاز به بررسی') : L('No known conflicts', 'بدون تداخل شناخته‌شده') }}
+                <span>{{ L('Evidence-based compatibility', 'سازگاری مستند قطعات') }}</span>
+                <span :class="compatibility.verdict === 'compatible' ? 'studio-status-good' : 'studio-status-bad'">
+                  {{ compatibility.verdict === 'incompatible'
+                    ? L('INCOMPATIBLE', 'ناسازگار')
+                    : compatibility.verdict === 'compatible'
+                      ? L('VERIFIED COMPATIBLE', 'سازگاری تأییدشده')
+                      : L('NOT VERIFIED', 'نیازمند بررسی') }}
                 </span>
               </div>
               <p v-if="estimateWatts" class="studio-power-estimate">
-                {{ L('Estimated PSU requirement', 'پاور پیشنهادی تخمینی') }}
+                {{ L('Illustrative PSU estimate (not a certified minimum)', 'برآورد نمونه توان پاور (نه حداقل قطعی)') }}
                 <bdi>{{ estimateWatts }} W</bdi>
               </p>
-              <div v-if="!issues.length" class="studio-report-ok">
+              <div v-if="compatibility.verdict === 'compatible'" class="studio-report-ok">
                 <StoreIcon name="check" :size="17" />
-                <span>{{ L('Current basic checks passed. Full compatibility needs all PC components.', 'بررسی اولیه موفق بود؛ سازگاری کامل نیازمند انتخاب همه قطعات کیس است.') }}</span>
+                <span>{{ L('All required rules have verified evidence for these exact models.', 'همه بررسی‌های لازم برای مدل‌های دقیق انتخابی مستند و تأیید شده‌اند.') }}</span>
               </div>
+              <div v-else-if="compatibility.verdict === 'unknown'" class="studio-report-issue">
+                <span aria-hidden="true">i</span>
+                <p>{{ L(
+                  'Not certified: ' + compatibility.missingSlots.length + ' missing PC categories and ' + compatibility.pendingRules.length + ' checks without verified evidence (including BIOS, clearance and connectors).',
+                  'سازگاری هنوز تأیید نشده: ' + compatibility.missingSlots.length + ' دسته قطعه انتخاب نشده و ' + compatibility.pendingRules.length + ' بررسی مدرک معتبر ندارد (از جمله BIOS، فضای کیس و کانکتورها).'
+                ) }}</p>
+              </div>
+              <p class="studio-summary-note">{{ L(
+                compatibility.verifiedRules.length + ' manufacturer-sourced checks • sample data never counts as verification.',
+                compatibility.verifiedRules.length + ' بررسی با سند سازنده • اطلاعات نمونه به‌عنوان تأیید محاسبه نمی‌شوند.'
+              ) }}</p>
               <div v-for="issue in issues" :key="issue.key" class="studio-report-issue" :class="{ critical: issue.severity === 'error' }">
                 <span aria-hidden="true">{{ issue.severity === 'error' ? '!' : 'i' }}</span>
                 <p>{{ L(issue.en, issue.fa) }}</p>
