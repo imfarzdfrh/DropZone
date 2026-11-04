@@ -59,6 +59,8 @@ export function peerHash(event: H3Event) {
 export async function checkRateLimit(sql: Sql, kind: 'signup' | 'login', email: string, ipHash: string) {
  // Serialize attempts from the same peer in the transaction, to prevent concurrent bypass.
  await sql`SELECT pg_advisory_xact_lock(hashtextextended(${ipHash}, 3204))`
+ // Serialize by email too: concurrent IPs must not bypass the per-email limit.
+ await sql`SELECT pg_advisory_xact_lock(hashtextextended(${email}, 3205))`
  const minutes = kind === 'signup' ? 60 : 15
  const [row] = await sql`
  SELECT (SELECT COUNT(*)::integer FROM commerce_customer_auth_attempts
