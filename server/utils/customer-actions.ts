@@ -22,7 +22,10 @@ export function mailReady() {
   if (!key || !sender || !origin || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sender)) return false
   try {
     const u = new URL(origin)
-    return u.protocol === 'https:' && u.origin === origin && !u.username && !u.password
+    return u.origin === origin && !u.username && !u.password &&
+      (u.protocol === 'https:' ||
+        (process.env.NODE_ENV === 'development' && u.protocol === 'http:' &&
+          ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)))
   } catch { return false }
 }
 export function requireMailReady() {
