@@ -160,7 +160,8 @@ export function evaluateSetup(selection: SetupSelection, inventory: readonly Set
 
   // A GPU can need power cables not provided by a seemingly adequate PSU.
   check('gpu-power-connectors', psu, 'powerConnectors', gpu, 'requiredPowerConnectors',
-    (a, b) => b.every(connector => a.includes(connector)), ['psu', 'gpu'],
+    (a, b) => b.every((connector, index) =>
+      a.filter(item => item === connector).length >= b.slice(0, index + 1).filter(item => item === connector).length), ['psu', 'gpu'],
     'Required GPU power connectors are not available on the PSU.',
     'کانکتورهای برق لازم کارت گرافیک روی پاور موجود نیست.');
 
