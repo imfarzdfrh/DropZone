@@ -1,7 +1,7 @@
 import { defineEventHandler, getQuery, setHeader } from 'h3'
-import { requireAdmin } from '../../../../utils/admin-guard'
-import { dbError, pageArgs } from '../../../../utils/admin-validation'
-import { useCommerceDb } from '../../../../utils/commerce-db'
+import { requireAdmin } from '../../../../../utils/admin-guard'
+import { dbError, pageArgs } from '../../../../../utils/admin-validation'
+import { useCommerceDb } from '../../../../../utils/commerce-db'
 
 /** Read-only SKU inventory review; prices and stock always come from PostgreSQL. */
 export default defineEventHandler(async (event) => {
