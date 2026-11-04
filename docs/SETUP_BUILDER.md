@@ -56,7 +56,7 @@ ASUS and MSI product pages, linked from the product viewer.
 
 The current critical checks include CPU socket, DDR generation, motherboard
 form factor, GPU and cooler clearance, cooler socket mounting, manufacturer-
-specified PSU recommendation, exact SSD interface, supported CPU/BIOS list,
+specified PSU recommendation (advisory only), exact SSD interface, supported CPU/BIOS list,
 and PSU/GPU power connectors. If corresponding source-backed values are
 missing, the rule stays pending rather than passing. TDP-based total wattage
 is only an **illustrative warning**, never a hard incompatibility verdict;
@@ -69,11 +69,19 @@ is only an **illustrative warning**, never a hard incompatibility verdict;
    motherboard CPU-support lists with BIOS minimum revisions, RAM layout/QVL,
    case dimensions, cooler mount kits, physical AIB GPU measurements and PSU
    native cables/connectors. Product descriptions are not sufficient evidence.
-2. Map those records onto **active commerce_products and variants** for
-   local real-time stock, exact integer Toman prices, and safe cart mutations.
-   The existing sample product `catalogId` links are NOT valid real-shop SKUs.
-3. Require an admin verification/review step before publishing evidence;
-   re-check when a revision changes. Use distinct `unknown` for missing info.
+2. **Live feed implemented:** `/api/v1/setup/parts` reads active PostgreSQL
+   products/variants with `setupSlot` and `setupExactModel` specifications.
+   Each row supplies stock, integer Toman price, exact variant ID, and photo;
+   `useCommerceCart().add()` uses that UUID. A feed outage returns no demo
+   fallback. **It contains only products an admin has explicitly prepared**;
+   the demo `catalogId` links are NOT real-shop SKUs. Full catalogue ingestion
+   and production inventory/revision checks are still required.
+3. The Admin product editor now captures exact setup model, official source URL,
+   check date, field allowlist and explicit `setupReviewed`. This is a
+   **manual evidence attestation**, not an automatic fetch or independent audit.
+   Enforce independent review and stale-version rechecking before launch. Use
+   `unknown` whenever evidence is absent. An admin marking a checkbox does not
+   prove correctness.
 4. Cover database integration, contradictory fields, wrong connector/BIOS,
    missing specs, SSR/hydration and checkout against a real Postgres fixture.
    Human UAT and live inventory verification are still mandatory.
@@ -102,6 +110,6 @@ node tests/motion-browser.mjs
 node tests/setup-builder-browser.mjs
 ```
 
-Future iteration: real product detail images, three.js/WebGL scene, inventory-backed price and
-stock, manufacturer-spec compatibility import, case airflow/cable/PCIe connector details, full
-build checkout and authenticated save/sync. Do **not** claim these are implemented in this MVP.
+Future iteration: manufacturer-spec auto-import and independent review, exhaustive
+BIOS/QVL/case/cable checks, real SKU coverage, live stock integration tests, full
+build checkout and authenticated save/sync. Do **not** claim these are complete.
