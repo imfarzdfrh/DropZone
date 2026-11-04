@@ -80,7 +80,7 @@ export function evaluateSetup(selection: SetupSelection, inventory: readonly Set
     b: SetupPart | undefined, fieldB: B,
     fits: (a: NonNullable<SetupPart[A]>, b: NonNullable<SetupPart[B]>) => boolean,
     slots: SetupSlot[],
-    en: string, fa: string,
+    en: string, fa: string, advisory = false,
   ): void {
     if (!a || !b || a[fieldA] === undefined || b[fieldB] === undefined) {
       pendingRules.push(key);
@@ -100,7 +100,7 @@ export function evaluateSetup(selection: SetupSelection, inventory: readonly Set
     }
     verifiedRules.push(key);
     if (!matched) {
-      issues.push({ key, severity: 'error', evidence: 'manufacturer', slots, en, fa });
+      issues.push({ key, severity: advisory ? 'warning' : 'error', evidence: 'manufacturer', slots, en, fa });
     }
   }
 
@@ -137,7 +137,7 @@ export function evaluateSetup(selection: SetupSelection, inventory: readonly Set
   check('psu-manufacturer-minimum', psu, 'psuWatts', gpu, 'recommendedPsu',
     (a, b) => a >= b, ['psu', 'gpu'],
     'PSU rating ' + (psu?.psuWatts ?? '?') + ' W is below GPU manufacturer recommendation ' + (gpu?.recommendedPsu ?? '?') + ' W.',
-    'توان پاور ' + (psu?.psuWatts ?? '؟') + ' وات از مقدار توصیه‌شده سازنده گرافیک ' + (gpu?.recommendedPsu ?? '؟') + ' وات کمتر است.');
+    'توان پاور ' + (psu?.psuWatts ?? '؟') + ' وات از مقدار توصیه‌شده سازنده گرافیک ' + (gpu?.recommendedPsu ?? '؟') + ' وات کمتر است.', true);
 
   // These must eventually be backed by exact product-model data. Do not
   // mistake plausible demo storage details for a validated interface.
