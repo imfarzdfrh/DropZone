@@ -163,6 +163,22 @@ try {
     cookie: 'dz_admin_session=' + adminToken,
   })).json()).data
   assert.equal(withCover.catalog.catalog_candidates, readiness.catalog.catalog_candidates + 1)
+  const adminList = await request('/api/v1/admin/products?q=cart-ci-headset', {
+    cookie: 'dz_admin_session=' + adminToken,
+  })
+  assert.equal(adminList.status, 200)
+  const adminProducts = (await adminList.json()).data
+  const adminCandidate = adminProducts.find(item => item.slug === 'cart-ci-headset')
+  assert.ok(adminCandidate)
+  assert.equal(adminCandidate.catalog_candidate, true)
+  await sql`UPDATE commerce_product_variants
+    SET sale_price_toman = NULL, price_toman = 0 WHERE id = ${variant.id}`
+  const unpricedProducts = (await (await request('/api/v1/admin/products?q=cart-ci-headset', {
+    cookie: 'dz_admin_session=' + adminToken,
+  })).json()).data
+  assert.equal(unpricedProducts.find(item => item.slug === 'cart-ci-headset').catalog_candidate, false)
+  await sql`UPDATE commerce_product_variants
+    SET price_toman = 15000000, sale_price_toman = 12000000 WHERE id = ${variant.id}`
   await sql`UPDATE commerce_products SET image_url = NULL WHERE id = ${product.id}`
   await sql`UPDATE commerce_categories SET is_active = true WHERE id = ${hiddenCategory.id}`
   const newlyVisible = (await (await request('/api/v1/admin/readiness', {
