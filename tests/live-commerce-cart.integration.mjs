@@ -142,7 +142,28 @@ try {
   assert.ok(readiness.catalog.active_categories >= 1)
   assert.ok(readiness.catalog.published_products >= 1)
   assert.ok(readiness.catalog.in_stock_products >= 1)
+  assert.ok(readiness.catalog.priced_in_stock_products >= 1)
   assert.ok(readiness.catalog.products_without_cover >= 1)
+  // Stock with a placeholder zero price must NOT pass the catalogue readiness gate.
+  await sql`UPDATE commerce_product_variants
+    SET sale_price_toman = NULL, price_toman = 0 WHERE id = ${variant.id}`
+  const withoutPrice = (await (await request('/api/v1/admin/readiness', {
+    cookie: 'dz_admin_session=' + adminToken,
+  })).json()).data
+  assert.equal(withoutPrice.catalog.in_stock_products, readiness.catalog.in_stock_products)
+  assert.equal(withoutPrice.catalog.priced_in_stock_products, readiness.catalog.priced_in_stock_products - 1)
+  assert.equal(withoutPrice.catalog.unpriced_in_stock_products, readiness.catalog.unpriced_in_stock_products + 1)
+  assert.equal(withoutPrice.catalog.catalog_candidates, readiness.catalog.catalog_candidates)
+  await sql`UPDATE commerce_product_variants
+    SET price_toman = 15000000, sale_price_toman = 12000000 WHERE id = ${variant.id}`
+  // A real cover plus positive price and stock only makes a manual-review candidate.
+  await sql`UPDATE commerce_products SET image_url = 'https://example.test/headset.jpg'
+    WHERE id = ${product.id}`
+  const withCover = (await (await request('/api/v1/admin/readiness', {
+    cookie: 'dz_admin_session=' + adminToken,
+  })).json()).data
+  assert.equal(withCover.catalog.catalog_candidates, readiness.catalog.catalog_candidates + 1)
+  await sql`UPDATE commerce_products SET image_url = NULL WHERE id = ${product.id}`
   await sql`UPDATE commerce_categories SET is_active = true WHERE id = ${hiddenCategory.id}`
   const newlyVisible = (await (await request('/api/v1/admin/readiness', {
     cookie: 'dz_admin_session=' + adminToken,
@@ -151,6 +172,9 @@ try {
   for (const field of ['active_categories', 'published_products', 'in_stock_products', 'products_without_cover']) {
     assert.equal(newlyVisible.catalog[field], readiness.catalog[field] + 1, field + ' must exclude inactive categories')
   }
+  assert.equal(newlyVisible.catalog.priced_in_stock_products, readiness.catalog.priced_in_stock_products + 1)
+  assert.equal(newlyVisible.catalog.catalog_candidates, readiness.catalog.catalog_candidates,
+    'A stocked and priced product with no cover is not a catalog candidate')
   assert.equal(readiness.checks.find(check => check.key === 'customer_auth').ready, false)
   assert.equal(readiness.checks.find(check => check.key === 'verified_payment').ready, false)
   const blank = await request('/api/v1/cart')
