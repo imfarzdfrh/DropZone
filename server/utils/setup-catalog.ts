@@ -27,6 +27,8 @@ const allowKeys = new Set<keyof SetupPart>([
   'maxCoolerHeight', 'gpuLength', 'coolerHeight', 'supportedSockets',
   'psuWatts', 'recommendedPsu', 'storageInterfaces', 'storageInterface',
   'powerConnectors', 'requiredPowerConnectors', 'supportedCpuIds',
+  'supportedPsuForms', 'psuFormFactor', 'maxPsuLength', 'psuLength',
+  'ramSlots', 'ramModules', 'maxGpuSlots', 'gpuSlots', 'm2Lengths', 'storageLengthMm',
 ]);
 const officialDomains: Record<string, string[]> = {
   asus: ['asus.com'], msi: ['msi.com'], gigabyte: ['gigabyte.com'],
@@ -100,6 +102,14 @@ export function fromLiveCatalog(row: LiveSetupRow): SetupPart | null {
   const storageInterface = spec.storageInterface === 'M2_NVME' || spec.storageInterface === 'SATA'
     ? spec.storageInterface : undefined;
 
+  const psuForms = (value: unknown): Array<'ATX' | 'SFX' | 'SFX-L'> =>
+    safeText(value, 100).split(',').map(x => x.trim().toUpperCase())
+      .filter((x): x is 'ATX' | 'SFX' | 'SFX-L' => x === 'ATX' || x === 'SFX' || x === 'SFX-L');
+  const supportedPsuForms = psuForms(spec.supportedPsuForms);
+  const psuFormFactor = psuForms(spec.psuFormFactor)[0];
+  const m2Lengths = safeText(spec.m2Lengths, 100).split(',').map(v => number(v))
+    .filter((value): value is number => value !== undefined);
+
   const candidate: SetupPart = {
     id: 'live:' + row.variant_id,
     slot, brand, name: safeText(spec.setupExactModel, 150),
@@ -131,6 +141,12 @@ export function fromLiveCatalog(row: LiveSetupRow): SetupPart | null {
     powerConnectors: list(spec.powerConnectors),
     requiredPowerConnectors: list(spec.requiredPowerConnectors),
     supportedCpuIds: list(spec.supportedCpuIds),
+    supportedPsuForms: supportedPsuForms.length ? supportedPsuForms : undefined,
+    psuFormFactor, maxPsuLength: number(spec.maxPsuLength),
+    psuLength: number(spec.psuLength), ramSlots: number(spec.ramSlots),
+    ramModules: number(spec.ramModules), maxGpuSlots: number(spec.maxGpuSlots),
+    gpuSlots: number(spec.gpuSlots), m2Lengths: m2Lengths.length ? m2Lengths : undefined,
+    storageLengthMm: number(spec.storageLengthMm),
   };
   // Only existing, correctly parsed properties may retain verified status.
   candidate.verifiedFields = verifiedFields.filter(field =>
