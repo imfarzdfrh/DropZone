@@ -49,8 +49,8 @@
 .studio-product-selected { position: absolute; right: 4px; top: 4px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #b565e7; color: #fff; font-size: 11px; }
 .studio-product-name { font-size: 11px; font-weight: 720; line-height: 1.35; min-height: 29px; overflow-wrap: anywhere; }
 .studio-product-cost { color: #d8b5ff; font-size: 12px; font-weight: 800; margin-top: auto; direction: ltr; }
-.studio-tile-warning, .studio-tile-recommended { font: 700 9px ui-monospace,monospace; line-height: 1.4; }
-.studio-tile-warning { color: #ffabb8; } .studio-tile-recommended { color: #c28af9; }
+.studio-tile-warning, .studio-tile-recommended, .studio-tile-unverified { font: 700 9px ui-monospace,monospace; line-height: 1.4; }
+.studio-tile-warning { color: #ffabb8; } .studio-tile-recommended { color: #8fe6c7; } .studio-tile-unverified { color: #f2c779; }
 
 .studio-stage { min-width: 0; display: flex; flex-direction: column; }
 .studio-stage-top { flex: none; min-height: 57px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 19px; background: #101526; border-bottom: 1px solid #2d2f49; }
@@ -85,7 +85,7 @@
 .studio-system-report { margin-top: auto; padding: 17px 19px 18px; border-top: 1px solid #30314f; background: linear-gradient(135deg, #16182e, #121528); }
 .studio-report-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font: 800 11px ui-monospace,monospace; letter-spacing: .045em; color: #e3dcf2; }
 .studio-bolt { color: #c686ff; margin-inline-end: 5px; }
-.studio-status-good { color: #87d6b8; font-size: 10px; } .studio-status-bad { color: #ffb7c8; font-size: 10px; }
+.studio-status-good { color: #87d6b8; font-size: 10px; } .studio-status-bad { color: #ffb7c8; font-size: 10px; } .studio-status-unknown { color: #f2c779; font-size: 10px; }
 .studio-report-ok, .studio-report-issue { display: flex; align-items: center; gap: 11px; background: #192036; border: 1px solid #313753; border-radius: 9px; padding: 12px; font-size: 12px; line-height: 1.6; color: #bec6dc; }
 .studio-report-ok svg { color: #83dab5; flex: none; }
 .studio-report-issue { margin-top: 7px; align-items: start; }
