@@ -357,7 +357,7 @@ async function addAvailable() {
                   </span>
                   <span v-if="liveCommerceEnabled && !option.part.availableUnits" class="studio-tile-warning">{{ L('OUT OF STOCK', 'ناموجود') }}</span>
                   <span v-if="option.verdict === 'incompatible'" class="studio-tile-warning">{{ L('CONFLICT', 'ناسازگار') }}</span>
-                  <span v-else-if="option.verdict === 'unknown' && isPcArea" class="studio-tile-recommended">{{ L('VERIFY', 'نیاز به بررسی') }}</span>
+                  <span v-else-if="option.verdict === 'unknown' && isPcArea" class="studio-tile-unverified">{{ L('VERIFY', 'نیاز به بررسی') }}</span>
                   <span v-else-if="option.verdict === 'compatible'" class="studio-tile-recommended">✓ {{ L('VERIFIED', 'تأییدشده') }}</span>
                 </span>
               </button>
@@ -443,7 +443,7 @@ async function addAvailable() {
             <div class="studio-system-report">
               <div class="studio-report-title">
                 <span>{{ L('Evidence-based compatibility', 'سازگاری مستند قطعات') }}</span>
-                <span :class="compatibility.verdict === 'compatible' ? 'studio-status-good' : 'studio-status-bad'">
+                <span :class="compatibility.verdict === 'compatible' ? 'studio-status-good' : compatibility.verdict === 'incompatible' ? 'studio-status-bad' : 'studio-status-unknown'">
                   {{ compatibility.verdict === 'incompatible'
                     ? L('INCOMPATIBLE', 'ناسازگار')
                     : compatibility.verdict === 'compatible'
