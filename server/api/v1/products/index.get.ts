@@ -47,6 +47,7 @@ export default defineEventHandler(async (event) => {
         c.name_fa AS category_name_fa,
         b.slug AS brand_slug,
         b.name AS brand_name,
+        COALESCE(BOOL_OR(v.sku LIKE 'DZ-CAT-%'), false) AS curated_seed,
         MIN(NULLIF(COALESCE(v.sale_price_toman, v.price_toman), 0))::text AS starting_price_toman,
         COALESCE(SUM(GREATEST(v.stock_on_hand - v.stock_reserved, 0)), 0)::integer AS available_units
       FROM commerce_products p
