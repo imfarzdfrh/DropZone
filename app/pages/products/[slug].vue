@@ -117,6 +117,7 @@ useSeoMeta({
             <p class="dz-live-brand">{{ product.brand_name || product.category_name_fa }}</p>
             <h1>{{ title }}</h1>
             <p>{{ description }}</p>
+            <p v-if="product.curated_seed" class="dz-live-curated-note">{{ fa ? 'محصول کاتالوگ اولیه است؛ قیمت و موجودی ثبت‌شده لزوماً تأیید تأمین‌کننده نیست.' : 'Starter catalog product: price and inventory have not been supplier-verified.' }}</p>
             <div class="dz-live-variant-section">
               <h2>{{ fa ? 'مدل‌ها و قیمت‌ها' : 'Models and prices' }}</h2>
               <div v-if="product.variants.length" class="dz-live-variants">
@@ -125,13 +126,14 @@ useSeoMeta({
                     <strong>{{ variant.title }}</strong>
                     <small><bdi>{{ variant.sku }}</bdi></small>
                     <span class="dz-live-stock" :class="{ out: variant.available_units < 1 }">
-                      {{ variant.available_units > 0 ? (fa ? 'موجود' : 'In stock') : (fa ? 'ناموجود' : 'Out of stock') }}
+                      {{ variant.available_units > 0 ? (variant.curated_seed ? (fa ? 'موجودی نمایشی' : 'Demo stock') : (fa ? 'موجود' : 'In stock')) : (fa ? 'ناموجود' : 'Out of stock') }}
                     </span>
                   </div>
                   <div class="dz-live-variant-price">
                     <del v-if="discounted(variant.price_toman, variant.sale_price_toman)"><bdi>{{ money(variant.price_toman) }}</bdi></del>
                     <strong v-if="hasPrice(variant.price_toman)"><bdi>{{ money(variant.sale_price_toman || variant.price_toman) }}</bdi> {{ fa ? 'تومان' : 'Toman' }}</strong>
                     <strong v-else>{{ fa ? 'قیمت نامشخص' : 'Price unavailable' }}</strong>
+                    <small v-if="variant.curated_seed" class="dz-live-curated-variant">{{ fa ? 'قیمت تقریبی؛ تأیید نشده' : 'Indicative, unverified price' }}</small>
                     <AddToCartMotionButton
                       class="mt-2"
                       tone="primary"

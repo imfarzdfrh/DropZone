@@ -202,6 +202,55 @@ try {
     null, 'entire image batch must roll back when any row already has media')
   console.log('PASS: admin bulk photo license allowlist, origin/session security and atomic no-overwrite')
 
+  // Read-only catalog review queue: grounded counts, pagination and admin isolation.
+  const auditPath = '/api/v1/admin/catalog-review'
+  assert.equal((await request(auditPath, { authenticated: false })).status, 401)
+  await sql`
+    INSERT INTO commerce_product_variants (product_id, sku, title, price_toman, stock_on_hand)
+    VALUES (${other.id}, 'DZ-CAT-BULK-CI-TEMP', 'Demo-priced variant', 999000, 2)
+  `
+  const auditResponse = await request(auditPath + '?limit=30')
+  assert.equal(auditResponse.status, 200)
+  assert.match(auditResponse.headers.get('cache-control') || '', /no-store/)
+  const audit = await auditResponse.json()
+  assert.equal(audit.summary.verified_for_public_sales, 0)
+  assert.ok(audit.summary.total_products >= 5)
+  assert.ok(audit.summary.curated_seed >= 1)
+  assert.ok(audit.summary.missing_photo >= 1)
+  assert.ok(audit.summary.missing_specs >= 1)
+  assert.ok(audit.summary.no_priced_stock >= 1)
+  assert.equal(audit.data.find(row => row.slug === 'bulk-ci-incomplete')?.curated_seed, true)
+  assert.equal(audit.data.find(row => row.slug === 'bulk-ci-incomplete')?.missing_photo, true)
+  assert.equal(audit.data.find(row => row.slug === 'bulk-ci-product')?.has_priced_stock, true)
+  const missingPhoto = await (await request(auditPath + '?issue=missing_photo')).json()
+  assert.equal(missingPhoto.data.some(row => row.slug === 'bulk-ci-incomplete'), true)
+  assert.equal(missingPhoto.data.every(row => row.missing_photo), true)
+  const curated = await (await request(auditPath + '?issue=curated_seed')).json()
+  assert.equal(curated.data.every(row => row.curated_seed), true)
+  assert.equal(curated.data.some(row => row.slug === 'bulk-ci-incomplete'), true)
+  const absent = await (await request(auditPath + '?q=definitely-unlisted-product')).json()
+  assert.equal(absent.pagination.total, 0)
+  assert.deepEqual(absent.data, [])
+  assert.ok(absent.summary.total_products >= audit.summary.active_products)
+  const paged = await (await request(auditPath + '?limit=1&page=2')).json()
+  assert.equal(paged.data.length, 1)
+  assert.equal(paged.pagination.limit, 1)
+  assert.equal(paged.pagination.page, 2)
+  const seededListResponse = await request('/api/v1/products?q=bulk-ci-incomplete')
+  assert.equal(seededListResponse.status, 200)
+  const seededList = (await seededListResponse.json()).data
+  assert.equal(seededList.find(row => row.slug === 'bulk-ci-incomplete')?.curated_seed, true)
+  const handmadeList = (await (await request('/api/v1/products?q=bulk-ci-product')).json()).data
+  assert.equal(handmadeList.find(row => row.slug === 'bulk-ci-product')?.curated_seed, false)
+  const seededDetailResponse = await request('/api/v1/products/bulk-ci-incomplete')
+  assert.equal(seededDetailResponse.status, 200)
+  const seededDetail = (await seededDetailResponse.json()).data
+  assert.equal(seededDetail.curated_seed, true)
+  assert.equal(seededDetail.variants.find(row => row.sku === 'DZ-CAT-BULK-CI-TEMP')?.curated_seed, true)
+  console.log('PASS: storefront product list and variant details identify provisional starter catalog data')
+
+  console.log('PASS: admin-only read-only product review counts, filters, pagination and demo markers')
+
   console.log('PASS: authenticated SKU review, exact version checks, stock and discount safety, atomic bulk edits')
 } finally {
   server?.kill('SIGTERM')

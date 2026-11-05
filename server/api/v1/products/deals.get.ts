@@ -29,6 +29,7 @@ export default defineEventHandler(async (event) => {
         b.slug AS brand_slug, b.name AS brand_name,
         d.id::text AS variant_id,
         d.sku AS variant_sku,
+        (d.sku LIKE 'DZ-CAT-%') AS curated_seed,
         d.price_toman::text AS regular_price_toman,
         d.sale_price_toman::text AS sale_price_toman,
         d.sale_price_toman::text AS starting_price_toman,

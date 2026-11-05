@@ -21,6 +21,8 @@ export default defineEventHandler(async (event) => {
         p.image_url, p.image_urls,
         p.kind,
         p.specifications,
+        EXISTS (SELECT 1 FROM commerce_product_variants seed
+          WHERE seed.product_id = p.id AND seed.sku LIKE 'DZ-CAT-%') AS curated_seed,
         c.slug AS category_slug,
         c.name_fa AS category_name_fa,
         b.slug AS brand_slug,
@@ -40,6 +42,7 @@ export default defineEventHandler(async (event) => {
       SELECT
         id::text AS id,
         sku,
+        (sku LIKE 'DZ-CAT-%') AS curated_seed,
         title,
         options,
         price_toman::text AS price_toman,
