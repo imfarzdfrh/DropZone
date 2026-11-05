@@ -92,7 +92,10 @@ try {
   assert.ok(await page.locator('.catalog-product').count() > 0);
   const firstAdd = page.getByRole('button', { name: /Add .* to cart/ }).first();
   await firstAdd.click();
-  assert.equal(await firstAdd.evaluate((el) => el.classList.contains('dz-added-to-cart')), true);
+  // The current cart button uses a moving → success state, not the retired
+  // dz-added-to-cart class. Verify the user-visible success phase.
+  await page.locator('.dz-cart-motion.is-success').first().waitFor({ state: 'visible', timeout: 5000 });
+  assert.match(await firstAdd.getAttribute('aria-label'), /Added to cart/);
 
   await page.setViewportSize({ width: 390, height: 844 });
   for (const path of ['/', '/shop', '/cart', '/support']) {
