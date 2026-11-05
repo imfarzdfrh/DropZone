@@ -30,6 +30,7 @@ const path = '/api/v1/admin/variants/bulk'
 try {
   await sql.unsafe(readFileSync('server/db/migrations/001_commerce_foundation.sql', 'utf8'))
   await sql.unsafe(readFileSync('server/db/migrations/002_commerce_admin.sql', 'utf8'))
+  await sql.unsafe(readFileSync('server/db/migrations/003_product_media_gallery.sql', 'utf8'))
   const [category] = await sql`
     INSERT INTO commerce_categories (slug, name_fa)
     VALUES ('bulk-ci-category', 'دسته تست گروهی') RETURNING id
@@ -142,6 +143,65 @@ try {
     SELECT stock_on_hand FROM commerce_product_variants WHERE id = ${second.id}
   `
   assert.equal(afterRollback.stock_on_hand, 8, 'batch is atomic: no partial writes')
+  // Bulk media routes: exact slug license allowlist, no arbitrary URLs, atomic no-overwrite.
+  const curatedPhotos = JSON.parse(readFileSync('app/data/curatedProductPhotos.json', 'utf8'))
+  const findPhoto = slug => curatedPhotos.find(item => item.slug === slug)
+  const mediaPath = '/api/v1/admin/products/images/bulk'
+  const [mediaFirst] = await sql`
+    INSERT INTO commerce_products (category_id, slug, title_fa, status)
+    VALUES (${category.id}, 'sony-playstation-4-pro', 'PS4 Pro Demo', 'active')
+    RETURNING id
+  `
+  const [mediaSecond] = await sql`
+    INSERT INTO commerce_products (category_id, slug, title_fa, status)
+    VALUES (${category.id}, 'sony-playstation-5-pro', 'PS5 Pro Demo', 'active')
+    RETURNING id
+  `
+  const sourceA = findPhoto('sony-playstation-4-pro')
+  const sourceB = findPhoto('sony-playstation-5-pro')
+  assert.ok(sourceA && sourceB)
+  const initialMediaBatch = { confirm: true, items: [
+    { product_id: String(mediaFirst.id), url: sourceA.url },
+    { product_id: String(mediaSecond.id), url: sourceB.url },
+  ] }
+  assert.equal((await request(mediaPath, { method: 'PATCH', body: initialMediaBatch, authenticated: false })).status, 401)
+  assert.equal((await request(mediaPath, { method: 'PATCH', body: initialMediaBatch, requestOrigin: 'https://evil.test' })).status, 403)
+  assert.equal((await request(mediaPath, { method: 'PATCH', body: { ...initialMediaBatch, confirm: false } })).status, 400)
+  assert.equal((await request(mediaPath, { method: 'PATCH', body: {
+    confirm: true, items: [initialMediaBatch.items[0], initialMediaBatch.items[0]],
+  } })).status, 400)
+  assert.equal((await request(mediaPath, { method: 'PATCH', body: {
+    confirm: true, items: [{ product_id: String(mediaFirst.id), url: sourceB.url }],
+  } })).status, 400, 'exact model slug mismatch must be rejected')
+  assert.equal((await request(mediaPath, { method: 'PATCH', body: {
+    confirm: true, items: [{ product_id: String(mediaFirst.id), url: 'https://example.com/other.jpg' }],
+  } })).status, 400, 'arbitrary links must be rejected')
+  assert.equal((await request(mediaPath, { method: 'PATCH', body: {
+    confirm: true, items: [{ product_id: String(mediaFirst.id), url: '/api/v1/product-media/12345678-1234-1234-1234-123456789abc.jpg' }],
+  } })).status, 404, 'missing uploaded media is not accepted')
+  const mediaSaved = await request(mediaPath, { method: 'PATCH', body: initialMediaBatch })
+  assert.equal(mediaSaved.status, 200, await mediaSaved.text())
+  assert.equal((await sql`SELECT image_url FROM commerce_products WHERE id = ${mediaFirst.id}`)[0].image_url, sourceA.url)
+  assert.deepEqual((await sql`SELECT image_urls FROM commerce_products WHERE id = ${mediaSecond.id}`)[0].image_urls, [sourceB.url])
+  assert.equal((await request(mediaPath, { method: 'PATCH', body: initialMediaBatch })).status, 409,
+    'a previously approved product photo must never be overwritten')
+
+  const [mediaThird] = await sql`
+    INSERT INTO commerce_products (category_id, slug, title_fa, status)
+    VALUES (${category.id}, 'sony-playstation-vr2', 'PS VR2 Demo', 'active')
+    RETURNING id
+  `
+  const mediaAtomic = await request(mediaPath, { method: 'PATCH', body: {
+    confirm: true, items: [
+      { product_id: String(mediaThird.id), url: findPhoto('sony-playstation-vr2').url },
+      { product_id: String(mediaFirst.id), url: sourceA.url },
+    ],
+  } })
+  assert.equal(mediaAtomic.status, 409)
+  assert.equal((await sql`SELECT image_url FROM commerce_products WHERE id = ${mediaThird.id}`)[0].image_url,
+    null, 'entire image batch must roll back when any row already has media')
+  console.log('PASS: admin bulk photo license allowlist, origin/session security and atomic no-overwrite')
+
   console.log('PASS: authenticated SKU review, exact version checks, stock and discount safety, atomic bulk edits')
 } finally {
   server?.kill('SIGTERM')
