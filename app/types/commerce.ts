@@ -14,6 +14,8 @@ export interface CommerceProduct {
   brand_name: string | null
   starting_price_toman: string | null
   available_units: number
+  /** Initial catalog data must be checked by a seller even if it has positive price/stock. */
+  curated_seed?: boolean
 }
 
 export interface CommerceProductsResponse {
@@ -61,6 +63,7 @@ export interface CommerceVariant {
   price_toman: string
   sale_price_toman: string | null
   available_units: number
+  curated_seed?: boolean
 }
 
 export interface CommerceProductDetail extends Omit<CommerceProduct, 'starting_price_toman' | 'available_units'> {
