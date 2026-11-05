@@ -25,7 +25,7 @@ const notice = ref('')
 const search = ref('')
 const onlyMissing = ref(true)
 const selectedUrls = reactive<Record<string, string>>({})
-const uploadedFiles = reactive<Record<string, File>>({})
+const uploadedFiles = reactive<Record<string, File | undefined>>({})
 const filePreviews = reactive<Record<string, string>>({})
 const loadedImages = reactive<Record<string, boolean>>({})
 const failedImages = reactive<Record<string, boolean>>({})
@@ -52,8 +52,8 @@ const hasSuggestion = (p: ProductRow) => {
 }
 function clearFile(id: string) {
   if (filePreviews[id]) URL.revokeObjectURL(filePreviews[id])
-  delete filePreviews[id]
-  delete uploadedFiles[id]
+  filePreviews[id] = ''
+  uploadedFiles[id] = undefined
 }
 function chooseSuggestion(p: ProductRow) {
   if (saving.value || p.image_url || !hasSuggestion(p)) return
@@ -63,7 +63,7 @@ function chooseSuggestion(p: ProductRow) {
 }
 function clearSelection(id: string) {
   if (saving.value) return
-  delete selectedUrls[id]
+  selectedUrls[id] = ''
   clearFile(id)
 }
 function selectAllCurated() {
@@ -126,7 +126,7 @@ function onFiles(event: Event) {
     clearFile(product.id)
     uploadedFiles[product.id] = file
     filePreviews[product.id] = URL.createObjectURL(file)
-    delete selectedUrls[product.id]
+    selectedUrls[product.id] = ''
   }
   ignoredFiles.value = ignored
   notice.value = files.length - ignored.length + ' فایل با نام دقیق محصول آماده ثبت شد.'
