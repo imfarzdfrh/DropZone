@@ -265,3 +265,13 @@
   object-fit:contain;opacity:.82;filter:drop-shadow(0 12px 20px #0a142477);
 }
 .dz-product-page .dz-gallery-illustrative small { max-width:360px;font-size:12px;line-height:1.7; }
+
+/* Starter-catalog provenance is visible wherever provisional prices appear. */
+.dz-live-card-body .dz-live-curated-note,
+.dz-product-page .dz-live-curated-note {
+  display:block; margin:2px 0 7px; padding:10px 12px;
+  border:1px solid rgba(210,161,99,.45);border-radius:9px;
+  background:rgba(180,122,50,.10);color:#edcca1;
+  font-size:11px;line-height:1.75;
+}
+.dz-live-curated-variant { font-size:11px;color:#e8bd8c;line-height:1.5; }
