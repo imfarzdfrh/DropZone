@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CommerceProduct, CommerceProductDetailResponse } from '~/types/commerce'
 import { formatToman } from '~/utils/commerce'
-import { productPhotoUrl } from '~/utils/curatedProductImages'
+import { productPhotoUrl, categoryPreviewArtwork } from '~/utils/curatedProductImages'
 const api = useCommerceApi()
 
 const props = defineProps<{ product: CommerceProduct }>()
@@ -50,7 +50,10 @@ async function addProduct() {
       </Button>
       <NuxtLink class="dz-live-card-image" :to="'/products/' + product.slug" :aria-label="name">
         <img v-if="productImage && !imageFailed" :src="productImage" :alt="name" width="480" height="360" loading="lazy" decoding="async" @error="imageFailed = true">
-        <span v-else class="dz-live-photo-missing">{{ fa ? 'تصویر واقعی این مدل در حال تکمیل است' : 'Model photo coming soon' }}</span>
+        <span v-else class="dz-live-photo-missing dz-live-photo-illustrative">
+          <img :src="categoryPreviewArtwork(product.category_slug)" alt="" aria-hidden="true" loading="lazy" width="160" height="126">
+          <small>{{ fa ? 'تصویر نمادین دسته‌بندی؛ عکس مدل در حال تکمیل' : 'Category illustration — model photo pending' }}</small>
+        </span>
       </NuxtLink>
     </div>
     <div class="dz-live-card-body">
