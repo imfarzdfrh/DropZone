@@ -6,6 +6,7 @@ import { setupBrandLabel } from '~/data/setup/brands';
 const props = defineProps<{
   setupSlot: SetupSlot;
   part?: SetupPart;
+  liveCommerceEnabled?: boolean;
   accent: string;
   canNavigate?: boolean;
   modelIndex?: number;
@@ -33,7 +34,7 @@ const specs = computed(() => setupSpecsFor(props.part));
 const leftSpecs = computed(() => specs.value.slice(0, Math.ceil(specs.value.length / 2)));
 const rightSpecs = computed(() => specs.value.slice(Math.ceil(specs.value.length / 2)));
 const brandName = computed(() => props.part ? setupBrandLabel(props.setupSlot, props.part.brand, locale.value === 'fa') : '');
-const image = computed(() => setupShowcaseArtwork[props.setupSlot]);
+const image = computed(() => props.part?.imageUrl || setupShowcaseArtwork[props.setupSlot]);
 const model = computed(() => props.part ? L(props.part.name, props.part.faName) : L('No model selected', 'مدلی انتخاب نشده'));
 const summary = computed(() => props.part
   ? L(props.part.detail, props.part.faDetail)
@@ -65,14 +66,21 @@ const summary = computed(() => props.part
               <h2 class="focused-product-name" aria-live="polite">{{ model }}</h2>
               <p class="focused-product-summary">{{ summary }}</p>
             </div>
-            <div v-if="part" class="focused-product-price">
-              <span>{{ L('Estimated price', 'قیمت تخمینی') }}</span>
+            <div v-if="part && !liveCommerceEnabled" class="focused-product-price">
+              <span>{{ L('Demo price (not live)', 'قیمت نمونه (غیرواقعی)') }}</span>
               <strong><bdi>${{ part.price.toLocaleString('en-US') }}</bdi></strong>
             </div>
           </div>
 
           <div class="focused-product-bottom-row">
-            <p class="focused-product-inline-disclaimer">{{ L('Check manufacturer specifications before purchasing.', 'پیش از خرید، مشخصات محصول را از سازنده بررسی کنید.') }}</p>
+            <p class="focused-product-inline-disclaimer">
+              {{ part?.specSourceUrl
+                ? L('Only cited fields are verified; other specs are examples.', 'فقط مشخصات مستند تأیید شده‌اند؛ بقیه نمونه‌اند.')
+                : L('Illustrative specs; not manufacturer verified.', 'مشخصات نمونه‌اند و توسط سازنده تأیید نشده‌اند.') }}
+              <a v-if="part?.specSourceUrl" :href="part.specSourceUrl" target="_blank" rel="noopener noreferrer">
+                {{ L('Official source', 'منبع رسمی') }}
+              </a>
+            </p>
           </div>
         </div>
 
@@ -96,7 +104,7 @@ const summary = computed(() => props.part
               <img
                 v-if="part"
                 :src="image"
-                :alt="L(`Illustration of ${part.name}`, `تصویر نمایشی ${part.faName}`)"
+                 :alt="part.imageUrl ? L(part.name, part.faName) : L(`Illustration of ${part.name}`, `تصویر نمایشی ${part.faName}`)"
                 class="focused-product-image"
                 :class="`focused-art-${setupSlot}`"
                 width="480"

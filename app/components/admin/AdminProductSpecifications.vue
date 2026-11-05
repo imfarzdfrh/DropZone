@@ -10,7 +10,16 @@ const props = defineProps<{
 const emit = defineEmits<{ 'update:modelValue': [value: SpecificationRow[]] }>()
 
 const template = computed(() => getSpecificationTemplate(props.categorySlug, props.categoryName))
-const presetKeys = computed(() => new Set(template.value?.fields.map((field) => field.key) || []))
+const setupMetadataFields: SpecificationField[] = [
+  { key: 'setupSlot', label: 'دسته در سازنده ستاپ', type: 'select', options: ['desk', 'monitor', 'keyboard', 'mouse', 'case', 'motherboard', 'cpu', 'gpu', 'ram', 'psu', 'cooler', 'storage'] },
+  { key: 'setupExactModel', label: 'مدل دقیق سازنده (نام و نسخه)', placeholder: 'ASUS TUF GAMING B650-PLUS WIFI' },
+  { key: 'setupSpecSourceUrl', label: 'لینک رسمی مشخصات سازنده', placeholder: 'https://www.asus.com/...' },
+  { key: 'setupSpecVerifiedOn', label: 'تاریخ بررسی مستندات (میلادی)', placeholder: '2026-11-05' },
+  { key: 'setupVerifiedFields', label: 'فیلدهای بررسی‌شده با مدرک (انگلیسی، با کاما)', placeholder: 'socket,memory,formFactor' },
+  { key: 'setupReviewed', label: 'تأیید دستی تطبیق فیلدهای مشخصات با مدل دقیق', type: 'boolean' },
+]
+const editorFields = computed(() => [...(template.value?.fields ?? []), ...setupMetadataFields])
+const presetKeys = computed(() => new Set(editorFields.value.map(field => field.key)))
 const customRows = computed(() =>
   props.modelValue
     .map((row, index) => ({ row, index }))
@@ -67,8 +76,8 @@ function removeCustom(index: number) {
       </div>
       <span v-if="template" class="dz-smart-specs-pill">فرم هوشمند: {{ template.title }}</span>
     </div>
-    <div v-if="template" class="dz-smart-specs-grid">
-      <div v-for="field in template.fields" :key="field.key" class="dzadmin-field dz-smart-spec-field">
+    <div class="dz-smart-specs-grid">
+      <div v-for="field in editorFields" :key="field.key" class="dzadmin-field dz-smart-spec-field">
         <label :for="'smart-' + field.key">
           {{ field.label }} <small v-if="field.unit">({{ field.unit }})</small>
         </label>
@@ -116,6 +125,8 @@ function removeCustom(index: number) {
       <p class="dzadmin-note">
         ویژگی‌های اختصاصی محصول یا مقادیر قبلی دسته‌بندی‌های دیگر اینجا می‌مانند.
         نام ویژگی انگلیسی و مقدار آن را وارد کن؛ نیازی به JSON نیست.
+        مشخصات سازگاری فقط پس از تطبیق مدل دقیق با سایت رسمی سازنده معتبر می‌شوند.
+        «تأیید دستی» را قبل از بررسی واقعی فعال نکن؛ قیمت و موجودی از واریانت فروشگاه محاسبه می‌شود.
       </p>
       <div v-for="item in customRows" :key="item.index" class="dz-smart-specs-row">
         <div class="dzadmin-field">

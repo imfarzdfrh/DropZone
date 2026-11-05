@@ -34,6 +34,8 @@ try {
   assert.equal(ssr.status(), 200, 'Direct SSR should not produce 500');
   await page.locator('.studio-stage').waitFor();
   assert.equal(await page.locator('.studio-summary-item').count(), 6);
+  assert.match(await page.locator('.studio-report-title').innerText(), /NOT VERIFIED/,
+    'Demo inventory must never be presented as fully compatible');
   assert.equal(await page.locator('.studio-progress-track').getAttribute('aria-valuenow'), '50');
   assert.equal((await page.locator('.studio-summary-purchase .studio-grand-total strong').textContent())?.trim(), '$974');
   assert.equal(await page.locator('.focused-product-count').textContent(), 'Model 2 of 2');
@@ -266,15 +268,22 @@ try {
   await page.locator('.focused-product-image[src$="/motherboard.svg"]').waitFor();
   assert.match(await page.locator('.focused-product-image').getAttribute('src'), /\/motherboard\.svg$/);
   await page.locator('.focused-floating-specs').getByText('AM5').waitFor();
+  assert.match(await page.locator('.focused-product-inline-disclaimer').innerText(), /Official source/);
+  assert.match(await page.locator('.focused-product-inline-disclaimer a').getAttribute('href'), /asus.com/);
   await page.locator('.studio-category-grid').getByRole('button', { name: 'Processor' }).click();
   await brands.getByRole('button', { name: /Intel.*Core/ }).click();
   assert.equal(await page.locator('.studio-product-tile').count(), 1);
   await page.getByRole('button', { name: 'Intel Core i5-12400F' }).click();
   await page.getByText(/CPU socket LGA1700 does not match motherboard socket AM5/).waitFor();
+  assert.match(await page.locator('.studio-report-title').innerText(), /INCOMPATIBLE/);
+  assert.ok(await page.locator('.studio-report-issue.critical').count() >= 1,
+    'A manufacturer-sourced CPU/socket conflict must be blocking');
   await brands.getByRole('button', { name: /AMD.*Ryzen/ }).click();
   assert.equal(await page.locator('.studio-product-tile').count(), 2);
   await page.getByRole('button', { name: 'AMD Ryzen 5 7600' }).click();
   assert.equal(await page.locator('.studio-report-issue.critical').count(), 0);
+  assert.match(await page.locator('.studio-report-title').innerText(), /NOT VERIFIED/,
+    'Passing only the socket check must not imply full compatibility');
 
   // GPU facets are chip vendors: NVIDIA / AMD / Intel.
   await page.locator('.studio-category-grid').getByRole('button', { name: 'Graphics card' }).click();
