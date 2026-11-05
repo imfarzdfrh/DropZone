@@ -84,7 +84,7 @@ onMounted(() => {
         <h1 class="dzadmin-heading">تمام محصولات فروشگاه</h1>
         <p class="dzadmin-description">کاتالوگ واقعی دیتابیس؛ از همین فهرست هر محصول را ویرایش کن، تصویر آپلود کن و قیمت یا موجودی را تغییر بده.</p>
       </div>
-      <NuxtLink class="dzadmin-button primary" to="/admin/products/new">＋ محصول جدید</NuxtLink>
+      <div class="dzadmin-actions"><NuxtLink class="dzadmin-button secondary" to="/admin/products/bulk">ویرایش گروهی قیمت و موجودی</NuxtLink><NuxtLink class="dzadmin-button secondary" to="/admin/products/images">تکمیل گروهی تصاویر</NuxtLink><NuxtLink class="dzadmin-button primary" to="/admin/products/new">＋ محصول جدید</NuxtLink></div>
     </div>
     <section class="dzadmin-card">
       <form class="dzadmin-toolbar" @submit.prevent="applyFilter">

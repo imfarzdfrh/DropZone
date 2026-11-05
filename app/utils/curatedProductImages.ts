@@ -27,3 +27,19 @@ export function productPhotoCredit(slug: string, shownUrl: string): CuratedProdu
   const photo = curatedPhoto(slug)
   return photo && shownUrl === photo.url ? photo : undefined
 }
+
+/** Decorative category artwork for products with no valid model photo.
+ * This MUST NOT be persisted as a product photo or counted as catalog-ready. */
+export function categoryPreviewArtwork(categorySlug: string): string {
+  const art: Record<string, string> = {
+    consoles: '/images/catalog/console.svg',
+    monitors: '/images/catalog/monitor.svg',
+    computers: '/images/catalog/pc.svg',
+    peripherals: '/images/catalog/controller.svg',
+    games: '/images/catalog/game.svg',
+    digital: '/images/catalog/subscription.svg',
+    furniture: '/images/catalog/chair.svg',
+    vr: '/images/catalog/setup.svg',
+  }
+  return art[categorySlug] || '/images/catalog/setup.svg'
+}
