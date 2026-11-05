@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   browser-visual:
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'work/performance-deep-audit-20261024'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'work/performance-deep-audit-20261024' || startsWith(github.head_ref, 'refactor/css-')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -45,11 +45,12 @@ jobs:
           exit 1
       - name: Capture desktop/mobile FA/EN screens and diagnostic traces
         run: node scripts/profile-performance.mjs http://127.0.0.1:3020 .perf-results/ci
-      - name: Build and capture frozen main baseline on the same runner
+      - name: Build and capture current PR base on the same runner
         run: |
           kill "$(cat /tmp/dropzone-performance-server.pid)" || true
-          git fetch --depth=1 origin 3a369fe88daf00bb6e8f6723fdc23e7a0c8d9f37
-          git worktree add --detach "$RUNNER_TEMP/dropzone-perf-baseline" 3a369fe88daf00bb6e8f6723fdc23e7a0c8d9f37
+          BASE_REF="${{ github.event.pull_request.base.sha || 'main' }}"
+          git fetch --depth=1 origin "$BASE_REF"
+          git worktree add --detach "$RUNNER_TEMP/dropzone-perf-baseline" FETCH_HEAD
           cd "$RUNNER_TEMP/dropzone-perf-baseline"
           npm ci
           npm run build
