@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, Maximize2, X } from '@lucide/vue'
 import { galleryImages } from '~/utils/productMediaClient'
-import { productPhotoUrl, productPhotoCredit } from '~/utils/curatedProductImages'
+import { productPhotoUrl, productPhotoCredit, categoryPreviewArtwork } from '~/utils/curatedProductImages'
 import {
   PRODUCT_THUMBNAIL_WINDOW,
   gallerySwipeDirection,
@@ -133,8 +133,9 @@ function restoreZoomFocus() { zoomButton.value?.focus() }
               decoding="async"
               @error="markFailed(active)"
             >
-            <span v-else :key="'missing:' + active" class="dz-gallery-missing">
-              {{ fa ? 'تصویر واقعی این مدل هنوز در دسترس نیست' : 'Real model photo is not available yet' }}
+            <span v-else :key="'missing:' + active" class="dz-gallery-missing dz-gallery-illustrative">
+              <img :src="categoryPreviewArtwork(category || '')" alt="" aria-hidden="true" width="220" height="170">
+              <small>{{ fa ? 'تصویر نمادین دسته‌بندی؛ تصویر واقعی این مدل هنوز در دسترس نیست' : 'Category illustration — exact-model photo pending' }}</small>
             </span>
           </Transition>
           <span v-if="active && !failedImages[active]" class="dz-gallery-zoom-hint" aria-hidden="true">
