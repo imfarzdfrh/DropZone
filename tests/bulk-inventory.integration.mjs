@@ -236,6 +236,19 @@ try {
   assert.equal(paged.data.length, 1)
   assert.equal(paged.pagination.limit, 1)
   assert.equal(paged.pagination.page, 2)
+  const seededListResponse = await request('/api/v1/products?q=bulk-ci-incomplete')
+  assert.equal(seededListResponse.status, 200)
+  const seededList = (await seededListResponse.json()).data
+  assert.equal(seededList.find(row => row.slug === 'bulk-ci-incomplete')?.curated_seed, true)
+  const handmadeList = (await (await request('/api/v1/products?q=bulk-ci-product')).json()).data
+  assert.equal(handmadeList.find(row => row.slug === 'bulk-ci-product')?.curated_seed, false)
+  const seededDetailResponse = await request('/api/v1/products/bulk-ci-incomplete')
+  assert.equal(seededDetailResponse.status, 200)
+  const seededDetail = (await seededDetailResponse.json()).data
+  assert.equal(seededDetail.curated_seed, true)
+  assert.equal(seededDetail.variants.find(row => row.sku === 'DZ-CAT-BULK-CI-TEMP')?.curated_seed, true)
+  console.log('PASS: storefront product list and variant details identify provisional starter catalog data')
+
   console.log('PASS: admin-only read-only product review counts, filters, pagination and demo markers')
 
   console.log('PASS: authenticated SKU review, exact version checks, stock and discount safety, atomic bulk edits')
