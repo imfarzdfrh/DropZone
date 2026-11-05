@@ -249,3 +249,19 @@
 .dz-live-photo-credit a { color: var(--dz-muted); text-decoration: underline; text-underline-offset: 3px; }
 .dz-live-photo-credit a:hover { color: var(--dz-accent); }
 .dz-spotlight-stage .dz-live-photo-missing { max-width: 360px; }
+
+
+/* Missing exact-model photography: decorative catalog art is clearly labeled.
+   No placeholder is written to commerce_products.image_url. */
+.dz-live-photo-illustrative { gap: 12px; justify-items: center; }
+.dz-live-card-image .dz-live-photo-illustrative img {
+  display:block; width:min(70%,148px); height:auto; max-height:128px;
+  object-fit:contain; opacity:.8; filter:drop-shadow(0 12px 24px #060e1a77);
+}
+.dz-live-photo-illustrative small { display:block; max-width:210px; font-size:11px; line-height:1.65; color:#b9cbd5; }
+.dz-product-page .dz-gallery-illustrative { justify-items:center; gap:18px; }
+.dz-product-page .dz-gallery-illustrative img {
+  display:block; width:min(50%,220px); height:auto; max-height:170px;
+  object-fit:contain;opacity:.82;filter:drop-shadow(0 12px 20px #0a142477);
+}
+.dz-product-page .dz-gallery-illustrative small { max-width:360px;font-size:12px;line-height:1.7; }
