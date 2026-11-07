@@ -258,7 +258,7 @@ try {
   assert.ok(getExpired.data.reservation_expires_at)
   const getActive = await (await request('/api/v1/sandbox/orders/' + activeId, { cookie: second.cookie })).json()
   assert.equal(getActive.data.reservation_expired, false)
-  const maintenance = '/api/v1/sandbox/maintenance/expire'
+  const maintenance = '/api/v1/admin/sandbox-expire'
   const postCleanup = (body, opt = {}) => request(maintenance, {
     method: 'POST', body, cookie: adminCookie, ...opt,
   })
