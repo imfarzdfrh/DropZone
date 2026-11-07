@@ -17,7 +17,9 @@ export default defineEventHandler(async (event) => {
       o.shipping_toman::text AS shipping_toman,
       o.discount_toman::text AS discount_toman,
       o.total_toman::text AS total_toman,
-      o.shipping_address, o.created_at, o.updated_at
+      o.shipping_address, o.created_at, o.updated_at,
+      (o.created_at + interval '30 minutes') AS reservation_expires_at,
+      (o.status = 'pending_payment' AND o.created_at <= now() - interval '30 minutes') AS reservation_expired
     FROM commerce_orders o
     JOIN commerce_sandbox_order_requests r ON r.order_id = o.id
     WHERE o.id = ${id}::uuid AND o.customer_id = ${customer.id}::uuid
@@ -48,6 +50,9 @@ export default defineEventHandler(async (event) => {
       total_toman: String(order.total_toman),
       shipping_address: order.shipping_address,
       shipping_quote_pending: order.shipping_address !== null,
+      reservation_expires_at: order.reservation_expires_at instanceof Date
+        ? order.reservation_expires_at.toISOString() : String(order.reservation_expires_at),
+      reservation_expired: Boolean(order.reservation_expired),
       created_at: order.created_at instanceof Date ? order.created_at.toISOString() : String(order.created_at),
       updated_at: order.updated_at instanceof Date ? order.updated_at.toISOString() : String(order.updated_at),
       items: items.map(row => ({
