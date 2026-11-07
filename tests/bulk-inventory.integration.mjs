@@ -31,6 +31,7 @@ try {
   await sql.unsafe(readFileSync('server/db/migrations/001_commerce_foundation.sql', 'utf8'))
   await sql.unsafe(readFileSync('server/db/migrations/002_commerce_admin.sql', 'utf8'))
   await sql.unsafe(readFileSync('server/db/migrations/003_product_media_gallery.sql', 'utf8'))
+  await sql.unsafe(readFileSync('server/db/migrations/009_product_approval_audit.sql', 'utf8'))
   const [category] = await sql`
     INSERT INTO commerce_categories (slug, name_fa)
     VALUES ('bulk-ci-category', 'دسته تست گروهی') RETURNING id
@@ -250,6 +251,69 @@ try {
   console.log('PASS: storefront product list and variant details identify provisional starter catalog data')
 
   console.log('PASS: admin-only read-only product review counts, filters, pagination and demo markers')
+
+  // Product approval: explicit supplier attestations, authenticated audit and
+  // automatic staleness whenever a reviewed SKU or product changes.
+  const reviewPath = '/api/v1/admin/product-approvals/' + String(product.id)
+  assert.equal((await request(reviewPath, { authenticated: false })).status, 401)
+  const reviewInitialResponse = await request(reviewPath)
+  assert.equal(reviewInitialResponse.status, 200)
+  const reviewInitial = (await reviewInitialResponse.json()).data
+  assert.equal(reviewInitial.ready_for_review, false, 'missing specifications should block approval')
+  assert.equal(reviewInitial.status, 'unreviewed')
+  const approvalData = {
+    action: 'approve', fingerprint: reviewInitial.fingerprint,
+    supplier_name: 'Local Supplier', supplier_reference: 'INV-CI-001',
+    review_note: 'Checked authorized supplier invoice and ownership',
+    image_rights_confirmed: true, price_stock_confirmed: true,
+    specifications_confirmed: true, fulfillment_confirmed: true,
+  }
+  assert.equal((await request(reviewPath, { method: 'POST', body: approvalData, authenticated: false })).status, 401)
+  assert.equal((await request(reviewPath, { method: 'POST', body: approvalData, requestOrigin: 'https://evil.test' })).status, 403)
+  assert.equal((await request(reviewPath, { method: 'POST', body: approvalData })).status, 409,
+    'missing required product fields should refuse approval')
+  await sql`UPDATE commerce_products
+    SET specifications = '{"type":"gaming"}'::jsonb, updated_at = now()
+    WHERE id = ${product.id}`
+  const snapshot = (await (await request(reviewPath)).json()).data
+  assert.equal(snapshot.ready_for_review, true)
+  assert.notEqual(snapshot.fingerprint, reviewInitial.fingerprint)
+  const readyBody = { ...approvalData, fingerprint: snapshot.fingerprint }
+  assert.equal((await request(reviewPath, { method: 'POST', body: approvalData })).status, 409,
+    'outdated exact-revision confirmation must be rejected')
+  assert.equal((await request(reviewPath, { method: 'POST', body: {
+    ...readyBody, image_rights_confirmed: false,
+  } })).status, 400, 'every manual attestation must be positive')
+  assert.equal((await request(reviewPath, { method: 'POST', body: readyBody })).status, 200)
+  assert.equal((await (await request(reviewPath)).json()).data.status, 'approved')
+  assert.equal((await request(reviewPath, { method: 'POST', body: readyBody })).status, 409,
+    'duplicate confirmations at the same revision must be blocked')
+  await sql`
+    UPDATE commerce_product_variants
+    SET price_toman = price_toman + 1000, updated_at = now()
+    WHERE id = ${second.id}
+  `
+  const staleApproval = (await (await request(reviewPath)).json()).data
+  assert.equal(staleApproval.status, 'stale', 'SKU price change must invalidate prior approval')
+  assert.equal((await request(reviewPath, { method: 'POST', body: {
+    action: 'revoke', fingerprint: staleApproval.fingerprint,
+    review_note: 'Supplier quote changed; approval was retracted.',
+  } })).status, 200)
+  assert.equal((await (await request(reviewPath)).json()).data.status, 'revoked')
+  const history = await sql`
+    SELECT action, admin_id::text, review_note
+    FROM commerce_product_approval_events
+    WHERE product_id = ${product.id} ORDER BY id
+  `
+  assert.deepEqual(history.map(row => row.action), ['approved', 'revoked'])
+  assert.equal(history[0].admin_id, String(admin.id))
+  try {
+    await sql`DELETE FROM commerce_product_approval_events WHERE product_id = ${product.id}`
+    assert.fail('Audit delete should be rejected by trigger')
+  } catch (error) {
+    assert.match(String(error.message), /immutable/)
+  }
+  console.log('PASS: product approval attestation, fingerprint staleness and immutable audit')
 
   console.log('PASS: authenticated SKU review, exact version checks, stock and discount safety, atomic bulk edits')
 } finally {

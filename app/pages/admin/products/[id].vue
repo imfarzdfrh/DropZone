@@ -32,6 +32,73 @@ const uploadingImages = ref(false)
 const loading = ref(false)
 const error = ref('')
 const success = ref('')
+interface ApprovalState {
+  fingerprint: string
+  ready_for_review: boolean
+  status: 'unreviewed' | 'approved' | 'stale' | 'revoked'
+  checks: { active_product: boolean; image_saved: boolean; specifications_present: boolean; priced_and_available_variant: boolean }
+  event: { supplier_name: string | null; review_note: string; created_at: string } | null
+}
+const approval = ref<ApprovalState | null>(null)
+const approvalBusy = ref(false)
+const approvalError = ref('')
+const approvalSuccess = ref('')
+const approvalForm = reactive({
+  supplier_name: '',
+  supplier_reference: '',
+  review_note: '',
+  image_rights_confirmed: false,
+  price_stock_confirmed: false,
+  specifications_confirmed: false,
+  fulfillment_confirmed: false,
+})
+async function loadApproval() {
+  try {
+    const response = await api.fetch<{ data: ApprovalState }>(
+      api.endpoint(`/api/v1/admin/product-approvals/${id}`),
+    )
+    approval.value = response.data
+  } catch {
+    approvalError.value = 'خواندن وضعیت تأیید ناموفق بود. Migration 009 و اتصال مدیر را بررسی کن.'
+  }
+}
+async function submitApproval(action: 'approve' | 'revoke') {
+  if (!approval.value || approvalBusy.value) return
+  approvalError.value = ''
+  approvalSuccess.value = ''
+  if (!window.confirm(action === 'approve'
+    ? 'صحت قیمت، موجودی، مشخصات، حقوق تصاویر و تأمین‌کننده این محصول را شخصاً بررسی و تأیید کرده‌ای؟'
+    : 'تأیید ثبت‌شده این محصول لغو شود؟')) return
+  approvalBusy.value = true
+  try {
+    await api.fetch(api.endpoint(`/api/v1/admin/product-approvals/${id}`), {
+      method: 'POST',
+      body: {
+        action,
+        fingerprint: approval.value.fingerprint,
+        review_note: approvalForm.review_note,
+        ...(action === 'approve' ? {
+          supplier_name: approvalForm.supplier_name,
+          supplier_reference: approvalForm.supplier_reference,
+          image_rights_confirmed: approvalForm.image_rights_confirmed,
+          price_stock_confirmed: approvalForm.price_stock_confirmed,
+          specifications_confirmed: approvalForm.specifications_confirmed,
+          fulfillment_confirmed: approvalForm.fulfillment_confirmed,
+        } : {}),
+      },
+    })
+    await loadApproval()
+    approvalForm.review_note = ''
+    approvalSuccess.value = action === 'approve' ? 'تأیید این نسخه از محصول ثبت شد؛ پرداخت واقعی هنوز فعال نیست.' : 'لغو تأیید ثبت شد.'
+  } catch (err: unknown) {
+    const failure = err as { data?: { statusMessage?: string }; statusMessage?: string }
+    approvalError.value = failure.data?.statusMessage || failure.statusMessage ||
+      'ثبت نتیجه بازبینی ناموفق بود؛ صفحه را تازه‌سازی کن.'
+  } finally {
+    approvalBusy.value = false
+  }
+}
+
 const adding = ref(false)
 const newVariant = reactive({
   sku: '', title: '', price_toman: '', sale_price_toman: '',
@@ -56,6 +123,7 @@ async function loadProduct() {
   product.value = response.data
   imageUrls.value = response.data.image_urls?.length ? [...response.data.image_urls] : response.data.image_url ? [response.data.image_url] : []
   specRows.value = rowsFromSpecifications(response.data.specifications || {})
+  await loadApproval()
 }
 onMounted(async () => {
   try {
@@ -88,6 +156,7 @@ async function saveProduct() {
 async function reloadVariants() {
   const response = await api.fetch<{ data: Product }>(api.endpoint(`/api/v1/admin/products/${id}`))
   if (product.value) product.value.variants = response.data.variants
+  await loadApproval()
 }
 
 async function saveVariant(variant: Variant) {
@@ -160,6 +229,63 @@ async function addVariant() {
         </form>
       </section>
       <div class="dzadmin-spacer" />
+      <section class="dzadmin-card dz-approval-card">
+        <p class="dzadmin-kicker">SELLER VERIFICATION / AUDIT</p>
+        <h2>تأیید رسمی اطلاعات محصول</h2>
+        <p class="dzadmin-description">
+          فقط بعد از بررسی واقعی تأمین‌کننده، موجودی، قیمت، اطلاعات و حقوق استفاده از عکس تأیید کن.
+          تأیید نسخه‌دار است و با هر تغییر مؤثر در مشخصات یا SKUها اعتبارش از دست می‌رود.
+        </p>
+        <p class="dzadmin-note">این تأیید اجازه دریافت پول یا ثبت سفارش عملیاتی نیست؛ آن قابلیت‌ها هنوز قفل هستند.</p>
+        <p v-if="approvalError" class="dzadmin-notice" role="alert">{{ approvalError }}</p>
+        <p v-if="approvalSuccess" class="dzadmin-success" role="status">{{ approvalSuccess }}</p>
+        <template v-if="approval">
+          <p class="dz-approval-label">
+            وضعیت:
+            <strong>{{ approval.status === 'approved' ? 'تأییدشده برای اطلاعات فعلی' : approval.status === 'stale' ? 'تأیید قبلی نامعتبر شده' : approval.status === 'revoked' ? 'تأیید لغوشده' : 'هنوز تأیید نشده' }}</strong>
+          </p>
+          <p v-if="approval.event" class="dzadmin-note">
+            آخرین بررسی: {{ new Date(approval.event.created_at).toLocaleString('fa-IR') }} —
+            {{ approval.event.supplier_name || 'ثبت لغو تأیید' }}
+          </p>
+          <div class="dz-approval-checks">
+            <span :class="{ ok: approval.checks.active_product }">محصول و دسته فعال</span>
+            <span :class="{ ok: approval.checks.image_saved }">عکس ثبت‌شده</span>
+            <span :class="{ ok: approval.checks.specifications_present }">مشخصات درج‌شده</span>
+            <span :class="{ ok: approval.checks.priced_and_available_variant }">مدل دارای قیمت و موجودی آزاد</span>
+          </div>
+          <div class="dzadmin-form-grid dz-approval-fields">
+            <div class="dzadmin-field">
+              <label for="supplier-name">نام تأمین‌کننده واقعی</label>
+              <input id="supplier-name" v-model.trim="approvalForm.supplier_name" maxlength="200" autocomplete="off" :disabled="approvalBusy">
+            </div>
+            <div class="dzadmin-field">
+              <label for="supplier-reference">شناسه استعلام / فاکتور / مدرک تأمین</label>
+              <input id="supplier-reference" v-model.trim="approvalForm.supplier_reference" maxlength="300" autocomplete="off" :disabled="approvalBusy">
+            </div>
+            <div class="dzadmin-field wide">
+              <label for="approval-note">توضیح بررسی (حداقل ۱۰ حرف)</label>
+              <textarea id="approval-note" v-model.trim="approvalForm.review_note" maxlength="1500" rows="3" :disabled="approvalBusy" />
+            </div>
+            <div class="dzadmin-field wide dz-approval-consents">
+              <label><input v-model="approvalForm.price_stock_confirmed" type="checkbox" :disabled="approvalBusy"> قیمت و موجودی را واقعاً با تأمین‌کننده بررسی کردم</label>
+              <label><input v-model="approvalForm.image_rights_confirmed" type="checkbox" :disabled="approvalBusy"> مدل عکس و حق استفاده تجاری از تصویر را بررسی کردم</label>
+              <label><input v-model="approvalForm.specifications_confirmed" type="checkbox" :disabled="approvalBusy"> مشخصات دقیق، مدل و نوع محصول را بررسی کردم</label>
+              <label><input v-model="approvalForm.fulfillment_confirmed" type="checkbox" :disabled="approvalBusy"> روش تحویل/ارسال کالا و امکان تأمین را بررسی کردم</label>
+            </div>
+            <div class="dzadmin-actions dz-approval-actions">
+              <button type="button" class="dzadmin-button primary"
+                :disabled="approvalBusy || loading || !approval.ready_for_review || approval.status === 'approved' || !approvalForm.supplier_name || !approvalForm.supplier_reference || approvalForm.review_note.length < 10 || !approvalForm.price_stock_confirmed || !approvalForm.image_rights_confirmed || !approvalForm.specifications_confirmed || !approvalForm.fulfillment_confirmed"
+                @click="submitApproval('approve')">تأیید اطلاعات این نسخه</button>
+              <button type="button" class="dzadmin-button ghost"
+                :disabled="approvalBusy || !['approved', 'stale'].includes(approval.status) || approvalForm.review_note.length < 10"
+                @click="submitApproval('revoke')">لغو تأیید (با ثبت دلیل)</button>
+              <button type="button" class="dzadmin-button secondary" :disabled="approvalBusy" @click="loadApproval">بازخوانی وضعیت</button>
+            </div>
+          </div>
+        </template>
+      </section>
+      <div class="dzadmin-spacer" />
       <section class="dzadmin-card">
         <div class="dzadmin-section-head">
           <h2 style="margin:0">مدل‌ها، قیمت و موجودی</h2>
@@ -190,3 +316,16 @@ async function addVariant() {
     </template>
   </AdminShell>
 </template>
+
+<style scoped>
+.dz-approval-card{display:grid;gap:14px}
+.dz-approval-label{border:1px solid #486078;border-radius:12px;background:#182438;padding:12px 16px;color:#dae3ed}
+.dz-approval-label strong{color:#93e9d9}
+.dz-approval-checks{display:flex;flex-wrap:wrap;gap:10px}
+.dz-approval-checks span{border-radius:12px;padding:9px 12px;border:1px solid #7e553d;background:#8c482015;color:#ecb9a2;font-size:12px}
+.dz-approval-checks span.ok{border-color:#438b7e;background:#3f9c8422;color:#91e7cc}
+.dz-approval-consents{display:grid;gap:10px}
+.dz-approval-consents label{display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.7;color:#c7d6e2}
+.dz-approval-consents input{accent-color:#72e2ce}
+.dz-approval-actions{flex-wrap:wrap;gap:10px}
+</style>
