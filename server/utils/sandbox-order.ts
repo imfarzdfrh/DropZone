@@ -234,8 +234,14 @@ export async function settleSandboxOrder(
     FOR UPDATE OF o
   `
   if (!order) throw createError({ statusCode: 404, statusMessage: 'Sandbox order not found' })
-  if (outcome === 'simulate_success' && order.shipping_quote_pending)
-    throw createError({ statusCode: 409, statusMessage: 'Shipping quote must be finalized before simulated payment' })
+  if (outcome === 'simulate_success' && order.shipping_quote_pending) {
+    const [quote] = await tx`
+      SELECT id FROM commerce_sandbox_shipping_quotes
+      WHERE order_id = ${id}::uuid AND status='accepted' AND expires_at>now()
+      LIMIT 1
+    `
+    if (!quote) throw createError({ statusCode: 409, statusMessage: 'Shipping quote is not accepted or has expired' })
+  }
   const goal = outcome === 'cancel' ? 'cancelled' : 'paid'
   if (order.status !== 'pending_payment') {
     if (order.status !== goal) throw createError({ statusCode: 409, statusMessage: 'Order already finalized' })
@@ -244,7 +250,8 @@ export async function settleSandboxOrder(
   }
   // Lock all related variants deterministically while holding the order lock.
   const lines = await tx`
-    SELECT h.variant_id::text AS variant_id, h.quantity, h.state
+    SELECT h.variant_id::text AS variant_id, h.quantity, h.state,
+      h.expires_at > now() AS hold_valid
     FROM commerce_sandbox_order_holds h
     JOIN commerce_product_variants v ON v.id = h.variant_id
     WHERE h.order_id = ${id}::uuid ORDER BY v.id
@@ -252,6 +259,8 @@ export async function settleSandboxOrder(
   `
   if (!lines.length || lines.some(line => line.state !== 'held'))
     throw createError({ statusCode: 409, statusMessage: 'Invalid order reservation state' })
+  if (outcome === 'simulate_success' && lines.some(line => !line.hold_valid))
+    throw createError({ statusCode: 409, statusMessage: 'Stock reservation has expired; cancel and release stock' })
   for (const line of lines) {
     if (outcome === 'cancel') {
       const [released] = await tx`
