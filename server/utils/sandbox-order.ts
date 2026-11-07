@@ -240,7 +240,7 @@ export async function settleSandboxOrder(
       WHERE order_id = ${id}::uuid AND status='accepted' AND expires_at>now()
       LIMIT 1
     `
-    if (!quote) throw createError({ statusCode: 409, statusMessage: 'Shipping quote is not accepted or has expired' })
+    if (!quote) throw createError({ statusCode: 409, statusMessage: 'Shipping quote must be finalized before simulated payment (accepted and unexpired)' })
   }
   const goal = outcome === 'cancel' ? 'cancelled' : 'paid'
   if (order.status !== 'pending_payment') {
