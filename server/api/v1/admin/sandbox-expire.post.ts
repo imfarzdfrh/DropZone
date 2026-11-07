@@ -5,7 +5,8 @@ import { expireSandboxOrderHolds } from '../../../utils/sandbox-order-expiration
 import { requireOrderSandbox } from '../../../utils/sandbox-order'
 
 /**
- * Admin session cookie is scoped to /api/v1/admin, so this route resides there.\n * Manual sandbox maintenance only. Rejected on any regular dev/live DB,
+ * Admin session cookie is scoped to /api/v1/admin, so this route resides there.
+ * Manual sandbox maintenance only. Rejected on any regular dev/live DB,
  * remote request, unauthenticated caller or mismatched Origin.
  */
 export default defineEventHandler(async (event) => {
