@@ -267,8 +267,9 @@ try {
   assert.equal((await postCleanup({ limit: 500 })).status, 400)
   assert.equal((await postCleanup({ limit: 5, cutoff: 'tomorrow' })).status, 400)
   const cleanedResponse = await postCleanup({ limit: 1 })
-  assert.equal(cleanedResponse.status, 200, await cleanedResponse.text())
-  const cleaned = (await cleanedResponse.json()).data
+  const cleanedText = await cleanedResponse.text()
+  assert.equal(cleanedResponse.status, 200, cleanedText)
+  const cleaned = JSON.parse(cleanedText).data
   assert.equal(cleaned.expired_orders, 1)
   assert.equal(cleaned.released_units, 1)
   assert.equal(cleaned.released_lines, 1)
