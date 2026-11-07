@@ -24,7 +24,8 @@
     "test:admin:orders": "node tests/admin-orders.integration.mjs",
     "test:sandbox:orders": "node tests/sandbox-order.integration.mjs",
     "test:sandbox:checkout": "node tests/sandbox-checkout.integration.mjs",
-    "preflight:phase1": "node scripts/phase1-preflight.mjs"
+    "preflight:phase1": "node scripts/phase1-preflight.mjs",
+    "audit:css": "node scripts/audit-css.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",

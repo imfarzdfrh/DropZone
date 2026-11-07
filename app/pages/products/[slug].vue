@@ -196,3 +196,6 @@ useSeoMeta({
     <SiteFooter />
   </div>
 </template>
+
+<!-- Product styling stays on product routes; not globally bundled. -->
+<style src="../../assets/css/product-detail.css"></style>

@@ -188,3 +188,6 @@ useHead(() => {
 @media(max-width:980px) { .dz-pdp-hero,.dz-pdp-content { grid-template-columns:minmax(0,1fr); } .dz-pdp-image { min-height:410px; } }
 @media(max-width:600px) { .dz-pdp-container { padding:16px 15px 60px; } .dz-pdp-image { min-height:300px; padding:55px 14px 15px; } .dz-pdp-image img { max-height:290px; } .dz-pdp-order { padding:18px; } .dz-pdp-related-heading { flex-direction:column; align-items:start; } }
 </style>
+
+<!-- Shared by localized demo product routes; keep selectors unscoped. -->
+<style src="../assets/css/product-detail.css"></style>
