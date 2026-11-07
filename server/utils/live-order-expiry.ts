@@ -8,7 +8,7 @@ import type postgres from 'postgres'
  * A payment verifier MUST take the commerce_orders row lock and examine
  * order status + reservation state before ever treating payment as captured.
  */
-export async function sweepExpiredLiveHolds(sql: postgres.Sql, limit = 30) {
+export async function sweepExpiredLiveHolds(sql: postgres.Sql, adminId: string, limit = 30) {
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid expiry sweep limit' })
   }
@@ -48,7 +48,15 @@ export async function sweepExpiredLiveHolds(sql: postgres.Sql, limit = 30) {
             AND status IN ('pending', 'verified')
         ) AS unsafe
       `
-      if (!payment || payment.unsafe) return 'payment-protected' as const
+      if (!payment || payment.unsafe) {
+        if (payment?.unsafe) await tx`
+          INSERT INTO commerce_live_order_events
+            (order_id,event_type,actor_type,actor_admin_id,detail)
+          VALUES (${String(row.id)}::uuid,'payment_reconciliation_hold',
+            'admin',${adminId}::uuid,'{}'::jsonb)
+        `
+        return 'payment-protected' as const
+      }
 
       const holds = await tx`
         SELECT h.variant_id::text AS variant_id, h.quantity,
@@ -99,6 +107,12 @@ export async function sweepExpiredLiveHolds(sql: postgres.Sql, limit = 30) {
       if (!closed) {
         throw createError({ statusCode: 409, statusMessage: 'Order changed during expiration' })
       }
+      await tx`
+        INSERT INTO commerce_live_order_events
+          (order_id,event_type,actor_type,actor_admin_id,detail)
+        VALUES (${String(row.id)}::uuid,'hold_expired','admin',
+          ${adminId}::uuid,${tx.json({ hold_count: holds.length })}::jsonb)
+      `
       return 'cancelled' as const
     })
     if (outcome === 'cancelled') cancelled += 1
