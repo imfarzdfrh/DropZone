@@ -67,7 +67,7 @@ export async function issueSandboxShippingQuote(
     )::integer AS valid
     FROM commerce_sandbox_order_holds WHERE order_id=${orderId}::uuid
   `
-  if (!Number(holds?.count) || holds.count !== holds.valid)
+  if (!Number(holds?.count || 0) || Number(holds?.count) !== Number(holds?.valid))
     throw createError({ statusCode: 409, statusMessage: 'Order reservation has expired or is unavailable' })
 
   const [last] = await tx`
@@ -93,6 +93,7 @@ export async function issueSandboxShippingQuote(
       ${adminId}::uuid, now() + interval '15 minutes')
     RETURNING id::text AS id
   `
+  if (!created) throw createError({ statusCode: 503, statusMessage: 'Could not issue sandbox shipping quote' })
   return { ...(await sandboxQuoteForOrder(tx, orderId)), id: String(created.id), sandbox: true, paymentVerified: false }
 }
 
@@ -122,7 +123,7 @@ export async function acceptSandboxShippingQuote(
       COUNT(*) FILTER (WHERE state='held' AND expires_at>now())::integer AS valid
     FROM commerce_sandbox_order_holds WHERE order_id=${orderId}::uuid
   `
-  if (!Number(holds?.count) || holds.count !== holds.valid)
+  if (!Number(holds?.count || 0) || Number(holds?.count) !== Number(holds?.valid))
     throw createError({ statusCode: 409, statusMessage: 'Stock reservation expired before shipping acceptance' })
   await tx`
     UPDATE commerce_sandbox_shipping_quotes
