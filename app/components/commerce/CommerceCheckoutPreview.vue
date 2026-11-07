@@ -65,6 +65,8 @@ onMounted(() => {
       ) }}</p>
     </div>
 
+    <CommerceCheckoutReadiness />
+
     <div v-if="checkingLatest" class="dz-live-preview-notice" role="status" aria-live="polite">
       <StoreIcon name="cart" :size="24" />
       <div>
