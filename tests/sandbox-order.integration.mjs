@@ -58,7 +58,7 @@ try {
   for (const name of [
     '001_commerce_foundation', '002_commerce_admin', '003_product_media_gallery',
     '004_live_carts', '005_customer_auth', '006_customer_recovery',
-    '007_customer_profile', '008_sandbox_order_holds',
+    '007_customer_profile', '008_sandbox_order_holds', '010_sandbox_order_expirations',
   ]) {
     await sql.unsafe(readFileSync('server/db/migrations/' + name + '.sql', 'utf8'))
   }
@@ -76,6 +76,16 @@ try {
   `
   const first = await newCustomer('sandbox-stage9-first@example.test', 'A'.repeat(43))
   const second = await newCustomer('sandbox-stage9-second@example.test', 'B'.repeat(43))
+  const adminToken = 'M'.repeat(43)
+  const [admin] = await sql`
+    INSERT INTO commerce_admins (email, name, password_hash)
+    VALUES ('expiry-ci@example.test', 'Expiry CI', 'not-used-for-login') RETURNING id
+  `
+  await sql`
+    INSERT INTO commerce_admin_sessions (admin_id, token_hash, expires_at)
+    VALUES (${admin.id}, ${digest(adminToken)}, now() + interval '1 hour')
+  `
+  const adminCookie = 'dz_admin_session=' + adminToken
   for (const who of [first, second]) {
     await sql`
       INSERT INTO commerce_cart_items (cart_id, variant_id, quantity)
@@ -87,6 +97,7 @@ try {
       NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED: 'true',
       NUXT_PUBLIC_CUSTOMER_AUTH_ENABLED: 'true',
       DROPZONE_SANDBOX_ORDERS_ENABLED: 'true',
+      DROPZONE_ADMIN_ORIGIN: base,
     },
     stdio: 'ignore',
   })
@@ -219,6 +230,83 @@ try {
     SELECT stock_reserved FROM commerce_product_variants WHERE id = ${racingVariant.id}
   `
   assert.equal(releasedAfterRace.stock_reserved, 0)
+
+  // Stage 11: expiration releases only timed-out pending reservations.
+  const [expiryVariant] = await sql`
+    INSERT INTO commerce_product_variants (product_id, sku, title, price_toman, stock_on_hand)
+    VALUES (${product.id}, 'DZ-STAGE11-EXPIRE', 'Expiry control', 100000, 3) RETURNING id
+  `
+  await sql`
+    INSERT INTO commerce_cart_items (cart_id, variant_id, quantity)
+    VALUES (${first.cartId}, ${expiryVariant.id}, 1),
+           (${second.cartId}, ${expiryVariant.id}, 1)
+  `
+  const expiredResponse = await postOrder(first, 'expiry-first', '100000')
+  const activeResponse = await postOrder(second, 'expiry-second', '100000')
+  assert.equal(expiredResponse.status, 200)
+  assert.equal(activeResponse.status, 200)
+  const expiredId = (await expiredResponse.json()).data.id
+  const activeId = (await activeResponse.json()).data.id
+  await sql`
+    UPDATE commerce_orders SET created_at = now() - interval '31 minutes'
+    WHERE id = ${expiredId}::uuid
+  `
+  assert.equal((await settle(first, expiredId, 'simulate_success')).status, 409,
+    'Expired stock holds must never be captured by a late simulated payment')
+  const getExpired = await (await request('/api/v1/sandbox/orders/' + expiredId, { cookie: first.cookie })).json()
+  assert.equal(getExpired.data.reservation_expired, true)
+  assert.ok(getExpired.data.reservation_expires_at)
+  const getActive = await (await request('/api/v1/sandbox/orders/' + activeId, { cookie: second.cookie })).json()
+  assert.equal(getActive.data.reservation_expired, false)
+  const maintenance = '/api/v1/admin/sandbox-expire'
+  const postCleanup = (body, opt = {}) => request(maintenance, {
+    method: 'POST', body, cookie: adminCookie, ...opt,
+  })
+  assert.equal((await postCleanup({ limit: 5 }, { cookie: undefined })).status, 401)
+  assert.equal((await postCleanup({ limit: 5 }, { origin: 'https://outside.example' })).status, 403)
+  assert.equal((await postCleanup({ limit: 500 })).status, 400)
+  assert.equal((await postCleanup({ limit: 5, cutoff: 'tomorrow' })).status, 400)
+  const cleanedResponse = await postCleanup({ limit: 1 })
+  const cleanedText = await cleanedResponse.text()
+  assert.equal(cleanedResponse.status, 200, cleanedText)
+  const cleaned = JSON.parse(cleanedText).data
+  assert.equal(cleaned.expired_orders, 1)
+  assert.equal(cleaned.released_units, 1)
+  assert.equal(cleaned.released_lines, 1)
+  const [afterExpiry] = await sql`
+    SELECT stock_on_hand, stock_reserved
+    FROM commerce_product_variants WHERE id = ${expiryVariant.id}
+  `
+  assert.equal(afterExpiry.stock_on_hand, 3, 'Expiry must not sell goods')
+  assert.equal(afterExpiry.stock_reserved, 1, 'Only the remaining active hold must stay reserved')
+  const [expiredOrder] = await sql`
+    SELECT status FROM commerce_orders WHERE id = ${expiredId}::uuid
+  `
+  assert.equal(expiredOrder.status, 'cancelled')
+  const [expirationAudit] = await sql`
+    SELECT released_units, released_lines FROM commerce_sandbox_order_expirations
+    WHERE order_id = ${expiredId}::uuid
+  `
+  assert.equal(expirationAudit.released_units, 1)
+  const [hold] = await sql`
+    SELECT state FROM commerce_sandbox_order_holds
+    WHERE order_id = ${expiredId}::uuid
+  `
+  assert.equal(hold.state, 'released')
+  const repeatResponse = await postCleanup({ limit: 5 })
+  assert.equal(repeatResponse.status, 200)
+  assert.equal((await repeatResponse.json()).data.expired_orders, 0, 'Repeated cleanup is idempotent')
+  assert.equal((await settle(first, expiredId, 'simulate_success')).status, 409)
+  assert.equal((await settle(second, activeId, 'cancel')).status, 200)
+  const [allReleased] = await sql`
+    SELECT stock_reserved FROM commerce_product_variants WHERE id = ${expiryVariant.id}
+  `
+  assert.equal(allReleased.stock_reserved, 0)
+  const [auditCount] = await sql`
+    SELECT COUNT(*)::integer AS total FROM commerce_sandbox_order_expirations
+  `
+  assert.equal(auditCount.total, 1)
+  console.log('PASS stage11: 30-minute expiry, admin-only cleanup, rollback-safe stock release, audit and idempotency.')
 
   console.log('PASS stage9: guarded sandbox, locked checkout, idempotency, concurrent stock holds, cancellation, simulated success, ownership and snapshots.')
 } finally {

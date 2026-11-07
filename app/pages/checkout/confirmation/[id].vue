@@ -27,6 +27,8 @@ interface SandboxOrder {
   total_toman: string
   shipping_address: SandboxShippingAddress | null
   shipping_quote_pending: boolean
+  reservation_expires_at: string
+  reservation_expired: boolean
   created_at: string
   updated_at: string
   items: SandboxOrderLine[]
@@ -49,10 +51,12 @@ const id = computed(() => typeof route.params.id === 'string' ? route.params.id 
 const money = (amount: string) => formatToman(amount, fa.value ? 'fa' : 'en')
 const pending = computed(() => order.value?.status === 'pending_payment')
 const cancelled = computed(() => order.value?.status === 'cancelled')
+const expired = computed(() => pending.value && order.value?.reservation_expired)
 const simulatedPaid = computed(() =>
   order.value?.status === 'paid' && order.value.payment?.provider === 'sandbox_simulated',
 )
 const statusText = computed(() => {
+  if (expired.value) return L('Sandbox hold expired — awaiting cleanup', 'زمان رزرو آزمایشی تمام شده؛ در انتظار آزادسازی')
   if (cancelled.value) return L('Sandbox order cancelled', 'سفارش آزمایشی لغو شد')
   if (simulatedPaid.value) return L('Simulated payment only', 'پرداخت فقط شبیه‌سازی شده')
   return L('Waiting for shipping quote and payment', 'در انتظار محاسبه ارسال و پرداخت')
@@ -152,11 +156,14 @@ useSeoMeta({
           </span>
           <span class="dz-sandbox-confirmation-kicker">{{ L('DROPZONE / SANDBOX ORDER', 'دراپ‌زون / سفارش آزمایشی') }}</span>
           <h1>{{ statusText }}</h1>
-          <p>{{ cancelled
+          <p>{{ expired
+            ? L('The sandbox reservation can no longer be settled. An authorized maintenance run will release the reserved stock.', 'مهلت این رزرو پایان یافته و پرداخت آزمایشی آن مجاز نیست. موجودی با اجرای پاک‌سازی مجاز آزاد می‌شود.')
+            : cancelled
             ? L('The test reservation was released. No payment was taken.', 'رزرو آزمایشی آزاد شد و هیچ پرداختی انجام نشد.')
             : simulatedPaid
               ? L('This is a simulated result only. No bank transaction was verified.', 'این نتیجه فقط شبیه‌سازی شده است و هیچ تراکنش بانکی تأیید نشده.')
               : L('Your test order was created. It is not a real purchase and is not ready for payment or shipment.', 'سفارش آزمایشی شما ثبت شد. این خرید واقعی نیست و هنوز آماده پرداخت یا ارسال نیست.') }}</p>
+          <p v-if="pending" class="dz-sandbox-confirmation-note">{{ L('Sandbox reservation deadline:', 'پایان مهلت رزرو آزمایشی:') }} {{ new Date(order.reservation_expires_at).toLocaleString(fa ? 'fa-IR' : 'en-US') }}</p>
           <div class="dz-sandbox-confirmation-number">
             <small>{{ L('Order number', 'شماره سفارش') }}</small>
             <strong dir="ltr">#{{ order.order_number }}</strong>
