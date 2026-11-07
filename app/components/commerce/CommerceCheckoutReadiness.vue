@@ -52,6 +52,7 @@ async function runReview() {
   const nextId = ++requestId
   review.value = null
   failure.value = ''
+  pending.value = false
   if (!authenticated.value || !account.initialized.value ||
       account.loading.value || !cart.initialized.value || cart.busy.value) return
   pending.value = true
