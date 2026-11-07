@@ -265,6 +265,19 @@ useSeoMeta({
         </CardFooter>
       </form>
       <form v-else class="profile-edit-form" @submit.prevent="saveRealProfile">
+        <div class="profile-account-identity">
+          <div class="profile-avatar-preview">
+            <UserAvatar
+              :avatar="user?.avatar ?? null"
+              :name="account.displayName.value || user?.username || 'Player'"
+              size="xl"
+            />
+          </div>
+          <div>
+            <strong>{{ account.displayName.value || user?.username || (locale === 'fa' ? 'حساب کاربری' : 'Player account') }}</strong>
+            <p>{{ locale === 'fa' ? 'کارت بازیکن شما در دراپ‌زون' : 'Your DropZone player identity' }}</p>
+          </div>
+        </div>
         <p class="account-demo-disclaimer" role="note">
           {{ locale === 'fa'
             ? 'نام، تلفن و توضیحات در سرور ذخیره می‌شوند. تغییر ایمیل نیازمند تأیید مالکیت است و آپلود تصویر حساب واقعی هنوز فعال نشده است.'
