@@ -67,6 +67,7 @@ try {
     '001_commerce_foundation', '002_commerce_admin', '003_product_media_gallery',
     '004_live_carts', '005_customer_auth', '006_customer_recovery',
     '007_customer_profile', '008_sandbox_order_holds',
+    '010_sandbox_shipping_quotes',
   ]) {
     await sql.unsafe(readFileSync('server/db/migrations/' + name + '.sql', 'utf8'))
   }
@@ -85,6 +86,17 @@ try {
     VALUES (${physical.id}, 'DZ-STAGE10-PHYSICAL', 'نسخه استاندارد', 125000, 4)
     RETURNING id
   `
+  const adminToken = 'Z'.repeat(43)
+  const [admin] = await sql`
+    INSERT INTO commerce_admins (email, name, password_hash)
+    VALUES ('stage10-shipping-admin@example.test','Shipping reviewer','test-only')
+    RETURNING id
+  `
+  await sql`
+    INSERT INTO commerce_admin_sessions (admin_id, token_hash, expires_at)
+    VALUES (${admin.id}, ${digest(adminToken)}, now() + interval '1 hour')
+  `
+  const adminCookie = 'dz_admin_session=' + adminToken
   const customer = await newCustomer('stage10-checkout@example.test', 'C'.repeat(43))
   const other = await newCustomer('stage10-other@example.test', 'D'.repeat(43))
   await sql`
@@ -101,6 +113,7 @@ try {
       NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED: 'true',
       NUXT_PUBLIC_CUSTOMER_AUTH_ENABLED: 'true',
       DROPZONE_SANDBOX_ORDERS_ENABLED: 'true',
+      DROPZONE_ADMIN_ORIGIN: base,
     },
     stdio: 'inherit',
   })
@@ -162,6 +175,79 @@ try {
   })
   assert.equal(changedAddressReplay.status, 409, 'Idempotency replay cannot silently change delivery details')
 
+  // Manual carrier quote: admin establishes a versioned exact amount,
+  // customer must acknowledge the exact quote before simulated settlement.
+  const quotePath = '/api/v1/admin/sandbox/orders/' + created.id + '/shipping-quote'
+  const customerAcceptPath = '/api/v1/sandbox/orders/' + created.id + '/shipping-quote/accept'
+  const quoteBody = {
+    carrier_name: 'Manual Test Carrier', source_reference: 'CI-SHIP-QUOTE-101',
+    fee_toman: '15000',
+  }
+  assert.equal((await request(quotePath, { method: 'POST', body: quoteBody })).status, 401,
+    'Shipping quote requires an admin session')
+  assert.equal((await request(quotePath, { method: 'POST', cookie: adminCookie,
+    origin: 'https://evil.test', body: quoteBody })).status, 403)
+  assert.equal((await request(quotePath, { method: 'POST', cookie: adminCookie,
+    body: { ...quoteBody, fee_toman: '-500' } })).status, 400)
+  assert.equal((await request(quotePath, { method: 'POST', cookie: adminCookie,
+    body: { ...quoteBody, fee_toman: '99999999' } })).status, 400)
+  const quoteRes = await request(quotePath, { method: 'POST', cookie: adminCookie, body: quoteBody })
+  assert.equal(quoteRes.status, 200, await quoteRes.clone().text())
+  const quote = (await quoteRes.json()).data
+  assert.equal(quote.status, 'offered')
+  assert.equal(quote.fee_toman, '15000')
+  const offered = (await (await getOrder(customer, created.id)).json()).data
+  assert.equal(offered.shipping_quote.fee_toman, '15000')
+  assert.equal(offered.shipping_quote_pending, true)
+  assert.equal((await settle(customer, created.id, 'simulate_success')).status, 409)
+  assert.equal((await request(customerAcceptPath, {
+    method: 'POST', cookie: other.cookie, body: {
+      quote_id: quote.id, expected_fee_toman: '15000',
+    },
+  })).status, 404, 'Other customer cannot accept shipping')
+  assert.equal((await request(customerAcceptPath, { method: 'POST', cookie: customer.cookie,
+    origin: 'https://evil.test', body: { quote_id: quote.id, expected_fee_toman: '15000' },
+  })).status, 403)
+  const replacementRes = await request(quotePath, {
+    method: 'POST', cookie: adminCookie,
+    body: { ...quoteBody, source_reference: 'CI-SHIP-QUOTE-102', fee_toman: '21000' },
+  })
+  assert.equal(replacementRes.status, 200, await replacementRes.clone().text())
+  const replacement = (await replacementRes.json()).data
+  assert.equal(replacement.version, quote.version + 1)
+  assert.equal((await request(customerAcceptPath, { method: 'POST',
+    cookie: customer.cookie, body: {
+      quote_id: quote.id, expected_fee_toman: '15000',
+    },
+  })).status, 409, 'A superseded shipping price must not be accepted')
+  assert.equal((await request(customerAcceptPath, { method: 'POST',
+    cookie: customer.cookie, body: {
+      quote_id: replacement.id, expected_fee_toman: '15000',
+    },
+  })).status, 409, 'Client must agree to exact new price')
+  const acceptedRes = await request(customerAcceptPath, { method: 'POST',
+    cookie: customer.cookie, body: {
+      quote_id: replacement.id, expected_fee_toman: '21000',
+    },
+  })
+  assert.equal(acceptedRes.status, 200, await acceptedRes.clone().text())
+  const accepted = (await acceptedRes.json()).data
+  assert.equal(accepted.total_toman, '271000')
+  const afterQuote = (await (await getOrder(customer, created.id)).json()).data
+  assert.equal(afterQuote.shipping_quote_pending, false)
+  assert.equal(afterQuote.shipping_quote.status, 'accepted')
+  assert.equal(afterQuote.shipping_toman, '21000')
+  assert.equal(afterQuote.total_toman, '271000')
+  assert.equal((await request(customerAcceptPath, { method: 'POST',
+    cookie: customer.cookie, body: {
+      quote_id: replacement.id, expected_fee_toman: '21000',
+    },
+  })).status, 409, 'Accepting an already accepted quote must not double charge')
+  assert.equal((await request(quotePath, { method: 'POST',
+    cookie: adminCookie, body: quoteBody,
+  })).status, 409, 'Admin cannot replace an already accepted quote')
+
+
   assert.equal((await settle(customer, created.id, 'cancel')).status, 200)
   const cancelled = (await (await getOrder(customer, created.id)).json()).data
   assert.equal(cancelled.status, 'cancelled')
@@ -170,6 +256,94 @@ try {
   `
   assert.equal(released.stock_on_hand, 4)
   assert.equal(released.stock_reserved, 0)
+
+  // Full physical sandbox lifecycle: quote, explicit acceptance and simulated
+  // settlement. No real payment is verified or sent to a bank.
+  await sql`
+    INSERT INTO commerce_cart_items (cart_id, variant_id, quantity)
+    VALUES (${other.cartId}, ${physicalVariant.id}, 1)
+  `
+  const physicalPaidResponse = await postOrder(other, {
+    idempotency_key: 'stage10-physical-quoted-simulation',
+    expected_subtotal_toman: '125000', shipping_address: address,
+  })
+  assert.equal(physicalPaidResponse.status, 200, await physicalPaidResponse.clone().text())
+  const physicalPaid = (await physicalPaidResponse.json()).data
+  const paidQuotePath = '/api/v1/admin/sandbox/orders/' + physicalPaid.id + '/shipping-quote'
+  const paidOfferResponse = await request(paidQuotePath, {
+    method: 'POST', cookie: adminCookie,
+    body: { carrier_name: 'Manual CI Carrier', source_reference: 'CI-PHYSICAL-PAID', fee_toman: '9000' },
+  })
+  assert.equal(paidOfferResponse.status, 200, await paidOfferResponse.clone().text())
+  const paidOffer = (await paidOfferResponse.json()).data
+  const paidAcceptance = await request('/api/v1/sandbox/orders/' + physicalPaid.id + '/shipping-quote/accept', {
+    method: 'POST', cookie: other.cookie, body: {
+      quote_id: paidOffer.id, expected_fee_toman: '9000',
+    },
+  })
+  assert.equal(paidAcceptance.status, 200)
+  const simulated = await settle(other, physicalPaid.id, 'simulate_success')
+  assert.equal(simulated.status, 200, await simulated.clone().text())
+  assert.equal((await simulated.json()).data.paymentVerified, false)
+  const [paidRecord] = await sql`
+    SELECT total_toman::text AS total, shipping_toman::text AS shipping
+    FROM commerce_orders WHERE id=${physicalPaid.id}
+  `
+  assert.equal(paidRecord.total, '134000')
+  assert.equal(paidRecord.shipping, '9000')
+  const [stockAfterPaid] = await sql`
+    SELECT stock_on_hand, stock_reserved
+    FROM commerce_product_variants WHERE id=${physicalVariant.id}
+  `
+  assert.equal(stockAfterPaid.stock_on_hand, 3)
+  assert.equal(stockAfterPaid.stock_reserved, 0)
+
+  // TTL is enforced: an expired hold cannot be accepted or settled;
+  // an explicit admin sandbox sweep atomically cancels and releases it.
+  await sql`
+    INSERT INTO commerce_cart_items (cart_id, variant_id, quantity)
+    VALUES (${other.cartId}, ${physicalVariant.id}, 2)
+  `
+  const expiryResponse = await postOrder(other, {
+    idempotency_key: 'stage10-expiry-simulation',
+    expected_subtotal_toman: '250000', shipping_address: address,
+  })
+  assert.equal(expiryResponse.status, 200)
+  const expiryOrder = (await expiryResponse.json()).data
+  const expireQuoteRes = await request('/api/v1/admin/sandbox/orders/' + expiryOrder.id + '/shipping-quote', {
+    method: 'POST', cookie: adminCookie, body: {
+      carrier_name: 'Manual CI Carrier', source_reference: 'CI-EXPIRING-HOLD', fee_toman: '5000',
+    },
+  })
+  assert.equal(expireQuoteRes.status, 200)
+  const expireQuote = (await expireQuoteRes.json()).data
+  await sql`
+    UPDATE commerce_sandbox_order_holds
+    SET expires_at=now()-interval '1 minute' WHERE order_id=${expiryOrder.id}
+  `
+  const expiredAcceptance = await request('/api/v1/sandbox/orders/' + expiryOrder.id + '/shipping-quote/accept', {
+    method: 'POST', cookie: other.cookie, body: {
+      quote_id: expireQuote.id, expected_fee_toman: '5000',
+    },
+  })
+  assert.equal(expiredAcceptance.status, 409)
+  assert.equal((await settle(other, expiryOrder.id, 'simulate_success')).status, 409)
+  assert.equal((await request('/api/v1/admin/sandbox/orders/sweep-expired', {
+    method: 'POST',
+  })).status, 401, 'Sweeping expired orders is admin-only')
+  const sweep = await request('/api/v1/admin/sandbox/orders/sweep-expired', {
+    method: 'POST', cookie: adminCookie,
+  })
+  assert.equal(sweep.status, 200, await sweep.clone().text())
+  assert.ok((await sweep.json()).data.expired_orders >= 1)
+  assert.equal((await (await getOrder(other, expiryOrder.id)).json()).data.status, 'cancelled')
+  const [expiredStock] = await sql`
+    SELECT stock_on_hand,stock_reserved FROM commerce_product_variants
+    WHERE id=${physicalVariant.id}
+  `
+  assert.equal(expiredStock.stock_on_hand, 3)
+  assert.equal(expiredStock.stock_reserved, 0)
+
 
   const [digital] = await sql`
     INSERT INTO commerce_products (category_id, slug, title_fa, kind, status)
@@ -198,7 +372,7 @@ try {
   assert.equal(digitalDetail.shipping_quote_pending, false)
   assert.equal((await settle(customer, digitalOrder.id, 'cancel')).status, 200)
 
-  console.log('PASS stage10: sandbox checkout address validation, physical/digital delivery rules, address snapshots, owner-only confirmation, idempotency and cancellation.')
+  console.log('PASS stage10: sandbox order safety, quoted shipping acceptance, stale quote guards, TTL sweep and simulated-only settlement.')
 } finally {
   server?.kill('SIGTERM')
   await sql.end({ timeout: 1 })

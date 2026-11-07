@@ -108,8 +108,11 @@ try {
   await page.getByRole('heading', { name: 'Reduced motion' }).waitFor();
   assert.equal(await page.getByLabel('Reduce motion').isChecked(), true);
   await page.getByRole('button', { name: /فارسی/ }).last().click();
+  // Language state updates reactively; allow hydration/watchers to settle.
+  await page.waitForFunction(() => document.documentElement.dir === 'rtl');
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   await page.reload();
+  await page.waitForFunction(() => document.documentElement.dir === 'rtl');
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   await page.getByRole('heading', { name: 'زبان سایت' }).waitFor();
   await page.goto(base + '/account/orders');

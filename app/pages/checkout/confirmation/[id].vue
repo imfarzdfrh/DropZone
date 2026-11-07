@@ -17,6 +17,16 @@ interface SandboxShippingAddress {
   postal_code: string | null
   delivery_note: string | null
 }
+interface SandboxShippingQuote {
+  id: string
+  version: number
+  carrier_name: string
+  source_reference: string
+  fee_toman: string
+  status: string
+  expired: boolean
+  expires_at: string
+}
 interface SandboxOrder {
   id: string
   order_number: string
@@ -27,6 +37,9 @@ interface SandboxOrder {
   total_toman: string
   shipping_address: SandboxShippingAddress | null
   shipping_quote_pending: boolean
+  shipping_quote: SandboxShippingQuote | null
+  stock_hold_expires_at: string | null
+  stock_hold_valid: boolean
   created_at: string
   updated_at: string
   items: SandboxOrderLine[]
@@ -44,6 +57,7 @@ const account = useAccount()
 const order = ref<SandboxOrder | null>(null)
 const loading = ref(true)
 const cancelling = ref(false)
+const accepting = ref(false)
 const errorMessage = ref('')
 const id = computed(() => typeof route.params.id === 'string' ? route.params.id : '')
 const money = (amount: string) => formatToman(amount, fa.value ? 'fa' : 'en')
@@ -55,7 +69,9 @@ const simulatedPaid = computed(() =>
 const statusText = computed(() => {
   if (cancelled.value) return L('Sandbox order cancelled', 'سفارش آزمایشی لغو شد')
   if (simulatedPaid.value) return L('Simulated payment only', 'پرداخت فقط شبیه‌سازی شده')
-  return L('Waiting for shipping quote and payment', 'در انتظار محاسبه ارسال و پرداخت')
+  return order.value?.shipping_quote?.status === 'accepted'
+    ? L('Shipping accepted; real payment is still disabled', 'هزینه ارسال تأیید شد؛ پرداخت واقعی همچنان غیرفعال است')
+    : L('Waiting for shipping quote and payment', 'در انتظار محاسبه ارسال و پرداخت')
 })
 
 async function loadOrder() {
@@ -98,6 +114,34 @@ async function cancelOrder() {
   } finally {
     cancelling.value = false
   }
+}
+
+async function acceptQuote() {
+  const quote = order.value?.shipping_quote
+  if (!quote || !order.value || !pending.value || accepting.value ||
+    quote.status !== 'offered' || quote.expired || !order.value.stock_hold_valid) return
+  if (!window.confirm(L(
+    'Accept the exact test shipping fee? This is not a real payment.',
+    'مبلغ دقیق ارسال آزمایشی را تأیید می‌کنی؟ هیچ پرداخت واقعی انجام نمی‌شود.',
+  ))) return
+  accepting.value = true
+  errorMessage.value = ''
+  try {
+    await api.fetch(api.endpoint('/api/v1/sandbox/orders/' +
+      encodeURIComponent(order.value.id) + '/shipping-quote/accept'), {
+      method: 'POST',
+      body: {
+        quote_id: quote.id,
+        expected_fee_toman: quote.fee_toman,
+      },
+    })
+    await loadOrder()
+  } catch (err: unknown) {
+    const detail = err as { data?: { statusMessage?: string } }
+    errorMessage.value = detail.data?.statusMessage ||
+      L('Shipping offer changed or expired. Refresh your order before retrying.',
+        'استعلام ارسال تغییر کرده یا منقضی شده؛ سفارش را دوباره بارگذاری کن.')
+  } finally { accepting.value = false }
 }
 
 let stopReadyWatch: (() => void) | undefined
@@ -177,11 +221,28 @@ useSeoMeta({
             </div>
             <div class="dz-sandbox-confirmation-total">
               <span>{{ L('Shipping cost', 'هزینه ارسال') }}</span>
-              <strong>{{ order.shipping_quote_pending ? L('Pending quote', 'در انتظار استعلام') : L('Not required', 'نیازی نیست') }}</strong>
+              <strong v-if="order.shipping_address && order.shipping_quote">
+                {{ money(order.shipping_quote.fee_toman) }} {{ L('toman', 'تومان') }}
+                ({{ order.shipping_quote.status === 'accepted' ? L('Accepted', 'تأییدشده') :
+                  order.shipping_quote.expired ? L('Expired', 'منقضی‌شده') : L('Offer pending approval', 'منتظر تأیید') }})
+              </strong>
+              <strong v-else>{{ order.shipping_quote_pending ? L('Awaiting carrier quote', 'در انتظار استعلام') : L('Not required', 'نیازی نیست') }}</strong>
             </div>
+            <div v-if="order.shipping_quote?.status === 'accepted'" class="dz-sandbox-confirmation-total">
+              <span>{{ L('Test total incl. shipping', 'مجموع آزمایشی با ارسال') }}</span>
+              <strong dir="ltr">{{ money(order.total_toman) }} {{ L('toman', 'تومان') }}</strong>
+            </div>
+            <p v-if="order.shipping_quote" class="dz-sandbox-confirmation-note">
+              {{ L('Carrier / quote reference', 'شرکت / مرجع استعلام') }}:
+              {{ order.shipping_quote.carrier_name }} — {{ order.shipping_quote.source_reference }}
+            </p>
+            <p v-if="order.stock_hold_expires_at && pending" class="dz-sandbox-confirmation-note">
+              {{ L('Test stock hold expires', 'انقضای رزرو آزمایشی') }}:
+              {{ new Date(order.stock_hold_expires_at).toLocaleString(fa ? 'fa-IR' : 'en-US') }}
+            </p>
             <p class="dz-sandbox-confirmation-note">{{ order.shipping_quote_pending
-              ? L('The final payable amount is not calculated yet. Shipping must be quoted before any real payment can be enabled.', 'مبلغ نهایی هنوز محاسبه نشده است. پیش از فعال شدن پرداخت واقعی باید هزینه ارسال مشخص شود.')
-              : L('This order contains digital products only. Real payment is still disabled.', 'این سفارش فقط شامل محصولات دیجیتال است. پرداخت واقعی همچنان غیرفعال است.') }}</p>
+              ? L('The final payable amount is not confirmed yet. A test quote must be accepted before simulated settlement.', 'مبلغ نهایی هنوز تأیید نشده است. پذیرش استعلام برای تسویه شبیه‌سازی‌شده لازم است.')
+              : L('This remains a sandbox-only amount; there is no verified bank payment.', 'این مبلغ صرفاً آزمایشی است و هیچ پرداخت بانکی تأیید نشده.') }}</p>
           </section>
 
           <aside class="dz-sandbox-confirmation-card">
@@ -206,6 +267,17 @@ useSeoMeta({
 
         <div v-if="errorMessage" class="dz-sandbox-confirmation-error" role="alert">{{ errorMessage }}</div>
         <footer class="dz-sandbox-confirmation-actions">
+          <button v-if="pending && order.shipping_quote?.status === 'offered' &&
+            !order.shipping_quote.expired && order.stock_hold_valid"
+            class="dz-sandbox-confirmation-primary" type="button"
+            :disabled="accepting || cancelling" @click="acceptQuote">
+            {{ accepting ? L('Accepting test quote…', 'در حال تأیید استعلام…') :
+              L('Accept exact test shipping quote', 'تأیید مبلغ ارسال آزمایشی') }}
+          </button>
+          <button v-if="pending" class="dz-sandbox-confirmation-secondary" type="button"
+            :disabled="accepting || cancelling || loading" @click="loadOrder">
+            {{ L('Refresh shipping quote', 'تازه‌سازی استعلام ارسال') }}
+          </button>
           <button v-if="pending" class="dz-sandbox-confirmation-cancel" type="button" :disabled="cancelling" @click="cancelOrder">
             <StoreIcon :name="cancelling ? 'package' : 'close'" :size="18" />
             {{ cancelling ? L('Cancelling reservation…', 'در حال لغو رزرو…') : L('Cancel test order and release stock', 'لغو سفارش آزمایشی و آزادسازی موجودی') }}

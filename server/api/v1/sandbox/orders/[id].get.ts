@@ -2,6 +2,7 @@ import { createError, defineEventHandler, getRouterParam, setHeader } from 'h3'
 import { useCommerceDb } from '../../../../utils/commerce-db'
 import { requireAuthEnabled, requireCustomer } from '../../../../utils/customer-auth'
 import { requireOrderSandbox, sandboxOrderId } from '../../../../utils/sandbox-order'
+import { sandboxQuoteForOrder } from '../../../../utils/sandbox-shipping'
 
 // Sandbox-only confirmation read. Ownership is always derived from the session.
 export default defineEventHandler(async (event) => {
@@ -32,6 +33,13 @@ export default defineEventHandler(async (event) => {
     WHERE order_id = ${id}::uuid
     ORDER BY id
   `
+  const quote = order.shipping_address ? await sandboxQuoteForOrder(sql, id) : null
+  const [holds] = await sql`
+    SELECT MIN(expires_at)::text AS expires_at,
+      COUNT(*)::integer AS count,
+      COUNT(*) FILTER (WHERE state='held' AND expires_at>now())::integer AS valid
+    FROM commerce_sandbox_order_holds WHERE order_id=${id}::uuid
+  `
   const [payment] = await sql`
     SELECT provider, status FROM commerce_payments
     WHERE order_id = ${id}::uuid
@@ -47,7 +55,11 @@ export default defineEventHandler(async (event) => {
       discount_toman: String(order.discount_toman),
       total_toman: String(order.total_toman),
       shipping_address: order.shipping_address,
-      shipping_quote_pending: order.shipping_address !== null,
+      shipping_quote_pending: order.shipping_address !== null &&
+        (!quote || quote.status !== 'accepted' || quote.expired),
+      shipping_quote: quote,
+      stock_hold_expires_at: holds?.expires_at || null,
+      stock_hold_valid: Number(holds?.count)>0 && holds?.count===holds?.valid,
       created_at: order.created_at instanceof Date ? order.created_at.toISOString() : String(order.created_at),
       updated_at: order.updated_at instanceof Date ? order.updated_at.toISOString() : String(order.updated_at),
       items: items.map(row => ({
