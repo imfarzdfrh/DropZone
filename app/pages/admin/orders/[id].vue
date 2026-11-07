@@ -5,6 +5,7 @@ import { adminOrderDate, adminOrderLabels, adminToman, type AdminOrderDetailResp
 definePageMeta({ layout: false, middleware: ['commerce-admin'] })
 useHead({ title: 'جزئیات سفارش | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
 const api = useCommerceApi()
+const sandboxOrdersEnabled = String(useRuntimeConfig().public.sandboxCheckoutEnabled) === 'true'
 const route = useRoute()
 const order = ref<AdminOrderDetailResponse['data'] | null>(null)
 const loading = ref(false)
@@ -96,6 +97,8 @@ onMounted(() => { void load() })
           </section>
         </div>
       </div>
+      <div v-if="sandboxOrdersEnabled" class="dzadmin-spacer" />
+      <AdminSandboxShippingQuote v-if="sandboxOrdersEnabled && order" :order-id="order.id" />
       <p class="dzadmin-order-lock" role="note">
         هیچ دکمه‌ای برای تأیید پرداخت، تغییر وضعیت سفارش، رزرو موجودی یا ارسال کالا در این مرحله وجود ندارد.
         وضعیت ذخیره‌شده به‌تنهایی تأیید بانکی نیست.
