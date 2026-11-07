@@ -117,7 +117,7 @@ try {
   assert.equal((await request(apiPath, { cookie: 'dz_commerce_cart=' + guestToken })).status, 401,
     'guest cart token cannot access owned checkout readiness')
   const initialResponse = await request(apiPath, { cookie: customerCookie })
-  assert.equal(initialResponse.status, 200, await initialResponse.text())
+  assert.equal(initialResponse.status, 200, await initialResponse.clone().text())
   assert.match(initialResponse.headers.get('cache-control') || '', /no-store/)
   const initial = (await initialResponse.json()).data
   assert.equal(initial.customer_email_verified, false)
