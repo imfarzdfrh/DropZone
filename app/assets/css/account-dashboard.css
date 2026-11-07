@@ -423,3 +423,199 @@
   .dz-account-back-shop,
   .dz-dash-action-list > a { transition: none; }
 }
+
+/* Profile refresh: spacious gaming glass surfaces, confined to account routes. */
+.account-storefront .dz-dashboard { gap: clamp(24px, 3vw, 36px); }
+.account-storefront .dz-dash-grid { gap: clamp(20px, 2.5vw, 30px); }
+.account-storefront .dz-dash-stats { gap: clamp(14px, 1.8vw, 22px); }
+.account-storefront .dz-dash-stat { padding: clamp(22px, 2.4vw, 30px); gap: 20px; }
+.account-storefront .dz-dash-panel { padding: clamp(24px, 3vw, 38px); }
+.account-storefront .dz-dash-panel-header { margin-bottom: 30px; gap: 20px; }
+.account-storefront .dz-dash-action-list { gap: 13px; }
+.account-storefront .dz-dash-action-list > a { min-height: 76px; padding: 16px 18px; gap: 16px; }
+.account-storefront .dz-dash-details { gap: 22px 24px; }
+.account-storefront .dz-dash-details > div { padding: 12px 0; }
+.account-storefront .dz-dash-details dt { margin-bottom: 11px; line-height: 1.6; }
+.account-storefront .dz-dash-details dd { line-height: 1.65; }
+.account-storefront .dz-dash-notice { padding: 22px 26px; }
+.account-storefront .dz-dash-welcome { padding: clamp(28px, 3.4vw, 44px); }
+
+.account-storefront .profile-edit-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(26px, 3.8vw, 48px);
+  border: 1px solid #3a4c63;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 95% 0%, #ff9c4223, transparent 42%),
+    radial-gradient(ellipse at 5% 95%, #3986ff13, transparent 45%),
+    linear-gradient(145deg, #1b2a3b, #101a29 68%);
+  box-shadow: 0 24px 62px #0409144d, inset 0 1px #ffffff0d;
+}
+.account-storefront .profile-edit-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ffb16e, #6aaaff, transparent);
+  opacity: .85;
+  pointer-events: none;
+}
+.account-storefront .profile-edit-panel .account-section-heading {
+  align-items: flex-start;
+  margin-bottom: clamp(28px, 3.5vw, 42px);
+  padding-bottom: 26px;
+  border-bottom: 1px solid #35465b;
+}
+.account-storefront .profile-edit-panel .account-overline {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 8px;
+  color: #ffb574;
+  font-size: 12px;
+  font-weight: 800;
+}
+.account-storefront .profile-edit-panel .account-overline::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffa45e;
+  box-shadow: 0 0 14px #ff995eaa;
+}
+.account-storefront .profile-edit-panel .account-section-heading h2 {
+  margin: 8px 0 0;
+  font-size: clamp(24px, 2.7vw, 34px);
+  line-height: 1.35;
+  letter-spacing: -.025em;
+}
+.account-storefront .profile-edit-panel .account-section-heading p {
+  max-width: 650px;
+  margin: 14px 0 0;
+  color: #aebfd3;
+  font-size: 14px;
+  line-height: 1.95;
+}
+.account-storefront .profile-edit-panel .profile-edit-form { display: grid; gap: 28px; }
+.account-storefront .profile-edit-panel .profile-avatar-editor,
+.account-storefront .profile-edit-panel .profile-account-identity {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 0;
+  padding: 24px 28px;
+  border: 1px solid #445a73;
+  border-radius: 19px;
+  background: linear-gradient(125deg, #213347cc, #101b2adb);
+  box-shadow: inset 0 1px #ffffff0b;
+}
+.account-storefront .profile-edit-panel .profile-avatar-preview {
+  width: 96px;
+  height: 96px;
+  flex: 0 0 96px;
+  border: 2px solid #ffac6c87;
+  box-shadow: 0 0 0 6px #ff9b4510, 0 10px 35px #03091566;
+}
+.account-storefront .profile-edit-panel .profile-avatar-preview .user-avatar-xl { width: 100%; height: 100%; }
+.account-storefront .profile-edit-panel .profile-avatar-editor strong,
+.account-storefront .profile-edit-panel .profile-account-identity strong { color: #f9faff; font-size: 17px; line-height: 1.5; }
+.account-storefront .profile-edit-panel .profile-avatar-editor p,
+.account-storefront .profile-edit-panel .profile-account-identity p {
+  margin: 9px 0 16px;
+  color: #acbdd1;
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.account-storefront .profile-edit-panel .profile-account-identity p { margin-bottom: 0; }
+.account-storefront .profile-edit-panel .avatar-edit-actions { flex-wrap: wrap; gap: 12px; }
+.account-storefront .profile-edit-panel .account-small-button,
+.account-storefront .profile-edit-panel .account-text-button { min-height: 42px; padding: 8px 15px; }
+.account-storefront .profile-edit-panel .profile-form-grid { gap: 26px 24px; }
+.account-storefront .profile-edit-panel .account-field { gap: 12px; color: #dae5f2; font-size: 13px; font-weight: 700; }
+.account-storefront .profile-edit-panel .account-field input,
+.account-storefront .profile-edit-panel .account-field textarea {
+  min-height: 54px;
+  border: 1px solid #40546d;
+  border-radius: 13px;
+  padding: 15px 18px;
+  background: #0b1726c9;
+  color: #f7f9ff;
+  font-size: 14px;
+  line-height: 1.6;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.account-storefront .profile-edit-panel .account-field textarea { min-height: 128px; }
+.account-storefront .profile-edit-panel .account-field input:hover,
+.account-storefront .profile-edit-panel .account-field textarea:hover { border-color: #71859c; }
+.account-storefront .profile-edit-panel .account-field input:focus-visible,
+.account-storefront .profile-edit-panel .account-field textarea:focus-visible {
+  border-color: #ffae71;
+  background: #102034;
+  box-shadow: 0 0 0 3px #f99b5025, 0 0 26px #fd9a4415;
+}
+.account-storefront .profile-edit-panel .account-field input[readonly] { color: #b0bed0; background: #101b29a8; cursor: not-allowed; }
+.account-storefront .profile-edit-panel .account-demo-disclaimer {
+  padding: 18px 20px;
+  border: 1px solid #71573e;
+  border-radius: 14px;
+  background: #4d321f36;
+  color: #f8c99c;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.9;
+}
+.account-storefront .profile-edit-panel .dz-dash-details {
+  padding: 20px 24px;
+  border: 1px solid #34465e;
+  border-radius: 16px;
+  background: #0c1827b8;
+}
+.account-storefront .profile-edit-panel .dz-dash-details > div { text-align: start; }
+.account-storefront .profile-edit-panel .dz-dash-details dd { direction: inherit; text-align: start; }
+.account-storefront .profile-edit-panel .account-form-message { margin: 0; padding: 14px 18px; border-radius: 12px; line-height: 1.8; }
+.account-storefront .profile-edit-panel .account-success { background: #24452d66; border: 1px solid #578668; }
+.account-storefront .profile-edit-panel .account-error { background: #592e2e6b; border: 1px solid #a65a59; }
+.account-storefront .profile-edit-panel .profile-form-footer {
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 2px;
+  padding-top: 28px;
+  border-top: 1px solid #35465b;
+}
+.account-storefront .profile-edit-panel .profile-form-footer > span { font-size: 13px; line-height: 1.8; color: #a9bdd2; }
+.account-storefront .profile-edit-panel .profile-form-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 800;
+}
+@media (max-width: 760px) {
+  .account-storefront .profile-edit-panel { padding: 24px 20px; }
+  .account-storefront .profile-edit-panel .profile-avatar-editor,
+  .account-storefront .profile-edit-panel .profile-account-identity { padding: 20px; gap: 18px; }
+  .account-storefront .profile-edit-panel .profile-form-grid { grid-template-columns: 1fr; gap: 22px; }
+  .account-storefront .profile-edit-panel .account-field-wide { grid-column: auto; }
+}
+@media (max-width: 520px) {
+  .account-storefront .dz-dash-stats { gap: 14px; }
+  .account-storefront .dz-dash-panel { padding: 23px 20px; }
+  .account-storefront .dz-dash-details { grid-template-columns: 1fr; gap: 12px; }
+  .account-storefront .dz-dash-action-list > a { min-height: 72px; padding: 14px; }
+  .account-storefront .profile-edit-panel .profile-avatar-editor,
+  .account-storefront .profile-edit-panel .profile-account-identity { align-items: flex-start; flex-direction: column; }
+  .account-storefront .profile-edit-panel .profile-form-footer button { width: 100%; }
+  .account-storefront .profile-edit-panel .dz-dash-details { padding: 16px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-storefront .profile-edit-panel .account-field input,
+  .account-storefront .profile-edit-panel .account-field textarea { transition: none; }
+}
