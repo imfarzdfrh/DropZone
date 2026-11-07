@@ -117,7 +117,7 @@ try {
   })
   let ready=false
   for(let i=0;i<120;i++){
-    try{if((await request('/api/v1/health/ready')).ok){ready=true;break}}catch{}
+    try{if((await request('/api/v1/health/ready')).ok){ready=true;break}}catch{ /* server is still starting */ }
     await sleep(150)
   }
   assert.ok(ready,'CI Nuxt server not ready')
