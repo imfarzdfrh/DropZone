@@ -25,7 +25,7 @@
 
 ## endpoint نگهداری
 
-`POST /api/v1/sandbox/maintenance/expire`
+`POST /api/v1/admin/sandbox-expire`
 
 بدنه:
 ```json
