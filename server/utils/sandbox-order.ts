@@ -227,13 +227,16 @@ export async function settleSandboxOrder(
   if (!customer) throw createError({ statusCode: 401, statusMessage: 'Customer no longer available' })
   const [order] = await tx`
     SELECT o.id::text AS id, o.status, o.total_toman::text AS total_toman,
-      (o.shipping_address IS NOT NULL) AS shipping_quote_pending
+      (o.shipping_address IS NOT NULL) AS shipping_quote_pending,
+      (o.created_at <= now() - interval '30 minutes') AS reservation_expired
     FROM commerce_orders o
     JOIN commerce_sandbox_order_requests r ON r.order_id = o.id
     WHERE o.id = ${id}::uuid AND o.customer_id = ${customerId}::uuid
     FOR UPDATE OF o
   `
   if (!order) throw createError({ statusCode: 404, statusMessage: 'Sandbox order not found' })
+  if (outcome === 'simulate_success' && order.status === 'pending_payment' && order.reservation_expired)
+    throw createError({ statusCode: 409, statusMessage: 'Reservation expired; release stock before retrying' })
   if (outcome === 'simulate_success' && order.shipping_quote_pending)
     throw createError({ statusCode: 409, statusMessage: 'Shipping quote must be finalized before simulated payment' })
   const goal = outcome === 'cancel' ? 'cancelled' : 'paid'
