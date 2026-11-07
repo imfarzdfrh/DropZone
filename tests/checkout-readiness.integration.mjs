@@ -13,9 +13,9 @@ if (!connection || new URL(connection).pathname !== '/dropzone_ci') {
 const sql = postgres(connection, { max: 1, connect_timeout: 5, prepare: false })
 const port = 3163
 const base = 'http://127.0.0.1:' + port
-const customerToken = 'Q'.repeat(43)
-const adminToken = 'P'.repeat(43)
-const guestToken = 'G'.repeat(43)
+const customerToken = 'preflight_checkout_customer_ci_20261107'.padEnd(43, '_')
+const adminToken = 'preflight_checkout_admin_ci_20261107'.padEnd(43, '_')
+const guestToken = 'preflight_checkout_cart_ci_20261107'.padEnd(43, '_')
 const hash = value => createHash('sha256').update(value).digest('hex')
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 let server
