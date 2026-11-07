@@ -594,9 +594,34 @@
   gap: 12px;
   min-height: 50px;
   padding: 12px 24px;
+  border: 1px solid #ffd09a;
   border-radius: 12px;
+  background: linear-gradient(115deg, #ffc477, #f5a64c);
+  color: #182333;
   font-size: 14px;
   font-weight: 800;
+  text-shadow: none;
+  box-shadow: 0 8px 24px #d8803433, inset 0 1px #ffffff55;
+  transition: background .2s, box-shadow .2s, transform .2s;
+}
+.account-storefront .profile-edit-panel .profile-form-footer button svg {
+  color: currentColor;
+  stroke: currentColor;
+}
+.account-storefront .profile-edit-panel .profile-form-footer button:not(:disabled):hover {
+  background: linear-gradient(115deg, #ffd398, #ffb65b);
+  color: #101b29;
+  box-shadow: 0 10px 28px #ee98534d;
+  transform: translateY(-1px);
+}
+.account-storefront .profile-edit-panel .profile-form-footer button:focus-visible {
+  outline: 3px solid #8bc5ff;
+  outline-offset: 3px;
+}
+.account-storefront .profile-edit-panel .profile-form-footer button:disabled {
+  opacity: .7;
+  cursor: wait;
+  transform: none;
 }
 @media (max-width: 760px) {
   .account-storefront .profile-edit-panel { padding: 24px 20px; }
@@ -617,5 +642,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .account-storefront .profile-edit-panel .account-field input,
-  .account-storefront .profile-edit-panel .account-field textarea { transition: none; }
+   .account-storefront .profile-edit-panel .account-field textarea,
+  .account-storefront .profile-edit-panel .profile-form-footer button { transition: none; }
 }
