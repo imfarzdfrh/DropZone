@@ -48,11 +48,11 @@ CREATE INDEX IF NOT EXISTS idx_live_order_events_order
   ON commerce_live_order_events(order_id, id DESC);
 
 CREATE OR REPLACE FUNCTION reject_live_order_event_mutation()
-RETURNS trigger LANGUAGE plpgsql AS $
+RETURNS trigger LANGUAGE plpgsql AS $liveaudit$
 BEGIN
   RAISE EXCEPTION 'Live order audit events are immutable';
 END;
-$;
+$liveaudit$;
 DROP TRIGGER IF EXISTS live_order_events_immutable ON commerce_live_order_events;
 CREATE TRIGGER live_order_events_immutable
 BEFORE UPDATE OR DELETE ON commerce_live_order_events
