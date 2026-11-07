@@ -31,6 +31,33 @@ CREATE TABLE IF NOT EXISTS commerce_live_order_holds (
 CREATE INDEX IF NOT EXISTS idx_live_order_holds_expiry
   ON commerce_live_order_holds (expires_at, order_id) WHERE state = 'held';
 
+CREATE TABLE IF NOT EXISTS commerce_live_order_events (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  order_id uuid NOT NULL REFERENCES commerce_live_order_requests(order_id) ON DELETE RESTRICT,
+  event_type text NOT NULL CHECK (event_type IN ('hold_expired', 'payment_reconciliation_hold')),
+  actor_type text NOT NULL CHECK (actor_type IN ('admin', 'system')),
+  actor_admin_id uuid REFERENCES commerce_admins(id) ON DELETE RESTRICT,
+  detail jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(detail)='object'),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT live_order_event_actor_check CHECK (
+    (actor_type='admin' AND actor_admin_id IS NOT NULL) OR
+    (actor_type='system' AND actor_admin_id IS NULL)
+  )
+);
+CREATE INDEX IF NOT EXISTS idx_live_order_events_order
+  ON commerce_live_order_events(order_id, id DESC);
+
+CREATE OR REPLACE FUNCTION reject_live_order_event_mutation()
+RETURNS trigger LANGUAGE plpgsql AS $
+BEGIN
+  RAISE EXCEPTION 'Live order audit events are immutable';
+END;
+$;
+DROP TRIGGER IF EXISTS live_order_events_immutable ON commerce_live_order_events;
+CREATE TRIGGER live_order_events_immutable
+BEFORE UPDATE OR DELETE ON commerce_live_order_events
+FOR EACH ROW EXECUTE FUNCTION reject_live_order_event_mutation();
+
 -- A payment attempt and an inventory release must coordinate through the order lock.
 -- The release worker intentionally refuses orders with pending/verified payments.
 COMMIT;
