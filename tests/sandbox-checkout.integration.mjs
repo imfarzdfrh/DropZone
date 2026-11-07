@@ -67,6 +67,7 @@ try {
     '001_commerce_foundation', '002_commerce_admin', '003_product_media_gallery',
     '004_live_carts', '005_customer_auth', '006_customer_recovery',
     '007_customer_profile', '008_sandbox_order_holds',
+    '010_sandbox_shipping_quotes',
   ]) {
     await sql.unsafe(readFileSync('server/db/migrations/' + name + '.sql', 'utf8'))
   }
