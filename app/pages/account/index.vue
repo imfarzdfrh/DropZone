@@ -259,11 +259,11 @@ useSeoMeta({
             </div>
             <NuxtLink to="/account/profile">{{ L('Edit details', 'ویرایش اطلاعات') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
           </header>
-          <dl class="dz-dash-details">
+          <dl class="dz-dash-details dz-dash-personal-details" :dir="locale === 'fa' ? 'rtl' : 'ltr'">
             <div><dt>{{ L('Full name', 'نام و نام خانوادگی') }}</dt><dd>{{ [user.firstName, user.lastName].filter(Boolean).join(' ') || L('Not provided', 'ثبت نشده') }}</dd></div>
-            <div><dt>{{ L('Username', 'نام کاربری') }}</dt><dd dir="ltr">@{{ user.username }}</dd></div>
-            <div><dt>{{ L('Email address', 'ایمیل') }}</dt><dd dir="ltr">{{ user.email }}</dd></div>
-            <div><dt>{{ L('Phone number', 'شماره تماس') }}</dt><dd>{{ user.phone || L('Not provided', 'ثبت نشده') }}</dd></div>
+            <div><dt>{{ L('Username', 'نام کاربری') }}</dt><dd><bdi dir="ltr">@{{ user.username }}</bdi></dd></div>
+            <div><dt>{{ L('Email address', 'ایمیل') }}</dt><dd><bdi dir="ltr">{{ user.email }}</bdi></dd></div>
+            <div><dt>{{ L('Phone number', 'شماره تماس') }}</dt><dd><bdi v-if="user.phone" dir="ltr">{{ user.phone }}</bdi><template v-else>{{ L('Not provided', 'ثبت نشده') }}</template></dd></div>
           </dl>
           <div v-if="!account.isReal" class="dz-dash-profile-progress">
             <div><span>{{ L('Profile completeness', 'تکمیل پروفایل') }}</span><strong>{{ completion }}%</strong></div>
@@ -325,6 +325,10 @@ useSeoMeta({
 </template>
 
 <style scoped>
+.dz-dash-personal-details > div { text-align: start; }
+.dz-dash-personal-details dt,
+.dz-dash-personal-details dd { text-align: inherit; }
+.dz-dash-personal-details bdi { unicode-bidi: isolate; }
 .dz-dash-stats-real { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 640px) { .dz-dash-stats-real { grid-template-columns: 1fr; } }
 .dz-dash-profile-progress { margin-top: 25px; padding-top: 20px; border-top: 1px solid #334558; }
