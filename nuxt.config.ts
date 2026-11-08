@@ -34,7 +34,7 @@ export default defineNuxtConfig({
       commerceApiBaseUrl: '', // NUXT_PUBLIC_COMMERCE_API_BASE_URL: public API origin or proxy prefix.
       customerAuthEnabled: false, // NUXT_PUBLIC_CUSTOMER_AUTH_ENABLED=true after DB migration 005 and secure API.
       sandboxCheckoutEnabled: process.env.NUXT_PUBLIC_SANDBOX_CHECKOUT_ENABLED === 'true', // Local disposable DB only; keep false in deployments.
-      shippingQuoteEnabled: process.env.NUXT_PUBLIC_SHIPPING_QUOTES_ENABLED === 'true', // Opt-in manual quotes; server has a second private gate.
+      shippingQuotesEnabled: process.env.NUXT_PUBLIC_SHIPPING_QUOTES_ENABLED === 'true', // Opt-in manual quotes; server has a second private gate.
       siteUrl: '', // Set NUXT_PUBLIC_SITE_URL to verified public HTTPS origin before enabling SEO.
       seoIndexEnabled: false, // Explicit NUXT_PUBLIC_SEO_INDEX_ENABLED=true only after launch approval.
       supportEmail: '', // NUXT_PUBLIC_SUPPORT_EMAIL: verified business mailbox; empty means unavailable.
