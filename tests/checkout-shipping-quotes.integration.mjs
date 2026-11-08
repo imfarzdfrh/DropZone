@@ -103,7 +103,7 @@ try{
     method:'POST',cookie:outsiderCookie,
     body:{quote_id:first.id,expected_fee_toman:'25000'}
   })
-  assert.equal(cross.status,404,'Another customer's quote must stay private')
+  assert.equal(cross.status,404,'Other customers cannot accept this quote')
   const next=await send(quotePath,{method:'POST',cookie:adminCookie,
     body:{...quoteBody,source_reference:'CI-SHIP-REF-002',fee_toman:'34000'}})
   assert.equal(next.status,200,await next.clone().text())
