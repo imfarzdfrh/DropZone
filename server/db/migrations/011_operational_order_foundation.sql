@@ -55,4 +55,38 @@ CREATE TRIGGER operational_order_payment_guard
 BEFORE UPDATE OF status ON commerce_orders
 FOR EACH ROW EXECUTE FUNCTION guard_operational_order_payment_state();
 
+-- No payment rows of any status may be attached to a foundation draft.
+-- A later payment integration must intentionally migrate this invariant.
+CREATE OR REPLACE FUNCTION guard_operational_order_payment_record()
+RETURNS trigger LANGUAGE plpgsql AS $
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM commerce_operational_order_requests WHERE order_id=NEW.order_id
+  ) THEN
+    RAISE EXCEPTION 'Foundation order payments are disabled';
+  END IF;
+  RETURN NEW;
+END;
+$;
+DROP TRIGGER IF EXISTS operational_order_payment_record_guard ON commerce_payments;
+CREATE TRIGGER operational_order_payment_record_guard
+BEFORE INSERT OR UPDATE ON commerce_payments
+FOR EACH ROW EXECUTE FUNCTION guard_operational_order_payment_record();
+
+CREATE OR REPLACE FUNCTION guard_operational_order_request_creation()
+RETURNS trigger LANGUAGE plpgsql AS $
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM commerce_orders
+    WHERE id=NEW.order_id AND status='pending_payment')
+    OR EXISTS (SELECT 1 FROM commerce_payments WHERE order_id=NEW.order_id) THEN
+    RAISE EXCEPTION 'Operational order request requires unpaid pending order';
+  END IF;
+  RETURN NEW;
+END;
+$;
+DROP TRIGGER IF EXISTS operational_order_request_guard ON commerce_operational_order_requests;
+CREATE TRIGGER operational_order_request_guard
+BEFORE INSERT OR UPDATE ON commerce_operational_order_requests
+FOR EACH ROW EXECUTE FUNCTION guard_operational_order_request_creation();
+
 COMMIT;
