@@ -124,8 +124,8 @@ export async function requestManualShipping(
   // Reuse customer mutex across checkout actions so duplicate quote requests
   // from simultaneous tabs cannot bypass rate limits or idempotency.
   await tx`SELECT id FROM commerce_customers WHERE id=${customerId}::uuid FOR UPDATE`
+  await tx`SELECT id FROM commerce_cart_sessions WHERE customer_id=${customerId}::uuid FOR SHARE`
   const current=await currentShippingCart(tx,customerId)
-  await tx`SELECT id FROM commerce_cart_sessions WHERE id=${current.cart_id}::uuid FOR SHARE`
   const [prior]=await tx`
     SELECT id::text AS id, cart_fingerprint,province,city,cart_id::text AS cart_id
     FROM commerce_checkout_shipping_requests
@@ -194,8 +194,8 @@ export async function issueManualShippingQuote(
   `
   if (!preview) throw createError({ statusCode:404,statusMessage:'Shipping request not found' })
   await tx`SELECT id FROM commerce_customers WHERE id=${String(preview.customer_id)}::uuid FOR UPDATE`
+  await tx`SELECT id FROM commerce_cart_sessions WHERE customer_id=${String(preview.customer_id)}::uuid FOR SHARE`
   const current=await currentShippingCart(tx,String(preview.customer_id))
-  await tx`SELECT id FROM commerce_cart_sessions WHERE id=${current.cart_id}::uuid FOR SHARE`
   const [request]=await tx`
     SELECT cart_id::text AS cart_id,cart_fingerprint,subtotal_toman::text AS subtotal,
       created_at>now()-interval '24 hours' AS fresh
@@ -234,8 +234,8 @@ export async function acceptManualShippingQuote(
   tx:Tx,customerId:string,requestId:string,quoteId:string,expectedFee:string,
 ) {
   await tx`SELECT id FROM commerce_customers WHERE id=${customerId}::uuid FOR UPDATE`
+  await tx`SELECT id FROM commerce_cart_sessions WHERE customer_id=${customerId}::uuid FOR SHARE`
   const current=await currentShippingCart(tx,customerId)
-  await tx`SELECT id FROM commerce_cart_sessions WHERE id=${current.cart_id}::uuid FOR SHARE`
   const [request]=await tx`
     SELECT cart_id::text AS cart_id,cart_fingerprint,
       subtotal_toman::text AS subtotal
