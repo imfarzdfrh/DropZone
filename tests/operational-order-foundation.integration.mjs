@@ -229,7 +229,6 @@ try {
   assert.deepEqual(race.map(r=>r.status).sort(),[200,409])
   const winnerIndex=race[0].status===200?0:1
   const winner=winnerIndex===0?first:second
-  const loser=winnerIndex===0?second:first
   const winningDraft=(await race[winnerIndex].json()).data
   assert.equal((await sql`
     SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}
