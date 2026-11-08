@@ -26,7 +26,7 @@ export function shippingKey(value: unknown): string {
 }
 export function shippingField(value: unknown, name: string, min: number, max: number): string {
   if (typeof value !== 'string' || value.trim().length < min ||
-    value.trim().length > max || /[\r\n\x00-\x1f]/.test(value))
+    value.trim().length > max || [...value].some(char => char.charCodeAt(0) < 32))
     throw createError({ statusCode: 400, statusMessage: 'Invalid '+name })
   return value.trim()
 }
