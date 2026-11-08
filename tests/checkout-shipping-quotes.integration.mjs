@@ -42,6 +42,14 @@ try{
     VALUES (${c.id},'test-only',now())`
   await sql`INSERT INTO commerce_customer_sessions(customer_id,token_hash,expires_at)
     VALUES (${c.id},${hash(token)},now()+interval '1 hour')`
+  const outsiderToken='shipping_test_other_customer_ci'.padEnd(43,'q')
+  const outsiderCookie='dz_customer_session='+outsiderToken
+  const [outsider]=await sql`INSERT INTO commerce_customers(email,full_name)
+    VALUES ('ship-quote-other-ci@example.test','CI outsider') RETURNING id`
+  await sql`INSERT INTO commerce_customer_credentials(customer_id,password_hash,email_verified_at)
+    VALUES (${outsider.id},'test-only',now())`
+  await sql`INSERT INTO commerce_customer_sessions(customer_id,token_hash,expires_at)
+    VALUES (${outsider.id},${hash(outsiderToken)},now()+interval '1 hour')`
   const [cart]=await sql`INSERT INTO commerce_cart_sessions(customer_id,token_hash,expires_at)
     VALUES (${c.id},${hash('ci-cart-token-shipping')},now()+interval '1 day') RETURNING id`
   await sql`INSERT INTO commerce_cart_items(cart_id,variant_id,quantity)
@@ -89,6 +97,13 @@ try{
   const q=await send(quotePath,{method:'POST',cookie:adminCookie,body:quoteBody})
   assert.equal(q.status,200,await q.clone().text())
   const first=(await q.json()).data
+  assert.equal((await send(cr+'/current',{cookie:outsiderCookie})).status,200)
+  assert.equal((await (await send(cr+'/current',{cookie:outsiderCookie})).json()).data,null)
+  const cross=await send(cr+'/requests/'+id+'/accept',{
+    method:'POST',cookie:outsiderCookie,
+    body:{quote_id:first.id,expected_fee_toman:'25000'}
+  })
+  assert.equal(cross.status,404,'Another customer's quote must stay private')
   const next=await send(quotePath,{method:'POST',cookie:adminCookie,
     body:{...quoteBody,source_reference:'CI-SHIP-REF-002',fee_toman:'34000'}})
   assert.equal(next.status,200,await next.clone().text())
@@ -108,6 +123,21 @@ try{
   const stale=(await (await send(cr+'/current',{cookie})).json()).data
   assert.equal(stale.valid,false)
   assert.equal(stale.quote_accepted,false)
+  const newReq=await newRequest('shipping_test_request_key_2')
+  assert.equal(newReq.status,200,await newReq.clone().text())
+  const newId=(await newReq.json()).data.id
+  const expiredRes=await send(ar+'/requests/'+newId+'/quote',{
+    method:'POST',cookie:adminCookie,body:{...quoteBody,source_reference:'CI-SHIP-REF-EXPIRED'}
+  })
+  assert.equal(expiredRes.status,200,await expiredRes.clone().text())
+  const expiring=(await expiredRes.json()).data
+  await sql`UPDATE commerce_checkout_shipping_quotes
+    SET created_at=now()-interval '20 minutes',
+      expires_at=now()-interval '1 minute'
+    WHERE id=${expiring.id}::uuid`
+  assert.equal((await send(cr+'/requests/'+newId+'/accept',{
+    method:'POST',cookie,body:{quote_id:expiring.id,expected_fee_toman:'25000'}
+  })).status,409,'Expired shipping offers must not be accepted')
   const [orders]=await sql`SELECT COUNT(*)::integer AS total
     FROM commerce_orders WHERE customer_id=${c.id}`
   assert.equal(orders.total,0)
