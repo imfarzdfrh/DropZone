@@ -8,6 +8,7 @@ const links = [
   { to: '/admin', icon: '◈', label: 'داشبورد' },
   { to: '/admin/products', icon: '▦', label: 'محصولات' },
   { to: '/admin/orders', icon: '◷', label: 'سفارش‌ها' },
+  { to: '/admin/shipping', icon: '▱', label: 'استعلام هزینه ارسال' },
   { to: '/admin/products/new', icon: '＋', label: 'محصول جدید' },
   { to: '/admin/catalog', icon: '⬡', label: 'برندها و دسته‌بندی‌ها' },
 ]
