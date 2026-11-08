@@ -7,7 +7,7 @@ const fa = computed(() => locale.value === 'fa')
 const L = (en: string, persian: string) => fa.value ? persian : en
 const cart = useCommerceCart()
 const api = useCommerceApi()
-const shippingQuotesEnabled = String(useRuntimeConfig().public.shippingQuoteEnabled) === 'true'
+const shippingQuotesEnabled = String(useRuntimeConfig().public.shippingQuotesEnabled) === 'true'
 const data = computed(() => cart.cart.value?.data ?? null)
 const items = computed(() => data.value?.items ?? [])
 const money = (amount: string) => formatToman(amount, fa.value ? 'fa' : 'en')
