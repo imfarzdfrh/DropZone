@@ -82,6 +82,10 @@ jobs:
         env:
           DROPZONE_TEST_DATABASE_URL: postgres://dropzone_ci:ci_only_disposable@127.0.0.1:5432/dropzone_ci
         run: node tests/operational-order-foundation.integration.mjs
+      - name: Precheckout shipping quote — ownership, seller approval, price, cart revision and no charge
+        env:
+          DROPZONE_TEST_DATABASE_URL: postgres://dropzone_ci:ci_only_disposable@127.0.0.1:5432/dropzone_ci
+        run: node tests/checkout-shipping-quotes.integration.mjs
       - name: Secure customer identity and guest-cart integration
         env:
           DROPZONE_TEST_DATABASE_URL: postgres://dropzone_ci:ci_only_disposable@127.0.0.1:5432/dropzone_ci
