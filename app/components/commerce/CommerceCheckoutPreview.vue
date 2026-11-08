@@ -7,6 +7,7 @@ const fa = computed(() => locale.value === 'fa')
 const L = (en: string, persian: string) => fa.value ? persian : en
 const cart = useCommerceCart()
 const api = useCommerceApi()
+const shippingQuotesEnabled = String(useRuntimeConfig().public.shippingQuoteEnabled) === 'true'
 const data = computed(() => cart.cart.value?.data ?? null)
 const items = computed(() => data.value?.items ?? [])
 const money = (amount: string) => formatToman(amount, fa.value ? 'fa' : 'en')
@@ -66,6 +67,7 @@ onMounted(() => {
     </div>
 
     <CommerceCheckoutReadiness />
+    <CommerceShippingQuote v-if="shippingQuotesEnabled" />
 
     <div v-if="checkingLatest" class="dz-live-preview-notice" role="status" aria-live="polite">
       <StoreIcon name="cart" :size="24" />
