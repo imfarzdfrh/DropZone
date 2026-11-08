@@ -6,8 +6,8 @@ type CatalogSql = postgres.Sql | postgres.TransactionSql
 
 /**
  * Fingerprint the actual operational product state, not client-supplied fields.
- * Any edit to product metadata, images, prices, stock, availability or SKU list
- * changes this fingerprint and makes the old approval stale on next read.
+ * Any edit to product metadata, images, prices, stock-on-hand, availability or
+ * SKU list changes this fingerprint. A temporary stock_reserved hold does not.
  */
 export async function catalogApprovalSnapshot(sql: CatalogSql, productId: string) {
   const [product] = await sql`
@@ -37,11 +37,13 @@ export async function catalogApprovalSnapshot(sql: CatalogSql, productId: string
       image_urls: product.image_urls, category_id: product.category_id,
       brand_id: product.brand_id, category_active: product.category_active,
     },
+    // stock_reserved is a transient operational hold, not a merchant edit.
+    // Including it would revoke approvals on every new reservation.
+    // stock_on_hand and all price/identity fields remain versioned.
     variants: variants.map(v => ({
       id: v.id, sku: v.sku, title: v.title, options: v.options,
       price_toman: v.price_toman, sale_price_toman: v.sale_price_toman,
-      stock_on_hand: v.stock_on_hand, stock_reserved: v.stock_reserved,
-      is_active: v.is_active,
+      stock_on_hand: v.stock_on_hand, is_active: v.is_active,
     })),
   }
   const fingerprint = createHash('sha256').update(JSON.stringify(model)).digest('hex')
