@@ -1,0 +1,287 @@
+// Operational order draft foundation — only the disposable /dropzone_ci database.
+// No normal storefront order endpoint, gateway, payment, real shipping or fulfillment.
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
+import postgres from 'postgres'
+
+const connection=process.env.DROPZONE_TEST_DATABASE_URL
+if (!connection || new URL(connection).pathname!=='/dropzone_ci')
+  throw new Error('Operational order foundation tests require disposable /dropzone_ci')
+const sql=postgres(connection,{ max:1, prepare:false, connect_timeout:5 })
+const base='http://127.0.0.1:3194'
+const oneToken='op_foundation_customer_one_ci'.padEnd(43,'x')
+const twoToken='op_foundation_customer_two_ci'.padEnd(43,'y')
+const adminToken='op_foundation_admin_ci'.padEnd(43,'z')
+const unverifiedToken='op_foundation_unverified_ci'.padEnd(43,'a')
+const cronSecret='ci_exclusive_internal_order_sweeper_secret_20261108'
+const hash=value=>createHash('sha256').update(value).digest('hex')
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+let server
+function request(path,{ method='GET', cookie, body, origin=base,token }={}) {
+  return fetch(base+path,{
+    method,headers:{
+      ...(cookie?{ Cookie:cookie }:{}),
+      ...(token?{ Authorization:'Bearer '+token }:{}),
+      ...(method==='POST'?{ Origin:origin,'Content-Type':'application/json' }:{})
+    },
+    ...(method==='POST'?{ body:JSON.stringify(body || {}) }:{})
+  })
+}
+function cookie(token){return 'dz_customer_session='+token}
+function order(customerToken,expected='480000',requestKey='operational_foundation_test_1'){
+  return request('/api/v1/sandbox/operational-drafts',{
+    method:'POST',cookie:cookie(customerToken),body:{
+      request_key:requestKey,expected_subtotal_toman:expected
+    }
+  })
+}
+function cancel(customerToken,id,origin=base){
+  return request('/api/v1/sandbox/operational-drafts/'+id+'/cancel',{
+    method:'POST',cookie:cookie(customerToken),body:{},origin
+  })
+}
+
+try {
+  for(const name of [
+    '001_commerce_foundation','002_commerce_admin','003_product_media_gallery',
+    '004_live_carts','005_customer_auth','006_customer_recovery',
+    '007_customer_profile','009_product_approval_audit',
+    '011_operational_order_foundation'
+  ]) await sql.unsafe(readFileSync('server/db/migrations/'+name+'.sql','utf8'))
+
+  const [category]=await sql`
+    INSERT INTO commerce_categories (slug,name_fa)
+    VALUES ('operational-foundation-ci','کالای دیجیتال آزمایشی') RETURNING id
+  `
+  const [product]=await sql`
+    INSERT INTO commerce_products
+      (category_id,slug,title_fa,kind,status,image_url,image_urls,specifications)
+    VALUES (${category.id},'operational-foundation-game','محصول دیجیتال تست',
+      'digital','active','https://example.test/model.jpg',
+      '["https://example.test/model.jpg"]'::jsonb,
+      '{"model":"CI-GAME-1"}'::jsonb)
+    RETURNING id
+  `
+  const [variant]=await sql`
+    INSERT INTO commerce_product_variants
+      (product_id,sku,title,price_toman,stock_on_hand)
+    VALUES (${product.id},'OP-FOUNDATION-CI','کد دیجیتال',240000,2)
+    RETURNING id
+  `
+  const [physical]=await sql`
+    INSERT INTO commerce_products
+      (category_id,slug,title_fa,kind,status,image_url,specifications)
+    VALUES (${category.id},'operational-foundation-physical','کالای فیزیکی تست',
+      'physical','active','https://example.test/model2.jpg','{"size":"large"}'::jsonb)
+    RETURNING id
+  `
+  const [physicalVariant]=await sql`
+    INSERT INTO commerce_product_variants
+      (product_id,sku,title,price_toman,stock_on_hand)
+    VALUES (${physical.id},'OP-FOUNDATION-PHYSICAL','مدل فیزیکی',100000,10)
+    RETURNING id
+  `
+  async function customer(email,token,verified=true){
+    const [c]=await sql`
+      INSERT INTO commerce_customers(email,full_name)
+      VALUES (${email},'Synthetic CI customer') RETURNING id
+    `
+    await sql`
+      INSERT INTO commerce_customer_credentials
+        (customer_id,password_hash,email_verified_at)
+      VALUES (${c.id},'CI-not-a-real-login-hash',${verified ? new Date() : null})
+    `
+    await sql`
+      INSERT INTO commerce_customer_sessions(customer_id,token_hash,expires_at)
+      VALUES (${c.id},${hash(token)},now()+interval '1 hour')
+    `
+    const [cart]=await sql`
+      INSERT INTO commerce_cart_sessions(customer_id,token_hash,expires_at)
+      VALUES (${c.id},${hash(token+'_cart')},now()+interval '1 day')
+      RETURNING id
+    `
+    return { id:c.id,cart:cart.id,token }
+  }
+  const first=await customer('op-foundation-first@example.test',oneToken)
+  const second=await customer('op-foundation-second@example.test',twoToken)
+  const unverified=await customer('op-foundation-unverified@example.test',unverifiedToken,false)
+
+  const [admin]=await sql`
+    INSERT INTO commerce_admins(email,name,password_hash)
+    VALUES ('op-foundation-admin@example.test','CI approval tester','ci-only')
+    RETURNING id
+  `
+  await sql`
+    INSERT INTO commerce_admin_sessions(admin_id,token_hash,expires_at)
+    VALUES (${admin.id},${hash(adminToken)},now()+interval '1 hour')
+  `
+  await sql`
+    INSERT INTO commerce_cart_items(cart_id,variant_id,quantity)
+    VALUES (${unverified.cart},${variant.id},1)
+  `
+
+  server=spawn(process.execPath,['.output/server/index.mjs'],{
+    env:{...process.env,DATABASE_URL:connection,PORT:'3194',HOST:'127.0.0.1',
+      NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED:'true',
+      NUXT_PUBLIC_CUSTOMER_AUTH_ENABLED:'true',
+      DROPZONE_ADMIN_ORIGIN:base,DROPZONE_SANDBOX_ORDERS_ENABLED:'true',
+      DROPZONE_INTERNAL_SWEEPER_ENABLED:'true',
+      DROPZONE_INTERNAL_SWEEPER_SECRET:cronSecret},
+    stdio:'ignore'
+  })
+  let ready=false
+  for(let i=0;i<120;i++){
+    try{if((await request('/api/v1/health/ready')).ok){ready=true;break}}
+    catch{/* startup */}
+    await sleep(150)
+  }
+  assert.equal(ready,true,'Nuxt did not start')
+
+  assert.equal((await order(unverifiedToken,'240000','op_unverified_20261108')).status,409)
+  assert.equal((await request('/api/v1/sandbox/operational-drafts',{
+    method:'POST',body:{request_key:'unauthenticated_order_ci',expected_subtotal_toman:'240000'}
+  })).status,401)
+  assert.equal((await request('/api/v1/sandbox/operational-drafts',{
+    method:'POST',cookie:cookie(oneToken),origin:'https://evil.test',
+    body:{request_key:'blocked_origin_ci',expected_subtotal_toman:'480000'}
+  })).status,403)
+
+  await sql`
+    INSERT INTO commerce_cart_items(cart_id,variant_id,quantity)
+    VALUES (${first.cart},${variant.id},2)
+  `
+  assert.equal((await order(oneToken)).status,409,'Seller approval is mandatory')
+  const approvalPath='/api/v1/admin/product-approvals/'+product.id
+  const snapshotRes=await request(approvalPath,{cookie:'dz_admin_session='+adminToken})
+  assert.equal(snapshotRes.status,200)
+  const snapshot=(await snapshotRes.json()).data
+  const approvalRes=await request(approvalPath,{
+    method:'POST',cookie:'dz_admin_session='+adminToken,
+    body:{action:'approve',fingerprint:snapshot.fingerprint,
+      supplier_name:'CI-only supplier',supplier_reference:'CI-SYNTHETIC-INV-101',
+      review_note:'Synthetic test; checked illustrative item metadata and rights.',
+      image_rights_confirmed:true,price_stock_confirmed:true,
+      specifications_confirmed:true,fulfillment_confirmed:true}
+  })
+  assert.equal(approvalRes.status,200,await approvalRes.clone().text())
+  assert.equal((await order(oneToken,'470000','op_wrong_price_ci')).status,409)
+  const placed=await order(oneToken)
+  assert.equal(placed.status,200,await placed.clone().text())
+  const draft=(await placed.json()).data
+  assert.equal(draft.status,'pending_payment')
+  assert.equal(draft.payment_enabled,false)
+  assert.equal(draft.replayed,false)
+  const [afterHold]=await sql`
+    SELECT stock_on_hand,stock_reserved FROM commerce_product_variants WHERE id=${variant.id}
+  `
+  assert.equal(afterHold.stock_on_hand,2)
+  assert.equal(afterHold.stock_reserved,2)
+  const afterApproval=await request(approvalPath,{cookie:'dz_admin_session='+adminToken})
+  assert.equal((await afterApproval.json()).data.status,'approved',
+    'A temporary reservation must not revoke a seller approval')
+
+  const replay=await order(oneToken)
+  assert.equal(replay.status,200)
+  const replayData=(await replay.json()).data
+  assert.equal(replayData.id,draft.id)
+  assert.equal(replayData.replayed,true)
+  assert.equal((await order(oneToken,'480001')).status,409,'Cannot reuse key with changed amount')
+  assert.equal((await cancel(twoToken,draft.id)).status,404,'Another user cannot cancel order')
+  assert.equal((await cancel(oneToken,draft.id,'https://evil.test')).status,403)
+
+  // Payment safety also exists at DB level, not just an absent Pay button.
+  try{
+    await sql`UPDATE commerce_orders SET status='paid' WHERE id=${draft.id}`
+    assert.fail('Operational pending order must not become paid')
+  }catch(err){assert.match(String(err.message),/cannot be marked paid/)}
+  try{
+    await sql`
+      INSERT INTO commerce_payments(order_id,provider,amount_toman,status)
+      VALUES (${draft.id},'forged-ci',480000,'verified')
+    `
+    assert.fail('Foundation must reject all payment inserts')
+  }catch(err){assert.match(String(err.message),/payments are disabled/)}
+  assert.equal((await cancel(oneToken,draft.id)).status,200)
+  assert.equal((await (await cancel(oneToken,draft.id)).json()).data.replayed,true)
+  assert.equal((await sql`
+    SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}
+  `)[0].stock_reserved,0)
+
+  // Physical goods remain blocked until a real trusted delivery quote exists.
+  await sql`
+    INSERT INTO commerce_cart_items(cart_id,variant_id,quantity)
+    VALUES (${first.cart},${physicalVariant.id},1)
+  `
+  assert.equal((await order(oneToken,'100000','op_physical_blocked_ci')).status,409)
+  await sql`DELETE FROM commerce_cart_items WHERE cart_id=${first.cart}`
+
+  // Concurrent customers try to reserve the same 2 units.
+  for(const c of [first,second]){
+    await sql`INSERT INTO commerce_cart_items(cart_id,variant_id,quantity)
+      VALUES (${c.cart},${variant.id},2)`
+  }
+  const race=await Promise.all([
+    order(oneToken,'480000','op_concurrent_first_ci'),
+    order(twoToken,'480000','op_concurrent_second_ci'),
+  ])
+  assert.deepEqual(race.map(r=>r.status).sort(),[200,409])
+  const winnerIndex=race[0].status===200?0:1
+  const winner=winnerIndex===0?first:second
+  const winningDraft=(await race[winnerIndex].json()).data
+  assert.equal((await sql`
+    SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}
+  `)[0].stock_reserved,2)
+  assert.equal((await cancel(winner.token,winningDraft.id)).status,200)
+  await sql`
+    INSERT INTO commerce_cart_items(cart_id,variant_id,quantity)
+    VALUES (${winner.cart},${variant.id},2)
+  `
+
+  // Create fresh hold for winner, then force its test TTL to expire.
+  const freshKey='op_expiry_cycle_20261108'
+  const expiryReq=await order(winner.token,'480000',freshKey)
+  assert.equal(expiryReq.status,200,await expiryReq.clone().text())
+  const expiryDraft=(await expiryReq.json()).data
+  await sql`
+    UPDATE commerce_operational_order_holds
+    SET created_at=now()-interval '20 minutes',
+      expires_at=now()-interval '1 minute'
+    WHERE order_id=${expiryDraft.id}
+  `
+  const sweepPath='/api/v1/internal/orders/sweep-expired'
+  assert.equal((await request(sweepPath,{method:'POST'})).status,403)
+  assert.equal((await request(sweepPath,{method:'POST',token:'a'.repeat(40)})).status,403)
+  const sweep=await request(sweepPath,{method:'POST',token:cronSecret})
+  assert.equal(sweep.status,200,await sweep.clone().text())
+  assert.ok((await sweep.json()).data.expired_orders>=1)
+  assert.equal((await sql`
+    SELECT status FROM commerce_orders WHERE id=${expiryDraft.id}
+  `)[0].status,'cancelled')
+  assert.equal((await sql`
+    SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}
+  `)[0].stock_reserved,0)
+  const sweptAgain=await request(sweepPath,{method:'POST',token:cronSecret})
+  assert.equal(sweptAgain.status,200)
+  assert.equal((await sweptAgain.json()).data.expired_orders,0)
+
+  const [orders]=await sql`
+    SELECT COUNT(*)::integer AS count FROM commerce_operational_order_requests
+  `
+  const [payments]=await sql`
+    SELECT COUNT(*)::integer AS count FROM commerce_payments
+    WHERE order_id IN (SELECT order_id FROM commerce_operational_order_requests)
+  `
+  assert.ok(orders.count>=3)
+  assert.equal(payments.count,0)
+  assert.equal((await sql`
+    SELECT COUNT(*)::integer AS count FROM commerce_orders o
+    JOIN commerce_operational_order_requests r ON r.order_id=o.id
+    WHERE o.status NOT IN ('cancelled','pending_payment')
+  `)[0].count,0)
+  console.log('PASS operational order foundation: approvals, identity, idempotency, concurrency, TTL, cancellation and SQL-level no-payment')
+}finally{
+  server?.kill('SIGTERM')
+  await sql.end({timeout:1})
+}
