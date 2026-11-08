@@ -234,6 +234,11 @@ export async function acceptManualShippingQuote(
   tx:Tx,customerId:string,requestId:string,quoteId:string,expectedFee:string,
 ) {
   await tx`SELECT id FROM commerce_customers WHERE id=${customerId}::uuid FOR UPDATE`
+  const [owned]=await tx`
+    SELECT id FROM commerce_checkout_shipping_requests
+    WHERE id=${requestId}::uuid AND customer_id=${customerId}::uuid
+  `
+  if(!owned) throw createError({ statusCode:404,statusMessage:'Shipping request not found' })
   await tx`SELECT id FROM commerce_cart_sessions WHERE customer_id=${customerId}::uuid FOR SHARE`
   const current=await currentShippingCart(tx,customerId)
   const [request]=await tx`
