@@ -57,7 +57,7 @@ try{
     NUXT_PUBLIC_CUSTOMER_AUTH_ENABLED:'true'
   },stdio:'ignore'})
   let up=false
-  for(let i=0;i<120;i++){try{if((await send('/api/v1/health/ready')).ok){up=true;break}}catch{}await sleep(150)}
+  for(let i=0;i<120;i++){try{if((await send('/api/v1/health/ready')).ok){up=true;break}}catch{/* Server is booting. */}await sleep(150)}
   assert.ok(up)
   const cr='/api/v1/customer/shipping'
   const ar='/api/v1/admin/shipping'
