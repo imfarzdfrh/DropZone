@@ -235,6 +235,10 @@ try {
     SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}
   `)[0].stock_reserved,2)
   assert.equal((await cancel(winner.token,winningDraft.id)).status,200)
+  await sql`
+    INSERT INTO commerce_cart_items(cart_id,variant_id,quantity)
+    VALUES (${winner.cart},${variant.id},2)
+  `
 
   // Create fresh hold for winner, then force its test TTL to expire.
   const freshKey='op_expiry_cycle_20261108'
