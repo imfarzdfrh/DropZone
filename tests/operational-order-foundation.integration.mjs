@@ -166,6 +166,18 @@ try {
       specifications_confirmed:true,fulfillment_confirmed:true}
   })
   assert.equal(approvalRes.status,200,await approvalRes.clone().text())
+  // Digital-only proforma works even when manual carrier feature is disabled.
+  const digitalEstimateResponse=await request('/api/v1/checkout/proforma',{
+    cookie:cookie(oneToken),
+  })
+  assert.equal(digitalEstimateResponse.status,200,await digitalEstimateResponse.clone().text())
+  const digitalEstimate=(await digitalEstimateResponse.json()).data
+  assert.equal(digitalEstimate.requires_delivery,false)
+  assert.equal(digitalEstimate.review_ready,true)
+  assert.equal(digitalEstimate.shipping,null)
+  assert.equal(digitalEstimate.indicative_total_toman,'480000')
+  assert.equal(digitalEstimate.payment_enabled,false)
+  assert.equal(digitalEstimate.order_creation_enabled,false)
   assert.equal((await order(oneToken,'470000','op_wrong_price_ci')).status,409)
   const placed=await order(oneToken)
   assert.equal(placed.status,200,await placed.clone().text())
