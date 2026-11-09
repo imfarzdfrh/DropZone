@@ -60,6 +60,11 @@ export default defineNuxtConfig({
     '~/assets/css/live-catalog.css',
     '~/assets/css/focus-fields.css',
     '~/assets/css/ux-polish.css',
+    // The homepage hero is above the fold. Ship its final palette and layout
+    // with the initial styles, rather than flashing the older store/neon hero
+    // while route-specific CSS is loading.
+    '~/assets/css/home-showcase-hero.css',
+    '~/assets/css/home-refined-layout.css',
   ],
 
   vite: {
