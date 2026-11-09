@@ -23,7 +23,7 @@ let server
 try{
   for(const m of ['001_commerce_foundation','002_commerce_admin','003_product_media_gallery',
     '004_live_carts','005_customer_auth','006_customer_recovery','007_customer_profile',
-    '009_product_approval_audit','012_checkout_shipping_quotes']){
+    '009_product_approval_audit','012_checkout_shipping_quotes','013_shipping_package_profiles']){
     await sql.unsafe(readFileSync('server/db/migrations/'+m+'.sql','utf8'))
   }
   const [cat]=await sql`INSERT INTO commerce_categories(slug,name_fa)
@@ -61,6 +61,8 @@ try{
   server=spawn(process.execPath,['.output/server/index.mjs'],{env:{
     ...process.env,DATABASE_URL:url,HOST:'127.0.0.1',PORT:'3197',
     DROPZONE_SHIPPING_QUOTES_ENABLED:'true',NUXT_PUBLIC_SHIPPING_QUOTES_ENABLED:'true',
+    DROPZONE_SHIPPING_PACKAGE_PROFILES_ENABLED:'true',
+    NUXT_PUBLIC_SHIPPING_PACKAGE_PROFILES_ENABLED:'true',
     DROPZONE_ADMIN_ORIGIN:base,NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED:'true',
     NUXT_PUBLIC_CUSTOMER_AUTH_ENABLED:'true'
   },stdio:'ignore'})
@@ -97,6 +99,33 @@ try{
   assert.equal(withoutShipping.review_ready,false)
   assert.ok(withoutShipping.blockers.includes('shipping_quote_missing_stale_or_expired'))
   assert.equal(withoutShipping.indicative_total_toman,null)
+  // Approved product still cannot be quoted without verified package data.
+  assert.equal((await newRequest()).status,409,'Missing package measurements must fail closed')
+  const profilePath='/api/v1/admin/products/'+p.id+'/shipping-profiles'
+  assert.equal((await send(profilePath)).status,401)
+  assert.equal((await send(profilePath,{cookie:adminCookie})).status,200)
+  const profileBody={
+    variant_id:v.id,weight_grams:1600,length_mm:300,width_mm:180,
+    height_mm:120,fragile:true,verification_reference:'Warehouse measured CI box #001',
+    expected_revision:null
+  }
+  assert.equal((await send(profilePath,{method:'PUT',body:profileBody})).status,401)
+  assert.equal((await send(profilePath,{method:'PUT',cookie:adminCookie,
+    origin:'https://evil.example',body:profileBody})).status,403)
+  assert.equal((await send(profilePath,{method:'PUT',cookie:adminCookie,
+    body:{...profileBody,weight_grams:0}})).status,400)
+  const savedPackage=await send(profilePath,{
+    method:'PUT',cookie:adminCookie,body:profileBody
+  })
+  assert.equal(savedPackage.status,200,await savedPackage.clone().text())
+  assert.equal((await savedPackage.json()).data.revision,1)
+  assert.equal((await send(profilePath,{method:'PUT',cookie:adminCookie,
+    body:profileBody})).status,409,'Concurrent stale editor must be rejected')
+  const [auditOne]=await sql`
+    SELECT COUNT(*)::integer AS total FROM commerce_variant_shipping_profile_events
+    WHERE variant_id=${v.id}
+  `
+  assert.equal(auditOne.total,1)
   const made=await newRequest()
   assert.equal(made.status,200,await made.clone().text())
   const id=(await made.json()).data.id
@@ -150,6 +179,21 @@ try{
   assert.equal(outsiderEstimate.lines.length,0)
   assert.equal(outsiderEstimate.shipping,null)
   assert.equal(outsiderEstimate.review_ready,false)
+  // An updated package revision invalidates an accepted carrier quote,
+  // even when the cart SKUs and prices are unchanged.
+  const revised=await send(profilePath,{
+    method:'PUT',cookie:adminCookie,
+    body:{...profileBody,weight_grams:1700,expected_revision:1,
+      verification_reference:'Warehouse measured CI box #002'}
+  })
+  assert.equal(revised.status,200,await revised.clone().text())
+  assert.equal((await revised.json()).data.revision,2)
+  const packageStale=(await (await send(cr+'/current',{cookie})).json()).data
+  assert.equal(packageStale.valid,false)
+  assert.equal(packageStale.quote_accepted,false)
+  const packageEstimate=(await (await send(proforma,{cookie})).json()).data
+  assert.equal(packageEstimate.indicative_total_toman,null)
+  assert.equal(packageEstimate.review_ready,false)
   await sql`UPDATE commerce_cart_items SET quantity=1 WHERE cart_id=${cart.id}`
   const stale=(await (await send(cr+'/current',{cookie})).json()).data
   assert.equal(stale.valid,false)
