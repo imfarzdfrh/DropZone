@@ -15,9 +15,9 @@ const cookie='dz_customer_session='+token
 const adminCookie='dz_admin_session='+adminToken
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const send=(path,{method='GET',cookie:who,body,origin=base}={})=>fetch(base+path,{
-  method,headers:{...(who?{Cookie:who}:{}),...(method==='POST'?{
+  method,headers:{...(who?{Cookie:who}:{}),...(['POST','PUT'].includes(method)?{
     Origin:origin,'Content-Type':'application/json'}:{})},
-  ...(method==='POST'?{body:JSON.stringify(body||{})}:{})
+  ...(['POST','PUT'].includes(method)?{body:JSON.stringify(body||{})}:{})
 })
 let server
 try{
