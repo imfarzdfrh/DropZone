@@ -8,9 +8,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(root, path), 'utf8');
 
 test('product-specific CSS is not bundled as a global Nuxt style', () => {
-  const block = read('nuxt.config.ts').match(/\bcss:\s*\[([\s\S]*?)\]/);
-  assert.ok(block);
-  assert.doesNotMatch(block[1], /product-detail\.css/);
+  const config = read('nuxt.config.ts');
+  const start = config.indexOf('css: [');
+  assert.notEqual(start, -1);
+  const end = config.indexOf(']', start);
+  assert.ok(end > start);
+  assert.doesNotMatch(config.slice(start, end), /product-detail\.css/);
 });
 
 test('live and localized demo product routes load the existing product stylesheet', () => {
