@@ -3,6 +3,7 @@ import AdminShell from '~/components/admin/AdminShell.vue'
 import { percentFromPrice, priceFromPercent } from '~/utils/discountEditor'
 import { collectSpecifications, rowsFromSpecifications, type SpecificationRow } from '~/utils/productSpecifications'
 const api = useCommerceApi()
+const shippingProfilesEnabled = String(useRuntimeConfig().public.shippingPackageProfilesEnabled) === 'true'
 
 definePageMeta({ layout: false, middleware: ['commerce-admin'] })
 useHead({ title: 'ویرایش محصول | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
@@ -206,6 +207,9 @@ async function addVariant() {
     <div v-if="success" class="dzadmin-success" role="status">{{ success }}</div>
     <div v-if="!product" class="dzadmin-card dzadmin-empty">در حال دریافت اطلاعات محصول...</div>
     <template v-else>
+      <AdminShippingProfiles v-if="product.kind === 'physical' && shippingProfilesEnabled"
+        :product-id="product.id" />
+      <div v-if="product.kind === 'physical' && shippingProfilesEnabled" class="dzadmin-spacer" />
       <section class="dzadmin-card">
         <h2>ویرایش اطلاعات اصلی</h2>
         <form class="dzadmin-stack" @submit.prevent="saveProduct">
