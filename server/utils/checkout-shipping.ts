@@ -76,6 +76,23 @@ export async function currentShippingCart(sql: Sql, customerId: string): Promise
   const reviewed = new Map<string, string>()
   for (const row of lines) {
     const productId = String(row.product_id)
+    let packageRevision: number | null = null
+    if (row.kind === 'physical' &&
+      process.env.DROPZONE_SHIPPING_PACKAGE_PROFILES_ENABLED === 'true') {
+      const [pack] = await sql`
+        SELECT revision,weight_grams,length_mm,width_mm,height_mm,fragile
+        FROM commerce_variant_shipping_profiles
+        WHERE variant_id=${String(row.variant_id)}::uuid
+      `
+      if (!pack) throw createError({
+        statusCode: 409, statusMessage: 'Verified package dimensions are missing for a physical SKU',
+      })
+      packageRevision = Number(pack.revision)
+      // Dimensions and weight are included to expire a quote after any update.
+      revision.push(['package', String(row.variant_id), Number(pack.weight_grams),
+        Number(pack.length_mm), Number(pack.width_mm), Number(pack.height_mm),
+        Boolean(pack.fragile), packageRevision])
+    }
     const qty = Number(row.quantity)
     const available = Number(row.stock_on_hand) - Number(row.stock_reserved)
     const normal = BigInt(String(row.regular_toman))
