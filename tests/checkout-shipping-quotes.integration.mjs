@@ -71,6 +71,14 @@ try{
   const ar='/api/v1/admin/shipping'
   const newRequest=(key='shipping_test_request_key_1')=>send(cr+'/requests',{
     method:'POST',cookie,body:{request_key:key,province:'Tehran',city:'Tehran'}})
+  const proforma='/api/v1/checkout/proforma'
+  assert.equal((await send(proforma)).status,401)
+  const unapproved=(await (await send(proforma,{cookie})).json()).data
+  assert.equal(unapproved.review_ready,false)
+  assert.ok(unapproved.blockers.includes('cart_items_need_review'))
+  assert.equal(unapproved.indicative_total_toman,null)
+  assert.equal(unapproved.order_creation_enabled,false)
+  assert.equal(unapproved.payment_enabled,false)
   assert.equal((await send(cr+'/current')).status,401)
   assert.equal((await send(ar+'/requests')).status,401)
   assert.equal((await newRequest()).status,409,'Unapproved product blocked')
@@ -84,6 +92,11 @@ try{
     specifications_confirmed:true,fulfillment_confirmed:true
   }})
   assert.equal(approve.status,200,await approve.clone().text())
+  const withoutShipping=(await (await send(proforma,{cookie})).json()).data
+  assert.equal(withoutShipping.subtotal_toman,'1000000')
+  assert.equal(withoutShipping.review_ready,false)
+  assert.ok(withoutShipping.blockers.includes('shipping_quote_missing_stale_or_expired'))
+  assert.equal(withoutShipping.indicative_total_toman,null)
   const made=await newRequest()
   assert.equal(made.status,200,await made.clone().text())
   const id=(await made.json()).data.id
@@ -119,10 +132,34 @@ try{
   const current=(await (await send(cr+'/current',{cookie})).json()).data
   assert.equal(current.quote_accepted,true)
   assert.equal(current.payment_enabled,false)
+  const proformaResponse=await send(proforma,{cookie})
+  assert.equal(proformaResponse.status,200,await proformaResponse.clone().text())
+  assert.match(proformaResponse.headers.get('cache-control')||'',/no-store/)
+  const estimate=(await proformaResponse.json()).data
+  assert.equal(estimate.review_ready,true)
+  assert.equal(estimate.subtotal_toman,'1000000')
+  assert.equal(estimate.shipping.fee_toman,'34000')
+  assert.equal(estimate.indicative_total_toman,'1034000')
+  assert.equal(estimate.lines.length,1)
+  assert.equal(estimate.lines[0].quantity,2)
+  assert.equal(estimate.payment_enabled,false)
+  assert.equal(estimate.stock_reserved,false)
+  assert.equal(estimate.taxes_calculated,false)
+  assert.equal(estimate.order_creation_enabled,false)
+  const outsiderEstimate=(await (await send(proforma,{cookie:outsiderCookie})).json()).data
+  assert.equal(outsiderEstimate.lines.length,0)
+  assert.equal(outsiderEstimate.shipping,null)
+  assert.equal(outsiderEstimate.review_ready,false)
   await sql`UPDATE commerce_cart_items SET quantity=1 WHERE cart_id=${cart.id}`
   const stale=(await (await send(cr+'/current',{cookie})).json()).data
   assert.equal(stale.valid,false)
   assert.equal(stale.quote_accepted,false)
+  const changedEstimate=(await (await send(proforma,{cookie})).json()).data
+  assert.equal(changedEstimate.review_ready,false)
+  assert.equal(changedEstimate.subtotal_toman,'500000')
+  assert.equal(changedEstimate.indicative_total_toman,null)
+  assert.equal(changedEstimate.shipping,null)
+  assert.ok(changedEstimate.blockers.includes('shipping_quote_missing_stale_or_expired'))
   const newReq=await newRequest('shipping_test_request_key_2')
   assert.equal(newReq.status,200,await newReq.clone().text())
   const newId=(await newReq.json()).data.id
@@ -138,10 +175,20 @@ try{
   assert.equal((await send(cr+'/requests/'+newId+'/accept',{
     method:'POST',cookie,body:{quote_id:expiring.id,expected_fee_toman:'25000'}
   })).status,409,'Expired shipping offers must not be accepted')
+  const expiredEstimate=(await (await send(proforma,{cookie})).json()).data
+  assert.equal(expiredEstimate.review_ready,false)
+  assert.equal(expiredEstimate.indicative_total_toman,null)
+  assert.ok(expiredEstimate.blockers.includes('shipping_quote_missing_stale_or_expired'))
+  await sql`UPDATE commerce_product_variants SET price_toman=600000
+    WHERE id=${v.id}`
+  const editedEstimate=(await (await send(proforma,{cookie})).json()).data
+  assert.equal(editedEstimate.review_ready,false)
+  assert.ok(editedEstimate.blockers.includes('cart_items_need_review'))
+  assert.equal(editedEstimate.indicative_total_toman,null)
   const [orders]=await sql`SELECT COUNT(*)::integer AS total
     FROM commerce_orders WHERE customer_id=${c.id}`
   assert.equal(orders.total,0)
   assert.equal((await sql`SELECT stock_reserved FROM commerce_product_variants
     WHERE id=${v.id}`)[0].stock_reserved,0)
-  console.log('PASS shipping quote auth, seller checks, revision, fee, acceptance and no orders')
+  console.log('PASS shipping and proforma: seller approval, private estimate, accepted fee, cart/price drift, expiry and no payment')
 }finally{server?.kill('SIGTERM');await sql.end({timeout:1})}
