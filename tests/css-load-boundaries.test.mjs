@@ -24,9 +24,9 @@ test('live and localized demo product routes load the existing product styleshee
 });
 
 test('homepage hero uses the final palette and geometry from the initial global CSS bundle', () => {
-  const cssConfig = read('nuxt.config.ts').match(/\\bcss:\\s*\\[([\\s\\S]*?)\\]/);
+  const cssConfig = read('nuxt.config.ts').match(/\bcss:\s*\[([\s\S]*?)\]/);
   assert.ok(cssConfig, 'Nuxt must declare its global stylesheet list');
-  const styles = [...cssConfig[1].matchAll(/['"]~\\/assets\\/css\\/([^'"]+)['"]/g)]
+  const styles = [...cssConfig[1].matchAll(/['"]~\/assets\/css\/([^'"]+)['"]/g)]
     .map((match) => match[1]);
   const neonIndex = styles.indexOf('neon.css');
   const showcaseIndex = styles.indexOf('home-showcase-hero.css');
@@ -39,11 +39,11 @@ test('homepage hero uses the final palette and geometry from the initial global 
   assert.equal(styles.filter((name) => name === 'home-refined-layout.css').length, 1);
 
   const page = read('app/pages/index.vue');
-  assert.doesNotMatch(page, /<style[^>]+home-showcase-hero\\.css/);
-  assert.doesNotMatch(page, /<style[^>]+home-refined-layout\\.css/);
-  assert.match(page, /<style src="\\.\\.\\/assets\\/css\\/home-product-spotlight\\.css"/);
+  assert.doesNotMatch(page, /<style[^>]+home-showcase-hero\.css/);
+  assert.doesNotMatch(page, /<style[^>]+home-refined-layout\.css/);
+  assert.match(page, /<style src="\.\.\/assets\/css\/home-product-spotlight\.css"/);
   assert.match(read('app/assets/css/home-showcase-hero.css'),
-    /\\.dz-store \\.dz-showcase-hero\\s*\\{[\\s\\S]*?linear-gradient\\(118deg, #101a2b/);
+    /\.dz-store \.dz-showcase-hero\s*\{[\s\S]*?linear-gradient\(118deg, #101a2b/);
   assert.match(read('app/assets/css/home-refined-layout.css'),
-    /\\.dz-store \\.dz-showcase-hero\\s*\\{[\\s\\S]*?max-width: 1280px/);
+    /\.dz-store \.dz-showcase-hero\s*\{[\s\S]*?max-width: 1280px/);
 });
