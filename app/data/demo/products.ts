@@ -281,4 +281,16 @@ export const demoProducts: Product[] = [
     summary: '140 × 70 cm · Cable management',
     platform: 'Setup',
   },
+  {
+    // Demo-only illustration. The live store uses the corresponding Sony SKU.
+    id: 125,
+    name: 'PlayStation Plus Essential — 1 Month',
+    category: 'digital',
+    subcategory: 'subscriptions',
+    kind: 'digital',
+    price: 10,
+    image: 'subscription',
+    summary: 'Subscription · Regional eligibility applies',
+    platform: 'PlayStation',
+  },
 ].map((product) => ({ ...product, image: `/images/catalog/${product.image}.svg` })) as Product[];

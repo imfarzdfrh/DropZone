@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { products } from '~/data/catalog';
 import { storeCategories } from '~/data/categories';
+import { productHref } from '~/utils/productRoutes';
 import { canIndexStorefront, verifiedStorefrontOrigin } from '~/utils/storefrontSeo';
 const { t, locale } = useLocale();
 const publicConfig = useRuntimeConfig().public;
@@ -35,23 +36,36 @@ const heroShortcuts = [
     label: 'FACEIT Premium',
     caption: 'FACEIT membership',
     icon: '/images/brands/faceit.svg',
-    to: '/shop?category=digital&search=FACEIT',
+    demoProductId: 106,
+    liveSlug: 'faceit-faceit-premium-1-month',
   },
   {
     id: 'psplus',
     label: 'PlayStation Plus',
     caption: 'PlayStation Plus plans',
     icon: '/images/brands/playstation-plus.svg',
-    to: '/shop?category=digital&search=PlayStation',
+    demoProductId: 125,
+    liveSlug: 'sony-playstation-plus-essential-1-month',
   },
   {
     id: 'steam',
     label: 'Steam',
     caption: 'Steam Wallet cards',
     icon: '/images/brands/steam.svg',
-    to: '/shop?category=digital&search=Steam',
+    demoProductId: 103,
+    liveSlug: 'valve-steam-wallet-gift-card-usd-20',
   },
 ];
+
+// Link directly to a real product in the active catalog. Demo mode has separate,
+// explicitly illustrative product routes and must never use the PostgreSQL page.
+const heroShortcutHref = (item: (typeof heroShortcuts)[number]) => {
+  if (commerceEnabled) return `/products/${item.liveSlug}`;
+  const product = products.find((candidate) => candidate.id === item.demoProductId);
+  return product
+    ? productHref(product, locale.value)
+    : shopLink({ category: 'digital', search: item.label });
+};
 
 const categoryArtwork: Record<string, string> = {
   consoles: '/images/catalog/console.svg',
@@ -184,7 +198,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
         <NuxtLink
           v-for="item in heroShortcuts"
           :key="item.id"
-          :to="item.to"
+          :to="heroShortcutHref(item)"
           class="dz-home-sidecar-item"
           :class="'dz-home-sidecar-' + item.id"
         >
