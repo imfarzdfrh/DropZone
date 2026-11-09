@@ -2,6 +2,7 @@
 import AdminShell from '~/components/admin/AdminShell.vue'
 import { productPhotoUrl } from '~/utils/curatedProductImages'
 const api = useCommerceApi()
+const shippingQuotesEnabled = String(useRuntimeConfig().public.shippingQuotesEnabled) === 'true'
 
 definePageMeta({ layout: false, middleware: ['commerce-admin'] })
 useHead({ title: 'داشبورد مدیریت | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
@@ -144,6 +145,7 @@ onMounted(async () => {
           <NuxtLink class="dzadmin-button secondary" to="/admin/products">مدیریت محصولات</NuxtLink>
           <NuxtLink class="dzadmin-button secondary" to="/admin/catalog-review">بازبینی نقص‌های کاتالوگ</NuxtLink>
           <NuxtLink class="dzadmin-button secondary" to="/admin/orders">مشاهده سفارش‌ها (فقط خواندنی)</NuxtLink>
+          <NuxtLink v-if="shippingQuotesEnabled" class="dzadmin-button secondary" to="/admin/shipping">استعلام هزینه ارسال</NuxtLink>
           <NuxtLink class="dzadmin-button secondary" to="/admin/catalog">برندها و دسته‌ها</NuxtLink>
         </div>
       </section>

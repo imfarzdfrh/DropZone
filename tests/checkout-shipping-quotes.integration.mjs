@@ -1,0 +1,147 @@
+// Quote UAT against disposable PostgreSQL only; no payment or live order.
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
+import postgres from 'postgres'
+const url=process.env.DROPZONE_TEST_DATABASE_URL
+if(!url||new URL(url).pathname!=='/dropzone_ci')throw new Error('Only disposable dropzone_ci allowed')
+const sql=postgres(url,{max:1,prepare:false})
+const base='http://127.0.0.1:3197'
+const token='shipping_test_customer_ci'.padEnd(43,'x')
+const adminToken='shipping_test_admin_ci'.padEnd(43,'y')
+const hash=s=>createHash('sha256').update(s).digest('hex')
+const cookie='dz_customer_session='+token
+const adminCookie='dz_admin_session='+adminToken
+const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+const send=(path,{method='GET',cookie:who,body,origin=base}={})=>fetch(base+path,{
+  method,headers:{...(who?{Cookie:who}:{}),...(method==='POST'?{
+    Origin:origin,'Content-Type':'application/json'}:{})},
+  ...(method==='POST'?{body:JSON.stringify(body||{})}:{})
+})
+let server
+try{
+  for(const m of ['001_commerce_foundation','002_commerce_admin','003_product_media_gallery',
+    '004_live_carts','005_customer_auth','006_customer_recovery','007_customer_profile',
+    '009_product_approval_audit','012_checkout_shipping_quotes']){
+    await sql.unsafe(readFileSync('server/db/migrations/'+m+'.sql','utf8'))
+  }
+  const [cat]=await sql`INSERT INTO commerce_categories(slug,name_fa)
+    VALUES ('ship-quote-ci','تست ارسال') RETURNING id`
+  const [p]=await sql`INSERT INTO commerce_products
+    (category_id,slug,title_fa,kind,status,image_url,image_urls,specifications)
+    VALUES (${cat.id},'ship-quote-ci-product','محصول تست','physical','active',
+    'https://example.test/ci.png','["https://example.test/ci.png"]'::jsonb,
+    '{"model":"ci"}'::jsonb) RETURNING id`
+  const [v]=await sql`INSERT INTO commerce_product_variants
+    (product_id,sku,title,price_toman,stock_on_hand)
+    VALUES (${p.id},'DZ-SHIP-QUOTE-CI','مدل',500000,6) RETURNING id`
+  const [c]=await sql`INSERT INTO commerce_customers(email,full_name)
+    VALUES ('ship-quote-ci@example.test','CI customer') RETURNING id`
+  await sql`INSERT INTO commerce_customer_credentials(customer_id,password_hash,email_verified_at)
+    VALUES (${c.id},'test-only',now())`
+  await sql`INSERT INTO commerce_customer_sessions(customer_id,token_hash,expires_at)
+    VALUES (${c.id},${hash(token)},now()+interval '1 hour')`
+  const outsiderToken='shipping_test_other_customer_ci'.padEnd(43,'q')
+  const outsiderCookie='dz_customer_session='+outsiderToken
+  const [outsider]=await sql`INSERT INTO commerce_customers(email,full_name)
+    VALUES ('ship-quote-other-ci@example.test','CI outsider') RETURNING id`
+  await sql`INSERT INTO commerce_customer_credentials(customer_id,password_hash,email_verified_at)
+    VALUES (${outsider.id},'test-only',now())`
+  await sql`INSERT INTO commerce_customer_sessions(customer_id,token_hash,expires_at)
+    VALUES (${outsider.id},${hash(outsiderToken)},now()+interval '1 hour')`
+  const [cart]=await sql`INSERT INTO commerce_cart_sessions(customer_id,token_hash,expires_at)
+    VALUES (${c.id},${hash('ci-cart-token-shipping')},now()+interval '1 day') RETURNING id`
+  await sql`INSERT INTO commerce_cart_items(cart_id,variant_id,quantity)
+    VALUES (${cart.id},${v.id},2)`
+  const [a]=await sql`INSERT INTO commerce_admins(email,name,password_hash)
+    VALUES ('ship-quote-admin-ci@example.test','Quote admin','ci-only') RETURNING id`
+  await sql`INSERT INTO commerce_admin_sessions(admin_id,token_hash,expires_at)
+    VALUES (${a.id},${hash(adminToken)},now()+interval '1 hour')`
+  server=spawn(process.execPath,['.output/server/index.mjs'],{env:{
+    ...process.env,DATABASE_URL:url,HOST:'127.0.0.1',PORT:'3197',
+    DROPZONE_SHIPPING_QUOTES_ENABLED:'true',NUXT_PUBLIC_SHIPPING_QUOTES_ENABLED:'true',
+    DROPZONE_ADMIN_ORIGIN:base,NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED:'true',
+    NUXT_PUBLIC_CUSTOMER_AUTH_ENABLED:'true'
+  },stdio:'ignore'})
+  let up=false
+  for(let i=0;i<120;i++){try{if((await send('/api/v1/health/ready')).ok){up=true;break}}catch{/* Server is booting. */}await sleep(150)}
+  assert.ok(up)
+  const cr='/api/v1/customer/shipping'
+  const ar='/api/v1/admin/shipping'
+  const newRequest=(key='shipping_test_request_key_1')=>send(cr+'/requests',{
+    method:'POST',cookie,body:{request_key:key,province:'Tehran',city:'Tehran'}})
+  assert.equal((await send(cr+'/current')).status,401)
+  assert.equal((await send(ar+'/requests')).status,401)
+  assert.equal((await newRequest()).status,409,'Unapproved product blocked')
+  const review='/api/v1/admin/product-approvals/'+p.id
+  const snap=(await (await send(review,{cookie:adminCookie})).json()).data
+  const approve=await send(review,{method:'POST',cookie:adminCookie,body:{
+    action:'approve',fingerprint:snap.fingerprint,supplier_name:'CI supplier',
+    supplier_reference:'CI-REF-100',
+    review_note:'Synthetic CI catalog for testing shipment rates.',
+    image_rights_confirmed:true,price_stock_confirmed:true,
+    specifications_confirmed:true,fulfillment_confirmed:true
+  }})
+  assert.equal(approve.status,200,await approve.clone().text())
+  const made=await newRequest()
+  assert.equal(made.status,200,await made.clone().text())
+  const id=(await made.json()).data.id
+  assert.equal((await (await newRequest()).json()).data.replayed,true)
+  const quoteBody={carrier_name:'CI Carrier',service_name:'Standard delivery',
+    source_reference:'CI-SHIP-REF-001',fee_toman:'25000',source_confirmed:true}
+  const quotePath=ar+'/requests/'+id+'/quote'
+  assert.equal((await send(quotePath,{method:'POST',body:quoteBody})).status,401)
+  assert.equal((await send(quotePath,{method:'POST',cookie:adminCookie,
+    body:{...quoteBody,source_confirmed:false}})).status,400)
+  const q=await send(quotePath,{method:'POST',cookie:adminCookie,body:quoteBody})
+  assert.equal(q.status,200,await q.clone().text())
+  const first=(await q.json()).data
+  assert.equal((await send(cr+'/current',{cookie:outsiderCookie})).status,200)
+  assert.equal((await (await send(cr+'/current',{cookie:outsiderCookie})).json()).data,null)
+  const cross=await send(cr+'/requests/'+id+'/accept',{
+    method:'POST',cookie:outsiderCookie,
+    body:{quote_id:first.id,expected_fee_toman:'25000'}
+  })
+  assert.equal(cross.status,404,'Other customers cannot accept this quote')
+  const next=await send(quotePath,{method:'POST',cookie:adminCookie,
+    body:{...quoteBody,source_reference:'CI-SHIP-REF-002',fee_toman:'34000'}})
+  assert.equal(next.status,200,await next.clone().text())
+  const second=(await next.json()).data
+  const accept=(quote_id,expected_fee_toman)=>send(cr+'/requests/'+id+'/accept',{
+    method:'POST',cookie,body:{quote_id,expected_fee_toman}})
+  assert.equal((await accept(first.id,'25000')).status,409)
+  assert.equal((await accept(second.id,'25000')).status,409)
+  const accepted=await accept(second.id,'34000')
+  assert.equal(accepted.status,200,await accepted.clone().text())
+  assert.equal((await accepted.json()).data.advisory_total_toman,'1034000')
+  assert.equal((await accept(second.id,'34000')).status,409)
+  const current=(await (await send(cr+'/current',{cookie})).json()).data
+  assert.equal(current.quote_accepted,true)
+  assert.equal(current.payment_enabled,false)
+  await sql`UPDATE commerce_cart_items SET quantity=1 WHERE cart_id=${cart.id}`
+  const stale=(await (await send(cr+'/current',{cookie})).json()).data
+  assert.equal(stale.valid,false)
+  assert.equal(stale.quote_accepted,false)
+  const newReq=await newRequest('shipping_test_request_key_2')
+  assert.equal(newReq.status,200,await newReq.clone().text())
+  const newId=(await newReq.json()).data.id
+  const expiredRes=await send(ar+'/requests/'+newId+'/quote',{
+    method:'POST',cookie:adminCookie,body:{...quoteBody,source_reference:'CI-SHIP-REF-EXPIRED'}
+  })
+  assert.equal(expiredRes.status,200,await expiredRes.clone().text())
+  const expiring=(await expiredRes.json()).data
+  await sql`UPDATE commerce_checkout_shipping_quotes
+    SET created_at=now()-interval '20 minutes',
+      expires_at=now()-interval '1 minute'
+    WHERE id=${expiring.id}::uuid`
+  assert.equal((await send(cr+'/requests/'+newId+'/accept',{
+    method:'POST',cookie,body:{quote_id:expiring.id,expected_fee_toman:'25000'}
+  })).status,409,'Expired shipping offers must not be accepted')
+  const [orders]=await sql`SELECT COUNT(*)::integer AS total
+    FROM commerce_orders WHERE customer_id=${c.id}`
+  assert.equal(orders.total,0)
+  assert.equal((await sql`SELECT stock_reserved FROM commerce_product_variants
+    WHERE id=${v.id}`)[0].stock_reserved,0)
+  console.log('PASS shipping quote auth, seller checks, revision, fee, acceptance and no orders')
+}finally{server?.kill('SIGTERM');await sql.end({timeout:1})}

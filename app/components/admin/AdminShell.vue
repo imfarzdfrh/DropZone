@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import '~/assets/css/dropzone-admin.css'
 const api = useCommerceApi()
+const shippingQuotesEnabled = String(useRuntimeConfig().public.shippingQuotesEnabled) === 'true'
 
 const admin = ref<{ name: string; email: string } | null>(null)
 const leaving = ref(false)
@@ -8,6 +9,7 @@ const links = [
   { to: '/admin', icon: '◈', label: 'داشبورد' },
   { to: '/admin/products', icon: '▦', label: 'محصولات' },
   { to: '/admin/orders', icon: '◷', label: 'سفارش‌ها' },
+  ...(shippingQuotesEnabled ? [{ to: '/admin/shipping', icon: '▱', label: 'استعلام هزینه ارسال' }] : []),
   { to: '/admin/products/new', icon: '＋', label: 'محصول جدید' },
   { to: '/admin/catalog', icon: '⬡', label: 'برندها و دسته‌بندی‌ها' },
 ]
