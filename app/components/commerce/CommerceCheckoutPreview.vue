@@ -68,6 +68,7 @@ onMounted(() => {
 
     <CommerceCheckoutReadiness />
     <CommerceShippingQuote v-if="shippingQuotesEnabled" />
+    <CommerceCheckoutProforma />
 
     <div v-if="checkingLatest" class="dz-live-preview-notice" role="status" aria-live="polite">
       <StoreIcon name="cart" :size="24" />
