@@ -49,3 +49,13 @@ Four rule declarations were identified as exact redundant overrides in their cur
 These are **source-level cascade equivalence findings**, not evidence of a measured performance difference. Source regression checks in `tests/css-duplicate-breakpoint-contract.test.mjs` preserve the final declarations, their breakpoint intent and key dependent sizing rules. GitHub CI and visual setup-builder/product/auth UAT remain release gates.
 
 Other selector repeats, including apparently identical values under **disjoint breakpoints** and RTL/hover variants, were intentionally left untouched.
+
+
+## 2026-11-10 — Narrow-screen cascade cleanup
+
+After `2a487f0` passed GitHub CI, source review identified six shadowed CSS declaration blocks with the same final responsive behavior:
+
+- `main.css` contains multiple separate `@media (max-width: 370px)` sections. The earlier shop stamp size `76px` and heading `29px`, cart-line three-column grid, and cart-thumbnail width `54px` were all superseded by rules with the same media condition and selector later in the file (`68px`, `28px`, two columns, and `54px`). Deleted only the four earlier rules; later winners and the other narrow-screen layout rules remain unchanged.
+- `home-refined-layout.css` applied shortcut logo `margin: 0` and icon `position: static; margin-inline-start: auto` at `max-width:1199px`. Narrower `max-width:600px` repeated the same declarations without any intervening override. Deleted only those two unnecessary smaller-breakpoint rules, retaining the wider owner and mobile column layout.
+
+A source-level regression `tests/css-mobile-cascade-dedup.test.mjs` guards those values and inheritance. No page logic or payment/cart/database code was modified. A passing GitHub CI and visual checks are still required; a CSS-source reduction is **not** a measured runtime improvement and is not a light-mode release.

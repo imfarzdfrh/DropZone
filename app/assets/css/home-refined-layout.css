@@ -581,14 +581,6 @@ html[dir='rtl'] .dz-service-strip > div {
     text-align: start;
   }
 
-  .dz-store .dz-home-sidecar-logo {
-    margin: 0;
-  }
-
-  .dz-store .dz-home-sidecar-item > .store-icon {
-    position: static;
-    margin-inline-start: auto;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

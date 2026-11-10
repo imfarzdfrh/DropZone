@@ -2375,24 +2375,11 @@ button {
   .standard-hero h1 {
     font-size: 38px;
   }
-  .shop-hero-stamp {
-    width: 76px;
-    height: 76px;
-  }
-  .shop-hero-stamp strong {
-    font-size: 29px;
-  }
   .catalog-grid .product-art {
     height: 152px;
   }
   .cart-list-heading {
     grid-template-columns: minmax(0, 1fr) 78px 57px;
-  }
-  .cart-line {
-    grid-template-columns: minmax(0, 1fr) 78px 57px;
-  }
-  .cart-thumb {
-    width: 54px;
   }
   .cart-product h2 {
     max-width: 100px;
