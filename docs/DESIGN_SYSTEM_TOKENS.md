@@ -40,3 +40,13 @@ The current CSS still declares `color-scheme: dark` and numerous explicit dark b
 This reduces repeated markup without enabling a new theme, changing store data, or making claims about network CSS reduction. The static test `tests/ui-field-classes.test.mjs` protects these contracts.
 
 The next safe migration unit is one reusable control or one route at a time. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, plus responsive browser UAT and screenshot comparisons before considering broader CSS deletion.
+
+
+## 2026-11-10 — Reusable UI accessibility and motion polish
+
+- `Card.vue` preserves the neon border/shadow hover state, but applies hover translation only when motion is allowed and disables transitions for reduced-motion preferences. No default-palette or sizing changes.
+- `Label.vue` uses logical `ms-1` spacing for the visible required marker instead of physical left margin; this works for both English LTR and Persian RTL.
+- `Drawer.vue` provides a localized accessible close label from the drawer title (for example Close Categories / بستن دسته‌بندی‌ها). Native dialog semantics, Escape behavior and overflow restoration remain intact.
+- `tests/ui-component-accessibility.test.mjs` protects these component-level contracts. It is limited source-level coverage and not a full screen-reader/device audit.
+
+No pricing, customer, cart, checkout or DB logic changed. Existing baseline browser and live-commerce CI passed; this new commit requires its own CI and RTL/reduced-motion visual spot-check.

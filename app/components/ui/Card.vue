@@ -15,9 +15,9 @@ withDefaults(defineProps<Props>(), {
     :is="as"
     :class="[
       'rounded-[var(--dz-radius)] border border-border bg-surface shadow-lg shadow-black/20',
-      'transition-[transform,border-color,box-shadow] duration-300',
+      'transition-[transform,border-color,box-shadow] duration-300 motion-reduce:transition-none',
       {
-        'hover:-translate-y-1 hover:border-primary/35 hover:shadow-xl hover:shadow-black/30': hover,
+        'motion-safe:hover:-translate-y-1 hover:border-primary/35 hover:shadow-xl hover:shadow-black/30': hover,
       },
     ]"
   >
