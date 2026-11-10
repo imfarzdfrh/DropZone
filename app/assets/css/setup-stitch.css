@@ -470,10 +470,6 @@
   }
 }
 @media (max-width: 790px) {
-  .studio-page .focused-product-stage {
-    height: clamp(490px, 135vw, 570px);
-    min-height: 490px;
-  }
   .studio-page .focused-product-visual { inset-block: 12px 212px; }
   .studio-page .focused-spec-panel { max-height: 194px; }
   .studio-page .focused-side-spec,

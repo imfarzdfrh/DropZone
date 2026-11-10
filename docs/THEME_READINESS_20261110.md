@@ -35,3 +35,17 @@ A new audit ranking now tracks three **narrow** declaration families (background
 The `store.css` top-level `body` rule previously repeated `background: var(--dz-bg)`; `main.css body` already declares `background: var(--ink)`, while `store.css :root` sets `--ink: var(--dz-bg)`. The latter declaration remains; only the identical body-background override was removed. The font-size and line-height declarations remain unchanged. Regression tests enforce the alias chain and the single background owner.
 
 This is not a measurable performance gain by itself and does not activate light mode. Next target: `main.css`/Setup Builder color overrides, *per component and breakpoint* after screenshot comparison and FA/EN review.
+
+
+## 2026-11-10 — Conservative breakpoint de-duplication
+
+Four rule declarations were identified as exact redundant overrides in their current cascade:
+
+- `main.css`: `.catalog-grid .product-art { height: 250px; }` repeated under max-width 1000px when the global base is already 250px. The narrower 178px and 152px overrides remain.
+- `main.css`: `.auth-mobile-brand { display: none; }` repeated under the mobile breakpoint despite an existing top-level `display: none`. The default rule remains.
+- `setup-studio.css`: `.studio-stage-mode { display: none; }` at max-width 790px repeated the max-width 1270px rule, whose range already includes every max-width 790px viewport. The original hidden-state owner remains.
+- `setup-stitch.css`: the earlier mobile `.studio-page .focused-product-stage` 490px/135vw/570px sizing was overwritten by an identical later mobile rule in the same stylesheet. Removed the earlier one, retaining the visual offsets and final winning rule.
+
+These are **source-level cascade equivalence findings**, not evidence of a measured performance difference. Source regression checks in `tests/css-duplicate-breakpoint-contract.test.mjs` preserve the final declarations, their breakpoint intent and key dependent sizing rules. GitHub CI and visual setup-builder/product/auth UAT remain release gates.
+
+Other selector repeats, including apparently identical values under **disjoint breakpoints** and RTL/hover variants, were intentionally left untouched.

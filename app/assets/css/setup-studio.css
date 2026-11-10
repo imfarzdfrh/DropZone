@@ -186,8 +186,8 @@
   .studio-category-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
   .studio-inspector { align-self: auto; }
   .studio-inspector-section { padding: 21px 18px; }
-  .studio-stage-mode { display: none; }
   .studio-current-name { max-width: 130px; }
+
 }
 @media (max-width: 470px) {
   .studio-shell { width: calc(100% - 16px); }
