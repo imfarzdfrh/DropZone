@@ -25,11 +25,11 @@ withDefaults(defineProps<Props>(), {
 
     <slot />
 
-    <p v-if="error" class="mt-2 text-sm text-danger">
+    <p v-if="error" class="mt-[var(--dz-field-feedback-gap)] text-sm text-danger">
       {{ t(error) }}
     </p>
 
-    <p v-else-if="hint" class="mt-2 text-sm text-muted">
+    <p v-else-if="hint" class="mt-[var(--dz-field-feedback-gap)] text-sm text-muted">
       {{ t(hint) }}
     </p>
   </div>

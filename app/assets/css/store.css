@@ -7,6 +7,10 @@
   --dz-muted: #adb5bf;
   --dz-accent: #efac49;
   --dz-radius: 10px;
+  /* Card and form layout aliases equal to Tailwind spacing 6 and 2.
+     Keep values stable until visual QA of any future spacing change. */
+  --dz-card-inset: 1.5rem;
+  --dz-field-feedback-gap: 0.5rem;
   --dz-header: 132px;
   --dz-gap: 24px;
   /* Tailwind semantic --color-* tokens are owned by main.css @theme.

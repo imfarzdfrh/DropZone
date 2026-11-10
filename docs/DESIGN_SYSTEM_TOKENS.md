@@ -50,3 +50,11 @@ The next safe migration unit is one reusable control or one route at a time. Run
 - `tests/ui-component-accessibility.test.mjs` protects these component-level contracts. It is limited source-level coverage and not a full screen-reader/device audit.
 
 No pricing, customer, cart, checkout or DB logic changed. Existing baseline browser and live-commerce CI passed; this new commit requires its own CI and RTL/reduced-motion visual spot-check.
+
+## 2026-11-10 — Shared card and form spacing aliases
+
+The composable Card components previously repeated Tailwind `p-6` / `px-6` / `pb-6` classes for exactly the same 1.5rem inset. `store.css :root` now owns `--dz-card-inset: 1.5rem`, consumed as literal Tailwind arbitrary utilities by `CardHeader`, `CardContent`, and `CardFooter`. The original header flex/gap, content/footer padding directions and DOM semantics remain unchanged.
+
+FormField's error and helper text previously both used `mt-2` (0.5rem). The matching `--dz-field-feedback-gap: 0.5rem` alias is now shared by both states. It does not alter error priority, localization or form validation. `tests/ui-spacing-token-contract.test.mjs` enforces the original values and component contract.
+
+Both tokens are added to the existing dark-storefront stylesheet because it already owns the `--dz-*` legacy aliases and loads globally after `main.css`. These are **layout values**, not a light-theme color palette; using these tokens does not enable light mode or resolve hardcoded dark colors. No visual/performance gain is claimed until browser QA.
