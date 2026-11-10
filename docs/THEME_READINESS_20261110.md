@@ -59,3 +59,13 @@ After `2a487f0` passed GitHub CI, source review identified six shadowed CSS decl
 - `home-refined-layout.css` applied shortcut logo `margin: 0` and icon `position: static; margin-inline-start: auto` at `max-width:1199px`. Narrower `max-width:600px` repeated the same declarations without any intervening override. Deleted only those two unnecessary smaller-breakpoint rules, retaining the wider owner and mobile column layout.
 
 A source-level regression `tests/css-mobile-cascade-dedup.test.mjs` guards those values and inheritance. No page logic or payment/cart/database code was modified. A passing GitHub CI and visual checks are still required; a CSS-source reduction is **not** a measured runtime improvement and is not a light-mode release.
+
+## 2026-11-10 — Real-browser narrow mobile CI gate
+
+The existing demo-browser UAT already checked 320px, 390px, 768px and 1440px (Persian), with an English 390px smoke. Its workflow was pull-request-only or manual, while approved CSS changes are committed directly to main. This left main-branch CSS changes without automatic screenshot artifacts.
+
+The frontend-readiness workflow now triggers on frontend changes pushed to main as well as PRs and manual runs. The browser script checks a 370px viewport in the Persian matrix and adds English 320px and 370px checks alongside existing 390px coverage. Existing horizontal-overflow assertions cover home, shop, cart, checkout, setup builder and account settings.
+
+At 320px and 370px, both languages capture full-page PNGs for home, shop, cart and setup builder, with animations disabled. Artifacts remain available under the workflow's dropzone-frontend-visual-uat upload step. These screenshots are for manual review; no pixel-perfect automated image comparison or true light-mode verification is claimed.
+
+Await successful browser CI and inspect screenshots before declaring responsive UAT complete. This stage changes test coverage and CI only, not customer UI styling, application routes, cart behavior or financial data.
