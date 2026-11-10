@@ -96,7 +96,8 @@ function reasonLabel(reason: string) {
           'این بررسی مستقل سرور هیچ سفارشی ثبت نمی‌کند، موجودی رزرو نمی‌کند و پولی دریافت نمی‌کند.'
         ) }}</p>
       </div>
-      <button type="button" class="dz-preflight-refresh" :disabled="pending || !authenticated"
+      <button
+        type="button" class="dz-preflight-refresh" :disabled="pending || !authenticated"
         @click="runReview">
         {{ pending ? l('Checking…', 'در حال بررسی…') : l('Check again', 'بررسی مجدد') }}
       </button>
@@ -141,7 +142,8 @@ function reasonLabel(reason: string) {
         <NuxtLink to="/account/settings">{{ l('Account settings', 'تنظیمات حساب') }}</NuxtLink>
       </p>
       <div v-if="review.data.items.some(item => item.reasons.length)" class="dz-preflight-items">
-        <div v-for="item in review.data.items.filter(entry => entry.reasons.length)"
+        <div
+          v-for="item in review.data.items.filter(entry => entry.reasons.length)"
           :key="item.variant_id" class="dz-preflight-item">
           <NuxtLink :to="'/products/' + item.slug"><strong>{{ item.title }}</strong></NuxtLink>
           <ul>

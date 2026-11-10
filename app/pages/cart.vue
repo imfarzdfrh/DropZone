@@ -150,7 +150,7 @@ function beginCheckout() {
               <span>{{ L('Product', 'محصول') }}</span>
               <span>{{ t('QUANTITY') }}</span>
               <span>{{ L('Line total', 'قیمت کل') }}</span>
-              <span></span>
+              <span/>
             </div>
             <article v-for="line in cartLines" :key="line.id" class="cart-line dzc-line">
               <div class="dzc-product">

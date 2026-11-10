@@ -140,7 +140,8 @@ onMounted(() => { void load() })
     </section>
 
     <div class="dz-review-stats">
-      <button v-for="stat in stats" :key="stat.issue" type="button"
+      <button
+        v-for="stat in stats" :key="stat.issue" type="button"
         class="dz-review-stat" :class="{ active: filter === stat.issue }"
         :aria-pressed="filter === stat.issue" :disabled="loading"
         @click="changeFilter(stat.issue)">

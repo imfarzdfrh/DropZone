@@ -110,7 +110,8 @@ onMounted(()=>{void load()})
       <p v-if="loading" role="status">در حال دریافت درخواست‌ها…</p>
       <p v-else-if="!rows.length" class="dzadmin-note">درخواستی ثبت نشده است.</p>
       <div v-else class="dz-ship-admin-rows">
-        <article v-for="row in rows" :key="row.id" class="dz-ship-admin-row"
+        <article
+          v-for="row in rows" :key="row.id" class="dz-ship-admin-row"
           :class="{chosen:selected?.id===row.id}">
           <div>
             <strong>{{ row.province }} / {{ row.city }}</strong>
@@ -129,10 +130,12 @@ onMounted(()=>{void load()})
         </article>
       </div>
       <div class="dzadmin-actions dz-ship-pages">
-        <button type="button" class="dzadmin-button ghost" :disabled="page<=1||loading"
+        <button
+          type="button" class="dzadmin-button ghost" :disabled="page<=1||loading"
           @click="page--;load()">صفحه قبل</button>
         <span>صفحه {{ page }} · مجموع {{ total }} درخواست</span>
-        <button type="button" class="dzadmin-button ghost" :disabled="loading||page*20>=total"
+        <button
+          type="button" class="dzadmin-button ghost" :disabled="loading||page*20>=total"
           @click="page++;load()">صفحه بعد</button>
       </div>
     </section>

@@ -44,7 +44,7 @@ function submitSupportRequest(event: Event) {
     <SiteHeader />
     <div class="dz-support-shell">
     <section class="standard-hero support-hero">
-      <div class="dz-support-hero-glow" aria-hidden="true"></div>
+      <div class="dz-support-hero-glow" aria-hidden="true"/>
       <div class="dz-support-hero-icon"><StoreIcon name="headphones" :size="32" /></div>
       <span class="eyebrow"><span /> {{ t('REAL PEOPLE. PLAYER FIRST.') }}</span>
       <h1>{{ t('Need a hand?') }}<br ><em>{{ t('We’ve got you.') }}</em></h1>

@@ -184,7 +184,8 @@ async function quantity(variantId: string, next: number) {
             {{ L('Some items are no longer available. Review quantities and stock.', 'موجودی بعضی محصولات کافی نیست؛ تعداد را بررسی کن.') }}
           </div>
           <div class="dzcx-total"><span>{{ L('Current cart total', 'مبلغ فعلی سبد') }}</span><strong><bdi>{{ money(cart.cart.value?.data.subtotal_toman || '0') }}</bdi> {{ L('Toman', 'تومان') }}</strong></div>
-          <NuxtLink v-if="lines.length" to="/checkout" class="dzcx-checkout dzcx-review-link"
+          <NuxtLink
+            v-if="lines.length" to="/checkout" class="dzcx-checkout dzcx-review-link"
             :aria-label="L('Review live cart without payment', 'بازبینی سبد واقعی بدون پرداخت')">
             {{ L('Review cart details', 'بازبینی جزئیات سبد') }} <StoreIcon name="shield" :size="20" />
           </NuxtLink>

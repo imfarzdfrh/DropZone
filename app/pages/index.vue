@@ -98,7 +98,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
           </span>
           <h1 id="dz-showcase-title">
             <span>{{ t('Gear up.') }}</span
-            ><br />
+            ><br >
             <em>{{ t('Game on.') }}</em>
           </h1>
           <p>
@@ -153,7 +153,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             height="360"
             fetchpriority="high"
             decoding="async"
-          />
+          >
           <img
             class="dz-showcase-product dz-showcase-monitor"
             src="/images/catalog/monitor.svg"
@@ -162,7 +162,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             height="360"
             loading="eager"
             decoding="async"
-          />
+          >
           <img
             class="dz-showcase-product dz-showcase-keyboard"
             src="/images/catalog/keyboard.svg"
@@ -171,7 +171,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             height="360"
             loading="lazy"
             decoding="async"
-          />
+          >
           <img
             class="dz-showcase-product dz-showcase-controller"
             src="/images/catalog/controller.svg"
@@ -180,7 +180,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             height="360"
             loading="lazy"
             decoding="async"
-          />
+          >
           <img
             class="dz-showcase-product dz-showcase-headset"
             src="/images/catalog/headset.svg"
@@ -189,7 +189,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             height="360"
             loading="lazy"
             decoding="async"
-          />
+          >
 
         </div>
       </section>
@@ -206,7 +206,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             <span v-if="item.id !== 'faceit'" class="dz-home-sidecar-letter">{{
               item.id === 'psplus' ? '+' : 'S'
             }}</span>
-            <img :src="item.icon" alt="" width="30" height="30" loading="lazy" />
+            <img :src="item.icon" alt="" width="30" height="30" loading="lazy" >
           </span>
           <span class="dz-home-sidecar-copy">
             <strong>{{ t(item.label) }}</strong>
@@ -266,7 +266,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
                   height="360"
                   loading="lazy"
                   decoding="async"
-                />
+                >
               </span>
               <span class="dz-home-category-meta">
                 <strong>{{ t(category.label) }}</strong>
@@ -296,7 +296,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
         <section class="dz-digital-banner">
           <div>
             <span class="section-kicker">{{ t('LESS WAITING. MORE PLAYING.') }}</span>
-            <h2>{{ t('Your next adventure,') }}<br />{{ t('one top-up away.') }}</h2>
+            <h2>{{ t('Your next adventure,') }}<br >{{ t('one top-up away.') }}</h2>
             <p>{{ t('Wallet credit, game subscriptions and digital editions.') }}</p>
             <Button variant="secondary" to="/shop?category=digital"
               >{{ t('Explore digital essentials') }} <StoreIcon name="arrow"
@@ -308,7 +308,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             width="480"
             height="360"
             loading="lazy"
-          />
+          >
         </section>
         <section v-if="!commerceEnabled" class="dz-section">
           <div class="dz-section-heading">

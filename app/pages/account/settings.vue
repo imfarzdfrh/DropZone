@@ -45,7 +45,7 @@ useSeoMeta({
           <div><h3 id="dz-motion-title">{{ L('Reduced motion', 'کاهش انیمیشن‌ها') }}</h3><p>{{ L('Reduce nonessential movement and transitions across the site.', 'حرکت‌ها و انیمیشن‌های غیرضروری سایت رو کاهش بده.') }}</p></div>
         </div>
         <label class="dz-preferences-switch">
-          <input v-model="reducedMotion" type="checkbox" :aria-label="L('Reduce motion', 'کاهش انیمیشن‌ها')" />
+          <input v-model="reducedMotion" type="checkbox" :aria-label="L('Reduce motion', 'کاهش انیمیشن‌ها')" >
           <span class="dz-preferences-slider" aria-hidden="true" />
           <strong>{{ reducedMotion ? L('On', 'فعال') : L('Off', 'غیرفعال') }}</strong>
         </label>

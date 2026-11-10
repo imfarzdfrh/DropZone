@@ -229,7 +229,8 @@ onBeforeRouteLeave(() => {
           <div class="dz-media-bulk-photo">
             <img v-if="filePreviews[p.id]" :src="filePreviews[p.id]" :alt="p.title_fa">
             <img v-else-if="p.image_url" :src="api.mediaUrl(p.image_url)" :alt="p.title_fa" loading="lazy">
-            <img v-else-if="licensed(p.slug) && !failedImages[p.id]" :src="licensed(p.slug)!.url" :alt="p.title_fa"
+            <img
+              v-else-if="licensed(p.slug) && !failedImages[p.id]" :src="licensed(p.slug)!.url" :alt="p.title_fa"
               loading="lazy" @load="loadedImages[p.id] = true" @error="failedImages[p.id] = true">
             <span v-else>عکس اصلی هنوز موجود نیست</span>
             <span class="dz-media-bulk-status">{{ p.image_url ? 'ذخیره‌شده' : uploadedFiles[p.id] ? 'فایل انتخاب‌شده' : selectedUrls[p.id] ? 'آماده ذخیره' : 'در انتظار تصویر' }}</span>
@@ -243,15 +244,18 @@ onBeforeRouteLeave(() => {
               <a :href="licensed(p.slug)!.source" target="_blank" rel="noopener noreferrer">منبع و مشخصات مجوز</a>
             </template>
             <div class="dz-media-bulk-actions">
-              <button v-if="!p.image_url && !selectedUrls[p.id] && !uploadedFiles[p.id] && licensed(p.slug)"
+              <button
+                v-if="!p.image_url && !selectedUrls[p.id] && !uploadedFiles[p.id] && licensed(p.slug)"
                 class="dzadmin-button secondary" type="button" :disabled="saving || !hasSuggestion(p)" @click="chooseSuggestion(p)">
                 {{ failedImages[p.id] ? 'پیش‌نمایش در دسترس نیست' : 'انتخاب عکس این مدل' }}
               </button>
-              <button v-if="!p.image_url && (selectedUrls[p.id] || uploadedFiles[p.id])"
+              <button
+                v-if="!p.image_url && (selectedUrls[p.id] || uploadedFiles[p.id])"
                 class="dzadmin-button ghost" type="button" :disabled="saving" @click="clearSelection(p.id)">لغو انتخاب</button>
               <NuxtLink class="dzadmin-button ghost" :to="'/admin/products/' + p.id">ویرایش گالری</NuxtLink>
             </div>
-            <a v-if="!p.image_url" :href="'https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=' + encodeURIComponent(p.title_en || p.slug.replaceAll('-', ' '))"
+            <a
+              v-if="!p.image_url" :href="'https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=' + encodeURIComponent(p.title_en || p.slug.replaceAll('-', ' '))"
               target="_blank" rel="noopener noreferrer">جستجوی عکس آزاد همین مدل در Commons</a>
           </div>
         </article>

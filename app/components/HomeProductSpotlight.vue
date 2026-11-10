@@ -211,7 +211,7 @@ function onTouchEnd(event: TouchEvent) {
               loading="lazy"
               decoding="async"
               @error="failedImages[activeSlide.id] = true"
-            />
+            >
             <span v-else class="dz-live-photo-missing">{{ fa ? 'تصویر واقعی این محصول به‌زودی' : 'Real model photo coming soon' }}</span>
           </NuxtLink>
           <span class="dz-spotlight-stage-mark" aria-hidden="true">DZ<span>®</span></span>
@@ -219,7 +219,7 @@ function onTouchEnd(event: TouchEvent) {
       </div>
 
       <div class="dz-spotlight-bottom">
-        <div class="dz-spotlight-menu" role="group" @touchstart.stop @touchend.stop :aria-label="fa ? 'انتخاب محصول ویترین' : 'Choose a spotlight product'">
+        <div class="dz-spotlight-menu" role="group" :aria-label="fa ? 'انتخاب محصول ویترین' : 'Choose a spotlight product'" @touchstart.stop @touchend.stop>
           <button
             v-for="(slide, index) in slides"
             :key="slide.id"
@@ -230,7 +230,7 @@ function onTouchEnd(event: TouchEvent) {
             :aria-label="slide.title"
             @click="navigate(index)"
           >
-            <span class="dz-spotlight-menu-image"><img :src="slide.image" alt="" width="48" height="44" loading="lazy" decoding="async" /></span>
+            <span class="dz-spotlight-menu-image"><img :src="slide.image" alt="" width="48" height="44" loading="lazy" decoding="async" ></span>
             <span class="dz-spotlight-menu-name">{{ slide.title }}</span>
             <span class="dz-spotlight-menu-indicator" aria-hidden="true" />
           </button>

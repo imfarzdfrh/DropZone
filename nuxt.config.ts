@@ -46,6 +46,14 @@ export default defineNuxtConfig({
     },
   },
 
+  nitro: {
+    esbuild: {
+      options: {
+        target: 'es2020',
+      },
+    },
+  },
+
   modules: ['@nuxt/eslint'],
 
   // Only cross-page styles are global. Large page-specific styles are loaded by

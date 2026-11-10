@@ -115,7 +115,7 @@ async function submit() {
           <div class="dzadmin-field"><label for="status">وضعیت نمایش</label>
             <select id="status" v-model="product.status"><option value="draft">پیش‌نویس (پیشنهادی)</option><option value="active">فعال</option><option value="archived">آرشیو</option></select>
           </div>
-          <div class="dzadmin-field wide"><label for="description">توضیحات محصول</label><textarea id="description" v-model="product.description_fa" rows="5" placeholder="اطلاعات فنی و توضیحات محصول..."></textarea></div>
+          <div class="dzadmin-field wide"><label for="description">توضیحات محصول</label><textarea id="description" v-model="product.description_fa" rows="5" placeholder="اطلاعات فنی و توضیحات محصول..."/></div>
           <AdminProductSpecifications
             v-model="specRows"
             :category-slug="product.category_slug"

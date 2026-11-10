@@ -291,9 +291,7 @@ async function addAvailable() {
           <h1>{{ L('Build Your', 'ستاپ رویایی') }} <em>{{ L('Dream Setup', 'خودتو بساز') }}</em></h1>
           <p>{{ L('Choose exact models and see verified conflicts, unknown checks and source evidence.', 'مدل دقیق را انتخاب کن و ناسازگاری تأییدشده، بررسی‌های نامشخص و منابع مشخصات را ببین.') }}</p>
         </div>
-        <div class="studio-toolbar-actions">
-
-        </div>
+        <div class="studio-toolbar-actions"/>
       </header>
 
       <div class="studio-layout">
@@ -326,7 +324,8 @@ async function addAvailable() {
               :total="candidates.length"
               @select="(brandId) => setBrand(activeSlot, brandId)"
             />
-            <p v-if="activeBrand !== 'all' && selected(activeSlot) && selected(activeSlot)?.brand !== activeBrand"
+            <p
+              v-if="activeBrand !== 'all' && selected(activeSlot) && selected(activeSlot)?.brand !== activeBrand"
               class="studio-brand-selection-note">
               {{ L('Filter active. Your previously selected model remains in the setup until you choose another.', 'فیلتر فعال است. مدل قبلی تا وقتی مدل تازه‌ای انتخاب نکنید در ستاپ حفظ می‌شود.') }}
             </p>
@@ -335,7 +334,8 @@ async function addAvailable() {
               <small>{{ L(`${availableSlotParts} options`, `${availableSlotParts} انتخاب`) }}</small>
             </div>
             <div ref="productList" class="studio-library-scroll">
-              <button v-for="option in visibleCandidates" :key="option.part.id" type="button"
+              <button
+                v-for="option in visibleCandidates" :key="option.part.id" type="button"
                 class="studio-product-tile"
                 :class="{ selected: selection[activeSlot] === option.part.id, conflict: option.verdict === 'incompatible' }"
                 :aria-pressed="selection[activeSlot] === option.part.id"
@@ -399,7 +399,8 @@ async function addAvailable() {
             </div>
             <span class="studio-summary-count"><bdi>{{ chosenParts.length }} / {{ setupSlots.length }}</bdi> {{ L('items', 'قطعه') }}</span>
             <div class="studio-clear-actions">
-              <button v-if="!clearConfirmationOpen" type="button" class="studio-clear-trigger"
+              <button
+                v-if="!clearConfirmationOpen" type="button" class="studio-clear-trigger"
                 :disabled="!chosenParts.length" @click="clearConfirmationOpen = true">
                 <StoreIcon name="close" :size="15" />
                 {{ L('Start over — clear all', 'شروع از صفر · پاک کردن انتخاب‌ها') }}
@@ -419,7 +420,8 @@ async function addAvailable() {
               <span>{{ L('Setup progress', 'پیشرفت تکمیل ستاپ') }}</span>
               <strong><bdi>{{ completionPercent }}%</bdi></strong>
             </div>
-            <div class="studio-progress-track" role="progressbar" :aria-label="L('Setup progress', 'پیشرفت تکمیل ستاپ')"
+            <div
+              class="studio-progress-track" role="progressbar" :aria-label="L('Setup progress', 'پیشرفت تکمیل ستاپ')"
               :aria-valuenow="completionPercent" aria-valuemin="0" aria-valuemax="100">
               <span :style="{ width: completionPercent + '%' }" />
             </div>
@@ -428,7 +430,8 @@ async function addAvailable() {
           <div class="studio-summary-scroll">
             <h3>{{ L('Selected components', 'اقلام انتخاب‌شده') }}</h3>
             <p v-if="!chosenParts.length" class="studio-summary-empty">{{ L('Choose a model to start.', 'برای شروع یک مدل انتخاب کن.') }}</p>
-            <button v-for="part in chosenParts" :key="part.id" type="button"
+            <button
+              v-for="part in chosenParts" :key="part.id" type="button"
               class="studio-summary-item" :class="{ active: activeSlot === part.slot }"
               :aria-label="L(part.name, part.faName)"
               @click="changeSlot(part.slot)">

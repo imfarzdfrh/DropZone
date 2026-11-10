@@ -32,7 +32,8 @@ const brandTiles = computed(() => [
       <span>{{ L('By category · scroll for more', 'مختص دسته · برندهای بیشتر با اسکرول') }}</span>
     </div>
     <div class="studio-brand-options" role="group" :aria-label="L('Available brands', 'برندهای قابل انتخاب')">
-      <button v-for="brand in brandTiles" :key="brand.id" type="button"
+      <button
+        v-for="brand in brandTiles" :key="brand.id" type="button"
         class="studio-brand-option"
         :class="{ active: selected === brand.id, empty: brand.id !== 'all' && !brand.count }"
         :aria-pressed="selected === brand.id"

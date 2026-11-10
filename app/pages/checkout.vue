@@ -89,17 +89,17 @@ useSeoMeta({
             <h2>{{ L('Contact information', 'اطلاعات تماس') }}</h2>
             <p>{{ L('These details are not saved or sent.', 'این اطلاعات ذخیره یا ارسال نمی‌شوند.') }}</p>
             <div class="dz-checkout-fields">
-              <label>{{ L('Full name', 'نام و نام خانوادگی') }} <input v-model.trim="contact.name" type="text" autocomplete="name" required :placeholder="L('Your full name', 'نام کامل')" /></label>
-              <label>{{ L('Email address', 'ایمیل') }} <input v-model.trim="contact.email" type="email" autocomplete="email" dir="ltr" required placeholder="name@example.com" /></label>
-              <label>{{ L('Phone (optional)', 'تلفن (اختیاری)') }} <input v-model.trim="contact.phone" type="tel" autocomplete="tel" dir="ltr" /></label>
+              <label>{{ L('Full name', 'نام و نام خانوادگی') }} <input v-model.trim="contact.name" type="text" autocomplete="name" required :placeholder="L('Your full name', 'نام کامل')" ></label>
+              <label>{{ L('Email address', 'ایمیل') }} <input v-model.trim="contact.email" type="email" autocomplete="email" dir="ltr" required placeholder="name@example.com" ></label>
+              <label>{{ L('Phone (optional)', 'تلفن (اختیاری)') }} <input v-model.trim="contact.phone" type="tel" autocomplete="tel" dir="ltr" ></label>
             </div>
             <template v-if="needsDelivery">
               <h2>{{ L('Delivery details', 'اطلاعات ارسال') }}</h2>
               <p>{{ L('Shipping fees and delivery times will be shown when ordering becomes available.', 'هزینه و زمان ارسال پس از فعال شدن ثبت سفارش مشخص می‌شود.') }}</p>
               <div class="dz-checkout-fields">
-                <label>{{ L('City', 'شهر') }} <input v-model.trim="contact.city" type="text" autocomplete="address-level2" required /></label>
+                <label>{{ L('City', 'شهر') }} <input v-model.trim="contact.city" type="text" autocomplete="address-level2" required ></label>
                 <label class="wide">{{ L('Delivery address', 'آدرس ارسال') }} <textarea v-model.trim="contact.address" rows="3" autocomplete="street-address" required /></label>
-                <label>{{ L('Postal code (optional)', 'کد پستی (اختیاری)') }} <input v-model.trim="contact.postalCode" type="text" autocomplete="postal-code" /></label>
+                <label>{{ L('Postal code (optional)', 'کد پستی (اختیاری)') }} <input v-model.trim="contact.postalCode" type="text" autocomplete="postal-code" ></label>
               </div>
             </template>
             <div v-else class="dz-checkout-digital">{{ L('These items are digital and do not need a delivery address.', 'این محصولات دیجیتالی هستند و نیازی به نشانی ارسال ندارند.') }}</div>
@@ -122,7 +122,7 @@ useSeoMeta({
         <aside class="dz-checkout-panel dz-checkout-summary">
           <h2>{{ L('Order summary', 'خلاصه سفارش') }}</h2>
           <div v-for="line in lines" :key="line.id" class="dz-checkout-line">
-            <NuxtLink :to="productHref(line, locale)"><img :src="line.image" :alt="L('Product illustration', 'تصویر محصول')" width="75" height="75" /></NuxtLink>
+            <NuxtLink :to="productHref(line, locale)"><img :src="line.image" :alt="L('Product illustration', 'تصویر محصول')" width="75" height="75" ></NuxtLink>
             <div><NuxtLink :to="productHref(line, locale)"><strong>{{ t(line.name) }}</strong></NuxtLink><small>{{ L('Quantity', 'تعداد') }}: {{ line.quantity }}</small></div>
             <b dir="ltr">{{ money(line.price * line.quantity) }}</b>
           </div>

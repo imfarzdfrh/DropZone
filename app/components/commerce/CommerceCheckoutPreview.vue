@@ -78,13 +78,15 @@ onMounted(() => {
       </div>
     </div>
 
-    <div v-else-if="cart.error.value || !refreshedOnEntry"
+    <div
+      v-else-if="cart.error.value || !refreshedOnEntry"
       class="dz-live-preview-notice" role="alert">
       <StoreIcon name="shield" :size="24" />
       <div>
         <strong>{{ L('Your latest cart could not be verified', 'آخرین وضعیت سبد خرید تأیید نشد') }}</strong>
         <p>{{ L('Do not rely on previous prices or availability. Please reload the cart.', 'به قیمت یا موجودی قبلی اعتماد نکن؛ سبد خرید را دوباره دریافت کن.') }}</p>
-        <button type="button" :disabled="cart.busy.value" class="dz-live-preview-link"
+        <button
+          type="button" :disabled="cart.busy.value" class="dz-live-preview-link"
           @click="checkLatestCart">
           {{ L('Try again', 'تلاش دوباره') }}
         </button>
@@ -108,7 +110,8 @@ onMounted(() => {
         </header>
         <article v-for="line in items" :key="line.variant_id" class="dz-live-preview-item">
           <NuxtLink :to="'/products/' + line.slug" class="dz-live-preview-thumb" :aria-label="title(line)">
-            <img :src="api.mediaUrl(line.image_url) || '/images/catalog/setup.svg'"
+            <img
+              :src="api.mediaUrl(line.image_url) || '/images/catalog/setup.svg'"
               :alt="title(line)" width="76" height="76" loading="lazy">
           </NuxtLink>
           <div class="dz-live-preview-item-copy">

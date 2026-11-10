@@ -267,14 +267,16 @@ useSeoMeta({
 
         <div v-if="errorMessage" class="dz-sandbox-confirmation-error" role="alert">{{ errorMessage }}</div>
         <footer class="dz-sandbox-confirmation-actions">
-          <button v-if="pending && order.shipping_quote?.status === 'offered' &&
+          <button
+            v-if="pending && order.shipping_quote?.status === 'offered' &&
             !order.shipping_quote.expired && order.stock_hold_valid"
             class="dz-sandbox-confirmation-primary" type="button"
             :disabled="accepting || cancelling" @click="acceptQuote">
             {{ accepting ? L('Accepting test quote…', 'در حال تأیید استعلام…') :
               L('Accept exact test shipping quote', 'تأیید مبلغ ارسال آزمایشی') }}
           </button>
-          <button v-if="pending" class="dz-sandbox-confirmation-secondary" type="button"
+          <button
+            v-if="pending" class="dz-sandbox-confirmation-secondary" type="button"
             :disabled="accepting || cancelling || loading" @click="loadOrder">
             {{ L('Refresh shipping quote', 'تازه‌سازی استعلام ارسال') }}
           </button>

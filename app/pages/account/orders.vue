@@ -62,24 +62,28 @@ useSeoMeta({
         <article class="dz-dash-card"><StoreIcon name="check" :size="22" /><div><span>{{ L('Completed', 'تکمیل‌شده') }}</span><strong>{{ !account.isReal ? '0' : orders.loading.value && !orders.data.value ? '…' : orders.data.value?.summary.completed ?? '—' }}</strong></div></article>
       </section>
 
-      <section v-if="account.isReal && orders.loading.value && !orders.data.value"
+      <section
+        v-if="account.isReal && orders.loading.value && !orders.data.value"
         class="dz-dash-card dz-orders-v2-empty" role="status" aria-live="polite">
         <span class="dz-orders-v2-empty-symbol"><StoreIcon name="package" :size="32" /></span>
         <h3>{{ L('Loading your orders…', 'در حال دریافت سفارش‌های شما…') }}</h3>
       </section>
 
-      <section v-else-if="account.isReal && orders.error.value"
+      <section
+        v-else-if="account.isReal && orders.error.value"
         class="dz-dash-card dz-orders-v2-empty" role="alert">
         <span class="dz-orders-v2-empty-symbol"><StoreIcon name="shield" :size="32" /></span>
         <h3>{{ L('Could not load order history', 'دریافت تاریخچه سفارش‌ها انجام نشد') }}</h3>
         <p>{{ L('Your orders have not been changed. Check the connection and retry.', 'سفارش‌های شما تغییری نکرده‌اند. اتصال را بررسی و دوباره تلاش کنید.') }}</p>
-        <button type="button" class="dz-dash-primary dz-orders-v2-retry"
+        <button
+          type="button" class="dz-dash-primary dz-orders-v2-retry"
           @click="orders.refresh(orders.data.value?.pagination.page || 1)">
           {{ L('Try again', 'تلاش دوباره') }}
         </button>
       </section>
 
-      <section v-else-if="account.isReal && orders.data.value?.data.length"
+      <section
+        v-else-if="account.isReal && orders.data.value?.data.length"
         class="dz-dash-card dz-orders-v2-history" :aria-label="L('Order list', 'فهرست سفارش‌ها')">
         <div class="dz-dash-panel-header">
           <div>
@@ -91,7 +95,8 @@ useSeoMeta({
           {{ L('Updating order history…', 'در حال به‌روزرسانی تاریخچه سفارش‌ها…') }}
         </p>
         <div class="dz-orders-v2-list" :aria-busy="orders.loading.value">
-          <article v-for="order in orders.data.value.data" :key="order.id"
+          <article
+            v-for="order in orders.data.value.data" :key="order.id"
             class="dz-orders-v2-order">
             <div class="dz-orders-v2-order-head">
               <div class="dz-orders-v2-order-heading">
@@ -108,7 +113,8 @@ useSeoMeta({
               <span>{{ L('Total', 'مبلغ کل') }}:
                 <b dir="ltr">{{ amount(order.total_toman) }} {{ L('toman', 'تومان') }}</b>
               </span>
-              <button type="button" class="dz-dash-secondary dz-orders-v2-details-trigger"
+              <button
+                type="button" class="dz-dash-secondary dz-orders-v2-details-trigger"
                 :aria-expanded="expandedOrder === order.id"
                 :aria-controls="'dz-order-details-' + order.id"
                 :aria-label="(expandedOrder === order.id
@@ -144,15 +150,18 @@ useSeoMeta({
             </div>
           </article>
         </div>
-        <nav v-if="orders.data.value.pagination.totalPages > 1"
+        <nav
+          v-if="orders.data.value.pagination.totalPages > 1"
           class="dz-orders-v2-pagination" :aria-label="L('Order pages', 'صفحه‌های سفارش')">
-          <button type="button" class="dz-dash-secondary"
+          <button
+            type="button" class="dz-dash-secondary"
             :disabled="orders.loading.value || orders.data.value.pagination.page <= 1"
             @click="orders.refresh(orders.data.value.pagination.page - 1)">
             {{ L('Previous', 'قبلی') }}
           </button>
           <span>{{ orders.data.value.pagination.page }} / {{ orders.data.value.pagination.totalPages }}</span>
-          <button type="button" class="dz-dash-secondary"
+          <button
+            type="button" class="dz-dash-secondary"
             :disabled="orders.loading.value || orders.data.value.pagination.page >= orders.data.value.pagination.totalPages"
             @click="orders.refresh(orders.data.value.pagination.page + 1)">
             {{ L('Next', 'بعدی') }}
