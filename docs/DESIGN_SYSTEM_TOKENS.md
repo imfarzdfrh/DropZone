@@ -33,4 +33,10 @@ Neon accents are in `neon.css`; accessibility focus colors are in `ux-polish.css
 
 The current CSS still declares `color-scheme: dark` and numerous explicit dark backgrounds in legacy and page-specific selectors. There is no complete light/dark theme toggle to claim as working. Before shipping one, audit those selectors, create a truly coherent light palette, use a server-consistent preference strategy to avoid first-paint flashes, and verify screenshots in FA/EN across desktop/mobile.
 
+## Shared editable control classes
+
+`app/utils/uiFieldClasses.ts` now owns the static Tailwind class lists shared by `Input`, `Select`, and `Textarea`: border/surface/text, disabled/focus behavior, color transitions, and error border. Utility names remain literal so Tailwind v4 can discover them. Each component retains its own sizing, native value handling, localization and resize behavior. The existing animated focus-border stylesheet remains responsible for the neon trace.
+
+This reduces repeated markup without enabling a new theme, changing store data, or making claims about network CSS reduction. The static test `tests/ui-field-classes.test.mjs` protects these contracts.
+
 The next safe migration unit is one reusable control or one route at a time. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, plus responsive browser UAT and screenshot comparisons before considering broader CSS deletion.

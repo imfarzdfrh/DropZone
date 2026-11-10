@@ -1,4 +1,11 @@
 <script setup lang="ts">
+import {
+  uiFieldFrame,
+  uiFieldPlaceholder,
+  uiFieldTransition,
+  uiFieldInteraction,
+  uiFieldError,
+} from '~/utils/uiFieldClasses';
 const { t } = useLocale();
 type InputSize = 'sm' | 'md' | 'lg';
 
@@ -49,16 +56,11 @@ defineExpose({
     :placeholder="t(placeholder)"
     :disabled="disabled"
     :class="[
-      'w-full rounded-[var(--dz-radius)] border border-border bg-surface text-foreground',
-      'placeholder:text-muted/75',
-      'transition-[border-color,box-shadow,background-color] duration-200',
-      'outline-none',
-      'disabled:cursor-not-allowed disabled:opacity-50',
-      'focus-visible:outline-none',
-
-      {
-        'border-red-400': error,
-      },
+      uiFieldFrame,
+      uiFieldPlaceholder,
+      uiFieldTransition,
+      uiFieldInteraction,
+      error ? uiFieldError : '',
 
       {
         'min-h-11 px-3 text-base': size === 'sm',
