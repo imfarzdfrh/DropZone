@@ -22,11 +22,7 @@
 
 :root {
   color-scheme: dark;
-  --ink: #111418;
-  --paper: #e9e6df;
-  --muted: #a7adb5;
-  --line: #39414b;
-  --accent: #f5a623;
+  /* --ink/--paper/--muted/--line/--accent are owned by store.css. */
   --font-display: 'Space Grotesk Variable', sans-serif;
   --font-body: 'DM Sans Variable', sans-serif;
   background: var(--ink);
