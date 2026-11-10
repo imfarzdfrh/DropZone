@@ -42,7 +42,7 @@ const handleInput = (event: Event) => {
     :disabled="disabled"
     :rows="rows"
     :class="[
-      'w-full rounded-sm border border-border bg-surface text-foreground',
+      'w-full rounded-[var(--dz-radius)] border border-border bg-surface text-foreground',
       'placeholder:text-muted/75',
       'outline-none',
       'transition-[border-color,box-shadow,background-color] duration-200',

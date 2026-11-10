@@ -49,7 +49,7 @@ defineExpose({
     :placeholder="t(placeholder)"
     :disabled="disabled"
     :class="[
-      'w-full rounded-sm border border-border bg-surface text-foreground',
+      'w-full rounded-[var(--dz-radius)] border border-border bg-surface text-foreground',
       'placeholder:text-muted/75',
       'transition-[border-color,box-shadow,background-color] duration-200',
       'outline-none',
