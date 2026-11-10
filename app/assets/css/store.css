@@ -9,14 +9,8 @@
   --dz-radius: 10px;
   --dz-header: 132px;
   --dz-gap: 24px;
-  --color-primary: #ee9b00;
-  --color-primary-hover: #e09f3e;
-  --color-primary-foreground: #171a1e;
-  --color-background: #101419;
-  --color-surface: #191f26;
-  --color-border: #333d47;
-  --color-foreground: #f2f0e9;
-  --color-muted: #adb5bf;
+  /* Tailwind semantic --color-* tokens are owned by main.css @theme.
+     Keep the older --dz-* aliases for legacy storefront rules. */
   --ink: var(--dz-bg);
   --paper: var(--dz-text);
   --accent: var(--dz-accent);
