@@ -23,7 +23,6 @@ html {
 body {
   font-size: 16px;
   line-height: 1.55;
-  background: var(--dz-bg);
 }
 .storefront {
   overflow: visible;

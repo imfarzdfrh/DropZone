@@ -41,4 +41,26 @@ test('theme inventory is a read-only machine-readable source audit', () => {
   assert.ok(report.totalLiteralColorCandidates > 0);
   assert.ok(Array.isArray(report.rootTokensInMultipleFiles));
   assert.ok(report.files.some(file => file.file === 'main.css' && file.global));
+  assert.ok(Array.isArray(report.lightModeColorReviewRanking));
+  assert.equal(report.lightModeColorReviewRanking.length, report.cssFileCount);
+  for (const file of report.lightModeColorReviewRanking) {
+    assert.equal(file.total, file.literalSurfaceDeclarationCandidates +
+      file.literalForegroundDeclarationCandidates +
+      file.literalBorderDeclarationCandidates);
+    assert.ok(Number.isInteger(file.total) && file.total >= 0);
+  }
+  assert.ok(report.lightModeColorReviewRanking.every((file, i, rows) =>
+    i === 0 || rows[i - 1].total >= file.total));
+  assert.ok(report.lightModeColorReviewRanking[0].total > 0);
+});
+
+test('body background is owned by the existing legacy alias, not duplicated', () => {
+  const main = read('app/assets/css/main.css');
+  const store = read('app/assets/css/store.css');
+  assert.match(main, /body\\s*\\{[^}]*background:\\s*var\\(--ink\\)/s);
+  assert.match(store, /--ink:\\s*var\\(--dz-bg\\)/);
+  const body = store.match(/body\\s*\\{([^}]*)\\}/)?.[1];
+  assert.ok(body);
+  assert.doesNotMatch(body, /background(?:-color)?\s*:/);
+  assert.match(body, /font-size:\s*16px/);
 });

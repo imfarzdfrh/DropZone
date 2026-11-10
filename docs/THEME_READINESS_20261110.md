@@ -24,3 +24,14 @@ Counts of literal colors, cross-file root variables and mode-syntax are *static 
 - Keep payments disabled; no auth, cart, database, wallet or checkout changes are part of this CSS cleanup.
 
 **Important:** A site-wide light-mode switch is not enabled by this patch.
+
+
+## 2026-11-10 — Initial stylesheet review and one safe duplicate removal
+
+The static CSS inventory of the `192d606` baseline showed 22 stylesheets. Literal color candidate counts (not unique colors, violations, or transferred bundle bytes) prioritized `main.css` (290), `setup-studio.css` (195), `setup-stitch.css` (183), and `account-dashboard.css` (164). A repeated selector is not necessarily duplicate CSS: it may apply in distinct breakpoints, cascade layers, languages or interaction states.
+
+A new audit ranking now tracks three **narrow** declaration families (background/background-color, text color, border/border-color) using static source parsing. It excludes gradients declared in background-image, shadow effects and some other specialized properties; use browser comparisons before removing any rule.
+
+The `store.css` top-level `body` rule previously repeated `background: var(--dz-bg)`; `main.css body` already declares `background: var(--ink)`, while `store.css :root` sets `--ink: var(--dz-bg)`. The latter declaration remains; only the identical body-background override was removed. The font-size and line-height declarations remain unchanged. Regression tests enforce the alias chain and the single background owner.
+
+This is not a measurable performance gain by itself and does not activate light mode. Next target: `main.css`/Setup Builder color overrides, *per component and breakpoint* after screenshot comparison and FA/EN review.
