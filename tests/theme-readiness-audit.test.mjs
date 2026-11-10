@@ -57,9 +57,9 @@ test('theme inventory is a read-only machine-readable source audit', () => {
 test('body background is owned by the existing legacy alias, not duplicated', () => {
   const main = read('app/assets/css/main.css');
   const store = read('app/assets/css/store.css');
-  assert.match(main, /body\\s*\\{[^}]*background:\\s*var\\(--ink\\)/s);
-  assert.match(store, /--ink:\\s*var\\(--dz-bg\\)/);
-  const body = store.match(/body\\s*\\{([^}]*)\\}/)?.[1];
+  assert.match(main, /body\s*\{[^}]*background:\s*var\(--ink\)/s);
+  assert.match(store, /--ink:\s*var\(--dz-bg\)/);
+  const body = store.match(/body\s*\{([^}]*)\}/)?.[1];
   assert.ok(body);
   assert.doesNotMatch(body, /background(?:-color)?\s*:/);
   assert.match(body, /font-size:\s*16px/);
