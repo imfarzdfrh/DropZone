@@ -60,7 +60,7 @@ async function signOut() {
       </div>
 
       <div class="account-layout">
-        <aside class="account-sidebar" :aria-label="L('Account navigation', 'منوی حساب کاربری')">
+        <aside class="account-sidebar pt-4 pr-3 pb-4 pl-3" :aria-label="L('Account navigation', 'منوی حساب کاربری')">
           <div class="account-identity">
             <UserAvatar
               :avatar="account.user.value?.avatar ?? null"
@@ -73,7 +73,7 @@ async function signOut() {
               <span v-if="account.user.value?.username" dir="ltr">@{{ account.user.value.username }}</span>
             </div>
           </div>
-          <span class="account-sidebar-caption">{{ L('YOUR SPACE', 'فضای شخصی') }}</span>
+          <span class="account-sidebar-caption pt-4 pr-3 pb-4 pl-3">{{ L('YOUR SPACE', 'فضای شخصی') }}</span>
           <nav :aria-label="L('Account sections', 'بخش‌های حساب')">
             <NuxtLink
               v-for="link in links"
@@ -87,8 +87,8 @@ async function signOut() {
               <StoreIcon class="account-nav-chevron" name="arrow" :size="14" />
             </NuxtLink>
           </nav>
-          <div class="account-sidebar-bottom">
-            <div class="account-sidebar-note">
+          <div class="account-sidebar-bottom pt-4 pr-3 pb-4 pl-3">
+            <div class="account-sidebar-note pt-4 pr-3 pb-4 pl-3">
               <StoreIcon name="shield" :size="19" />
               <p>{{ account.isReal
                 ? L('Your session is secured by the server. Order history is read-only; new orders, payments and wallet remain unavailable.', 'نشست حساب توسط سرور مدیریت می‌شود. تاریخچه سفارش‌ها فقط خواندنی است و ثبت سفارش جدید، پرداخت و کیف پول هنوز فعال نیستند.')
@@ -101,8 +101,8 @@ async function signOut() {
             </button>
           </div>
         </aside>
-        <div v-if="account.isAuthenticated.value" class="account-content"><slot /></div>
-        <div v-else class="account-content account-loading" role="status">{{ L('Opening your account…', 'در حال باز کردن حساب کاربری…') }}</div>
+        <div v-if="account.isAuthenticated.value" class="account-content min-w-0"><slot /></div>
+        <div v-else class="account-content account-loading min-w-0" role="status">{{ L('Opening your account…', 'در حال باز کردن حساب کاربری…') }}</div>
       </div>
     </main>
     <SiteFooter />

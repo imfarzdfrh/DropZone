@@ -71,7 +71,7 @@ async function handleSubmit(event: SubmitEvent) {
         <LocaleSwitcher class="dz-auth-locale" />
       </div>
       <div class="auth-form-wrap">
-        <div class="auth-mobile-brand">
+        <div class="auth-mobile-brand hidden">
           <span class="wordmark-mark">D</span>
           <span>DROPZONE<span class="wordmark-period">.</span></span>
         </div>
@@ -98,7 +98,7 @@ async function handleSubmit(event: SubmitEvent) {
             label="Display name"
             input-id="display-name"
             required
-            class="auth-field"
+            class="auth-field flex flex-col gap-2"
           >
             <Input
               id="display-name"
@@ -110,7 +110,7 @@ async function handleSubmit(event: SubmitEvent) {
             />
           </FormField>
 
-          <FormField label="Email address" input-id="email" required class="auth-field">
+          <FormField label="Email address" input-id="email" required class="auth-field flex flex-col gap-2">
             <Input
               id="email"
               type="email"
@@ -121,8 +121,8 @@ async function handleSubmit(event: SubmitEvent) {
             />
           </FormField>
 
-          <FormField label="Password" input-id="password" required class="auth-field">
-            <span class="auth-password-wrap">
+          <FormField label="Password" input-id="password" required class="auth-field flex flex-col gap-2">
+            <span class="auth-password-wrap relative block">
               <Input
                 id="password"
                 :type="showPassword ? 'text' : 'password'"
@@ -158,7 +158,7 @@ async function handleSubmit(event: SubmitEvent) {
               >{{ t('Forgot password?') }}</Button
             >
           </div>
-          <Label v-else class="auth-checkbox auth-terms">
+          <Label v-else class="auth-checkbox auth-terms mt-0">
             <Checkbox name="terms" required />
             <span>{{ t('I agree to the Terms of Service and Privacy Policy.') }}</span>
           </Label>

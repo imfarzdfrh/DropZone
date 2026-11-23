@@ -83,21 +83,21 @@ useHead(() => {
           <img :src="product.image" :alt="txt('Image of ','تصویر ') + name" width="720" height="540" fetchpriority="high">
 
         </section>
-        <section class="dz-pdp-overview">
+        <section class="dz-pdp-overview pt-2.5 pr-0 pb-2.5 pl-0">
           <span class="dz-pdp-kicker">{{ categoryName }} / {{ product.platform }}</span>
           <h1>{{ name }}</h1>
           <p class="dz-pdp-lead">{{ fa ? description : product.summary }}</p>
-          <div class="dz-pdp-tags">
+          <div class="dz-pdp-tags flex flex-wrap gap-2.5 mt-5 mr-0 mb-5 ml-0">
             <span><StoreIcon name="package" :size="17" />{{ product.kind === 'physical' ? txt('Physical','فیزیکی') : txt('Digital','دیجیتال') }}</span>
 
           </div>
           <div class="dz-pdp-order">
-            <div class="dz-pdp-price">
+            <div class="dz-pdp-price flex justify-between items-center gap-3 flex-wrap">
               <div><small>{{ txt('Indicative price (USD)','قیمت تقریبی (دلار)') }}</small><strong dir="ltr">USD {{ product.price.toFixed(2) }}</strong></div>
               <span>{{ txt('NOT FOR SALE','فروش غیرفعال') }}</span>
             </div>
             <p>{{ txt('Ordering is currently unavailable for this item.', 'این محصول فعلاً قابل سفارش نیست.') }}</p>
-            <div class="dz-pdp-actions">
+            <div class="dz-pdp-actions flex gap-2.5">
               <AddToCartMotionButton
                 block
                 tone="primary"

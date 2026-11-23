@@ -65,7 +65,7 @@ function clearFilters() {
     <div class="dz-live-filters">
       <form class="dz-live-search" role="search" @submit.prevent="submitSearch">
         <label for="live-search">{{ fa ? 'جستجوی محصول' : 'Search products' }}</label>
-        <div class="dz-live-search-row">
+        <div class="dz-live-search-row flex gap-2">
           <input id="live-search" v-model="searchText" type="search" :placeholder="fa ? 'نام محصول...' : 'Product name...'" maxlength="100">
           <button type="submit">{{ fa ? 'جستجو' : 'Search' }}</button>
         </div>

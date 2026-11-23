@@ -48,7 +48,7 @@ useSeoMeta({
     </div>
     <div v-else class="wallet-page-content">
       <Card as="section" class="wallet-card">
-        <Card as="div" class="wallet-card-top">
+        <Card as="div" class="wallet-card-top justify-start gap-2.5">
           <span class="wallet-symbol" aria-hidden="true">◈</span
           ><span>{{ t('DROPZONE WALLET') }}</span>
         </Card>
@@ -139,7 +139,7 @@ useSeoMeta({
           </div>
           <span class="transaction-count">{{ account.transactions.value.length }} {{ t('RECORDS') }}</span>
         </CardHeader>
-        <div v-if="account.transactions.value.length" class="transaction-list">
+        <div v-if="account.transactions.value.length" class="transaction-list grid">
           <article
             v-for="transaction in account.transactions.value"
             :key="transaction.id"

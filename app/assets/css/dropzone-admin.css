@@ -7,12 +7,10 @@
 .dzadmin-mark { width:46px;height:46px;display:grid;place-items:center;border:1px solid #d78631; border-radius:14px; color:#111; font-size:24px;font-weight:1000;background:linear-gradient(135deg,#ffd08b,#ff952e);box-shadow:0 8px 25px #ff8d2424; }
 .dzadmin-logo small { display:block; font-size:10px; letter-spacing:2px; color:var(--da-muted); margin-top:4px; }
 .dzadmin-sidebar-label { font-size:11px;color:#718299;letter-spacing:2px;margin:0 13px 8px; }
-.dzadmin-nav { display:flex;flex-direction:column;gap:6px; }
 .dzadmin-nav a { border-radius:13px;min-height:45px;text-decoration:none;display:flex;align-items:center;gap:11px;padding:11px 13px; color:#adb8c8; font-size:14px;font-weight:650; transition:background .18s,color .18s,transform .18s; }
 .dzadmin-nav a:hover {color:#fff;background:#ffffff11;transform:translateX(-2px)}
 .dzadmin-nav a.router-link-active { background:linear-gradient(90deg,#ffac3520,#ffac350a);color:#ffd096;border:1px solid #ffac3530; }
 .dzadmin-nav-icon {width:23px;display:grid;place-items:center;font-size:18px;}
-.dzadmin-sidebar-bottom {margin-top:auto;display:grid;gap:10px;}
 .dzadmin-profile {border-radius:13px; border:1px solid var(--da-border); padding:12px;background:#ffffff05;}
 .dzadmin-profile strong {display:block;font-size:13px;}
 .dzadmin-profile small {font-size:11px;color:var(--da-muted);overflow-wrap:anywhere;}
@@ -89,11 +87,10 @@
 
 /* Catalogue media editor */
 .dzadmin-product-thumb {width:64px;height:64px;min-width:64px;border:1px solid #384555;text-decoration:none;}
-.dzadmin-product-thumb img {object-fit:contain;padding:3px;}
+.dzadmin-product-thumb img {padding:3px;}
 .dzadmin-product-thumb span {font-size:10px;line-height:1.4;text-align:center;color:var(--da-muted);}
 .dzadmin-product strong {line-height:1.65;}
 .dzadmin-no-stock {color:#ffc28a;font-weight:700;}
-.dzadmin-row-actions {white-space:nowrap;}
 .dzadmin-row-actions .dzadmin-button {min-height:36px;padding:6px 11px;margin-inline-end:10px;}
 .dzadmin-pagination {justify-content:space-between;margin-top:22px;}
 .dzadmin-media {display:grid;gap:17px;}
@@ -116,10 +113,8 @@
 .dzadmin-gallery-preview img {width:100%;height:100%;object-fit:contain;padding:10px;}
 .dzadmin-gallery-cover {position:absolute;bottom:7px;right:7px;padding:5px 8px;border:1px solid #ffac3560;border-radius:8px;background:#2e2517eb;color:#ffd49b;font-size:10px;font-weight:800;}
 .dzadmin-gallery-image-error {padding:12px;text-align:center;font-size:11px;color:var(--da-muted);}
-.dzadmin-gallery-actions {display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
 .dzadmin-gallery-actions .dzadmin-button {min-height:32px;padding:5px 8px;font-size:11px;}
 .dzadmin-media-link {font-size:11px;color:#ffd197;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;}
-.dzadmin-gallery-link {display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 .dzadmin-gallery-link input {flex:1 1 260px;min-width:0;min-height:44px;background:#0c131b;border:1px solid #344255;border-radius:12px;color:var(--da-text);padding:10px 12px;}
 .dzadmin-suggested-photo {display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;padding:15px;background:#182330;border:1px solid #3b5067;border-radius:16px;}
 .dzadmin-suggested-photo strong {font-size:13px;}

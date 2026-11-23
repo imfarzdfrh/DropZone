@@ -90,7 +90,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
     <SiteHeader />
     <main class="dz-home-main">
       <section class="dz-hero dz-showcase-hero" aria-labelledby="dz-showcase-title">
-        <div class="dz-hero-copy">
+        <div class="dz-hero-copy z-[2]">
           <span class="dz-showcase-eyebrow">
             <StoreIcon name="gamepad" :size="18" />
             {{ t('THE DROPZONE GAMING UNIVERSE') }}
@@ -108,7 +108,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
               )
             }}
           </p>
-          <div class="dz-hero-actions dz-showcase-actions">
+          <div class="dz-hero-actions dz-showcase-actions flex gap-2 flex-wrap">
             <Button size="lg" to="/shop">
               {{ t('Explore the store') }}
               <StoreIcon name="arrow" :size="20" />
@@ -118,9 +118,9 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
               {{ t('Build your setup') }}
             </Button>
           </div>
-          <div class="dz-showcase-browse">
+          <div class="dz-showcase-browse mt-9">
             <span>{{ t('Explore your next upgrade') }}</span>
-            <div class="dz-showcase-chips">
+            <div class="dz-showcase-chips gap-2">
               <NuxtLink
                 v-for="category in (commerceEnabled ? homepageCategories : storeCategories.slice(0, 6))"
                 :key="category.id"

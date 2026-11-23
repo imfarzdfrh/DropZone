@@ -82,13 +82,13 @@ useSeoMeta({
   <AccountShell>
     <div v-if="user" class="dz-dashboard">
       <section class="dz-dash-welcome dz-dash-card" :aria-label="L('Welcome', 'خوش‌آمدگویی')">
-        <div class="dz-dash-welcome-body">
+        <div class="dz-dash-welcome-body flex items-center gap-5 min-w-0">
           <UserAvatar
             :avatar="user.avatar"
             :name="account.displayName.value || user.username"
             size="xl"
           />
-          <div class="dz-dash-welcome-copy">
+          <div class="dz-dash-welcome-copy min-w-0">
             <span class="dz-dash-overline"><StoreIcon name="gamepad" :size="16" /> {{ L('PLAYER DASHBOARD', 'داشبورد کاربری') }}</span>
             <h2>{{ L('Welcome back,', 'خوش برگشتی،') }} {{ account.displayName.value || user.username }}</h2>
             <p>
@@ -124,7 +124,7 @@ useSeoMeta({
 
       <section class="dz-dash-stats" :class="{ 'dz-dash-stats-real': account.isReal }" :aria-label="L('Account at a glance', 'خلاصه حساب')">
         <article class="dz-dash-stat dz-dash-card">
-          <div class="dz-dash-stat-top">
+          <div class="dz-dash-stat-top flex justify-between items-center gap-2.5">
             <span>{{ L('Your orders', 'سفارش‌های شما') }}</span>
             <span class="dz-dash-stat-icon"><StoreIcon name="package" :size="21" /></span>
           </div>
@@ -134,7 +134,7 @@ useSeoMeta({
           <NuxtLink to="/account/orders">{{ L('View history', 'مشاهده تاریخچه') }} <StoreIcon name="arrow" :size="14" /></NuxtLink>
         </article>
         <article class="dz-dash-stat dz-dash-card">
-          <div class="dz-dash-stat-top">
+          <div class="dz-dash-stat-top flex justify-between items-center gap-2.5">
             <span>{{ L('Saved products', 'کالاهای ذخیره‌شده') }}</span>
             <span class="dz-dash-stat-icon"><StoreIcon name="heart" :size="21" /></span>
           </div>
@@ -142,7 +142,7 @@ useSeoMeta({
           <NuxtLink to="/account/wishlist">{{ L('See wishlist', 'لیست علاقه‌مندی‌ها') }} <StoreIcon name="arrow" :size="14" /></NuxtLink>
         </article>
         <article v-if="!account.isReal" class="dz-dash-stat dz-dash-card">
-          <div class="dz-dash-stat-top">
+          <div class="dz-dash-stat-top flex justify-between items-center gap-2.5">
             <span>{{ L('Demo wallet balance', 'موجودی نمایشی کیف پول') }}</span>
             <span class="dz-dash-stat-icon"><StoreIcon name="wallet" :size="21" /></span>
           </div>
@@ -150,7 +150,7 @@ useSeoMeta({
           <NuxtLink to="/account/wallet">{{ L('Wallet details', 'جزئیات کیف پول') }} <StoreIcon name="arrow" :size="14" /></NuxtLink>
         </article>
         <article v-if="!account.isReal" class="dz-dash-stat dz-dash-card">
-          <div class="dz-dash-stat-top">
+          <div class="dz-dash-stat-top flex justify-between items-center gap-2.5">
             <span>{{ L('Pending top-up requests', 'درخواست‌های افزایش موجودی') }}</span>
             <span class="dz-dash-stat-icon"><StoreIcon name="card" :size="21" /></span>
           </div>
@@ -284,7 +284,7 @@ useSeoMeta({
             </div>
             <NuxtLink to="/account/wallet">{{ L('See all', 'مشاهده همه') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
           </header>
-          <div v-if="recentActivity.length" class="dz-dash-activity-list">
+          <div v-if="recentActivity.length" class="dz-dash-activity-list grid gap-2">
             <div v-for="item in recentActivity" :key="item.id" class="dz-dash-activity-row">
               <span class="dz-dash-action-symbol"><StoreIcon name="wallet" :size="17" /></span>
               <div>

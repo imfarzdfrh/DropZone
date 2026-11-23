@@ -544,7 +544,6 @@
   padding-block: 10px;
 }
 .studio-page .focused-product-heading {
-  align-items: center;
   gap: 12px;
 }
 .studio-page .focused-product-heading > div:first-child {
@@ -564,13 +563,11 @@
 }
 .studio-page .focused-product-inline-disclaimer {
   line-height: 1.3;
-  margin: 0;
 }
 .studio-page .focused-product-bottom-row {
   margin-top: 4px;
 }
 .studio-page .studio-summary-scroll {
-  scrollbar-width: thin;
 }
 .studio-page .studio-summary-item > bdi { direction: ltr; }
 .studio-page .studio-system-report { overflow: visible; }
@@ -604,18 +601,12 @@
 }
 .studio-page .focused-product-details {
   order: 0;
-  flex: 0 0 auto;
-  min-height: 0;
-  max-height: none;
-  height: auto;
-  overflow: visible;
   padding: 12px 20px 11px;
   border-top: 0;
   border-bottom: 1px solid var(--stitch-border);
   background: linear-gradient(115deg, #151a2e, #101625 75%);
 }
 .studio-page .focused-product-heading {
-  align-items: center;
   gap: 20px;
 }
 .studio-page .focused-product-eyebrow {
@@ -623,7 +614,6 @@
   color: #b9a8d8;
   font-size: 12px;
   font-weight: 750;
-  line-height: 1.4;
 }
 .studio-page .focused-product-brand-chip {
   margin-bottom: 4px;
@@ -677,7 +667,6 @@
 }
 @media (min-width: 1100px) and (min-height: 700px) {
   .studio-page .focused-product-details {
-    max-height: none;
     padding: 10px 18px;
   }
   .studio-page .focused-product-name { font-size: clamp(19px, 1.65vw, 24px); }
@@ -697,7 +686,7 @@
 }
 @media (max-width: 790px) {
   .studio-page .focused-product-details { padding: 13px 12px; }
-  .studio-page .focused-product-heading { align-items: flex-start; gap: 8px; }
+  .studio-page .focused-product-heading { gap: 8px; }
   .studio-page .focused-product-name { font-size: clamp(18px, 4.7vw, 22px); }
   .studio-page .focused-product-eyebrow { font-size: 11px; }
   .studio-page .focused-product-summary { font-size: 12px; }
@@ -821,7 +810,6 @@
 }
 .studio-page .studio-brand-options::-webkit-scrollbar {
   width: 5px;
-  height: 0;
 }
 .studio-page .studio-brand-options::-webkit-scrollbar-thumb {
   background: #63527e;

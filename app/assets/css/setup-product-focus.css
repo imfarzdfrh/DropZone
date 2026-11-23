@@ -24,8 +24,6 @@
 .focused-product-category strong { color: #e7dafa; }
 .focused-product-category-led { width: 7px; height: 7px; flex: none; background: var(--focused-accent); border-radius: 50%; box-shadow: 0 0 12px var(--focused-accent); }
 .focused-product-header-separator { color: #6a6384; }
-.focused-product-illustration-tag { color: #9b94bb; white-space: nowrap; font-size: 9px; }
-.focused-product-content { min-width: 0; flex: 1; }
 .focused-product-stage {
   position: relative;
   isolation: isolate;
@@ -85,7 +83,6 @@
 .focused-product-empty > span { font-size: 100px; opacity: .6; text-shadow: 0 0 40px var(--focused-accent); }
 .focused-product-empty p { font-size: 13px; color: #b5abc8; }
 .focused-product-details { padding: 24px 25px 27px; background: linear-gradient(160deg,#141b2d,#111526); border-top: 1px solid #35314c; }
-.focused-product-heading { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
 .focused-product-eyebrow { margin: 0 0 8px; color: #c794f9; font: 750 11px/1.45 ui-monospace, monospace; letter-spacing: .08em; }
 .focused-product-name { color: #f1e9ff; margin: 0; font: 760 clamp(21px,2vw,28px)/1.3 system-ui,sans-serif; letter-spacing: -.025em; }
 .focused-product-summary { margin: 9px 0 0; color: #b6b6ce; font-size: 14px; line-height: 1.75; }
@@ -93,19 +90,6 @@
 .focused-product-price > span { color: #9790ae; font: 720 10px/1.5 ui-monospace,monospace; }
 .focused-product-price strong { color: #dba4ff; font: 800 26px/1.4 system-ui; }
 .focused-product-specification { margin-top: 21px; padding-top: 20px; border-top: 1px solid #35334e; }
-.focused-product-spec-title { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 13px; }
-.focused-product-spec-title strong { font-size: 15px; color: #eee5fc; }
-.focused-product-spec-title > span { color: #9185ac; font: 700 10px ui-monospace,monospace; }
-.focused-product-spec-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
-.focused-product-spec { display: grid; align-content: start; gap: 9px; min-height: 84px; padding: 12px; border: 1px solid #37304f; border-radius: 10px; background: #241e39a8; min-width: 0; }
-.focused-product-spec > span { color: #a9a3c1; font-size: 11px; line-height: 1.4; }
-.focused-product-spec strong { color: #e9dbfc; font-size: 14px; font-weight: 760; line-height: 1.4; overflow-wrap: anywhere; }
-.focused-product-no-specs { color: #aea7c7; font-size: 13px; }
-.focused-product-disclaimer { margin: 13px 0 0; font-size: 11px; line-height: 1.65; color: #8d89a7; }
-.focused-product-swap-enter-active { transition: opacity .24s ease, transform .3s cubic-bezier(.2,.84,.22,1); }
-.focused-product-swap-leave-active { transition: opacity .15s ease, transform .17s ease; }
-.focused-product-swap-enter-from { opacity: 0; transform: translateY(12px) scale(.986); }
-.focused-product-swap-leave-to { opacity: 0; transform: translateY(-7px) scale(.99); }
 html[dir='rtl'] .focused-product-showcase { direction: rtl; }
 html[dir='rtl'] .focused-product-decor-top { left: auto; right: 20px; }
 html[dir='rtl'] .focused-product-decor-side { right: auto; left: 18px; }
@@ -121,15 +105,9 @@ html[lang='fa'] .focused-product-illustration-tag {
 @media (max-width: 1270px) {
   .focused-product-stage { height: clamp(375px,40vw,510px); }
   .focused-product-details { padding: 21px 18px; }
-  .focused-product-spec-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-}
-@media (max-width: 790px) {
-  .focused-product-stage { height: min(85vw,480px); min-height: 330px; }
-  .focused-product-spec-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @media (max-width: 470px) {
   .focused-product-header { gap: 5px; padding: 10px; min-height: 43px; font-size: 9px; }
-  .focused-product-illustration-tag { font-size: 8px; }
   .focused-product-stage { height: 300px; min-height: 300px; }
   .focused-product-image { width: 96%; height: 90%; }
   .focused-product-details { padding: 19px 13px 22px; }
@@ -139,10 +117,6 @@ html[lang='fa'] .focused-product-illustration-tag {
   .focused-product-price { min-width: 76px; }
   .focused-product-price strong { font-size: 20px; }
   .focused-product-price > span { font-size: 9px; }
-  .focused-product-spec-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
-  .focused-product-spec { padding: 9px; min-height: 78px; }
-  .focused-product-spec > span { font-size: 10px; }
-  .focused-product-spec strong { font-size: 12px; }
   .focused-product-decor-top,.focused-product-decor-side,.focused-product-stage-footer { font-size: 8px; }
 }
 @media (hover: none) {

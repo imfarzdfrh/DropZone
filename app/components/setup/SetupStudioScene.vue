@@ -24,7 +24,7 @@ const hotspots: Array<{ slot: SetupSlot; x: number; y: number }> = [
 
 <template>
   <div class="studio-scene" :style="{ '--studio-glow': accent }" :aria-label="locale === 'fa' ? 'پیش نمایش ستاپ گیمینگ' : 'Gaming setup preview'">
-    <svg class="studio-scene-art" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <svg class="studio-scene-art w-full h-full block" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="studioWall" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="#0b1020"/>

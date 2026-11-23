@@ -34,7 +34,7 @@ onBeforeUnmount(() => {
     @click="$event.target === dialog && emit('close')"
   >
     <div class="drawer-panel">
-      <div class="drawer-heading">
+      <div class="drawer-heading flex items-center justify-between gap-3 mb-5">
         <h2 :id="titleId">{{ t(title) }}</h2>
         <Button
           variant="ghost"

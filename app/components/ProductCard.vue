@@ -30,7 +30,7 @@ const { favorites, toggleFavorite } = useWishlist();
       <span v-if="onSale" class="dz-product-discount" :aria-label="`${percent}% ${t('off')}`">
         −{{ percent }}% <span>{{ t('OFF') }}</span>
       </span>
-      <NuxtLink :to="productHref(product, locale)" class="catalog-product-image-link" :aria-label="t(product.name)">
+      <NuxtLink :to="productHref(product, locale)" class="catalog-product-image-link block w-full h-full" :aria-label="t(product.name)">
         <img
           :src="product.image"
           :alt="t(product.name)"

@@ -38,7 +38,7 @@ const uid = useId();
       class="category-group"
       :class="{ 'category-group-active': route.query.category === category.id }"
     >
-      <div class="category-group-heading">
+      <div class="category-group-heading flex items-center">
         <NuxtLink
           :to="categoryRoute(category.id)"
           :aria-current="

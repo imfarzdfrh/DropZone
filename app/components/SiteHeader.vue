@@ -101,7 +101,7 @@ async function logout() {
           ><StoreIcon name="search"
         /></Button>
       </form>
-      <div class="dz-header-actions dz-header-actions-refined">
+      <div class="dz-header-actions dz-header-actions-refined flex items-center gap-3">
         <LocaleSwitcher />
         <Button
           v-if="!account.isAuthenticated.value"
@@ -114,11 +114,11 @@ async function logout() {
           <StoreIcon name="user" :size="20" />
           <span class="sr-only">{{ t('Sign in') }}</span>
         </Button>
-        <div v-else class="dz-profile">
+        <div v-else class="dz-profile relative">
           <Button
             ref="profileTrigger"
             variant="ghost"
-            class="header-profile-trigger dz-profile-compact"
+            class="header-profile-trigger dz-profile-compact relative"
             :aria-label="account.displayName.value || t('Player')"
             :aria-expanded="profileOpen"
             aria-controls="account-menu"
@@ -136,7 +136,7 @@ async function logout() {
           <nav
             v-if="profileOpen"
             id="account-menu"
-            class="dz-profile-menu"
+            class="dz-profile-menu relative"
             :aria-label="t('Account menu')"
           >
             <NuxtLink to="/account">{{ t('Account overview') }}</NuxtLink
@@ -181,7 +181,7 @@ async function logout() {
       /></Button>
       <Button
         variant="ghost"
-        class="dz-mobile-categories"
+        class="dz-mobile-categories hidden"
         :aria-expanded="drawerOpen"
         @click="drawerOpen = true"
         ><StoreIcon name="menu" />{{ t('Categories') }}</Button

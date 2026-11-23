@@ -223,8 +223,6 @@
   pointer-events: none;
   content: '';
 }
-.dz-dash-welcome-body { display: flex; align-items: center; gap: 20px; min-width: 0; }
-.dz-dash-welcome-copy { min-width: 0; }
 .dz-dash-overline {
   display: inline-flex;
   align-items: center;
@@ -269,7 +267,6 @@
   gap: 14px;
 }
 .dz-dash-stat { position: relative; padding: 22px; display: flex; flex-direction: column; gap: 17px; min-height: 158px; }
-.dz-dash-stat-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .dz-dash-stat-top > span { color: #a8b8c9; font-size: 12px; font-weight: 700; }
 .dz-dash-stat-icon { display: grid; place-items: center; width: 37px; height: 37px; border-radius: 10px; color: #ffb676; background: #f99a4120; }
 .dz-dash-stat strong { margin-top: auto; font: 850 clamp(23px, 2.6vw, 30px)/1.1 var(--font-display); color: #f6f9ff; overflow-wrap: anywhere; }
@@ -307,7 +304,6 @@
 .dz-dash-details dt { margin: 0 0 8px; color: #92a6bb; font-size: 12px; }
 .dz-dash-details dd { margin: 0; font-size: 14px; font-weight: 700; color: #f0f4f8; overflow-wrap: anywhere; }
 .dz-dash-activity-empty { display: flex; gap: 12px; align-items: center; border: 1px dashed #41546c; padding: 17px; border-radius: 13px; color: #a2b5c7; font-size: 12px; line-height: 1.8; }
-.dz-dash-activity-list { display: grid; gap: 8px; }
 .dz-dash-activity-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #334256; }
 .dz-dash-activity-row:last-child { border: 0; }
 .dz-dash-activity-row .dz-dash-action-symbol { flex-basis: 35px; height: 35px; }

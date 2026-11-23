@@ -65,7 +65,7 @@ function removeCustom(index: number) {
 
 <template>
   <section class="dzadmin-field wide dz-smart-specs" aria-labelledby="smart-specifications-title">
-    <div class="dz-smart-specs-heading">
+    <div class="dz-smart-specs-heading flex gap-4 justify-between items-start flex-wrap">
       <div>
         <h3 id="smart-specifications-title">مشخصات فنی محصول <span class="dzadmin-note">(اختیاری)</span></h3>
         <p class="dzadmin-note">
@@ -77,7 +77,7 @@ function removeCustom(index: number) {
       <span v-if="template" class="dz-smart-specs-pill">فرم هوشمند: {{ template.title }}</span>
     </div>
     <div class="dz-smart-specs-grid">
-      <div v-for="field in editorFields" :key="field.key" class="dzadmin-field dz-smart-spec-field">
+      <div v-for="field in editorFields" :key="field.key" class="dzadmin-field dz-smart-spec-field min-w-0">
         <label :for="'smart-' + field.key">
           {{ field.label }} <small v-if="field.unit">({{ field.unit }})</small>
         </label>

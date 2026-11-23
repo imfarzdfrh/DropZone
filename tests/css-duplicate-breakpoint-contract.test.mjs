@@ -12,9 +12,14 @@ test('catalog card art has one 250px desktop baseline and retains narrower overr
   assert.match(css, /\.catalog-grid \.product-art\s*\{\s*height:\s*152px;\s*\}/);
 });
 
-test('auth mobile brand inherits its default hidden state, without duplicate media override', () => {
+test('auth mobile brand keeps its default hidden state as a Tailwind utility', () => {
+  // The `display: none` baseline is now the `hidden` utility on the element;
+  // stylesheets must not re-declare it (that was the old duplicate override).
   const css = read('app/assets/css/main.css');
-  assert.equal(count(css, /\.auth-mobile-brand\s*\{\s*display:\s*none;\s*\}/g), 1);
+  assert.doesNotMatch(css, /\.auth-mobile-brand\s*\{\s*display:\s*none;\s*\}/);
+  const auth = read('app/components/AuthPage.vue');
+  assert.match(auth, /class="auth-mobile-brand hidden"/);
+  assert.equal(count(auth, /class="auth-mobile-brand hidden"/g), 1);
 });
 
 test('builder stage-mode hiding remains under max 1270px, with smaller screen inheriting it', () => {

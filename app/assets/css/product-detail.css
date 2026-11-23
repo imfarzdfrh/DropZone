@@ -9,20 +9,16 @@
 .dz-pdp-image img { width:min(100%,640px); height:auto; aspect-ratio:4/3; max-height:460px; object-fit:contain; filter:drop-shadow(0 24px 28px #070b16bb); }
 .dz-pdp-image small { font-size:12px; color:#aeb9c8; margin-top:auto; text-align:center; }
 .dz-pdp-label { position:absolute; inset-inline-start:18px; top:18px; border:1px solid #607181; border-radius:6px; padding:8px 10px; font-size:11px; font-weight:750; }
-.dz-pdp-overview { padding:10px 0; }
 .dz-pdp-kicker { font-size:12px; letter-spacing:.05em; color:#f0af5f; font-weight:800; }
 .dz-pdp-overview h1 { font-weight:800; line-height:1.2; font-size:clamp(30px,3.1vw,48px); margin:22px 0 17px; }
 .dz-pdp-lead { color:#bbc7d4; font-size:16px; line-height:1.9; }
-.dz-pdp-tags { display:flex; flex-wrap:wrap; gap:10px; margin:20px 0; }
 .dz-pdp-tags span { display:inline-flex; align-items:center; gap:7px; background:#1a2633; border:1px solid #354252; padding:9px 11px; border-radius:7px; color:#ced7e0; font-size:13px; }
 .dz-pdp-order { background:linear-gradient(140deg,#273440,#17202b); border:1px solid #495766; padding:26px; margin-top:24px; border-radius:14px; }
-.dz-pdp-price { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
 .dz-pdp-price > div { display:flex; flex-direction:column; }
 .dz-pdp-price small { color:#b2c0cc; font-size:12px; }
 .dz-pdp-price strong { color:#f1b66b; font-size:clamp(27px,2.7vw,39px); font-weight:850; }
 .dz-pdp-price > span { border:1px solid #976b46; border-radius:7px; color:#f2b87f; padding:7px 9px; font-size:11px; font-weight:750; }
 .dz-pdp-order p { line-height:1.8; font-size:13px; margin:16px 0 20px; }
-.dz-pdp-actions { display:flex; gap:10px; }
 .dz-pdp-actions .ui-button:first-child { flex:1; }
 .dz-pdp-notice { display:flex; gap:10px; align-items:start; font-size:13px; margin-top:22px; line-height:1.7; }
 .dz-pdp-notice svg { flex-shrink:0; color:#f2b569; }
@@ -159,14 +155,6 @@
 .dz-product-page .dz-gallery-rail-arrow:hover:not(:disabled) {background:#ffffff10;color:var(--dz-accent,#efa951);}
 .dz-product-page .dz-gallery-rail-arrow:disabled {opacity:.27;cursor:default;}
 .dz-product-page .dz-live-photo-credit {margin:0 4px 5px;font-size:11px;}
-.dz-gallery-next-enter-active,.dz-gallery-next-leave-active,
-.dz-gallery-prev-enter-active,.dz-gallery-prev-leave-active {
-  transition:opacity .19s ease,transform .19s cubic-bezier(.2,.7,.25,1);
-}
-.dz-gallery-next-enter-from {opacity:0;transform:translateX(28px) scale(.982);}
-.dz-gallery-next-leave-to {opacity:0;transform:translateX(-28px) scale(.982);}
-.dz-gallery-prev-enter-from {opacity:0;transform:translateX(-28px) scale(.982);}
-.dz-gallery-prev-leave-to {opacity:0;transform:translateX(28px) scale(.982);}
 /* Native modal occupies the viewport and traps focus; Escape closes it.
    Explicit grid placement is vital: a single-photo product has no arrow buttons,
    so auto-placement would shrink the photo into the 50px left navigation rail. */

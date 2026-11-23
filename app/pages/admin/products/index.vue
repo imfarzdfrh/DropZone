@@ -135,7 +135,7 @@ onMounted(() => {
                   {{ p.catalog_candidate ? 'کاندید بررسی فروش' : 'قیمت، موجودی، تصویر یا وضعیت نیازمند بررسی' }}
                 </small>
               </td>
-              <td class="dzadmin-row-actions">
+              <td class="dzadmin-row-actions whitespace-nowrap">
                 <NuxtLink class="dzadmin-button secondary" :to="'/admin/products/' + p.id">ویرایش / عکس</NuxtLink>
                 <NuxtLink v-if="p.status === 'active'" :to="'/products/' + p.slug" target="_blank" aria-label="مشاهده در فروشگاه">مشاهده ↗</NuxtLink>
               </td>

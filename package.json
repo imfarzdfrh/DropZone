@@ -26,6 +26,8 @@
     "test:sandbox:checkout": "node tests/sandbox-checkout.integration.mjs",
     "preflight:phase1": "node scripts/phase1-preflight.mjs",
     "audit:css": "node scripts/audit-css.mjs",
+    "css:dead": "node scripts/audit-dead-css.mjs",
+    "css:dedupe": "node scripts/dedupe-css.mjs",
     "audit:theme": "node scripts/audit-theme.mjs"
   },
   "dependencies": {

@@ -54,20 +54,6 @@
   color: #ffe2c8;
 }
 .dz-hot-deals-view-all.ui-button:hover { background: #ed9b6438; }
-.dz-hot-deals-demo-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 10px;
-  margin: 0 0 18px !important;
-  border-radius: 7px;
-  border: 1px solid #bc98674c;
-  color: #d5b4a4 !important;
-  font-size: 11px !important;
-  line-height: 1.55;
-  background: #f7a4630d;
-}
-.dz-hot-deals-demo-note svg { color: #e6ae85; }
 .dz-hot-deals-grid { gap: 13px; }
 .dz-hot-deals-grid .catalog-product {
   border-color: #72504b;
@@ -175,7 +161,6 @@ html[lang='fa'] .dz-store .dz-hot-deals-header h2 { font-family: var(--dz-font-p
   color: #fff; font: 800 14px/1.1 system-ui,sans-serif; border-radius: 7px;
   direction: ltr; unicode-bidi: isolate;
 }
-.dz-live-deal-pricing { display: grid; gap: 6px; margin-top: auto; }
 .dz-live-deal-old-price { font-size: 14px; color: #c3b5b6; }
 .dz-live-deal-pricing .dz-live-price { color: #ffcf89; font-size: 22px; }
 .dz-live-deal-saving { color: #a7e4bf; font-size: 13px; font-weight: 650; }

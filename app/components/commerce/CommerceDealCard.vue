@@ -55,7 +55,7 @@ async function addProduct() {
       <span class="dz-live-brand">{{ product.brand_name || product.category_name_fa }}</span>
       <h3><NuxtLink :to="'/products/' + product.slug">{{ name }}</NuxtLink></h3>
       <p>{{ product.description_fa || (fa ? 'جزئیات بیشتر در صفحه محصول' : 'Details on the product page') }}</p>
-      <div class="dz-live-deal-pricing">
+      <div class="dz-live-deal-pricing grid gap-1.5 mt-auto">
         <del class="dz-live-deal-old-price"><bdi>{{ regularPrice }}</bdi> {{ fa ? 'تومان' : 'Toman' }}</del>
         <strong class="dz-live-price"><bdi>{{ salePrice }}</bdi> <small>{{ fa ? 'تومان' : 'Toman' }}</small></strong>
         <span class="dz-live-deal-saving">{{ fa ? 'سود شما:' : 'You save:' }} <bdi>{{ saved }}</bdi> {{ fa ? 'تومان' : 'Toman' }}</span>

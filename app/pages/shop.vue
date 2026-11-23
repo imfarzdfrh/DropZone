@@ -136,7 +136,7 @@ useSeoMeta({
                 : t('Games, gear and digital essentials. All in your corner.'))
             }}
           </p>
-          <div v-if="selected.category" class="dz-subcategory-chips">
+          <div v-if="selected.category" class="dz-subcategory-chips flex flex-wrap gap-2 mt-6">
             <NuxtLink
               :to="categoryRoute(selected.category.id)"
               :class="{ active: !selected.subcategory }"

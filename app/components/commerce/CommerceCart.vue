@@ -122,7 +122,7 @@ async function quantity(variantId: string, next: number) {
             <div class="dzcx-tablehead" aria-hidden="true">
               <span>{{ L('Product', 'محصول') }}</span><span>{{ L('Quantity', 'تعداد') }}</span><span>{{ L('Total', 'قیمت کل') }}</span>
             </div>
-            <div class="dz-live-cart-items">
+            <div class="dz-live-cart-items grid gap-3.5 min-w-0">
               <article v-for="line in lines" :key="line.variant_id" class="dz-live-cart-line dzcx-line">
                 <div class="dzcx-product">
                   <NuxtLink class="dz-live-cart-thumb dzcx-thumb" :to="'/products/' + line.slug" :aria-label="title(line)">
@@ -136,7 +136,7 @@ async function quantity(variantId: string, next: number) {
                     </span>
                   </div>
                 </div>
-                <div class="dz-live-cart-quantity dzcx-quantity">
+                <div class="dz-live-cart-quantity dzcx-quantity flex items-center gap-3 flex-wrap mt-2.5">
                   <button type="button" :disabled="cart.busy.value || line.quantity <= 1" :aria-label="L('Decrease quantity', 'کم کردن تعداد')" @click="quantity(line.variant_id, line.quantity - 1)">−</button>
                   <strong>{{ line.quantity }}</strong>
                   <button type="button" :disabled="cart.busy.value || !line.is_available || line.quantity >= 20 || line.quantity >= line.available_units" :aria-label="L('Increase quantity', 'زیاد کردن تعداد')" @click="quantity(line.variant_id, line.quantity + 1)">+</button>
@@ -173,9 +173,9 @@ async function quantity(variantId: string, next: number) {
 
         <aside class="dz-live-cart-summary dzcx-summary" :dir="fa ? 'rtl' : 'ltr'">
           <div class="dzcx-title-group"><div class="dzcx-icon"><StoreIcon name="wallet" :size="23" /></div><h2>{{ L('Order summary', 'خلاصه سفارش') }}</h2></div>
-          <div class="dz-live-cart-summary-row"><span>{{ L('Items', 'تعداد محصولات') }}</span><strong>{{ cart.cart.value?.data.count ?? 0 }}</strong></div>
-          <div v-if="savings !== '0'" class="dz-live-cart-summary-row"><span>{{ L('Product discounts', 'تخفیف محصولات') }}</span><strong class="dzcx-savings">−<bdi>{{ money(savings) }}</bdi> {{ L('Toman', 'تومان') }}</strong></div>
-          <div class="dz-live-cart-summary-row"><span>{{ L('Cart subtotal', 'جمع سبد خرید') }}</span><strong><bdi>{{ money(cart.cart.value?.data.subtotal_toman || '0') }}</bdi> {{ L('Toman', 'تومان') }}</strong></div>
+          <div class="dz-live-cart-summary-row flex justify-between items-baseline gap-3.5 flex-wrap"><span>{{ L('Items', 'تعداد محصولات') }}</span><strong>{{ cart.cart.value?.data.count ?? 0 }}</strong></div>
+          <div v-if="savings !== '0'" class="dz-live-cart-summary-row flex justify-between items-baseline gap-3.5 flex-wrap"><span>{{ L('Product discounts', 'تخفیف محصولات') }}</span><strong class="dzcx-savings">−<bdi>{{ money(savings) }}</bdi> {{ L('Toman', 'تومان') }}</strong></div>
+          <div class="dz-live-cart-summary-row flex justify-between items-baseline gap-3.5 flex-wrap"><span>{{ L('Cart subtotal', 'جمع سبد خرید') }}</span><strong><bdi>{{ money(cart.cart.value?.data.subtotal_toman || '0') }}</bdi> {{ L('Toman', 'تومان') }}</strong></div>
           <div class="dzcx-wallet-split">
             <StoreIcon name="wallet" :size="20" />
             <div><strong>{{ L('Wallet payment unavailable', 'پرداخت با کیف پول غیرفعال است') }}</strong><p>{{ L('This wallet balance cannot be applied to your cart.', 'این موجودی کیف پول قابل استفاده در سبد خرید نیست.') }}</p></div>

@@ -16,21 +16,6 @@
 }
 
 .dz-spotlight-section-head > div { min-width: 0; }
-.dz-spotlight-overline {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: #91dffc;
-  font: 700 11px/1.5 ui-monospace, monospace;
-  letter-spacing: .09em;
-}
-.dz-spotlight-overline-mark {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #64dfff;
-  box-shadow: 0 0 14px #64dfff88;
-}
 .dz-product-spotlight .dz-spotlight-section-head h2 {
   margin: 7px 0 0;
   font-size: clamp(25px, 2.35vw, 35px);
@@ -298,14 +283,6 @@
   transition: transform .3s ease;
 }
 .dz-spotlight-image-link:hover img { transform: translateY(-5px) scale(1.015); }
-.dz-spotlight-stage-label {
-  position: absolute;
-  top: 31px;
-  inset-inline-end: 30px;
-  color: #98afc6;
-  font: 650 11px/1 ui-monospace, monospace;
-  letter-spacing: .12em;
-}
 .dz-spotlight-stage-mark {
   position: absolute;
   z-index: 2;
@@ -470,7 +447,6 @@
   .dz-spotlight-stage, .dz-spotlight-image-link { min-height: 230px; height: 230px; }
   .dz-spotlight-image-link { padding: 20px 22px 4px; }
   .dz-spotlight-image-link img { max-height: 206px; }
-  .dz-spotlight-stage-label { top: 19px; inset-inline-end: 16px; font-size: 9px; }
   .dz-spotlight-stage-mark { inset-inline-end: 18px; font-size: 19px; }
   .dz-spotlight-stage-ring { width: min(72%, 260px); }
   .dz-spotlight-copy, [dir='rtl'] .dz-spotlight-copy { padding: 17px 20px 26px; }

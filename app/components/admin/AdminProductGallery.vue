@@ -105,27 +105,27 @@ function onDrop(event: DragEvent) {
 </script>
 
 <template>
-  <div class="dzadmin-media">
-    <div class="dzadmin-media-header">
+  <div class="dzadmin-media w-full grid gap-3">
+    <div class="dzadmin-media-header w-full grid gap-3">
       <div>
-        <div class="dzadmin-media-title">تصاویر محصول <small>({{ modelValue.length }}/{{ MAX_PRODUCT_IMAGES }})</small></div>
+        <div class="dzadmin-media-title w-full grid gap-3">تصاویر محصول <small>({{ modelValue.length }}/{{ MAX_PRODUCT_IMAGES }})</small></div>
         <p class="dzadmin-note">عکس اول، تصویر اصلی فروشگاه است. می‌توانی از کامپیوتر آپلود کنی، لینک اضافه کنی یا عکس پیشنهادی همان مدل را انتخاب کنی.</p>
       </div>
     </div>
 
     <div
       v-if="!atLimit"
-      class="dzadmin-media-drop"
+      class="dzadmin-media-drop w-full grid gap-3"
       :class="{ 'is-busy': busy }"
       @dragover.prevent
       @drop.prevent="onDrop"
     >
-      <span class="dzadmin-media-drop-icon" aria-hidden="true">＋</span>
+      <span class="dzadmin-media-drop-icon w-full grid gap-3" aria-hidden="true">＋</span>
       <strong>{{ busy ? 'در حال آپلود تصاویر...' : 'آپلود عکس از کامپیوتر' }}</strong>
       <span>فایل را انتخاب کن یا اینجا بکش و رها کن</span>
       <label class="dzadmin-button secondary">
         {{ busy ? 'در حال ارسال...' : 'انتخاب فایل عکس' }}
-        <input class="dzadmin-media-file" type="file" accept="image/jpeg,image/png,image/webp" multiple :disabled="locked" aria-label="انتخاب تصاویر محصول" @change="onFileChange">
+        <input class="dzadmin-media-file w-full grid gap-3 hidden" type="file" accept="image/jpeg,image/png,image/webp" multiple :disabled="locked" aria-label="انتخاب تصاویر محصول" @change="onFileChange">
       </label>
       <small>JPG / PNG / WebP · حداکثر ۳ مگابایت برای هر عکس</small>
     </div>
@@ -140,7 +140,7 @@ function onDrop(event: DragEvent) {
         <p class="dzadmin-note">منبع: {{ suggested!.author }} / {{ suggested!.provider }}. قبل از استفاده تجاری مجوز را بررسی کن.</p>
         <div class="dzadmin-actions">
           <button type="button" class="dzadmin-button secondary" :disabled="locked || atLimit" @click="addSuggested">استفاده به‌عنوان عکس اصلی</button>
-          <a class="dzadmin-media-link" :href="suggested!.source" target="_blank" rel="noopener noreferrer">مشاهده منبع تصویر</a>
+          <a class="dzadmin-media-link w-full grid gap-3" :href="suggested!.source" target="_blank" rel="noopener noreferrer">مشاهده منبع تصویر</a>
         </div>
       </div>
     </div>
@@ -152,20 +152,20 @@ function onDrop(event: DragEvent) {
           <span v-else class="dzadmin-gallery-image-error">پیش‌نمایش تصویر در دسترس نیست</span>
           <span v-if="i === 0" class="dzadmin-gallery-cover">تصویر اصلی</span>
         </div>
-        <div class="dzadmin-gallery-actions">
+        <div class="dzadmin-gallery-actions flex items-center gap-1 flex-wrap justify-between">
           <button v-if="i !== 0" type="button" class="dzadmin-button secondary" :disabled="locked" @click="setCover(i)">انتخاب اصلی</button>
           <button type="button" class="dzadmin-button ghost" :disabled="locked || i === 0" :aria-label="'انتقال عکس ' + (i + 1) + ' به جلو'" @click="move(i, -1)">↑</button>
           <button type="button" class="dzadmin-button ghost" :disabled="locked || i === modelValue.length - 1" :aria-label="'انتقال عکس ' + (i + 1) + ' به عقب'" @click="move(i, 1)">↓</button>
           <button type="button" class="dzadmin-button ghost" :disabled="locked" :aria-label="'حذف عکس ' + (i + 1) + ' از گالری'" @click="remove(i)">×</button>
         </div>
-        <a v-if="sourceOf(url)" class="dzadmin-media-link" :href="sourceOf(url)!.source" target="_blank" rel="noopener noreferrer">
+        <a v-if="sourceOf(url)" class="dzadmin-media-link w-full grid gap-3" :href="sourceOf(url)!.source" target="_blank" rel="noopener noreferrer">
           منبع: {{ sourceOf(url)!.author }} ({{ sourceOf(url)!.license }})
         </a>
       </div>
     </div>
     <p v-else class="dzadmin-note">هنوز عکسی برای این محصول ذخیره نشده است.</p>
 
-    <div v-if="!atLimit" class="dzadmin-gallery-link">
+    <div v-if="!atLimit" class="dzadmin-gallery-link flex items-center gap-2.5 flex-wrap">
       <input v-model="urlInput" type="url" dir="ltr" placeholder="https://example.com/product.webp" :disabled="locked" aria-label="لینک مستقیم عکس" @keydown.enter.prevent="addUrl">
       <button class="dzadmin-button ghost" type="button" :disabled="locked || !urlInput.trim()" @click="addUrl">افزودن لینک عکس</button>
     </div>

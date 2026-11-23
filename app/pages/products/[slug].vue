@@ -105,22 +105,22 @@ useSeoMeta({
         <section v-else-if="error" class="dz-live-empty" role="alert">
           <h1>{{ fa ? 'محصول در دسترس نیست' : 'Product unavailable' }}</h1>
           <p>{{ fa ? 'ممکن است حذف شده یا هنوز منتشر نشده باشد. اگر خطای اتصال رخ داده، دوباره تلاش کن.' : 'This product may be unpublished, or the catalog may be temporarily unavailable.' }}</p>
-          <div class="dz-live-detail-actions">
+          <div class="dz-live-detail-actions flex flex-wrap gap-3">
             <button class="dz-live-card-action" type="button" @click="refresh()">{{ fa ? 'تلاش دوباره' : 'Try again' }}</button>
             <NuxtLink class="dz-live-card-action" to="/shop">{{ fa ? 'بازگشت به فروشگاه' : 'Back to shop' }}</NuxtLink>
           </div>
         </section>
         <div v-else-if="product" class="dz-live-detail">
           <CommerceProductGallery :images="product.image_urls" :cover="product.image_url" :category="product.category_slug" :slug="product.slug" :title="title" />
-          <div class="dz-live-detail-info">
+          <div class="dz-live-detail-info min-w-0">
             <span class="section-kicker">DROPZONE / PRODUCT</span>
             <p class="dz-live-brand">{{ product.brand_name || product.category_name_fa }}</p>
             <h1>{{ title }}</h1>
             <p>{{ description }}</p>
             <p v-if="product.curated_seed" class="dz-live-curated-note">{{ fa ? 'محصول کاتالوگ اولیه است؛ قیمت و موجودی ثبت‌شده لزوماً تأیید تأمین‌کننده نیست.' : 'Starter catalog product: price and inventory have not been supplier-verified.' }}</p>
-            <div class="dz-live-variant-section">
+            <div class="dz-live-variant-section mt-6">
               <h2>{{ fa ? 'مدل‌ها و قیمت‌ها' : 'Models and prices' }}</h2>
-              <div v-if="product.variants.length" class="dz-live-variants">
+              <div v-if="product.variants.length" class="dz-live-variants grid gap-3">
                 <div v-for="variant in product.variants" :key="variant.id" class="dz-live-variant">
                   <div>
                     <strong>{{ variant.title }}</strong>

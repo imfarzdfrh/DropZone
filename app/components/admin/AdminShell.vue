@@ -41,14 +41,14 @@ async function logout() {
         <span class="dzadmin-mark">D</span>
         <span>DROPZONE <small>CONTROL CENTER</small></span>
       </NuxtLink>
-      <nav class="dzadmin-nav" aria-label="منوی پنل مدیریت">
+      <nav class="dzadmin-nav flex flex-col gap-1.5" aria-label="منوی پنل مدیریت">
         <span class="dzadmin-sidebar-label">مدیریت فروشگاه</span>
         <NuxtLink v-for="link in links" :key="link.to" :to="link.to" :exact-active-class="'router-link-active'">
-          <span class="dzadmin-nav-icon" aria-hidden="true">{{ link.icon }}</span>
+          <span class="dzadmin-nav-icon flex flex-col gap-1.5" aria-hidden="true">{{ link.icon }}</span>
           {{ link.label }}
         </NuxtLink>
       </nav>
-      <div class="dzadmin-sidebar-bottom">
+      <div class="dzadmin-sidebar-bottom mt-auto grid gap-2.5">
         <div class="dzadmin-profile">
           <strong>{{ admin?.name || 'مدیر فروشگاه' }}</strong>
           <small>{{ admin?.email || 'پنل امن مدیریت' }}</small>

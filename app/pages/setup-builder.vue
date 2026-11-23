@@ -286,7 +286,7 @@ async function addAvailable() {
     <SiteHeader />
     <main class="studio-shell">
       <header class="studio-toolbar">
-        <div class="studio-toolbar-title">
+        <div class="studio-toolbar-title min-w-0">
           <span class="studio-eyebrow"><span class="studio-symbol">✦</span> DROPZONE LAB / {{ L('INTERACTIVE BUILDER', 'سازنده تعاملی') }}</span>
           <h1>{{ L('Build Your', 'ستاپ رویایی') }} <em>{{ L('Dream Setup', 'خودتو بساز') }}</em></h1>
           <p>{{ L('Choose exact models and see verified conflicts, unknown checks and source evidence.', 'مدل دقیق را انتخاب کن و ناسازگاری تأییدشده، بررسی‌های نامشخص و منابع مشخصات را ببین.') }}</p>
@@ -295,8 +295,8 @@ async function addAvailable() {
       </header>
 
       <div class="studio-layout">
-        <aside class="studio-library" :aria-label="L('Choose equipment and models', 'انتخاب تجهیزات و مدل‌ها')">
-          <div class="studio-library-top">
+        <aside class="studio-library flex flex-col min-w-0" :aria-label="L('Choose equipment and models', 'انتخاب تجهیزات و مدل‌ها')">
+          <div class="studio-library-top flex flex-col min-w-0">
             <div class="studio-mini-title"><span>{{ L('Choose equipment', 'انتخاب تجهیزات') }}</span><small>{{ titleFor(activeSlot) }}</small></div>
             <div class="studio-mini-tabs" role="group" :aria-label="L('Setup area', 'بخش ستاپ')">
               <button type="button" :class="{ active: !isPcArea }" :aria-pressed="!isPcArea" @click="changeSlot('monitor')">{{ L('Desk gear', 'تجهیزات میز') }}</button>
@@ -315,7 +315,7 @@ async function addAvailable() {
             </div>
           </div>
 
-          <div class="studio-library-products">
+          <div class="studio-library-products flex flex-col min-w-0 py-5 px-3.5 min-h-0 flex-1 pt-5 pr-3.5 pb-4 pl-3.5">
             <SetupBrandFilter
               :key="activeSlot"
               :brands="activeBrandList"
@@ -329,11 +329,11 @@ async function addAvailable() {
               class="studio-brand-selection-note">
               {{ L('Filter active. Your previously selected model remains in the setup until you choose another.', 'فیلتر فعال است. مدل قبلی تا وقتی مدل تازه‌ای انتخاب نکنید در ستاپ حفظ می‌شود.') }}
             </p>
-            <div class="studio-library-heading">
+            <div class="studio-library-heading flex flex-col min-w-0">
               <span>{{ titleFor(activeSlot) }}</span>
               <small>{{ L(`${availableSlotParts} options`, `${availableSlotParts} انتخاب`) }}</small>
             </div>
-            <div ref="productList" class="studio-library-scroll">
+            <div ref="productList" class="studio-library-scroll flex flex-col min-w-0">
               <button
                 v-for="option in visibleCandidates" :key="option.part.id" type="button"
                 class="studio-product-tile"
@@ -368,14 +368,14 @@ async function addAvailable() {
               </div>
             </div>
           </div>
-          <div class="studio-library-footer">
+          <div class="studio-library-footer flex flex-col min-w-0">
             <span>{{ L('Model changes update the preview', 'تغییر مدل همگام با پیش‌نمایش') }}</span>
             <kbd>← / →</kbd>
             <button type="button" class="studio-reset-btn" @click="reset">{{ L('Restore default setup', 'بازیابی ستاپ اولیه') }}</button>
           </div>
         </aside>
 
-        <section class="studio-stage" :aria-label="L('Selected product preview and specifications', 'پیش‌نمایش و مشخصات محصول انتخابی')">
+        <section class="studio-stage min-w-0 flex flex-col" :aria-label="L('Selected product preview and specifications', 'پیش‌نمایش و مشخصات محصول انتخابی')">
           <SetupProductShowcase
             :setup-slot="activeSlot"
             :part="selected(activeSlot)"

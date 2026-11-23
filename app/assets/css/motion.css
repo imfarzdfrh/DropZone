@@ -73,7 +73,6 @@
   box-shadow: 0 0 22px #efac4933; opacity: .38;
   animation: dz-scan 12s linear infinite; animation-delay: 1.6s;
 }
-.dz-hero-copy { z-index: 2; }
 .dz-hero-copy > .section-kicker,
 .dz-hero-copy > h1,
 .dz-hero-copy > p,
@@ -101,17 +100,6 @@
   box-shadow: 0 0 0 25px #efac4906, 0 0 0 60px #efac4905, 0 0 70px #efac491b;
   animation: dz-ring 13s ease-in-out infinite;
 }
-.dz-art-label { z-index: 3; }
-.dz-hero-hud {
-  position: absolute; bottom: 22px; right: 22px; z-index: 4;
-  display: flex; align-items: center; gap: 8px; padding: 9px 12px;
-  border: 1px solid #efac4947; border-radius: 4px;
-  background: #131a20bd; color: #f4d29b; backdrop-filter: blur(8px);
-  font: 600 10px/1.25 ui-monospace, monospace; letter-spacing: .1em;
-  box-shadow: 0 8px 24px #0005;
-}
-.dz-hero-hud-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #efac49; animation: dz-hud-pulse 2.8s ease-in-out infinite; }
-.dz-hero-hud-bar { width: 33px; height: 3px; margin-inline-start: 5px; background: linear-gradient(90deg, #efac49 68%, #efac4933 68%); border-radius: 6px; }
 
 /* Motion is triggered by IntersectionObserver. Elements are NEVER initially hidden,
    so content remains readable for no-JS users, full-page captures, and slow devices. */
@@ -161,11 +149,6 @@
 .category-group-heading > a .store-icon { transition: color 180ms, transform 220ms var(--dz-ease-pop); }
 .category-group-heading > a:hover .store-icon { transform: scale(1.12); color: var(--dz-motion-accent); }
 .category-group-heading .rotated { transition: transform 200ms ease; transform: rotate(180deg); }
-.dz-collapse-enter-active, .dz-collapse-leave-active {
-  overflow: hidden; transition: opacity 230ms, max-height 240ms var(--dz-ease-out), transform 240ms var(--dz-ease-out);
-}
-.dz-collapse-enter-from, .dz-collapse-leave-to { max-height: 0; opacity: 0; transform: translate3d(0, -8px, 0); }
-.dz-collapse-enter-to, .dz-collapse-leave-from { max-height: 330px; opacity: 1; transform: translate3d(0, 0, 0); }
 .ui-drawer[open] .drawer-panel { animation: dz-drawer-in 300ms var(--dz-ease-out) both; }
 .ui-drawer[open]::backdrop { animation: dz-backdrop-in 220ms ease-out both; }
 .store-sidebar { transition: border-color 250ms ease, box-shadow 250ms ease; }
@@ -243,7 +226,6 @@
 @media (max-width: 760px) {
   .dz-hero::after { opacity: .22; }
   .dz-hero-art > img { animation-duration: 12s; }
-  .dz-hero-hud { bottom: 12px; right: 12px; font-size: 9px; }
   .dz-section-heading::after { bottom: -7px; }
   .dz-mega, .dz-profile-menu { animation-duration: 180ms; }
 }

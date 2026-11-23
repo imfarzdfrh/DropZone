@@ -157,7 +157,7 @@ useSeoMeta({
 
 <template>
   <AccountShell>
-    <Card as="section" class="account-panel profile-edit-panel">
+    <Card as="section" class="account-panel profile-edit-panel p-6 pt-6 pr-6 pb-6 pl-6">
       <CardHeader class="account-section-heading">
         <div>
           <span class="account-overline">{{ t('YOUR PLAYER CARD') }}</span>

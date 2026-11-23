@@ -57,9 +57,9 @@ const summary = computed(() => props.part
       </div>
     </div>
 
-    <div class="focused-product-content">
+    <div class="focused-product-content min-w-0 flex-1">
         <div class="focused-product-details">
-          <div class="focused-product-heading">
+          <div class="focused-product-heading flex justify-between gap-4 items-start">
             <div>
               <p class="focused-product-eyebrow">{{ L('YOUR SELECTED', 'محصول انتخابی') }} {{ category }}</p>
               <span v-if="part" class="focused-product-brand-chip">{{ brandName }}</span>

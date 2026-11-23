@@ -68,17 +68,9 @@ html[lang='fa'] .dz-showcase-hero .dz-hero-copy h1 {
   font-size: 13px;
 }
 
-.dz-showcase-browse {
-  margin-top: 36px;
-}
-
 .dz-showcase-browse > span {
   margin-bottom: 10px;
   font-size: 11px;
-}
-
-.dz-showcase-chips {
-  gap: 8px;
 }
 
 .dz-showcase-chips > a {
@@ -594,7 +586,6 @@ html[dir='rtl'] .dz-service-strip > div {
     transform: none;
   }
 }
-
 
 /* DropZone category PNGs contain full product compositions (16:9).
    Keep each image fully visible instead of using cover/cropping. */
