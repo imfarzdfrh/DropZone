@@ -41,3 +41,18 @@ test('production devtools disabled and decorative assets do not compete for prio
     assert.match(read(p), /loading="lazy"[^>]*decoding="async"/, p)
   }
 })
+
+test('IP-literal origins are rejected so previews can never be indexed', async () => {
+  const { verifiedStorefrontOrigin } = await import('../app/utils/storefrontSeo.ts')
+  for (const value of [
+    'https://10.0.0.1/',
+    'https://192.168.1.10/',
+    'https://255.255.255.255/',
+    'http://93.184.216.34/',
+  ]) {
+    assert.equal(verifiedStorefrontOrigin(value), '', value + ' must not be a verified origin')
+  }
+  // A real domain, including a domain that starts with digits, stays valid.
+  assert.equal(verifiedStorefrontOrigin('https://dropzone.ir/'), 'https://dropzone.ir')
+  assert.equal(verifiedStorefrontOrigin('https://9lives.gg/'), 'https://9lives.gg')
+})
