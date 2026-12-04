@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatToman } from '~/utils/commerce'
+import { cartDiscountToman, formatToman } from '~/utils/commerce'
 import type { CommerceCartLine } from '~/types/commerce'
 
 const { locale } = useLocale()
@@ -14,11 +14,7 @@ const money = (amount: string) => formatToman(amount, fa.value ? 'fa' : 'en')
 const title = (line: CommerceCartLine) => fa.value ? line.title_fa : (line.title_en || line.title_fa)
 const hasStockProblems = computed(() => items.value.some((item) => !item.is_available))
 const count = computed(() => data.value?.count ?? 0)
-const savings = computed(() => items.value.reduce((total, item) => {
-  const list = BigInt(item.regular_price_toman)
-  const sold = BigInt(item.unit_price_toman)
-  return total + (list > sold ? (list - sold) * BigInt(item.quantity) : 0n)
-}, BigInt(0)).toString())
+const savings = computed(() => cartDiscountToman(items.value))
 
 // The initial cart snapshot can be stale after navigating from /cart. Every
 // checkout visit revalidates it. Never render cached prices as a fresh quote.

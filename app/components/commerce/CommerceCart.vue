@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CommerceProductsResponse } from '~/types/commerce'
-import { formatToman } from '~/utils/commerce'
+import { cartDiscountToman, formatToman } from '~/utils/commerce'
 const api = useCommerceApi()
 
 const { locale } = useLocale()
@@ -18,14 +18,7 @@ const demoBalance = computed(() =>
     style: 'currency', currency: 'USD',
   }) ?? null
 )
-const savings = computed(() => {
-  const amount = lines.value.reduce((sum, line) => {
-    const regular = BigInt(line.regular_price_toman)
-    const price = BigInt(line.unit_price_toman)
-    return sum + (regular > price ? (regular - price) * BigInt(line.quantity) : 0n)
-  }, BigInt(0))
-  return amount.toString()
-})
+const savings = computed(() => cartDiscountToman(lines.value))
 const { data: recommended } = await useFetch<CommerceProductsResponse>(api.endpoint('/api/v1/products'), {
   query: { page: 1, limit: 6 },
 })
@@ -123,33 +116,14 @@ async function quantity(variantId: string, next: number) {
               <span>{{ L('Product', 'محصول') }}</span><span>{{ L('Quantity', 'تعداد') }}</span><span>{{ L('Total', 'قیمت کل') }}</span>
             </div>
             <div class="dz-live-cart-items">
-              <article v-for="line in lines" :key="line.variant_id" class="dz-live-cart-line dzcx-line">
-                <div class="dzcx-product">
-                  <NuxtLink class="dz-live-cart-thumb dzcx-thumb" :to="'/products/' + line.slug" :aria-label="title(line)">
-                    <img :src="api.mediaUrl(line.image_url) || '/images/catalog/setup.svg'" :alt="title(line)" width="180" height="150" loading="lazy">
-                  </NuxtLink>
-                  <div class="dz-live-cart-line-body dzcx-info">
-                    <h3><NuxtLink :to="'/products/' + line.slug">{{ title(line) }}</NuxtLink></h3>
-                    <p>{{ line.variant_title }} <small><bdi>{{ line.sku }}</bdi></small></p>
-                    <span class="dz-live-stock" :class="{ out: !line.is_available }">
-                      {{ line.is_available ? L('In stock', 'موجود') : L('Insufficient stock or product inactive', 'موجودی کافی نیست یا محصول غیرفعال شده است') }}
-                    </span>
-                  </div>
-                </div>
-                <div class="dz-live-cart-quantity dzcx-quantity">
-                  <button type="button" :disabled="cart.busy.value || line.quantity <= 1" :aria-label="L('Decrease quantity', 'کم کردن تعداد')" @click="quantity(line.variant_id, line.quantity - 1)">−</button>
-                  <strong>{{ line.quantity }}</strong>
-                  <button type="button" :disabled="cart.busy.value || !line.is_available || line.quantity >= 20 || line.quantity >= line.available_units" :aria-label="L('Increase quantity', 'زیاد کردن تعداد')" @click="quantity(line.variant_id, line.quantity + 1)">+</button>
-                </div>
-                <div class="dz-live-cart-pricing dzcx-pricing">
-                  <del v-if="line.sale_price_toman !== null && line.sale_price_toman !== line.regular_price_toman"><bdi>{{ money(line.regular_price_toman) }}</bdi></del>
-                  <strong><bdi>{{ money(line.line_total_toman) }}</bdi><small> {{ L('Toman', 'تومان') }}</small></strong>
-                  <small>{{ L('Unit price:', 'قیمت واحد:') }} <bdi>{{ money(line.unit_price_toman) }}</bdi></small>
-                </div>
-                <button type="button" class="dz-live-cart-remove dzcx-remove" :disabled="cart.busy.value" :aria-label="L('Remove product', 'حذف محصول')" @click="quantity(line.variant_id, 0)">
-                  <StoreIcon name="close" :size="20" />
-                </button>
-              </article>
+              <CommerceCartItem
+                v-for="line in lines"
+                :key="line.variant_id"
+                :line="line"
+                :busy="cart.busy.value"
+                :image-url="api.mediaUrl(line.image_url) || '/images/catalog/setup.svg'"
+                @quantity="quantity"
+              />
             </div>
           </template>
           <div v-else-if="cart.initialized.value" class="dzcx-empty">
