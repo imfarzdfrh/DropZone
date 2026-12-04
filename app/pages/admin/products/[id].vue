@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AdminShell from '~/components/admin/AdminShell.vue'
+import type { ApprovalState } from '~/types/productApproval'
 import { percentFromPrice, priceFromPercent } from '~/utils/discountEditor'
 import { collectSpecifications, rowsFromSpecifications, type SpecificationRow } from '~/utils/productSpecifications'
 const api = useCommerceApi()
@@ -32,13 +33,6 @@ const uploadingImages = ref(false)
 const loading = ref(false)
 const error = ref('')
 const success = ref('')
-interface ApprovalState {
-  fingerprint: string
-  ready_for_review: boolean
-  status: 'unreviewed' | 'approved' | 'stale' | 'revoked'
-  checks: { active_product: boolean; image_saved: boolean; specifications_present: boolean; priced_and_available_variant: boolean }
-  event: { supplier_name: string | null; review_note: string; created_at: string } | null
-}
 const approval = ref<ApprovalState | null>(null)
 const approvalBusy = ref(false)
 const approvalError = ref('')
@@ -240,20 +234,7 @@ async function addVariant() {
         <p v-if="approvalError" class="dzadmin-notice" role="alert">{{ approvalError }}</p>
         <p v-if="approvalSuccess" class="dzadmin-success" role="status">{{ approvalSuccess }}</p>
         <template v-if="approval">
-          <p class="dz-approval-label">
-            وضعیت:
-            <strong>{{ approval.status === 'approved' ? 'تأییدشده برای اطلاعات فعلی' : approval.status === 'stale' ? 'تأیید قبلی نامعتبر شده' : approval.status === 'revoked' ? 'تأیید لغوشده' : 'هنوز تأیید نشده' }}</strong>
-          </p>
-          <p v-if="approval.event" class="dzadmin-note">
-            آخرین بررسی: {{ new Date(approval.event.created_at).toLocaleString('fa-IR') }} —
-            {{ approval.event.supplier_name || 'ثبت لغو تأیید' }}
-          </p>
-          <div class="dz-approval-checks">
-            <span :class="{ ok: approval.checks.active_product }">محصول و دسته فعال</span>
-            <span :class="{ ok: approval.checks.image_saved }">عکس ثبت‌شده</span>
-            <span :class="{ ok: approval.checks.specifications_present }">مشخصات درج‌شده</span>
-            <span :class="{ ok: approval.checks.priced_and_available_variant }">مدل دارای قیمت و موجودی آزاد</span>
-          </div>
+          <AdminProductApprovalStatus :approval="approval" />
           <div class="dzadmin-form-grid dz-approval-fields">
             <div class="dzadmin-field">
               <label for="supplier-name">نام تأمین‌کننده واقعی</label>
@@ -321,11 +302,6 @@ async function addVariant() {
 
 <style scoped>
 .dz-approval-card{display:grid;gap:14px}
-.dz-approval-label{border:1px solid #486078;border-radius:12px;background:#182438;padding:12px 16px;color:#dae3ed}
-.dz-approval-label strong{color:#93e9d9}
-.dz-approval-checks{display:flex;flex-wrap:wrap;gap:10px}
-.dz-approval-checks span{border-radius:12px;padding:9px 12px;border:1px solid #7e553d;background:#8c482015;color:#ecb9a2;font-size:12px}
-.dz-approval-checks span.ok{border-color:#438b7e;background:#3f9c8422;color:#91e7cc}
 .dz-approval-consents{display:grid;gap:10px}
 .dz-approval-consents label{display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.7;color:#c7d6e2}
 .dz-approval-consents input{accent-color:#72e2ce}

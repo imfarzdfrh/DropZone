@@ -27,10 +27,13 @@ test('client never confuses failures or prior-account data with empty orders', (
 
 test('order details expose reliable keyboard controls and responsive layout', () => {
   const page = read('app/pages/account/orders.vue')
-  assert.match(page, /:aria-expanded="expandedOrder === order\.id"/)
-  assert.match(page, /:aria-controls="'dz-order-details-' \+ order\.id"/)
-  assert.match(page, /v-show="expandedOrder === order\.id"/)
+  const card = read('app/components/account/CustomerOrderCard.vue')
+  assert.match(page, /:expanded="expandedOrder === order\.id"/)
+  assert.match(page, /@toggle="toggleDetails"/)
+  assert.match(card, /:aria-expanded="expanded"/)
+  assert.match(card, /:aria-controls="'dz-order-details-' \+ order\.id"/)
+  assert.match(card, /v-show="expanded"/)
   assert.match(page, /:aria-busy="orders\.loading\.value"/)
-  assert.match(page, /timeZone: 'UTC'/)
-  assert.match(page, /\.dz-orders-v2-line \{ flex-wrap: wrap; \}/)
+  assert.match(card, /timeZone: 'UTC'/)
+  assert.match(card, /\.dz-orders-v2-line \{ flex-wrap: wrap; \}/)
 })

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatCustomerOrderAmount, customerOrderStatusText } from '~/utils/customerOrderDisplay';
 const { locale, date } = useLocale();
 const account = useAccount();
 const orders = useCustomerOrders();
@@ -14,22 +15,8 @@ onMounted(() => {
     { immediate: true },
   );
 });
-function amount(value: string) {
-  try { return BigInt(value).toLocaleString(locale.value === 'fa' ? 'fa-IR' : 'en-US'); }
-  catch { return '—'; }
-}
-function orderStatus(value: string) {
-  const labels: Record<string, [string, string]> = {
-    pending_payment: ['Awaiting payment', 'در انتظار پرداخت'],
-    paid: ['Paid', 'پرداخت‌شده'],
-    fulfilling: ['Preparing', 'در حال آماده‌سازی'],
-    shipped: ['Shipped', 'ارسال‌شده'],
-    delivered: ['Delivered', 'تحویل‌شده'],
-    cancelled: ['Cancelled', 'لغوشده'],
-    refunded: ['Refunded', 'بازپرداخت‌شده'],
-  };
-  return (labels[value] ?? ['Unknown', 'نامشخص'])[locale.value === 'fa' ? 1 : 0];
-}
+const amount = (value: string) => formatCustomerOrderAmount(value, locale.value);
+const orderStatus = (value: string) => customerOrderStatusText(value, locale.value);
 const { favorites } = useWishlist();
 const { items: commerceFavorites } = useCommerceWishlist();
 const L = (en: string, fa: string) => (locale.value === 'fa' ? fa : en);
