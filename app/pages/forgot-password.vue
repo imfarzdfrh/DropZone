@@ -40,13 +40,15 @@ async function send() {
   </main>
 </template>
 <style scoped>
-.auth-action-page { min-height:100vh; display:grid; place-items:center; padding:30px 16px; background:radial-gradient(ellipse at 20% 10%,#51237755,transparent 55%),#0d1019; color:#eef2fa }
+@reference "tailwindcss";
+
+.auth-action-page { @apply min-h-screen grid place-items-center py-[30px] px-[16px]; background:radial-gradient(ellipse at 20% 10%,#51237755,transparent 55%),#0d1019; color:#eef2fa }
 .auth-action-card { width:min(100%,440px); padding:clamp(24px,5vw,38px); border:1px solid #ffffff2b; border-radius:20px; background:#171b2de8; box-shadow:0 22px 65px #0006 }
-.auth-action-card h1 { font-size:clamp(23px,3vw,30px); font-weight:800; margin:22px 0 12px }
+.auth-action-card h1 { font-size:clamp(23px,3vw,30px); @apply font-extrabold mt-[22px] mb-[12px]; }
 .auth-action-card p { color:#c2c8d8; line-height:1.8; margin:12px 0 }
 .auth-action-back { color:#ffb376 }
-.auth-action-card form { display:grid; gap:12px; margin-top:22px }
-.auth-action-card input { width:100%; color:#fff; background:#0b1020; border:1px solid #536078; border-radius:10px; padding:13px; direction:ltr }
+.auth-action-card form { @apply grid gap-[12px] mt-[22px]; }
+.auth-action-card input { @apply w-full text-white; background:#0b1020; border:1px solid #536078; border-radius:10px; padding:13px; direction:ltr }
 .auth-action-card button { border:0; border-radius:10px; padding:13px; background:#f9a76f; color:#16121c; font-weight:800; cursor:pointer }
-.auth-action-card button:disabled { opacity:.6; cursor:not-allowed }
+.auth-action-card button:disabled { @apply opacity-60 cursor-not-allowed; }
 </style>

@@ -81,17 +81,15 @@ watch(() => route.fullPath, closeMenu);
 </template>
 
 <style scoped>
+@reference "tailwindcss";
+
 .dz-language-picker {
-  position: relative;
-  flex: none;
+  @apply relative flex-none;
   direction: ltr;
 }
 
 .dz-language-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  @apply inline-flex items-center justify-center gap-[8px];
   min-width: 88px;
   min-height: 42px;
   padding: 0 11px;
@@ -119,14 +117,10 @@ watch(() => route.fullPath, closeMenu);
 }
 
 .dz-language-menu {
-  position: absolute;
-  z-index: 80;
+  @apply absolute z-[80];
   top: calc(100% + 9px);
   inset-inline-end: 0;
-  width: 162px;
-  display: grid;
-  gap: 4px;
-  padding: 6px;
+  @apply w-[162px] grid gap-[4px] p-[6px];
   color: #e9f2fc;
   background: #111e30;
   border: 1px solid rgb(126 174 214 / 28%);
@@ -135,10 +129,7 @@ watch(() => route.fullPath, closeMenu);
 }
 
 .dz-language-choice {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
+  @apply flex items-center justify-between w-full;
   min-height: 40px;
   padding: 9px 11px;
   color: #c1cfe1;

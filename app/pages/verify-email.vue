@@ -29,6 +29,8 @@ onMounted(async () => {
 </template>
 <style scoped src="../assets/css/auth-result.css"></style>
 <style scoped>
+@reference "tailwindcss";
+
 .auth-result { background:#0e121e }
-a { display:inline-block; padding:12px 18px; background:#f9a76f; color:#141624; border-radius:10px; font-weight:800 }
+a { @apply inline-block py-[12px] px-[18px]; background:#f9a76f; color:#141624; border-radius:10px; font-weight:800 }
 </style>

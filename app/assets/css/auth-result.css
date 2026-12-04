@@ -4,19 +4,17 @@
 
 .auth-result {
   @apply min-h-screen grid place-items-center;
+  @apply p-[20px];
   color: #eff3fb;
-  padding: 20px;
 }
 .auth-result-card {
   width: min(100%, 460px);
-  padding: 32px;
+  @apply p-[32px] rounded-[16px];
   background: #1a2134;
   border: 1px solid #ffffff2b;
-  border-radius: 16px;
 }
 h1 {
-  font-size: 26px;
-  font-weight: 800;
+  @apply font-extrabold text-[26px];
   margin: 0 0 18px;
 }
 p {
