@@ -141,6 +141,8 @@ try {
                 // transferSize may be zero for cross-origin or cached resources.
                 jsRequests: resources.filter((x) => /\.m?js(?:\?|$)/.test(x.name)).length,
                 cssRequests: resources.filter((x) => /\.css(?:\?|$)/.test(x.name)).length,
+                jsTransferBytesReported: resources.filter((x) => /\.m?js(?:\?|$)/.test(x.name)).reduce((sum, x) => sum + x.transferSize, 0),
+                cssTransferBytesReported: resources.filter((x) => /\.css(?:\?|$)/.test(x.name)).reduce((sum, x) => sum + x.transferSize, 0),
                 pageHeight: document.documentElement.scrollHeight,
                 pageWidth: document.documentElement.scrollWidth,
                 viewportWidth: window.innerWidth,

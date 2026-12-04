@@ -1499,9 +1499,6 @@ bdi {
   .dz-category-tiles > a {
     gap: var(--dz-space-2);
   }
-  .catalog-product-content {
-    gap: var(--dz-space-2);
-  }
   .dz-hero-actions {
     gap: var(--dz-space-2);
   }

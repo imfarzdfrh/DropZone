@@ -27,9 +27,8 @@ onMounted(async () => {
     </section>
   </main>
 </template>
+<style scoped src="../assets/css/auth-result.css"></style>
 <style scoped>
-.auth-result { min-height:100vh; display:grid; place-items:center; background:#0e121e; color:#eff3fb; padding:20px }
-.auth-result-card { width:min(100%,460px); padding:32px; background:#1a2134; border:1px solid #ffffff2b; border-radius:16px }
-h1 { font-size:26px; font-weight:800; margin:0 0 18px } p { color:#c7cddd; line-height:1.8; margin-bottom:24px }
+.auth-result { background:#0e121e }
 a { display:inline-block; padding:12px 18px; background:#f9a76f; color:#141624; border-radius:10px; font-weight:800 }
 </style>
