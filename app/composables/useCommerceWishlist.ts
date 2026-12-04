@@ -28,20 +28,22 @@ export function useCommerceWishlist() {
     return items.value.some((item) => item.id === id)
   }
 
-  function toggleFavorite(product: CommerceProduct) {
-    items.value = isFavorite(product.id)
-      ? items.value.filter((item) => item.id !== product.id)
-      : [...items.value, { id: product.id, slug: product.slug, title_fa: product.title_fa, title_en: product.title_en, image_url: product.image_url }]
+  function persist() {
     if (import.meta.client) {
       try { localStorage.setItem(storageKey, JSON.stringify(items.value)) } catch { /* Local storage unavailable. */ }
     }
   }
 
+  function toggleFavorite(product: CommerceProduct) {
+    items.value = isFavorite(product.id)
+      ? items.value.filter((item) => item.id !== product.id)
+      : [...items.value, { id: product.id, slug: product.slug, title_fa: product.title_fa, title_en: product.title_en, image_url: product.image_url }]
+    persist()
+  }
+
   function removeFavorite(id: string) {
     items.value = items.value.filter((item) => item.id !== id)
-    if (import.meta.client) {
-      try { localStorage.setItem(storageKey, JSON.stringify(items.value)) } catch { /* Local storage unavailable. */ }
-    }
+    persist()
   }
 
   return { items, isFavorite, toggleFavorite, removeFavorite }

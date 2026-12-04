@@ -1024,9 +1024,6 @@ button {
   .desktop-nav {
     display: none;
   }
-  .header-actions {
-    gap: 12px;
-  }
   .header-account {
     display: none;
   }
@@ -2924,9 +2921,6 @@ button {
   .desktop-nav {
     gap: 14px;
   }
-  .header-actions {
-    gap: 10px;
-  }
   .search-box {
     width: 132px;
   }
@@ -4239,9 +4233,8 @@ button {
 .ui-checkbox {
   width: 16px;
   height: 16px;
-  flex: 0 0 auto;
+  @apply flex-none cursor-pointer;
   accent-color: var(--accent);
-  cursor: pointer;
 }
 .ui-checkbox:focus-visible {
   outline: 2px solid var(--accent);

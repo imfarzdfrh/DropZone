@@ -18,3 +18,12 @@
 - [ ] lint، typecheck، unit، build، PostgreSQL CI، Playwright و تأیید مالک.
 
 هیچ تغییر مالی، migration، API خرید یا فعال‌سازی پرداخت مجاز نیست. هیچ حذف دسته‌جمعی بر اساس نام selector یا تعداد reference انجام نشود. اعداد سورس، معادل سرعت یا حجم HTTP نیستند. قبل از Merge باید کل بسته تکمیل و مالک تأیید کند.
+
+## بسته دوم — CSS و کامپوننت مشترک
+- حذف دو gap بی‌اثر header-actions از main.css؛ مقادیر نهایی 850/700px باقی مانده‌اند.
+- استفاده از @apply برای flex-none و cursor-pointer چک‌باکس با حفظ specificity و اندازه و رنگ فعلی.
+- ادغام دو media query یکسان 760px در locale.css بدون حذف RTL و reduced motion.
+- محاسبه شرط legacy catalog یک بار در هر فیلتر، نه برای هر محصول.
+- انتقال نقشه آیکون‌ها به سطح ماژول و جلوگیری از پذیرش نام‌های ارث‌برده از Object.prototype؛ fallback سابق Package حفظ شده است.
+- ادغام ذخیره‌سازی wishlist بدون تغییر کلید یا رفتار.
+- چهار تست قراردادی جدید؛ بررسی CI و ظاهر همچنان لازم است.
