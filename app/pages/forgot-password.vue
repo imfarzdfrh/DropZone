@@ -44,7 +44,7 @@ async function send() {
 
 .auth-action-page { @apply min-h-screen grid place-items-center py-[30px] px-[16px]; background:radial-gradient(ellipse at 20% 10%,#51237755,transparent 55%),#0d1019; color:#eef2fa }
 .auth-action-card { width:min(100%,440px); padding:clamp(24px,5vw,38px); border:1px solid #ffffff2b; border-radius:20px; background:#171b2de8; box-shadow:0 22px 65px #0006 }
-.auth-action-card h1 { font-size:clamp(23px,3vw,30px); @apply font-extrabold mt-[22px] mb-[12px]; }
+.auth-action-card h1 { font-size:clamp(23px,3vw,30px); @apply font-extrabold m-[22px_0_12px]; }
 .auth-action-card p { color:#c2c8d8; line-height:1.8; margin:12px 0 }
 .auth-action-back { color:#ffb376 }
 .auth-action-card form { @apply grid gap-[12px] mt-[22px]; }

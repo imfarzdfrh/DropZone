@@ -57,7 +57,7 @@ async function save() {
 @reference "tailwindcss";
 
 .auth-result { background:radial-gradient(circle at 15% 0%,#44226b77,transparent 48%),#0e121e }
-form { @apply grid gap-[10px] my-[24px]; } input { padding:12px; border:1px solid #647188; border-radius:9px; background:#0d1322; color:white; direction:ltr }
+form { @apply grid gap-[10px] m-[24px_0]; } input { padding:12px; border:1px solid #647188; border-radius:9px; background:#0d1322; color:white; direction:ltr }
 button { padding:12px; background:#f9a76f; color:#141624; border:0; border-radius:9px; font-weight:800 } button:disabled { @apply opacity-60; }
 a { color:#ffbe87 }
 </style>

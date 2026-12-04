@@ -47,7 +47,7 @@ const fa = computed(() => locale.value === 'fa')
 <style scoped>
 @reference "tailwindcss";
 
-.dz-loading { @apply w-full min-w-0 my-[18px]; }
+.dz-loading { @apply w-full min-w-0 m-[18px_0]; }
 .dz-loading-heading { margin: 0 0 14px; color: var(--dz-muted, #b3c1ce); font-size: 14px; line-height: 1.7; }
 .dz-loading-grid { @apply grid grid-cols-4 gap-[20px]; }
 .dz-loading-card { @apply min-w-0 overflow-hidden rounded-[15px]; border: 1px solid var(--dz-border, #364454); background: var(--dz-surface, #182433); }
