@@ -7,6 +7,7 @@ on:
       - 'nuxt.config.ts'
       - 'tests/motion-browser.mjs'
       - 'scripts/profile-performance.mjs'
+      - 'scripts/compare-performance.mjs'
       - '.github/workflows/performance-visual.yml'
   workflow_dispatch:
 
@@ -15,7 +16,7 @@ permissions:
 
 jobs:
   browser-visual:
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'work/performance-deep-audit-20261024' || startsWith(github.head_ref, 'refactor/css-')
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'work/performance-deep-audit-20261024' || startsWith(github.head_ref, 'refactor/css-') || github.head_ref == 'refactor/dz-01-technical-cleanup'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
