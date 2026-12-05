@@ -4,12 +4,13 @@ import test from 'node:test';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('hover cards respect reduced motion while retaining visible hover borders', () => {
+test('hover cards respect reduced motion and the shared glass surface tokens', () => {
   const card = read('app/components/ui/Card.vue');
   assert.match(card, /motion-safe:hover:-translate-y-1/);
   assert.match(card, /motion-reduce:transition-none/);
-  assert.match(card, /hover:border-primary\/35/);
-  assert.match(card, /hover:shadow-xl/);
+  assert.match(card, /border-color: var\(--dz-panel-border\)/);
+  assert.match(card, /\.dz-glass-card-hover:hover\s*\{\s*box-shadow: var\(--dz-panel-hover-shadow\)/);
+  assert.match(card, /'dz-glass-card-hover motion-safe:hover:-translate-y-1': hover/);
   assert.match(card, /rounded-\[var\(--dz-radius\)\]/);
   assert.doesNotMatch(card, /(?<!motion-safe:)hover:-translate-y-1/);
 });
