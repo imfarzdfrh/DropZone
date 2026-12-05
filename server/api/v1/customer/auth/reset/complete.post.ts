@@ -11,13 +11,19 @@ export default defineEventHandler(async (event) => {
   const pass = customerPassword(body?.password)
   const sql = useCommerceDb()
   // Check token validity first, before an expensive password derivation.
-  const [existing] = await sql`SELECT 1 FROM commerce_customer_action_tokens WHERE purpose = 'reset'
+  const [existing] = await sql`SELECT customer_id::text AS customer_id FROM commerce_customer_action_tokens WHERE purpose = 'reset'
      AND token_hash = ${hashedToken(token)} AND consumed_at IS NULL AND expires_at > now()`
   if (!existing) throw createError({ statusCode: 400, statusMessage: 'Invalid or expired link' })
   const hash = await passwordHash(pass)
   const success = await sql.begin(async (tx) => {
+    // Match login and token issuance lock order: customer first, then token.
+    // Revalidate after the lock because the token may have expired or been replaced.
+    const [customer] = await tx`SELECT id FROM commerce_customers
+      WHERE id = ${String(existing.customer_id)}::uuid FOR UPDATE`
+    if (!customer) return false
     const [t] = await tx`UPDATE commerce_customer_action_tokens SET consumed_at = now()
       WHERE purpose = 'reset' AND token_hash = ${hashedToken(token)}
+        AND customer_id = ${String(existing.customer_id)}::uuid
         AND consumed_at IS NULL AND expires_at > now()
       RETURNING customer_id::text AS customer_id`
     if (!t) return false
