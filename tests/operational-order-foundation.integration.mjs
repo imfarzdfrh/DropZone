@@ -294,6 +294,14 @@ try {
   assert.equal((await order(oneToken,'100000',physicalKey,{...intent,expected_fee_toman:'26000'})).status,409)
   assert.equal((await order(oneToken,'100000',physicalKey,{...intent,address:{...intent.address,city:'Karaj'}})).status,409)
   assert.equal((await order(twoToken,'100000',physicalKey,intent)).status,409)
+  const [originalQuote]=await sql`SELECT created_at::text AS created_at,expires_at::text AS expires_at,accepted_at::text AS accepted_at
+    FROM commerce_checkout_shipping_quotes WHERE id=${quoteId}`
+  await sql`UPDATE commerce_checkout_shipping_quotes SET created_at=now()-interval '20 minutes',
+    accepted_at=now()-interval '19 minutes',expires_at=now()-interval '1 minute' WHERE id=${quoteId}`
+  assert.equal((await order(oneToken,'100000',physicalKey,intent)).status,409,'Expired quote blocked')
+  await sql`UPDATE commerce_checkout_shipping_quotes SET created_at=${originalQuote.created_at}::timestamptz,
+    accepted_at=${originalQuote.accepted_at}::timestamptz,expires_at=${originalQuote.expires_at}::timestamptz WHERE id=${quoteId}`
+  assert.equal((await sql`SELECT stock_reserved FROM commerce_product_variants WHERE id=${physicalVariant.id}`)[0].stock_reserved,0)
   const physicalDraftResponse=await order(oneToken,'100000',physicalKey,intent)
   assert.equal(physicalDraftResponse.status,200,await physicalDraftResponse.clone().text())
   const physicalDraft=(await physicalDraftResponse.json()).data
