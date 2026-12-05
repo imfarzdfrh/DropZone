@@ -167,7 +167,7 @@ export async function createOperationalDraft(
     const total = unit * BigInt(qty)
     subtotal += total
     return {
-      id: String(row.variant_id), sku: String(row.sku),
+      id: String(row.variant_id), sku: String(row.sku), fulfillmentKind: String(row.kind),
       title: String(row.product_title) + ' · ' + String(row.variant_title),
       quantity: qty, unit: unit.toString(), total: total.toString(),
     }
@@ -209,9 +209,9 @@ export async function createOperationalDraft(
     if (!hold) throw createError({ statusCode: 409, statusMessage: 'Stock changed during reservation' })
     await tx`
       INSERT INTO commerce_order_items
-        (order_id,variant_id,sku_snapshot,title_snapshot,quantity,unit_price_toman,line_total_toman)
+        (order_id,variant_id,sku_snapshot,title_snapshot,quantity,unit_price_toman,line_total_toman,fulfillment_kind)
       VALUES (${String(order.id)}::uuid,${line.id}::uuid,${line.sku},
-        ${line.title},${line.quantity},${line.unit}::bigint,${line.total}::bigint)
+        ${line.title},${line.quantity},${line.unit}::bigint,${line.total}::bigint,${line.fulfillmentKind})
     `
     await tx`
       INSERT INTO commerce_operational_order_holds (order_id,variant_id,quantity,created_at,expires_at)

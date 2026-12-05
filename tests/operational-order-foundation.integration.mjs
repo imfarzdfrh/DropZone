@@ -50,7 +50,7 @@ try {
     '004_live_carts','005_customer_auth','006_customer_recovery',
     '007_customer_profile','009_product_approval_audit',
     '011_operational_order_foundation','012_checkout_shipping_quotes','013_shipping_package_profiles',
-    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents','017_operational_payment_simulations','018_operational_payment_refunds'
+    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents','017_operational_payment_simulations','018_operational_payment_refunds','019_order_item_fulfillment_kind'
   ]) await sql.unsafe(readFileSync('server/db/migrations/'+name+'.sql','utf8'))
 
   const [category]=await sql`
@@ -372,6 +372,27 @@ try {
   const physicalDraft=(await physicalDraftResponse.json()).data
   assert.equal(physicalDraft.shipping_toman,'25000')
   assert.equal(physicalDraft.total_toman,'125000')
+  const planPath=id=>'/api/v1/admin/orders/'+id+'/fulfillment-plan'
+  assert.equal((await request(planPath(physicalDraft.id))).status,401)
+  const planResponse=await request(planPath(physicalDraft.id),{cookie:'dz_admin_session='+adminToken})
+  assert.equal(planResponse.status,200,await planResponse.clone().text())
+  assert.match(planResponse.headers.get('cache-control')||'',/no-store/)
+  const physicalPlan=(await planResponse.json()).data
+  assert.equal(physicalPlan.stage,'awaiting_verified_payment')
+  assert.equal(physicalPlan.groups.find(group=>group.kind==='physical').units,1)
+  assert.equal(physicalPlan.shipping.city,'Tehran')
+  assert.deepEqual(physicalPlan.issues,[])
+  assert.equal(physicalPlan.live_fulfillment_enabled,false)
+  assert.equal(physicalPlan.payment_verified,false)
+  const digitalPlanResponse=await request(planPath(draft.id),{cookie:'dz_admin_session='+adminToken})
+  assert.equal(digitalPlanResponse.status,200,await digitalPlanResponse.clone().text())
+  const digitalPlan=(await digitalPlanResponse.json()).data
+  assert.equal(digitalPlan.stage,'cancelled')
+  assert.equal(digitalPlan.groups.find(group=>group.kind==='digital').units,2)
+  assert.equal(digitalPlan.simulation_outcome,'simulated_success')
+  assert.equal(digitalPlan.digital_delivery_enabled,false)
+  assert.equal(digitalPlan.shipping,null)
+
   const physicalPaymentPath='/api/v1/sandbox/operational-drafts/'+physicalDraft.id+'/payment-intent'
   const physicalPaymentBody={request_key:'op_physical_payment_intent_ci',expected_total_toman:'125000'}
   assert.equal((await request(physicalPaymentPath,{method:'POST',cookie:cookie(oneToken),

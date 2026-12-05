@@ -2,6 +2,7 @@ import { defineEventHandler, setHeader } from 'h3'
 import { requireAdmin } from '../../../../utils/admin-guard'
 import { dbError } from '../../../../utils/admin-validation'
 import { useCommerceDb } from '../../../../utils/commerce-db'
+import { livePaymentCapabilities } from '../../../../utils/payment-provider-contract'
 
 function configuredOrigin(value: string | undefined, mustBeHttps: boolean): boolean {
   if (!value) return false
@@ -84,6 +85,7 @@ export default defineEventHandler(async (event) => {
     return {
       data: {
         launch_ready: checks.every((check) => check.ready),
+        live_payment_capabilities: livePaymentCapabilities,
         checks,
         catalog: {
           active_categories: Number(counts?.categories || 0),
