@@ -68,7 +68,7 @@ useSeoMeta({
 .dz-preferences-heading>span { font-size:12px; font-weight:800; letter-spacing:.09em; color:var(--color-primary-tint-25); }
 .dz-preferences-heading h2 { font-size:clamp(23px,2.8vw,33px); font-weight:850; margin:12px 0; line-height:1.3; }
 .dz-preferences-heading p,.dz-preferences-title p { line-height:1.8; color:var(--color-muted); font-size:14px; }
-.dz-preferences-card { display:flex; flex-wrap:wrap; justify-content:space-between; gap:20px; align-items:center; padding:clamp(18px,3vw,28px); border-radius:17px; border:1px solid var(--color-info-shade-30); background:linear-gradient(120deg,var(--color-raised),var(--color-primary-foreground)); }
+.dz-preferences-card { display:flex; flex-wrap:wrap; justify-content:space-between; gap:24px; align-items:center; padding:clamp(20px,3vw,32px); border-radius:17px; border:1px solid var(--color-info-shade-30); background:linear-gradient(120deg,var(--color-raised),var(--color-primary-foreground)); }
 .dz-preferences-title { display:flex; align-items:center; gap:14px; flex:1 1 270px; }
 .dz-preferences-title h3 { font-size:17px; font-weight:800; margin:0 0 4px; }
 .dz-preferences-title p { margin:0; }

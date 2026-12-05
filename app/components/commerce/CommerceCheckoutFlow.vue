@@ -295,21 +295,21 @@ useSeoMeta({
 </template>
 
 <style scoped>
-.dz-checkout-flow { display:grid; gap:20px; color:var(--color-foreground); }
+.dz-checkout-flow { display:grid; gap:28px; color:var(--color-foreground); }
 .dz-checkout-flow-hero { display:flex; align-items:flex-start; justify-content:space-between; gap:22px; padding:clamp(20px,3vw,34px); border:1px solid var(--dz-panel-border); border-radius:20px; background:radial-gradient(circle at 8% 0%,color-mix(in srgb, var(--color-info-shade-45) 26.67%, transparent),transparent 38%),linear-gradient(125deg,var(--color-surface),var(--color-primary-foreground) 68%,var(--color-surface)); box-shadow:var(--dz-panel-shadow); }
 .dz-checkout-flow-kicker { display:inline-flex; align-items:center; gap:9px; color:var(--color-info-tint-50); font-size:11px; font-weight:850; letter-spacing:.08em; }
 .dz-checkout-flow-hero h2 { margin:14px 0 10px; font-size:clamp(23px,3vw,34px); font-weight:850; line-height:1.3; }
 .dz-checkout-flow-hero p { max-width:760px; margin:0; color:var(--color-muted); font-size:13px; line-height:1.9; }
 .dz-checkout-flow-badge { display:inline-flex; align-items:center; gap:7px; flex:none; border:1px solid var(--color-info-shade-75); border-radius:999px; padding:8px 12px; color:var(--color-info-tint-75); background:color-mix(in srgb, var(--color-info-shade-45) 13.33%, transparent); font-size:10px; font-weight:850; letter-spacing:.06em; }
-.dz-checkout-flow-layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr); align-items:start; gap:20px; }
-.dz-checkout-flow-main,.dz-checkout-flow-summary { display:grid; gap:18px; min-width:0; }
-.dz-checkout-flow-card,.dz-checkout-flow-notice { min-width:0; border:1px solid var(--dz-panel-border); border-radius:18px; padding:clamp(17px,2.5vw,27px); background:var(--dz-panel-background); box-shadow:var(--dz-panel-shadow); }
+.dz-checkout-flow-layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr); align-items:start; gap:28px; }
+.dz-checkout-flow-main,.dz-checkout-flow-summary { display:grid; gap:24px; min-width:0; }
+.dz-checkout-flow-card,.dz-checkout-flow-notice { min-width:0; border:1px solid var(--dz-panel-border); border-radius:18px; padding:clamp(19px,2.8vw,32px); background:var(--dz-panel-background); box-shadow:var(--dz-panel-shadow); }
 .dz-checkout-flow-section-head { display:flex; align-items:center; gap:13px; margin-bottom:22px; }
 .dz-checkout-flow-step { display:grid; place-items:center; width:40px; height:40px; flex:none; border:1px solid var(--color-info-shade-75); border-radius:12px; color:var(--color-info-tint-75); background:color-mix(in srgb, var(--color-info-shade-45) 14.51%, transparent); font-size:13px; font-weight:900; }
 .dz-checkout-flow-section-head h3,.dz-checkout-flow-summary-head h3 { margin:0; color:var(--color-white); font-size:19px; font-weight:820; }
 .dz-checkout-flow-section-head p { margin:5px 0 0; color:var(--color-info); font-size:12px; line-height:1.6; }
-.dz-checkout-flow-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px; }
-.dz-checkout-flow-fields label { display:grid; gap:8px; color:var(--color-foreground); font-size:12px; font-weight:750; }
+.dz-checkout-flow-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
+.dz-checkout-flow-fields label { display:grid; gap:10px; color:var(--color-foreground); font-size:12px; font-weight:750; }
 .dz-checkout-flow-fields .wide { grid-column:1/-1; }
 .dz-checkout-flow-fields input,.dz-checkout-flow-fields textarea { width:100%; min-width:0; border:1px solid var(--color-info-shade-45); border-radius:11px; background:var(--color-background); color:var(--color-white); padding:13px 14px; font:inherit; font-weight:500; outline:none; transition:border-color .18s,box-shadow .18s; }
 .dz-checkout-flow-fields input:focus,.dz-checkout-flow-fields textarea:focus { border-color:var(--color-info-tint-25); box-shadow:0 0 0 3px color-mix(in srgb, var(--color-info-tint-25) 13.33%, transparent); }

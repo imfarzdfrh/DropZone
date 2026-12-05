@@ -166,7 +166,7 @@ function submitSupportRequest(event: Event) {
 .dz-support-page .support-hero {
  position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column;
  align-items:flex-start; justify-content:center; width:100%; min-height:310px;
- margin:0 0 18px; padding:clamp(28px,5vw,58px); border:1px solid var(--dz-panel-border);
+ margin:0 0 28px; padding:clamp(28px,5vw,58px); border:1px solid var(--dz-panel-border);
  border-radius:24px; background:linear-gradient(118deg,var(--color-surface) 0%,var(--color-primary-foreground) 58%,var(--color-raised) 100%);
  box-shadow:var(--dz-panel-shadow); text-align:start;
 }
@@ -181,8 +181,8 @@ function submitSupportRequest(event: Event) {
   box-shadow: var(--dz-panel-shadow);
 }
 .dz-support-page .dz-support-highlights .store-icon {color:var(--color-info-tint-25);flex-shrink:0;}
-.dz-support-page .support-layout {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:22px;align-items:stretch;width:100%;margin:0;padding:0;max-width:none;}
-.dz-support-page .support-contact,.dz-support-page .support-faq {width:auto;min-width:0;padding:clamp(22px,3vw,34px);border:1px solid var(--dz-panel-border);border-radius:20px;background:var(--dz-panel-background);box-shadow:var(--dz-panel-shadow);}
+.dz-support-page .support-layout {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:32px;align-items:stretch;width:100%;margin:0;padding:0;max-width:none;}
+.dz-support-page .support-contact,.dz-support-page .support-faq {width:auto;min-width:0;padding:clamp(22px,3vw,38px);border:1px solid var(--dz-panel-border);border-radius:20px;background:var(--dz-panel-background);box-shadow:var(--dz-panel-shadow);}
 .dz-support-page .support-panel-head {color:var(--color-info-tint-50);font-size:12px;letter-spacing:.12em;margin-bottom:19px;}
 .dz-support-page .support-contact h2,.dz-support-page .support-faq h2 {font-size:clamp(22px,2vw,29px);line-height:1.35;color:var(--color-white);margin:0 0 12px;}
 .dz-support-page .support-contact > p {color:var(--color-muted);font-size:14px;line-height:1.85;margin-bottom:24px;}
@@ -190,7 +190,7 @@ function submitSupportRequest(event: Event) {
 .dz-support-page .support-form input,.dz-support-page .support-form select,.dz-support-page .support-form textarea {width:100%;border:1px solid var(--color-info-shade-45)!important;border-radius:11px!important;background:var(--color-primary-foreground)!important;color:var(--color-foreground)!important;min-height:48px;}
 .dz-support-page .support-form textarea {min-height:116px;resize:vertical;}
 .dz-support-page .support-form :is(input,select,textarea):focus {border-color:var(--color-info-tint-25)!important;box-shadow:0 0 0 3px color-mix(in srgb, var(--color-info-tint-25) 12.55%, transparent);outline:0;}
-.dz-support-page .support-form label {display:block;color:var(--color-foreground);margin-bottom:7px;font-size:13px;}
+.dz-support-page .support-form label {display:block;color:var(--color-foreground);margin-bottom:10px;font-size:13px;}
 .dz-support-page .support-submit { margin-top:5px; }
 .dz-support-page .support-status {border:1px solid var(--color-info-shade-45);border-radius:10px;padding:12px;background:var(--color-info-shade-15);color:var(--color-info-tint-75);}
 .dz-support-page .faq-list {display:grid;gap:16px;margin-top:28px;}

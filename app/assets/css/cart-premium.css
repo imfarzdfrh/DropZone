@@ -34,7 +34,7 @@
 .dzc-page .dzc-eyebrow { color: var(--color-info-tint-25); font-size: 12px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
 .dzc-page .dzc-hero h1 { margin: 0; color: var(--color-white); font-size: clamp(24px, 2.7vw, 38px); line-height: 1.25; font-weight: 850; }
 .dzc-page .dzc-hero h1 em { color: var(--dzc-cyan); font-style: normal; }
-.dzc-page .dzc-hero-intro { margin: -5px 0 0; color: var(--color-muted); font-size: 14px; line-height: 1.7; }
+.dzc-page .dzc-hero-intro { margin: 0; color: var(--color-muted); font-size: 14px; line-height: 1.7; }
 .dzc-page .dzc-wallet {
   max-width: 720px; border: 1px solid var(--dz-panel-border); border-radius: 23px;
   padding: clamp(16px, 2vw, 24px); background:
@@ -105,7 +105,7 @@
   row-gap: 16px;
 }
 .dzc-page .dzc-tablehead { padding: 13px 14px; border: 1px solid var(--color-info-shade-15); border-radius: 11px; background: var(--color-raised); color: var(--color-muted); font-size: 12px; }
-.dzc-page .dzc-line { min-height: 125px; border-bottom: 1px solid var(--color-info-shade-15); padding: 22px 6px; }
+.dzc-page .dzc-line { min-height: 125px; border-bottom: 1px solid var(--color-info-shade-15); padding: 28px 6px; }
 .dzc-page .dzc-line:last-of-type { border-bottom: 0; }
 .dzc-page .dzc-product { display: flex; align-items: center; gap: 13px; min-width: 0; }
 .dzc-page .dzc-thumb { width: 94px; height: 90px; flex: 0 0 auto; display: grid; place-items: center; padding: 5px; border: 1px solid var(--color-info-shade-30); border-radius: 13px; background: var(--color-raised); overflow: hidden; }
