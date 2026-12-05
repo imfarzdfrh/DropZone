@@ -1,52 +1,5 @@
-# DZ-01 — پاک‌سازی فنی و کارایی (مرحله اول)
-
-مبنای تغییر: `main@2611101f7d6b62989ca01e77bddfa5af868f8918`. برنچ مستقل: `refactor/dz-01-technical-cleanup`.
-
-## اولین بسته
-- حذف gap تکراری موبایل از store.css، با حفظ قانون سراسری نهایی همان selector.
-- ادغام قوانین یکسان مشخصات Setup Builder فقط در اجتماع دقیق media queryهای سابق؛ فاصله‌های کسری بین breakpointها حفظ می‌شوند.
-- اشتراک استایل scoped دو مسیر تأیید ایمیل و تغییر رمز و استفاده از Tailwind v4 برای چیدمان مشترک؛ پس‌زمینه‌ها، کنترل‌ها و منطق احراز هویت بدون تغییر.
-- افزودن اندازه‌گیری مجزای انتقال CSS/JS گزارش‌شده توسط مرورگر، با حفظ سازگاری گزارش‌های قدیمی.
-- تست‌های قراردادی سورس اضافه شده؛ اجرای CI و بررسی تصویری هنوز لازم است.
-
-## باقی‌مانده
-- [ ] ثبت baseline واقعی production و مقایسه مکرر روی محیط یکسان.
-- [ ] بررسی importها و کد مرده، خطاهای واقعی و منطق تکراری در کل پروژه.
-- [ ] ممیزی تمام CSS، انتقال مرحله‌ای utilityها و بررسی cascade/RTL.
-- [ ] بررسی کامپوننت‌های بزرگ، تصاویر، فونت‌ها، JS و درخواست‌های API.
-- [ ] مقایسه تصویری تمام صفحات از جمله مسیرهای recovery و Setup Builder.
-- [ ] lint، typecheck، unit، build، PostgreSQL CI، Playwright و تأیید مالک.
-
-هیچ تغییر مالی، migration، API خرید یا فعال‌سازی پرداخت مجاز نیست. هیچ حذف دسته‌جمعی بر اساس نام selector یا تعداد reference انجام نشود. اعداد سورس، معادل سرعت یا حجم HTTP نیستند. قبل از Merge باید کل بسته تکمیل و مالک تأیید کند.
-
-## بسته دوم — CSS و کامپوننت مشترک
-- حذف دو gap بی‌اثر header-actions از main.css؛ مقادیر نهایی 850/700px باقی مانده‌اند.
-- استفاده از @apply برای flex-none و cursor-pointer چک‌باکس با حفظ specificity و اندازه و رنگ فعلی.
-- ادغام دو media query یکسان 760px در locale.css بدون حذف RTL و reduced motion.
-- محاسبه شرط legacy catalog یک بار در هر فیلتر، نه برای هر محصول.
-- انتقال نقشه آیکون‌ها به سطح ماژول و جلوگیری از پذیرش نام‌های ارث‌برده از Object.prototype؛ fallback سابق Package حفظ شده است.
-- ادغام ذخیره‌سازی wishlist بدون تغییر کلید یا رفتار.
-- چهار تست قراردادی جدید؛ بررسی CI و ظاهر همچنان لازم است.
-
-## بسته سوم — مهاجرت کنترل‌شده به Tailwind
-- انتقال layout، flex/grid، فاصله‌های دقیق، اندازه و نمایش skeleton فروشگاه، تغییر زبان و صفحات بازیابی به @apply در selectorهای scoped؛ حفظ اولویت cascade، px، رنگ‌ها، gradient، animation و media queryهای سابق. مقادیر 1fr که با grid-cols-1 معادل دقیق نیستند باقی مانده‌اند.
-- سه تست قراردادی جدید. این مرحله تغییر معماری است، نه ادعای کاهش bundle؛ @apply به CSS تبدیل می‌شود.
-- بسته دوم: هر سه CI موفق (7994e9d). گزارش performance run 47420271202: entry CSS gzip 39.26 → 39.24 kB؛ LCP نتایج مختلط دارد و یک نمونه headless سرعت واقعی را اثبات نمی‌کند.
-
-## بسته چهارم — تفکیک Setup Builder (بخش اول)
-- استخراج SetupSummaryHeading و SetupCompatibilityReport با حفظ ساختار DOM، کلاس‌های CSS، متن FA/EN و رویدادهای موجود. وضعیت انتخاب، confirmation، محاسبات سازگاری و عملیات سبد در صفحه والد باقی می‌ماند.
-- حذف computed واسط issues که فقط برای نمایش استفاده می‌شد؛ report همان compatibility.issues را دریافت می‌کند.
-- یک factory مشترک برای انتخاب اولیه و بازگردانی نمونه؛ حالت live همچنان خالی است، پاک کردن همه انتخاب‌ها همچنان مستقل است.
-- سه تست قراردادی اضافه شد؛ تست مرورگر Setup Builder باید تعامل clear/cancel، سازگاری و RTL را تأیید کند. هیچ افزایش سرعت یا تکمیل بازسازی تمام کامپوننت‌های حجیم ادعا نمی‌شود.
-
-## بسته چهارم — تفکیک Cart و Checkout (بخش دوم)
-- استخراج ردیف محصول CommerceCartItem با حفظ DOM، کلید variant، قیمت سرور، کنترل stock و busy و مسیر mutation والد؛ CSS موجود غیر scoped است و تغییر نکرده.
-- حذف محاسبه تکراری تخفیف در Cart و Checkout Preview با تابع مشترک cartDiscountToman و محاسبه BigInt؛ مبلغ قابل پرداخت همچنان از سرور است.
-- استخراج نرمال‌سازی/اعتبارسنجی نشانی Checkout آزمایشی به تابع خالص، با حفظ payload، ارقام فارسی/عربی، optional null و شرط digital. API سفارش، idempotency و محدودیت payment تغییر نکرده‌اند.
-- سه تست جدید از جمله نمونه BigInt بزرگ و نشانی دوزبانه؛ CI جدید و بازبینی ظاهری لازم است. CI بسته قبلی در هر سه workflow موفق بود.
-
-## بسته چهارم — تفکیک Account و Admin (بخش سوم)
-- استخراج CustomerOrderCard از تاریخچه سفارش‌ها با انتقال CSS scoped مربوط به همان DOM و حفظ aria-controls، v-show، وضعیت پرداخت و تاریخ UTC؛ صفحه والد همچنان مالک pagination و expandedOrder است.
-- حذف توابع تکراری نمایش مبلغ و وضعیت سفارش در داشبورد و تاریخچه؛ تابع مشترک BigInt و برچسب FA/EN با fallback امن نام‌های ناشناخته.
-- استخراج AdminProductApprovalStatus و تایپ ApprovalState؛ فرم و تأیید دستی، middleware، fingerprint و API ثبت/لغو همچنان در والد بدون تغییر هستند.
-- سه تست جدید و انتقال assertionهای موجود به کامپوننت جدید بدون حذف کنترل امنیتی. CI بسته قبلی هر سه موفق بود؛ CI این commit و بازبینی تصویری هنوز لازم است. بازسازی همه صفحات حجیم ادعا نمی‌شود.
+undefined
+## بسته پنجم — Dead Code Cleanup
+- GitHub code search روی main: SetupStudioScene فقط در مستند تاریخی؛ AccountSectionPage بدون مصرف‌کننده؛ catalogFallbackImage و analyzeSetup فقط در تعریف. تست مرورگر موجود صراحتاً نبود scene-art و hotspot را بررسی می‌کند.
+- حذف سه فایل قدیمی، wrapper بلااستفاده analyzeSetup و قوانین CSS انحصاری scene/hotspot؛ حفظ reduced-motion کامپوننت‌های فعال و placeholder خالی toolbar (ممکن است روی layout اثر بگذارد). مستند تاریخی با یادداشت superseded حفظ شده است.
+- دو تست جدید: اسکن runtime source در app/server/scripts/config روی کاندید و حفظ کنترل‌های فعلی. جست‌وجوی index به تنهایی اثبات کامل نیست؛ CI و بازبینی مرورگر لازم است. clone محلی در محیط فعلی به علت عدم دسترسی DNS به GitHub ممکن نبود.
