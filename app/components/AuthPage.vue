@@ -199,10 +199,10 @@ async function handleSubmit(event: SubmitEvent) {
   isolation: isolate;
 
   background:
-    radial-gradient(ellipse 120% 70% at 0% 0%, rgba(111, 29, 193, 0.42), transparent 68%),
-    radial-gradient(ellipse 90% 70% at 100% 45%, rgba(56, 35, 160, 0.22), transparent 70%),
-    radial-gradient(ellipse 80% 65% at 0% 100%, rgba(43, 43, 155, 0.24), transparent 75%),
-    linear-gradient(145deg, #1e1036 0%, #151321 48%, #0b0e15 100%);
+    radial-gradient(ellipse 120% 70% at 0% 0%, color-mix(in srgb, var(--color-primary-shade-30) 42%, transparent), transparent 68%),
+    radial-gradient(ellipse 90% 70% at 100% 45%, color-mix(in srgb, var(--color-primary-shade-15) 22%, transparent), transparent 70%),
+    radial-gradient(ellipse 80% 65% at 0% 100%, color-mix(in srgb, var(--color-info-shade-15) 24%, transparent), transparent 75%),
+    linear-gradient(145deg, var(--color-background) 0%, var(--color-background) 48%, var(--color-background) 100%);
 }
 
 /* Subtle gaming lines */
@@ -216,7 +216,7 @@ async function handleSubmit(event: SubmitEvent) {
   background: repeating-linear-gradient(
     135deg,
     transparent 0 35px,
-    rgba(165, 118, 245, 0.08) 35px 36px,
+    color-mix(in srgb, var(--color-primary-shade-90) 8%, transparent) 35px 36px,
     transparent 36px 72px
   );
 
@@ -249,7 +249,7 @@ async function handleSubmit(event: SubmitEvent) {
   gap: 9px;
   flex-shrink: 0;
 
-  color: #d0c9df;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
@@ -258,7 +258,7 @@ async function handleSubmit(event: SubmitEvent) {
 }
 
 .auth-topbar .auth-back:hover {
-  color: #f5a623;
+  color: var(--color-primary-tint-25);
 }
 
 /* Override positioning from locale.css */

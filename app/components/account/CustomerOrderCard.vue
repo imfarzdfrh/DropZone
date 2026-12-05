@@ -66,26 +66,26 @@ const statusText = (value: string) => customerOrderStatusText(value, locale.valu
 </template>
 
 <style scoped>
-.dz-orders-v2-order { padding: clamp(14px, 2vw, 22px); border-radius: 14px; border: 1px solid #33485d; background: #111f2f; }
+.dz-orders-v2-order { padding: clamp(14px, 2vw, 22px); border-radius: 14px; border: 1px solid var(--color-info-shade-30); background: var(--color-surface); }
 .dz-orders-v2-order-head, .dz-orders-v2-order-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 .dz-orders-v2-order-heading { display: grid; gap: 6px; }
 .dz-orders-v2-order-heading strong { font-size: 16px; }
-.dz-orders-v2-order-heading time { color: #a8bbd0; font-size: 12px; }
+.dz-orders-v2-order-heading time { color: var(--color-info); font-size: 12px; }
 .dz-orders-v2-order-bottom { margin-top: 17px; }
-.dz-orders-v2-order-bottom > span { color: #a8bbd0; font-size: 13px; }
-.dz-orders-v2-order-bottom b { color: #ffd09e; font-weight: 750; }
-.dz-orders-v2-status { border: 1px solid #68513c; background: #6d482c30; border-radius: 999px; color: #ffd1a4; padding: 7px 12px; font-size: 12px; font-weight: 750; }
-.dz-orders-v2-status[data-status="delivered"], .dz-orders-v2-status[data-status="paid"] { color: #9be7ce; border-color: #3c7d70; background: #1655483a; }
-.dz-orders-v2-status[data-status="cancelled"], .dz-orders-v2-status[data-status="refunded"] { color: #e5b7bd; border-color: #74505c; background: #6e3b4933; }
-.dz-orders-v2-detail { margin-top: 18px; padding-top: 16px; border-top: 1px solid #34485c; display: grid; gap: 12px; }
-.dz-orders-v2-payment-note { margin: 0 0 3px; font-size: 13px; color: #ffd39e; }
+.dz-orders-v2-order-bottom > span { color: var(--color-info); font-size: 13px; }
+.dz-orders-v2-order-bottom b { color: var(--color-primary-tint-75); font-weight: 750; }
+.dz-orders-v2-status { border: 1px solid var(--color-primary-shade-45); background: color-mix(in srgb, var(--color-primary-shade-45) 18.82%, transparent); border-radius: 999px; color: var(--color-primary-tint-75); padding: 7px 12px; font-size: 12px; font-weight: 750; }
+.dz-orders-v2-status[data-status="delivered"], .dz-orders-v2-status[data-status="paid"] { color: var(--color-success-tint-75); border-color: var(--color-info-shade-60); background: color-mix(in srgb, var(--color-info-shade-30) 22.75%, transparent); }
+.dz-orders-v2-status[data-status="cancelled"], .dz-orders-v2-status[data-status="refunded"] { color: var(--color-danger-tint-50); border-color: var(--color-danger-shade-45); background: color-mix(in srgb, var(--color-danger-shade-30) 20%, transparent); }
+.dz-orders-v2-detail { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--color-info-shade-30); display: grid; gap: 12px; }
+.dz-orders-v2-payment-note { margin: 0 0 3px; font-size: 13px; color: var(--color-primary-tint-75); }
 .dz-orders-v2-line, .dz-orders-v2-total-line { display: flex; justify-content: space-between; gap: 15px; align-items: center; }
 .dz-orders-v2-line > div { display: grid; gap: 5px; min-width: 0; }
 .dz-orders-v2-line strong { font-size: 13px; overflow-wrap: anywhere; }
-.dz-orders-v2-line small { color: #99adc3; font-size: 11px; }
-.dz-orders-v2-line > span, .dz-orders-v2-total-line > span:last-child { color: #dfebf8; font-size: 12px; overflow-wrap: anywhere; text-align: end; }
-.dz-orders-v2-total-line { color: #a8bbd0; font-size: 12px; }
-.dz-orders-v2-details-trigger:focus-visible { outline: 3px solid #72e6e4; outline-offset: 3px; }
+.dz-orders-v2-line small { color: var(--color-info); font-size: 11px; }
+.dz-orders-v2-line > span, .dz-orders-v2-total-line > span:last-child { color: var(--color-foreground); font-size: 12px; overflow-wrap: anywhere; text-align: end; }
+.dz-orders-v2-total-line { color: var(--color-info); font-size: 12px; }
+.dz-orders-v2-details-trigger:focus-visible { outline: 3px solid var(--color-info-tint-50); outline-offset: 3px; }
 @media(max-width: 500px) {
   .dz-orders-v2-line { flex-wrap: wrap; }
   .dz-orders-v2-line > div { flex: 1 1 100%; }

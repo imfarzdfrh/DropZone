@@ -111,15 +111,15 @@ onMounted(() => { void load() })
 .dzadmin-order-meta { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px; }
 .dzadmin-order-meta > div { display:grid;gap:8px;min-width:0; }
 .dzadmin-order-meta strong { overflow-wrap:anywhere; }
-.dzadmin-order-current { color:#ffd099; }
+.dzadmin-order-current { color:var(--color-primary-tint-75); }
 .dzadmin-order-side { display:grid;gap:18px; }
 .dzadmin-order-facts { display:grid;gap:11px;margin:0; }
-.dzadmin-order-facts div { display:flex;justify-content:space-between;gap:15px;align-items:baseline;border-bottom:1px solid #2a3340;padding-bottom:10px; }
-.dzadmin-order-facts dt { color:#a4b0c1;font-size:12px;flex-shrink:0; }
+.dzadmin-order-facts div { display:flex;justify-content:space-between;gap:15px;align-items:baseline;border-bottom:1px solid var(--color-raised);padding-bottom:10px; }
+.dzadmin-order-facts dt { color:var(--color-muted);font-size:12px;flex-shrink:0; }
 .dzadmin-order-facts dd { margin:0;text-align:left;overflow-wrap:anywhere;font-size:13px; }
-.dzadmin-order-facts .total { border:0;font-weight:800;color:#fbc27b; }
+.dzadmin-order-facts .total { border:0;font-weight:800;color:var(--color-primary-tint-50); }
 .dzadmin-order-lines { min-width:570px; }
-.dzadmin-line-sku { display:block;color:#8d9cab;margin-top:7px;text-align:right; }
-.dzadmin-order-lock { border:1px solid #856b42;border-radius:12px;background:#68502424;padding:15px;color:#ffe0ac;line-height:1.9;margin-top:20px;font-size:12px; }
+.dzadmin-line-sku { display:block;color:var(--color-neutral-80);margin-top:7px;text-align:right; }
+.dzadmin-order-lock { border:1px solid var(--color-primary-shade-60);border-radius:12px;background:color-mix(in srgb, var(--color-primary-shade-45) 14.12%, transparent);padding:15px;color:var(--color-primary-tint-75);line-height:1.9;margin-top:20px;font-size:12px; }
 @media(max-width:750px){.dzadmin-order-meta{grid-template-columns:1fr}.dzadmin-order-facts{gap:14px}}
 </style>

@@ -9,32 +9,32 @@
 }
 
 :root {
-  --dz-field-surface: var(--color-surface, #191f26);
-  --dz-field-edge: #475564;
+  --dz-field-surface: var(--color-surface);
+  --dz-field-edge: var(--color-neutral-20);
 }
 
 .auth-page,
 .support-form {
-  --dz-field-surface: #1b2026;
+  --dz-field-surface: var(--color-surface);
 }
 
 .account-field {
-  --dz-field-surface: #111418;
+  --dz-field-surface: var(--color-background);
 }
 
 .dz-chat-compose {
-  --dz-field-surface: #111b25;
+  --dz-field-surface: var(--color-primary-foreground);
 }
 
 .dzadmin-field,
 .dzadmin-toolbar,
 .dzadmin-login {
-  --dz-field-surface: #0b1119;
+  --dz-field-surface: var(--color-background);
 }
 
 .dz-search {
   /* Search already draws the same fine tracing effect on its own wrapper. */
-  --dz-field-surface: #20262e;
+  --dz-field-surface: var(--color-raised);
 }
 
 /* Never change the visible borders on product cards, buttons or checkboxes.
@@ -52,17 +52,17 @@
   border: 1px solid transparent !important;
   outline: none !important;
   box-shadow: none !important;
-  --tw-ring-shadow: 0 0 #0000;
-  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 transparent;
+  --tw-ring-offset-shadow: 0 0 transparent;
   background-image:
     linear-gradient(var(--dz-field-surface), var(--dz-field-surface)),
     conic-gradient(
       from var(--dz-field-trace-angle),
       var(--dz-field-edge) 0deg,
       var(--dz-field-edge) 205deg,
-      #468496 270deg,
-      #5bf5e5 305deg,
-      #4cc9f0 320deg,
+      var(--color-info-shade-60) 270deg,
+      var(--color-info-tint-50) 305deg,
+      var(--color-info) 320deg,
       var(--dz-field-edge) 352deg,
       var(--dz-field-edge) 360deg
     ) !important;
@@ -81,7 +81,7 @@
 :where(input, select, textarea)[aria-invalid='true']:focus {
   animation: none !important;
   background-image: none !important;
-  border: 1px solid #fb7185 !important;
+  border: 1px solid var(--color-danger-shade-90) !important;
   outline: none !important;
   box-shadow: none !important;
 }
@@ -99,7 +99,7 @@
     .catalog-search input
   ) {
     animation: none;
-    border-color: #5bf5e5 !important;
+    border-color: var(--color-info-tint-50) !important;
     background-image: none !important;
   }
 }
@@ -121,7 +121,7 @@
 /* DropZone UX finish — neutral layout polish; keep existing gaming colors and components. */
 :root {
   --dz-control-radius: var(--dz-radius, 10px);
-  --dz-keyboard-focus: #79ede4;
+  --dz-keyboard-focus: var(--color-info-tint-50);
 }
 
 /* Keyboards get a clear indication; pointer/touch styling is unchanged. */
@@ -193,9 +193,9 @@
     min-width: 0;
     justify-content: center;
     padding: 9px 5px;
-    border: 1px solid var(--dz-border, #354452);
+    border: 1px solid var(--dz-border, var(--color-info-shade-30));
     border-radius: 9px;
-    background: #1b2630;
+    background: var(--color-raised);
     line-height: 1.4;
     font-size: 12px;
     text-align: center;

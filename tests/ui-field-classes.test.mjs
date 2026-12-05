@@ -11,7 +11,7 @@ test('input, select and textarea reuse the same static Tailwind control classes'
     'placeholder:text-muted/75',
     'transition-[border-color,box-shadow,background-color] duration-200',
     'outline-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none',
-    'border-red-400',
+    'border-danger',
   ]) {
     assert.ok(shared.includes(token), 'shared utility absent: ' + token);
   }
@@ -22,7 +22,7 @@ test('input, select and textarea reuse the same static Tailwind control classes'
         name + ' must use ' + token);
     }
     assert.match(src, /error \? uiFieldError : ''/);
-    assert.doesNotMatch(src, /'border-red-400'/,
+    assert.doesNotMatch(src, /'border-danger'/,
       name + ' must not declare another validation-color utility');
     assert.doesNotMatch(src, /focus-visible:ring-/,
       name + ' must not reintroduce a competing focus ring');

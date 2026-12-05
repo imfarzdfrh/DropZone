@@ -27,7 +27,7 @@ test('legacy aliases have a single owner after stylesheet ordering', () => {
   }
   assert.match(main, /color-scheme:\s*dark/);
   assert.match(read('app/assets/css/ui-controls.css'),
-    /--dz-field-surface:\s*var\(--color-surface, #191f26\)/);
+    /--dz-field-surface:\s*var\(--color-surface\)/);
 });
 
 test('theme inventory is a read-only machine-readable source audit', () => {
@@ -37,9 +37,11 @@ test('theme inventory is a read-only machine-readable source audit', () => {
   const report = JSON.parse(run.stdout);
   assert.equal(report.darkColorSchemeDeclared, true);
   assert.equal(report.cssFileCount, readdirSync(new URL('../app/assets/css/', import.meta.url)).filter(name => name.endsWith('.css')).length);
-  assert.equal(report.cssFileCount, 15);
-  assert.equal(report.globalFileCount, 8);
-  assert.ok(report.totalLiteralColorCandidates > 0);
+  assert.equal(report.cssFileCount, 16);
+  assert.equal(report.globalFileCount, 9);
+  assert.equal(report.totalLiteralColorCandidates, 14);
+  assert.equal(report.files.filter(file => file.file !== 'theme.css').reduce((n, file) => n + file.literalColorCandidateCount, 0), 0);
+  assert.ok(report.files.some(file => file.file === 'theme.css' && file.global));
   assert.ok(Array.isArray(report.rootTokensInMultipleFiles));
   assert.ok(report.files.some(file => file.file === 'main.css' && file.global));
   assert.ok(Array.isArray(report.lightModeColorReviewRanking));
@@ -52,7 +54,7 @@ test('theme inventory is a read-only machine-readable source audit', () => {
   }
   assert.ok(report.lightModeColorReviewRanking.every((file, i, rows) =>
     i === 0 || rows[i - 1].total >= file.total));
-  assert.ok(report.lightModeColorReviewRanking[0].total > 0);
+  assert.ok(report.lightModeColorReviewRanking.every(file => file.total === 0));
 });
 
 test('body background is owned by the existing legacy alias, not duplicated', () => {

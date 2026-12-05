@@ -56,7 +56,7 @@ async function save() {
 <style scoped>
 @reference "tailwindcss";
 
-.auth-result { background:radial-gradient(circle at 15% 0%,#44226b77,transparent 48%),#0e121e }
-form { @apply grid gap-[10px] m-[24px_0]; } input { padding:12px; border:1px solid #647188; border-radius:9px; background:#0d1322; color:white; direction:ltr }
-a { color:#ffbe87 }
+.auth-result { background:radial-gradient(circle at 15% 0%,color-mix(in srgb, var(--color-primary-shade-15) 46.67%, transparent),transparent 48%),var(--color-background) }
+form { @apply grid gap-[10px] m-[24px_0]; } input { padding:12px; border:1px solid var(--color-info-shade-60); border-radius:9px; background:var(--color-background); color:var(--color-white); direction:ltr }
+a { color:var(--color-primary-tint-50) }
 </style>

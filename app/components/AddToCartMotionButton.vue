@@ -158,7 +158,7 @@ onBeforeUnmount(clearTimers)
   display: grid;
   place-items: center;
   pointer-events: none;
-  filter: drop-shadow(0 0 5px #ffcf89aa);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--color-primary-tint-75) 66.67%, transparent));
   animation: dz-cart-ride 820ms cubic-bezier(.2,.55,.4,1) both;
 }
 .dz-cart-motion-trail {
@@ -169,8 +169,8 @@ onBeforeUnmount(clearTimers)
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #fff4bd;
-  box-shadow: -12px -7px 0 -1px #ffd17a, 11px 5px 0 -1px #ffd17a;
+  background: var(--color-primary-tint-75);
+  box-shadow: -12px -7px 0 -1px var(--color-primary-tint-75), 11px 5px 0 -1px var(--color-primary-tint-75);
   animation: dz-cart-spark 820ms ease-out both;
 }
 @keyframes dz-cart-text-out {

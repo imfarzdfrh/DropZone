@@ -33,21 +33,11 @@ interface SpotlightSlide {
   unit: string;
   note: string;
   available: boolean;
-  theme: string;
 }
-
-const palettes = [
-  '92 220 255',
-  '255 167 103',
-  '183 147 255',
-  '112 236 194',
-  '255 132 178',
-  '115 180 255',
-];
 
 const slides = computed<SpotlightSlide[]>(() => {
   if (props.commerceEnabled) {
-    return (props.data?.data ?? []).slice(0, 6).map((product, index) => ({
+    return (props.data?.data ?? []).slice(0, 6).map(product => ({
       id: product.id,
       title: fa.value ? product.title_fa : (product.title_en || product.title_fa),
       description: fa.value
@@ -66,11 +56,10 @@ const slides = computed<SpotlightSlide[]>(() => {
           ? (fa.value ? 'در انتظار اعلام قیمت' : 'Price to be confirmed')
           : (fa.value ? 'موجود در فروشگاه' : 'In stock'),
       available: product.available_units > 0 && !!product.starting_price_toman && product.starting_price_toman !== '0',
-      theme: palettes[index % palettes.length]!,
     }));
   }
 
-  return props.demoProducts.slice(0, 6).map((product, index) => ({
+  return props.demoProducts.slice(0, 6).map(product => ({
     id: String(product.id),
     title: t(product.name),
     description: t(product.summary),
@@ -85,7 +74,6 @@ const slides = computed<SpotlightSlide[]>(() => {
     unit: '',
     note: fa.value ? 'قیمت تقریبی' : 'Indicative price',
     available: true,
-    theme: palettes[index % palettes.length]!,
   }));
 });
 
@@ -156,7 +144,6 @@ function onTouchEnd(event: TouchEvent) {
     <div
       v-if="activeSlide && !(commerceEnabled && error)"
       class="dz-spotlight-frame"
-      :style="{ '--dz-spotlight-rgb': activeSlide.theme }"
       tabindex="0"
       :aria-label="fa ? 'ویترین محصولات؛ با کلیدهای جهت‌دار جابه‌جا شوید' : 'Product spotlight; use arrow keys to navigate'"
       @keydown="onKeydown"

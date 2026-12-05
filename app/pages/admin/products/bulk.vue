@@ -262,21 +262,21 @@ onBeforeRouteLeave(() => {
 
 <style scoped>
 .dz-bulk { display:grid;gap:18px }
-.dz-bulk-hint { padding:14px 18px;border:1px solid #6be4dc40;border-radius:14px;background:#6be4dc0c;color:#c7e1e2;font-size:13px;line-height:1.9 }
-.dz-bulk-hint strong { color:#83ece2 }
-.dz-bulk-filter { display:flex;align-items:center;gap:8px;white-space:nowrap;color:#e2e7ef;font-size:13px;cursor:pointer }
-.dz-bulk-filter input { accent-color:#6fe8de }
+.dz-bulk-hint { padding:14px 18px;border:1px solid color-mix(in srgb, var(--color-info-tint-50) 25.1%, transparent);border-radius:14px;background:color-mix(in srgb, var(--color-info-tint-50) 4.71%, transparent);color:var(--color-foreground);font-size:13px;line-height:1.9 }
+.dz-bulk-hint strong { color:var(--color-info-tint-50) }
+.dz-bulk-filter { display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--color-foreground);font-size:13px;cursor:pointer }
+.dz-bulk-filter input { accent-color:var(--color-info-tint-50) }
 .dz-bulk-table { min-width:980px }
 .dz-bulk-table td { vertical-align:middle }
-.dz-bulk-changed { background:#6be4dc0d }
-.dz-bulk-title { color:#f2f5fb;font-weight:800;text-decoration:none }
-.dz-bulk-title:hover { color:#88ede5 }
-.dz-bulk-sub,.dz-bulk-sku { display:block;margin-top:5px;color:#aab9c7;font-size:11px;line-height:1.55 }
+.dz-bulk-changed { background:color-mix(in srgb, var(--color-info-tint-50) 5.1%, transparent) }
+.dz-bulk-title { color:var(--color-foreground);font-weight:800;text-decoration:none }
+.dz-bulk-title:hover { color:var(--color-info-tint-50) }
+.dz-bulk-sub,.dz-bulk-sku { display:block;margin-top:5px;color:var(--color-muted);font-size:11px;line-height:1.55 }
 .dz-bulk-sku { text-align:right;direction:ltr;unicode-bidi:plaintext }
-.dz-bulk-input { width:100%;min-width:130px;max-width:190px;padding:11px 12px;background:#101927;border:1px solid #33455b;border-radius:10px;color:#f8fafc;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s }
-.dz-bulk-input:focus { border-color:#70dfd4;box-shadow:0 0 0 2px #70dfd423 }
+.dz-bulk-input { width:100%;min-width:130px;max-width:190px;padding:11px 12px;background:var(--color-primary-foreground);border:1px solid var(--color-info-shade-30);border-radius:10px;color:var(--color-white);font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s }
+.dz-bulk-input:focus { border-color:var(--color-info-tint-25);box-shadow:0 0 0 2px color-mix(in srgb, var(--color-info-tint-25) 13.73%, transparent) }
 .dz-bulk-stock { min-width:85px;max-width:110px }
-.dz-bulk-actions { display:flex;justify-content:flex-end;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;bottom:10px;padding:12px 14px;border:1px solid #39485c;border-radius:14px;background:#152032f2;backdrop-filter:blur(16px);z-index:5 }
+.dz-bulk-actions { display:flex;justify-content:flex-end;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;bottom:10px;padding:12px 14px;border:1px solid var(--color-info-shade-30);border-radius:14px;background:color-mix(in srgb, var(--color-surface) 94.9%, transparent);backdrop-filter:blur(16px);z-index:5 }
 .dz-bulk-actions .dzadmin-note { margin-inline-end:auto }
 @media(max-width:650px) {
   .dz-bulk-toolbar { display:flex;flex-wrap:wrap }

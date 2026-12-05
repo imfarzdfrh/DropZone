@@ -70,7 +70,7 @@ onMounted(() => { void load() })
         </form>
         <hr class="dzadmin-divider">
         <h2>دسته‌بندی‌های فعلی</h2>
-        <div v-for="c in categories" :key="c.slug" style="padding:10px 0;border-bottom:1px solid #293342">
+        <div v-for="c in categories" :key="c.slug" style="padding:10px 0;border-bottom:1px solid var(--color-info-shade-15)">
           <strong>{{ c.name_fa }}</strong><small class="dzadmin-note" style="display:block;direction:ltr;text-align:right">{{ c.slug }}</small>
         </div>
         <p v-if="!categories.length" class="dzadmin-note">هنوز دسته‌بندی‌ای ثبت نشده است.</p>
@@ -84,7 +84,7 @@ onMounted(() => { void load() })
         </form>
         <hr class="dzadmin-divider">
         <h2>برندهای فعلی</h2>
-        <div v-for="b in brands" :key="b.slug" style="padding:10px 0;border-bottom:1px solid #293342">
+        <div v-for="b in brands" :key="b.slug" style="padding:10px 0;border-bottom:1px solid var(--color-info-shade-15)">
           <strong>{{ b.name }}</strong><small class="dzadmin-note" style="display:block;direction:ltr;text-align:right">{{ b.slug }}</small>
         </div>
         <p v-if="!brands.length" class="dzadmin-note">هنوز برندی ثبت نشده است.</p>

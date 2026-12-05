@@ -23,7 +23,7 @@ test('shared controls use one radius token across Tailwind and legacy CSS', () =
 
 test('danger button keeps readable foreground on its hover layer', () => {
   const button = read('app/components/ui/Button.vue');
-  assert.match(button, /case 'danger':\s*return 'bg-red-700'/);
+  assert.match(button, /case 'danger':\s*return 'bg-danger-hover'/);
   assert.match(button, /'group-hover\/button:text-white': props\.variant === 'danger'/);
   assert.match(button, /motion-reduce:animate-none/);
 });

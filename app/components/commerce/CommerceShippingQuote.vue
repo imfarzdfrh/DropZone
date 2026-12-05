@@ -200,20 +200,20 @@ const money = (amount: string) => formatToman(amount, fa.value ? 'fa' : 'en')
 </template>
 
 <style scoped>
-.dz-shipping-review{display:grid;gap:15px;background:linear-gradient(130deg,#102a32,#132436);border:1px solid #456d77;border-radius:18px;padding:clamp(18px,2.8vw,28px);color:#eaf5f7}
+.dz-shipping-review{display:grid;gap:15px;background:linear-gradient(130deg,var(--color-raised),var(--color-surface));border:1px solid var(--color-info-shade-45);border-radius:18px;padding:clamp(18px,2.8vw,28px);color:var(--color-foreground)}
 .dz-shipping-top{display:flex;align-items:start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .dz-shipping-top h3{font-size:19px;font-weight:800;margin:7px 0}
-.dz-shipping-tag{font-size:11px;color:#93e2d8;letter-spacing:.05em;font-weight:800}
-.dz-shipping-muted{color:#aecbd0;font-size:12px;line-height:1.9;margin:0}
+.dz-shipping-tag{font-size:11px;color:var(--color-info-tint-50);letter-spacing:.05em;font-weight:800}
+.dz-shipping-muted{color:var(--color-muted);font-size:12px;line-height:1.9;margin:0}
 .dz-shipping-fields{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
-.dz-shipping-fields label{display:grid;gap:8px;flex:1 1 150px;color:#d4e5e9;font-size:12px}
-.dz-shipping-fields input{min-width:0;width:100%;border:1px solid #507283;border-radius:10px;background:#101b2a;padding:12px;color:#f0fbfc}
-.dz-shipping-fields input:focus{outline:2px solid #86dece;outline-offset:1px}
-.dz-shipping-status{border:1px solid #466b77;border-radius:12px;background:#12232e;padding:16px;display:grid;gap:8px;font-size:13px}
+.dz-shipping-fields label{display:grid;gap:8px;flex:1 1 150px;color:var(--color-foreground);font-size:12px}
+.dz-shipping-fields input{min-width:0;width:100%;border:1px solid var(--color-info-shade-60);border-radius:10px;background:var(--color-primary-foreground);padding:12px;color:var(--color-white)}
+.dz-shipping-fields input:focus{outline:2px solid var(--color-info-tint-50);outline-offset:1px}
+.dz-shipping-status{border:1px solid var(--color-info-shade-45);border-radius:12px;background:var(--color-surface);padding:16px;display:grid;gap:8px;font-size:13px}
 .dz-shipping-status p{margin:0;line-height:1.8}
-.dz-shipping-error{color:#ffc2ab;font-size:12px;line-height:1.8}
-.dz-shipping-success{color:#a1edc8;font-size:12px;line-height:1.8}
-.dz-shipping-note{font-size:12px;color:#d8e7eb}
-.dz-shipping-note a{color:#99ebd9;text-decoration:underline}
+.dz-shipping-error{color:var(--color-primary-tint-50);font-size:12px;line-height:1.8}
+.dz-shipping-success{color:var(--color-success-tint-75);font-size:12px;line-height:1.8}
+.dz-shipping-note{font-size:12px;color:var(--color-foreground)}
+.dz-shipping-note a{color:var(--color-info-tint-50);text-decoration:underline}
 @media(max-width:640px){.dz-shipping-fields>*{flex:1 1 100%}}
 </style>

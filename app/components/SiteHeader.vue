@@ -234,18 +234,18 @@ async function logout() {
   height: 42px;
   min-height: 42px;
   padding: 0;
-  border: 1px solid rgb(130 157 190 / 22%);
+  border: 1px solid color-mix(in srgb, var(--color-info-shade-90) 22%, transparent);
   border-radius: 13px;
-  color: #e2ebf7;
-  background: rgb(25 38 54 / 55%);
+  color: var(--color-foreground);
+  background: color-mix(in srgb, var(--color-raised) 55%, transparent);
   transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
 }
 
 .dz-header .dz-header-login-button.ui-button:hover,
 .dz-header .dz-header-cart-button.ui-button:hover {
-  border-color: rgb(96 208 230 / 56%);
-  color: #fff;
-  background: rgb(30 54 72 / 80%);
+  border-color: color-mix(in srgb, var(--color-info-tint-25) 56%, transparent);
+  color: var(--color-white);
+  background: color-mix(in srgb, var(--color-info-shade-15) 80%, transparent);
 }
 
 .dz-header .dz-header-login-button :deep(.ui-button-liquid),
@@ -273,27 +273,27 @@ async function logout() {
   width: auto;
   height: 19px;
   padding: 0 4px;
-  border: 2px solid #0d1421;
+  border: 2px solid var(--color-background);
   border-radius: 999px;
-  color: #181d26;
-  background: #ffac57;
+  color: var(--color-surface);
+  background: var(--color-primary-tint-25);
   font: 800 10px/1 ui-sans-serif, system-ui, sans-serif;
 }
 
 .dz-header .dz-profile .dz-profile-compact.ui-button {
   min-height: 42px;
   padding: 4px 10px 4px 5px;
-  border: 1px solid rgb(130 157 190 / 20%);
+  border: 1px solid color-mix(in srgb, var(--color-info-shade-90) 20%, transparent);
   border-radius: 13px;
-  color: #e3edf8;
-  background: rgb(25 38 54 / 42%);
+  color: var(--color-foreground);
+  background: color-mix(in srgb, var(--color-raised) 42%, transparent);
   gap: 8px;
 }
 
 .dz-header .dz-profile .dz-profile-compact.ui-button:hover,
 .dz-header .dz-profile .dz-profile-compact.ui-button[aria-expanded='true'] {
-  border-color: rgb(96 208 230 / 40%);
-  background: rgb(30 54 72 / 75%);
+  border-color: color-mix(in srgb, var(--color-info-tint-25) 40%, transparent);
+  background: color-mix(in srgb, var(--color-info-shade-15) 75%, transparent);
 }
 
 .dz-header .dz-profile-compact :deep(.ui-button-liquid) { display: none; }
@@ -309,12 +309,12 @@ async function logout() {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #e1eaf5;
+  color: var(--color-foreground);
   font-size: 12px;
   font-weight: 650;
 }
 
-.dz-header .dz-profile-compact > .store-icon { color: #8ea5b9; }
+.dz-header .dz-profile-compact > .store-icon { color: var(--color-info-shade-90); }
 
 @media (max-width: 760px) {
   .dz-header .dz-header-actions-refined { gap: 6px; }

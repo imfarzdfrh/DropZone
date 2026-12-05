@@ -294,46 +294,46 @@ useSeoMeta({
 </template>
 
 <style scoped>
-.dz-sandbox-confirmation { min-height:100vh; background:#0c121b; color:#eff7ff; }
+.dz-sandbox-confirmation { min-height:100vh; background:var(--color-background); color:var(--color-foreground); }
 .dz-sandbox-confirmation-shell { max-width:1260px; margin:auto; padding:30px clamp(16px,3.2vw,44px) 100px; }
-.dz-sandbox-confirmation-breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:10px; color:#8fa5b6; font-size:12px; margin-bottom:28px; }
-.dz-sandbox-confirmation-breadcrumb a:hover { color:#8fe8d7; }
-.dz-sandbox-confirmation-hero { position:relative; display:grid; justify-items:center; text-align:center; overflow:hidden; padding:clamp(25px,4vw,48px); border:1px solid #36796f; border-radius:22px; background:radial-gradient(circle at 50% 0%,#2e9a7a33,transparent 55%),linear-gradient(135deg,#112e32,#111d2a 65%,#17253a); }
-.dz-sandbox-confirmation-hero.cancelled { border-color:#80515a; background:radial-gradient(circle at 50% 0%,#a44b5a33,transparent 55%),linear-gradient(135deg,#2b1c2a,#171d2a); }
-.dz-sandbox-confirmation-hero.paid { border-color:#527c9b; }
-.dz-sandbox-confirmation-icon { display:grid; place-items:center; width:68px; height:68px; margin-bottom:17px; border:1px solid #5bbca8; border-radius:22px; color:#9cf0dc; background:#1d655933; }
-.dz-sandbox-confirmation-kicker { color:#8cebd8; font-size:10px; font-weight:900; letter-spacing:.1em; }
+.dz-sandbox-confirmation-breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:10px; color:var(--color-info-shade-90); font-size:12px; margin-bottom:28px; }
+.dz-sandbox-confirmation-breadcrumb a:hover { color:var(--color-info-tint-50); }
+.dz-sandbox-confirmation-hero { position:relative; display:grid; justify-items:center; text-align:center; overflow:hidden; padding:clamp(25px,4vw,48px); border:1px solid var(--color-info-shade-60); border-radius:22px; background:radial-gradient(circle at 50% 0%,color-mix(in srgb, var(--color-success-shade-75) 20%, transparent),transparent 55%),linear-gradient(135deg,var(--color-raised),var(--color-primary-foreground) 65%,var(--color-surface)); }
+.dz-sandbox-confirmation-hero.cancelled { border-color:var(--color-danger-shade-45); background:radial-gradient(circle at 50% 0%,color-mix(in srgb, var(--color-danger-shade-60) 20%, transparent),transparent 55%),linear-gradient(135deg,var(--color-surface),var(--color-surface)); }
+.dz-sandbox-confirmation-hero.paid { border-color:var(--color-info-shade-60); }
+.dz-sandbox-confirmation-icon { display:grid; place-items:center; width:68px; height:68px; margin-bottom:17px; border:1px solid var(--color-info-shade-90); border-radius:22px; color:var(--color-info-tint-75); background:color-mix(in srgb, var(--color-info-shade-45) 20%, transparent); }
+.dz-sandbox-confirmation-kicker { color:var(--color-info-tint-50); font-size:10px; font-weight:900; letter-spacing:.1em; }
 .dz-sandbox-confirmation-hero h1 { margin:12px 0; font-size:clamp(23px,3.4vw,38px); font-weight:900; line-height:1.3; }
-.dz-sandbox-confirmation-hero p { max-width:760px; margin:0; color:#b5cbd4; font-size:13px; line-height:1.9; }
-.dz-sandbox-confirmation-number { display:grid; gap:5px; margin:22px 0 15px; padding:12px 22px; border:1px solid #3a6b68; border-radius:12px; background:#0c1d27aa; }
-.dz-sandbox-confirmation-number small { color:#9bb6bd; font-size:10px; }
-.dz-sandbox-confirmation-number strong { color:#a5f2de; font-size:23px; letter-spacing:.06em; }
-.dz-sandbox-confirmation-badge { display:inline-flex; align-items:center; gap:7px; padding:8px 12px; border:1px solid #4d8d81; border-radius:999px; color:#a6edda; background:#1a5d4a33; font-size:10px; font-weight:850; }
+.dz-sandbox-confirmation-hero p { max-width:760px; margin:0; color:var(--color-muted); font-size:13px; line-height:1.9; }
+.dz-sandbox-confirmation-number { display:grid; gap:5px; margin:22px 0 15px; padding:12px 22px; border:1px solid var(--color-info-shade-45); border-radius:12px; background:color-mix(in srgb, var(--color-primary-foreground) 66.67%, transparent); }
+.dz-sandbox-confirmation-number small { color:var(--color-muted); font-size:10px; }
+.dz-sandbox-confirmation-number strong { color:var(--color-success-tint-75); font-size:23px; letter-spacing:.06em; }
+.dz-sandbox-confirmation-badge { display:inline-flex; align-items:center; gap:7px; padding:8px 12px; border:1px solid var(--color-info-shade-75); border-radius:999px; color:var(--color-success-tint-75); background:color-mix(in srgb, var(--color-success-shade-45) 20%, transparent); font-size:10px; font-weight:850; }
 .dz-sandbox-confirmation-layout { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr); gap:18px; margin-top:20px; align-items:start; }
-.dz-sandbox-confirmation-card { min-width:0; padding:clamp(17px,2.5vw,26px); border:1px solid #344b5c; border-radius:17px; background:linear-gradient(145deg,#162532,#101a27); }
+.dz-sandbox-confirmation-card { min-width:0; padding:clamp(17px,2.5vw,26px); border:1px solid var(--color-info-shade-30); border-radius:17px; background:linear-gradient(145deg,var(--color-surface),var(--color-primary-foreground)); }
 .dz-sandbox-confirmation-card h2 { margin:0 0 17px; font-size:18px; font-weight:850; }
-.dz-sandbox-confirmation-item { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:13px 0; border-bottom:1px solid #2b414f; }
+.dz-sandbox-confirmation-item { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:13px 0; border-bottom:1px solid var(--color-info-shade-30); }
 .dz-sandbox-confirmation-item div { display:grid; gap:6px; min-width:0; }
-.dz-sandbox-confirmation-item strong { color:#eff7ff; font-size:12px; }
-.dz-sandbox-confirmation-item small { color:#95aebe; font-size:10px; }
-.dz-sandbox-confirmation-item b { color:#a8e8da; font-size:11px; white-space:nowrap; }
-.dz-sandbox-confirmation-total { display:flex; justify-content:space-between; gap:14px; margin-top:16px; color:#a9bdca; font-size:12px; }
-.dz-sandbox-confirmation-total strong { color:#eaf7f4; text-align:end; }
-.dz-sandbox-confirmation-note { margin:17px 0 0; padding:13px; border:1px solid #536c75; border-radius:11px; color:#b8d0d5; background:#1d3a4328; font-size:11px; line-height:1.8; }
+.dz-sandbox-confirmation-item strong { color:var(--color-foreground); font-size:12px; }
+.dz-sandbox-confirmation-item small { color:var(--color-info); font-size:10px; }
+.dz-sandbox-confirmation-item b { color:var(--color-info-tint-75); font-size:11px; white-space:nowrap; }
+.dz-sandbox-confirmation-total { display:flex; justify-content:space-between; gap:14px; margin-top:16px; color:var(--color-muted); font-size:12px; }
+.dz-sandbox-confirmation-total strong { color:var(--color-foreground); text-align:end; }
+.dz-sandbox-confirmation-note { margin:17px 0 0; padding:13px; border:1px solid var(--color-info-shade-60); border-radius:11px; color:var(--color-muted); background:color-mix(in srgb, var(--color-info-shade-15) 15.69%, transparent); font-size:11px; line-height:1.8; }
 .dz-sandbox-confirmation-address { display:grid; gap:13px; margin:0; }
-.dz-sandbox-confirmation-address div { display:grid; gap:5px; padding-bottom:10px; border-bottom:1px solid #2c414e; }
-.dz-sandbox-confirmation-address dt { color:#90a8b8; font-size:10px; }
-.dz-sandbox-confirmation-address dd { margin:0; color:#e3eef6; font-size:12px; line-height:1.8; overflow-wrap:anywhere; }
-.dz-sandbox-confirmation-payment { display:flex; align-items:flex-start; gap:10px; margin-top:18px; padding:13px; border:1px solid #6b5b42; border-radius:11px; color:#e7c998; background:#57411e24; }
+.dz-sandbox-confirmation-address div { display:grid; gap:5px; padding-bottom:10px; border-bottom:1px solid var(--color-border); }
+.dz-sandbox-confirmation-address dt { color:var(--color-info-shade-90); font-size:10px; }
+.dz-sandbox-confirmation-address dd { margin:0; color:var(--color-foreground); font-size:12px; line-height:1.8; overflow-wrap:anywhere; }
+.dz-sandbox-confirmation-payment { display:flex; align-items:flex-start; gap:10px; margin-top:18px; padding:13px; border:1px solid var(--color-primary-shade-45); border-radius:11px; color:var(--color-primary-tint-50); background:color-mix(in srgb, var(--color-primary-shade-30) 14.12%, transparent); }
 .dz-sandbox-confirmation-payment svg { flex:none; }
 .dz-sandbox-confirmation-payment strong { font-size:11px; }
-.dz-sandbox-confirmation-payment p { margin:5px 0 0; color:#c7b99e; font-size:10px; line-height:1.7; }
+.dz-sandbox-confirmation-payment p { margin:5px 0 0; color:var(--color-primary-tint-25); font-size:10px; line-height:1.7; }
 .dz-sandbox-confirmation-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
-.dz-sandbox-confirmation-error { margin-top:16px; padding:12px; border:1px solid #94525b; border-radius:10px; color:#ffc1c8; background:#632b3333; font-size:12px; }
-.dz-sandbox-confirmation-state { display:grid; justify-items:center; gap:14px; max-width:680px; margin:60px auto; padding:34px; border:1px solid #344d5d; border-radius:18px; background:#152532; text-align:center; }
-.dz-sandbox-confirmation-state > svg { color:#8fe7d6; }
+.dz-sandbox-confirmation-error { margin-top:16px; padding:12px; border:1px solid var(--color-danger-shade-60); border-radius:10px; color:var(--color-danger-tint-50); background:color-mix(in srgb, var(--color-danger-shade-30) 20%, transparent); font-size:12px; }
+.dz-sandbox-confirmation-state { display:grid; justify-items:center; gap:14px; max-width:680px; margin:60px auto; padding:34px; border:1px solid var(--color-info-shade-30); border-radius:18px; background:var(--color-surface); text-align:center; }
+.dz-sandbox-confirmation-state > svg { color:var(--color-info-tint-50); }
 .dz-sandbox-confirmation-state h1 { margin:0; font-size:22px; }
-.dz-sandbox-confirmation-state p { margin:0; color:#a9bdca; font-size:13px; line-height:1.8; }
+.dz-sandbox-confirmation-state p { margin:0; color:var(--color-muted); font-size:13px; line-height:1.8; }
 @media (max-width:850px) { .dz-sandbox-confirmation-layout { grid-template-columns:1fr; } }
 @media (max-width:560px) { .dz-sandbox-confirmation-actions > * { width:100%; }.dz-sandbox-confirmation-item { align-items:flex-start; flex-direction:column; }.dz-sandbox-confirmation-item b { align-self:flex-end; } }
 </style>

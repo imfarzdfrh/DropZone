@@ -1,52 +1,65 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
-const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-const tokens = {
-  surface: '#191f26',
-  background: '#101419',
-  foreground: '#f2f0e9',
-  muted: '#adb5bf',
-  border: '#333d47',
-  primary: '#ee9b00',
-  'primary-hover': '#e09f3e',
-  'primary-foreground': '#171a1e',
-};
-const getTheme = () => {
-  const css = read('app/assets/css/main.css');
-  const block = css.match(/@theme\s*\{([\s\S]*?)\}/);
-  assert.ok(block, 'Tailwind @theme declaration must exist');
-  return block[1];
-};
+const root = fileURLToPath(new URL('../', import.meta.url));
+const read = file => readFileSync(join(root, file), 'utf8');
+const theme = read('app/assets/css/theme.css');
+const tokens = Object.fromEntries([...theme.matchAll(/--color-([\w-]+):\s*(#[0-9a-f]{6});/gi)].map(m => [m[1], m[2]]));
+const defined = new Set([...theme.matchAll(/--color-([\w-]+):/g)].map(m => m[1]));
 const contrast = (a, b) => {
-  const linear = hex => [1, 3, 5]
+  const luminosity = hex => [1, 3, 5]
     .map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
-    .map(n => n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4);
-  const luminosity = hex => {
-    const [r, g, b] = linear(hex);
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
+    .map(n => n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
   const [x, y] = [luminosity(a), luminosity(b)].sort((a, b) => b - a);
   return (x + 0.05) / (y + 0.05);
 };
 
-test('Tailwind theme owns the previously effective commerce color values', () => {
-  const theme = getTheme();
-  const store = read('app/assets/css/store.css');
-  for (const [key, value] of Object.entries(tokens)) {
-    assert.match(theme, new RegExp('--color-' + key + ':\\s*' + value + ';'));
-    assert.doesNotMatch(store, new RegExp('--color-' + key + ':'),
-      'store.css must not override --color-' + key);
+function walk(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const path = join(dir, entry.name);
+    return entry.isDirectory() ? walk(path) : [path];
+  });
+}
+const directColor = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})(?![\w-])|\b(?:rgba?|hsla?)\(\s*\d/gi;
+const stripComments = css => css.replace(/\/\*[\s\S]*?\*\//g, '');
+
+test('one central theme declares a small editable palette and semantic aliases', () => {
+  assert.match(read('app/assets/css/main.css'), /@import '\.\/theme\.css';/);
+  assert.match(theme, /@theme static\s*\{/);
+  assert.equal(Object.keys(tokens).length, 14);
+  for (const key of ['background', 'surface', 'raised', 'border', 'foreground', 'muted', 'primary', 'primary-hover', 'primary-foreground', 'success', 'danger', 'info', 'white', 'black']) {
+    assert.ok(tokens[key], 'Missing base token: ' + key);
   }
-  assert.match(store, /--dz-accent:\s*#efac49/);
-  assert.match(store, /--accent:\s*var\(--dz-accent\)/);
+  for (const [legacy, semantic] of Object.entries({ bg:'background', surface:'surface', raised:'raised', border:'border', text:'foreground', muted:'muted', accent:'primary' })) {
+    assert.ok(read('app/assets/css/store.css').includes('--dz-' + legacy + ': var(--color-' + semantic + ');'));
+  }
+  assert.match(theme, /--color-danger-hover:\s*color-mix\(/);
+  assert.match(theme, /--color-warning:\s*var\(--color-primary\)/);
+});
+
+test('app CSS and Vue templates/styles contain no direct HEX or numeric RGB/HSL colors', () => {
+  const app = join(root, 'app');
+  const files = walk(app).filter(path => /\.(css|vue)$/.test(path) && path !== join(app, 'assets/css/theme.css'));
+  files.push(join(app, 'data/setup/parts.ts'));
+  for (const path of files) {
+    const source = stripComments(readFileSync(path, 'utf8')).replace(/<!--[\s\S]*?-->/g, '');
+    assert.equal([...source.matchAll(directColor)].length, 0, path + ' must use the central theme');
+    for (const match of source.matchAll(/var\(--color-([\w-]+)/g)) {
+      assert.ok(defined.has(match[1]), path + ': undefined color token ' + match[1]);
+    }
+    assert.doesNotMatch(source, /--color-[\w-]+\s*:/, path + ' must not declare another palette');
+  }
 });
 
 test('text and action colors retain accessible normal-text contrast', () => {
   for (const [foreground, background] of [
     [tokens.foreground, tokens.surface],
     [tokens.muted, tokens.surface],
+    [tokens.foreground, tokens.background],
     [tokens['primary-foreground'], tokens.primary],
     [tokens['primary-foreground'], tokens['primary-hover']],
   ]) {

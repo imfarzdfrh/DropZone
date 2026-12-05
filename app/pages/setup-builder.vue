@@ -35,7 +35,7 @@ const message = ref('');
 const isBusy = ref(false);
 const clearConfirmationOpen = ref(false);
 const productList = ref<HTMLElement | null>(null);
-const accent = '#b95cff';
+const accent = 'var(--color-primary)';
 const isPcArea = computed(() => activeTab.value === 'pc');
 const numberFmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
 const studioPicture = (slot: SetupSlot) => setupShowcaseArtwork[slot];

@@ -23,7 +23,7 @@ test('recovery and verification import shared scoped styles with distinct backgr
     assert.doesNotMatch(page, /\.auth-result-card\s*\{/);
   }
   assert.match(reset, /background:radial-gradient/);
-  assert.match(verify, /\.auth-result \{ background:#0e121e \}/);
+  assert.match(verify, /\.auth-result \{ background:var\(--color-background\) \}/);
   const css = read('app/assets/css/auth-result.css');
   assert.match(css, /@apply min-h-screen grid place-items-center;/);
   assert.match(css, /width: min\(100%, 460px\)/);

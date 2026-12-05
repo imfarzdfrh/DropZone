@@ -2,27 +2,27 @@
    Additive storefront-only lighting layer. No dependency or DOM changes.
    Keep amber commerce signals, add cyan/violet accents and accessible focus states. */
 :root {
-  --dz-neon-cyan: #5bf5e5;
-  --dz-neon-violet: #4cc9f0;
-  --dz-neon-hot: #ff7bb6;
-  --dz-neon-cyan-dim: rgb(91 245 229 / 21%);
-  --dz-neon-violet-dim: rgb(171 140 255 / 16%);
+  --dz-neon-cyan: var(--color-info-tint-50);
+  --dz-neon-violet: var(--color-info);
+  --dz-neon-hot: var(--color-danger);
+  --dz-neon-cyan-dim: color-mix(in srgb, var(--color-info-tint-50) 21%, transparent);
+  --dz-neon-violet-dim: color-mix(in srgb, var(--color-primary) 16%, transparent);
 }
 
 .storefront {
   background:
-    radial-gradient(ellipse 58rem 36rem at 88% 10rem, rgb(91 245 229 / 7%), transparent 72%),
-    radial-gradient(ellipse 52rem 40rem at 5% 41rem, rgb(171 140 255 / 7%), transparent 75%),
+    radial-gradient(ellipse 58rem 36rem at 88% 10rem, color-mix(in srgb, var(--color-info-tint-50) 7%, transparent), transparent 72%),
+    radial-gradient(ellipse 52rem 40rem at 5% 41rem, color-mix(in srgb, var(--color-primary) 7%, transparent), transparent 75%),
     var(--dz-bg);
 }
 
 /* Navigation: a lit top rail without hiding or changing interactive elements. */
 .storefront .dz-header {
-  background: rgb(13 19 29 / 95%);
-  border-bottom-color: rgb(91 245 229 / 22%);
+  background: color-mix(in srgb, var(--color-background) 95%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--color-info-tint-50) 22%, transparent);
   box-shadow:
-    0 12px 38px rgb(0 0 0 / 33%),
-    0 1px 16px rgb(91 245 229 / 7%);
+    0 12px 38px color-mix(in srgb, var(--color-black) 33%, transparent),
+    0 1px 16px color-mix(in srgb, var(--color-info-tint-50) 7%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
@@ -38,21 +38,21 @@
   opacity: 0.75;
 }
 .storefront .dz-logo-mark {
-  background: linear-gradient(145deg, #ffca6d 5%, #f39f41 70%, #e88055);
-  filter: drop-shadow(0 0 8px rgb(239 172 73 / 25%));
+  background: linear-gradient(145deg, var(--color-primary-tint-50) 5%, var(--color-primary) 70%, var(--color-primary-shade-90));
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--color-primary) 25%, transparent));
 }
 .storefront .dz-logo-dot {
   color: var(--dz-neon-cyan);
-  text-shadow: 0 0 12px rgb(91 245 229 / 62%);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--color-info-tint-50) 62%, transparent);
 }
 .storefront .dz-header-nav > nav a:hover,
 .storefront .dz-header-nav > nav a[aria-current='page'] {
   color: var(--dz-neon-cyan);
-  text-shadow: 0 0 15px rgb(91 245 229 / 26%);
+  text-shadow: 0 0 15px color-mix(in srgb, var(--color-info-tint-50) 26%, transparent);
 }
 .storefront .dz-header-nav > nav a::after {
   background: linear-gradient(90deg, var(--dz-neon-violet), var(--dz-neon-cyan));
-  box-shadow: 0 0 9px rgb(91 245 229 / 50%);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--color-info-tint-50) 50%, transparent);
 }
 /* Search focus: keep the input neutral; only a fine neon beam traces its edge.
    The form pseudo-element handles the visual focus without obscuring text/clicks. */
@@ -79,14 +79,14 @@
   background: conic-gradient(
     from var(--dz-search-sweep),
     transparent 0deg 245deg,
-    rgb(76 201 240 / 20%) 280deg,
-    rgb(91 245 229 / 90%) 318deg,
-    rgb(76 201 240 / 42%) 338deg,
+    color-mix(in srgb, var(--color-info) 20%, transparent) 280deg,
+    color-mix(in srgb, var(--color-info-tint-50) 90%, transparent) 318deg,
+    color-mix(in srgb, var(--color-info) 42%, transparent) 338deg,
     transparent 360deg
   );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask: linear-gradient(var(--color-white) 0 0) content-box, linear-gradient(var(--color-white) 0 0);
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(var(--color-white) 0 0) content-box, linear-gradient(var(--color-white) 0 0);
   mask-composite: exclude;
   opacity: 0;
   pointer-events: none;
@@ -107,7 +107,7 @@
 /* Override the generic input's focus ring and border, only inside navbar search. */
 .storefront .dz-search input:is(:focus, :focus-visible) {
   outline: none;
-  border-color: #343d47;
+  border-color: var(--color-border);
   box-shadow: none;
 }
 
@@ -118,7 +118,7 @@
   }
   .storefront .dz-search:focus-within::after {
     animation: none;
-    background: linear-gradient(90deg, rgb(76 201 240 / 65%), rgb(91 245 229 / 75%));
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-info) 65%, transparent), color-mix(in srgb, var(--color-info-tint-50) 75%, transparent));
   }
 }
 
@@ -135,126 +135,126 @@
 }
 .storefront .dz-mega,
 .storefront .dz-profile-menu {
-  border-color: rgb(91 245 229 / 22%);
+  border-color: color-mix(in srgb, var(--color-info-tint-50) 22%, transparent);
   box-shadow:
-    0 22px 60px rgb(0 0 0 / 55%),
-    0 0 24px rgb(91 245 229 / 8%);
+    0 22px 60px color-mix(in srgb, var(--color-black) 55%, transparent),
+    0 0 24px color-mix(in srgb, var(--color-info-tint-50) 8%, transparent);
 }
 
 /* Home hero: atmospheric lights, not a full-bleed bright background. */
 .storefront .dz-hero {
-  border-color: rgb(91 245 229 / 37%);
+  border-color: color-mix(in srgb, var(--color-info-tint-50) 37%, transparent);
   background:
-    radial-gradient(ellipse at 90% 5%, rgb(91 245 229 / 13%), transparent 48%),
-    radial-gradient(ellipse at 4% 100%, rgb(171 140 255 / 12%), transparent 62%), #171f2a;
+    radial-gradient(ellipse at 90% 5%, color-mix(in srgb, var(--color-info-tint-50) 13%, transparent), transparent 48%),
+    radial-gradient(ellipse at 4% 100%, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent 62%), var(--color-surface);
   box-shadow:
-    0 26px 70px rgb(0 0 0 / 38%),
-    0 0 0 1px rgb(91 245 229 / 7%),
-    0 0 38px rgb(91 245 229 / 10%);
+    0 26px 70px color-mix(in srgb, var(--color-black) 38%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-info-tint-50) 7%, transparent),
+    0 0 38px color-mix(in srgb, var(--color-info-tint-50) 10%, transparent);
 }
 .storefront .dz-hero::before {
   background:
     radial-gradient(
       450px circle at var(--dz-pointer-x, 25%) var(--dz-pointer-y, 40%),
-      rgb(91 245 229 / 16%),
+      color-mix(in srgb, var(--color-info-tint-50) 16%, transparent),
       transparent 75%
     ),
-    repeating-linear-gradient(0deg, transparent 0 41px, rgb(91 245 229 / 5%) 42px),
-    repeating-linear-gradient(90deg, transparent 0 41px, rgb(171 140 255 / 5%) 42px);
+    repeating-linear-gradient(0deg, transparent 0 41px, color-mix(in srgb, var(--color-info-tint-50) 5%, transparent) 42px),
+    repeating-linear-gradient(90deg, transparent 0 41px, color-mix(in srgb, var(--color-primary) 5%, transparent) 42px);
 }
 .storefront .dz-hero::after {
   background: linear-gradient(
     90deg,
     transparent,
-    rgb(171 140 255 / 25%),
-    rgb(91 245 229 / 72%),
+    color-mix(in srgb, var(--color-primary) 25%, transparent),
+    color-mix(in srgb, var(--color-info-tint-50) 72%, transparent),
     transparent
   );
-  box-shadow: 0 0 18px rgb(91 245 229 / 27%);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--color-info-tint-50) 27%, transparent);
 }
 .storefront .dz-hero h1 em {
   color: var(--dz-neon-cyan);
   text-shadow:
-    0 0 22px rgb(91 245 229 / 30%),
-    0 0 48px rgb(171 140 255 / 15%);
+    0 0 22px color-mix(in srgb, var(--color-info-tint-50) 30%, transparent),
+    0 0 48px color-mix(in srgb, var(--color-primary) 15%, transparent);
 }
 .storefront .dz-hero-art {
-  background: radial-gradient(circle at 55% 43%, #384553, #1a2230 80%);
+  background: radial-gradient(circle at 55% 43%, var(--color-info-shade-30), var(--color-surface) 80%);
 }
 .storefront .dz-hero-art::after {
-  border-color: rgb(91 245 229 / 31%);
+  border-color: color-mix(in srgb, var(--color-info-tint-50) 31%, transparent);
   box-shadow:
-    0 0 0 25px rgb(91 245 229 / 5%),
-    0 0 0 60px rgb(171 140 255 / 5%),
-    0 0 70px rgb(91 245 229 / 16%);
+    0 0 0 25px color-mix(in srgb, var(--color-info-tint-50) 5%, transparent),
+    0 0 0 60px color-mix(in srgb, var(--color-primary) 5%, transparent),
+    0 0 70px color-mix(in srgb, var(--color-info-tint-50) 16%, transparent);
 }
 .storefront .dz-hero-hud {
-  color: #d4fffa;
-  border-color: rgb(91 245 229 / 55%);
-  background: rgb(10 20 27 / 88%);
+  color: var(--color-foreground);
+  border-color: color-mix(in srgb, var(--color-info-tint-50) 55%, transparent);
+  background: color-mix(in srgb, var(--color-background) 88%, transparent);
   box-shadow:
-    0 6px 25px rgb(0 0 0 / 48%),
-    0 0 14px rgb(91 245 229 / 12%);
+    0 6px 25px color-mix(in srgb, var(--color-black) 48%, transparent),
+    0 0 14px color-mix(in srgb, var(--color-info-tint-50) 12%, transparent);
 }
 .storefront .dz-hero-hud-dot {
   background: var(--dz-neon-cyan);
   animation: dz-neon-led 3s ease-in-out infinite;
 }
 .storefront .dz-hero-hud-bar {
-  background: linear-gradient(90deg, var(--dz-neon-cyan) 68%, rgb(91 245 229 / 24%) 68%);
+  background: linear-gradient(90deg, var(--dz-neon-cyan) 68%, color-mix(in srgb, var(--color-info-tint-50) 24%, transparent) 68%);
 }
 @keyframes dz-neon-led {
   0%,
   100% {
     opacity: 1;
     box-shadow:
-      0 0 0 0 rgb(91 245 229 / 45%),
-      0 0 12px rgb(91 245 229 / 72%);
+      0 0 0 0 color-mix(in srgb, var(--color-info-tint-50) 45%, transparent),
+      0 0 12px color-mix(in srgb, var(--color-info-tint-50) 72%, transparent);
   }
   50% {
     opacity: 0.7;
     box-shadow:
-      0 0 0 6px rgb(91 245 229 / 0%),
-      0 0 5px rgb(91 245 229 / 34%);
+      0 0 0 6px transparent,
+      0 0 5px color-mix(in srgb, var(--color-info-tint-50) 34%, transparent);
   }
 }
 
 /* Interactive sections: quiet by default, illuminated when selected. */
 .storefront .section-kicker {
-  text-shadow: 0 0 18px rgb(239 172 73 / 27%);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--color-primary) 27%, transparent);
 }
 .storefront .dz-section-heading::after {
   background: linear-gradient(
     90deg,
-    rgb(91 245 229 / 68%),
-    rgb(171 140 255 / 30%) 43%,
+    color-mix(in srgb, var(--color-info-tint-50) 68%, transparent),
+    color-mix(in srgb, var(--color-primary) 30%, transparent) 43%,
     transparent 85%
   );
 }
 .storefront .dz-service-strip {
-  border-bottom-color: rgb(91 245 229 / 18%);
+  border-bottom-color: color-mix(in srgb, var(--color-info-tint-50) 18%, transparent);
 }
 .storefront .dz-service-strip svg {
   color: var(--dz-neon-cyan);
-  filter: drop-shadow(0 0 8px rgb(91 245 229 / 19%));
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--color-info-tint-50) 19%, transparent));
 }
 .storefront .store-sidebar {
-  background: linear-gradient(150deg, rgb(24 33 43 / 95%), rgb(17 23 33 / 96%));
-  border-color: rgb(91 245 229 / 19%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--color-surface) 95%, transparent), color-mix(in srgb, var(--color-primary-foreground) 96%, transparent));
+  border-color: color-mix(in srgb, var(--color-info-tint-50) 19%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-white) 3%, transparent);
 }
 .storefront .store-sidebar:hover {
-  border-color: rgb(91 245 229 / 46%);
+  border-color: color-mix(in srgb, var(--color-info-tint-50) 46%, transparent);
   box-shadow:
-    0 8px 30px rgb(0 0 0 / 33%),
-    0 0 22px rgb(91 245 229 / 8%);
+    0 8px 30px color-mix(in srgb, var(--color-black) 33%, transparent),
+    0 0 22px color-mix(in srgb, var(--color-info-tint-50) 8%, transparent);
 }
 .storefront .dz-category-tiles > a {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(150deg, #1c2530, #171d27);
-  border-color: rgb(91 245 229 / 19%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
+  background: linear-gradient(150deg, var(--color-surface), var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-info-tint-50) 19%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-white) 3%, transparent);
   transition:
     transform 220ms ease,
     border-color 220ms ease,
@@ -274,22 +274,22 @@
 .storefront .dz-category-tiles > a:hover,
 .storefront .dz-category-tiles > a:focus-visible {
   transform: translateY(-3px);
-  background: linear-gradient(145deg, #213240, #1c2330);
-  border-color: rgb(91 245 229 / 68%);
+  background: linear-gradient(145deg, var(--color-info-shade-15), var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-info-tint-50) 68%, transparent);
   box-shadow:
-    0 12px 28px rgb(0 0 0 / 26%),
-    0 0 20px rgb(91 245 229 / 14%);
+    0 12px 28px color-mix(in srgb, var(--color-black) 26%, transparent),
+    0 0 20px color-mix(in srgb, var(--color-info-tint-50) 14%, transparent);
 }
 .storefront .dz-category-tiles > a > svg:first-child {
   color: var(--dz-neon-cyan);
-  filter: drop-shadow(0 0 7px rgb(91 245 229 / 25%));
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--color-info-tint-50) 25%, transparent));
 }
 
 /* Catalog: focus-visible works for keyboard navigation as well as hover. */
 .storefront .catalog-product {
-  border-color: rgb(91 245 229 / 16%);
-  background: #1a222c;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
+  border-color: color-mix(in srgb, var(--color-info-tint-50) 16%, transparent);
+  background: var(--color-surface);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-white) 3%, transparent);
   transition:
     transform 260ms ease,
     border-color 260ms ease,
@@ -297,61 +297,61 @@
 }
 .storefront .catalog-product:hover,
 .storefront .catalog-product:focus-within {
-  border-color: rgb(91 245 229 / 57%);
+  border-color: color-mix(in srgb, var(--color-info-tint-50) 57%, transparent);
   box-shadow:
-    0 14px 34px rgb(0 0 0 / 39%),
-    0 0 24px rgb(91 245 229 / 10%);
+    0 14px 34px color-mix(in srgb, var(--color-black) 39%, transparent),
+    0 0 24px color-mix(in srgb, var(--color-info-tint-50) 10%, transparent);
 }
 .storefront .catalog-product-visual {
-  background: radial-gradient(ellipse at 50% 35%, #334754, #222b37 76%);
+  background: radial-gradient(ellipse at 50% 35%, var(--color-info-shade-30), var(--color-raised) 76%);
 }
 .storefront .catalog-product-visual::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 60% 100%, rgb(91 245 229 / 10%), transparent 66%);
+  background: radial-gradient(ellipse at 60% 100%, color-mix(in srgb, var(--color-info-tint-50) 10%, transparent), transparent 66%);
 }
 .storefront .catalog-product-price > bdi {
-  text-shadow: 0 0 20px rgb(91 245 229 / 7%);
+  text-shadow: 0 0 20px color-mix(in srgb, var(--color-info-tint-50) 7%, transparent);
 }
 .storefront .catalog-save[aria-pressed='true'] {
-  color: #ff425e;
+  color: var(--color-danger-shade-60);
 }
 
 /* CTA and promotional areas: retain warm prices/discounts for meaning. */
 .storefront .dz-digital-banner {
-  border-color: rgb(171 140 255 / 46%);
+  border-color: color-mix(in srgb, var(--color-primary) 46%, transparent);
   background:
-    radial-gradient(ellipse at 92% 10%, rgb(91 245 229 / 17%), transparent 48%),
-    radial-gradient(ellipse at 8% 96%, rgb(171 140 255 / 23%), transparent 64%),
-    linear-gradient(115deg, #262337, #172932);
+    radial-gradient(ellipse at 92% 10%, color-mix(in srgb, var(--color-info-tint-50) 17%, transparent), transparent 48%),
+    radial-gradient(ellipse at 8% 96%, color-mix(in srgb, var(--color-primary) 23%, transparent), transparent 64%),
+    linear-gradient(115deg, var(--color-raised), var(--color-raised));
   box-shadow:
-    0 18px 42px rgb(0 0 0 / 25%),
-    0 0 24px rgb(171 140 255 / 9%);
+    0 18px 42px color-mix(in srgb, var(--color-black) 25%, transparent),
+    0 0 24px color-mix(in srgb, var(--color-primary) 9%, transparent);
 }
 .storefront .dz-hot-deals {
   box-shadow:
-    0 17px 54px rgb(0 0 0 / 38%),
-    inset 0 1px 0 rgb(255 185 116 / 14%),
-    0 0 28px rgb(255 123 182 / 9%);
+    0 17px 54px color-mix(in srgb, var(--color-black) 38%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-primary-tint-50) 14%, transparent),
+    0 0 28px color-mix(in srgb, var(--color-danger) 9%, transparent);
 }
 .storefront .dz-hot-deals-grid .catalog-product:hover,
 .storefront .dz-hot-deals-grid .catalog-product:focus-within {
-  border-color: rgb(255 172 123 / 66%);
+  border-color: color-mix(in srgb, var(--color-primary-tint-25) 66%, transparent);
   box-shadow:
-    0 12px 26px rgb(0 0 0 / 33%),
-    0 0 18px rgb(255 123 182 / 14%);
+    0 12px 26px color-mix(in srgb, var(--color-black) 33%, transparent),
+    0 0 18px color-mix(in srgb, var(--color-danger) 14%, transparent);
 }
 .storefront .dz-subcategory-chips a:hover,
 .storefront .dz-subcategory-chips a:focus-visible,
 .storefront .dz-subcategory-chips a.active {
-  border-color: rgb(91 245 229 / 53%);
-  box-shadow: 0 0 14px rgb(91 245 229 / 10%);
+  border-color: color-mix(in srgb, var(--color-info-tint-50) 53%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--color-info-tint-50) 10%, transparent);
 }
 .storefront .dz-footer {
-  border-top-color: rgb(91 245 229 / 19%);
-  background: #111a24;
+  border-top-color: color-mix(in srgb, var(--color-info-tint-50) 19%, transparent);
+  background: var(--color-primary-foreground);
 }
 
 /* Preserve obvious keyboard focus, legibility and reduced-motion preferences. */
@@ -366,11 +366,11 @@
   }
   .storefront .dz-hero {
     box-shadow:
-      0 14px 35px rgb(0 0 0 / 30%),
-      0 0 18px rgb(91 245 229 / 8%);
+      0 14px 35px color-mix(in srgb, var(--color-black) 30%, transparent),
+      0 0 18px color-mix(in srgb, var(--color-info-tint-50) 8%, transparent);
   }
   .storefront .catalog-product:hover {
-    box-shadow: 0 8px 22px rgb(0 0 0 / 25%);
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--color-black) 25%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {

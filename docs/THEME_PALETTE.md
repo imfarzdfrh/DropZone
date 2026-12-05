@@ -1,0 +1,9 @@
+# DropZone color system
+
+Edit `app/assets/css/theme.css` to change the application palette. The 14 literal base colors are the only editable color values for the UI, including black and white. Tailwind semantic utilities (`bg-primary`, `text-foreground`, `border-border`, `text-danger`, etc.) use the same palette as legacy CSS (`var(--color-primary)`).
+
+Use a semantic token for new UI. Use `color-mix(in srgb, var(--color-primary) 20%, transparent)` for translucency, and the centrally derived `*-shade-*` / `*-tint-*` tokens for tonal variants. Do not introduce local HEX/RGB colors. Do not change product photo assets or brand artwork simply to change the UI theme.
+
+The palette is imported by `main.css`, before the legacy storefront styles. The `--dz-*` aliases in `store.css` point to the same semantic values. The Setup Builder model accents use palette references rather than separate color literals.
+
+Run `npm test` and `npm run audit:theme` after changing the palette. Browser review is needed for contrast, gradients, status colors, and responsive layouts. The current palette is dark; a light palette is not implemented by this migration.

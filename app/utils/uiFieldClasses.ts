@@ -18,4 +18,4 @@ export const uiFieldTransition =
 export const uiFieldInteraction =
   'outline-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none';
 
-export const uiFieldError = 'border-red-400';
+export const uiFieldError = 'border-danger';

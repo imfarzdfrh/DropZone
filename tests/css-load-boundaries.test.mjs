@@ -47,7 +47,7 @@ test('homepage hero uses the final palette and geometry from the initial global 
   assert.ok(showcaseIndex >= 0 && layoutIndex > showcaseIndex,
     'The final hero geometry must override the showcase defaults from the start');
   assert.match(css.slice(showcaseIndex, layoutIndex),
-    /\.dz-store \.dz-showcase-hero\s*\{[\s\S]*?linear-gradient\(118deg, #101a2b/);
+    /\.dz-store \.dz-showcase-hero\s*\{[\s\S]*?linear-gradient\(118deg, var\(--color-primary-foreground\)/);
   assert.match(css.slice(layoutIndex),
     /\.dz-store \.dz-showcase-hero\s*\{[\s\S]*?max-width: 1280px/);
 });

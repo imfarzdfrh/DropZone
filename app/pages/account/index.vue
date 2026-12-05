@@ -321,18 +321,18 @@ useSeoMeta({
 .dz-dash-personal-details bdi { unicode-bidi: isolate; }
 .dz-dash-stats-real { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 640px) { .dz-dash-stats-real { grid-template-columns: 1fr; } }
-.dz-dash-profile-progress { margin-top: 25px; padding-top: 20px; border-top: 1px solid #334558; }
-.dz-dash-profile-progress > div:first-child { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 12px; color: #afbed0; }
-.dz-dash-profile-progress strong { color: #ffbf8c; font-size: 13px; }
-.dz-dash-progress-track { height: 7px; border-radius: 12px; background: #34445a; overflow: hidden; }
-.dz-dash-progress-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ed8544, #ffc180); }
+.dz-dash-profile-progress { margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--color-info-shade-30); }
+.dz-dash-profile-progress > div:first-child { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 12px; color: var(--color-muted); }
+.dz-dash-profile-progress strong { color: var(--color-primary-tint-50); font-size: 13px; }
+.dz-dash-progress-track { height: 7px; border-radius: 12px; background: var(--color-info-shade-30); overflow: hidden; }
+.dz-dash-progress-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--color-primary-shade-90), var(--color-primary-tint-50)); }
 
 .dz-dash-recent-orders { display: grid; gap: 10px; }
-.dz-dash-recent-order { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid #30445a; border-radius: 12px; background: #142336; padding: 16px; text-decoration: none; }
-.dz-dash-recent-order:hover, .dz-dash-recent-order:focus-visible { border-color: #ba8358; }
+.dz-dash-recent-order { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--color-info-shade-30); border-radius: 12px; background: var(--color-surface); padding: 16px; text-decoration: none; }
+.dz-dash-recent-order:hover, .dz-dash-recent-order:focus-visible { border-color: var(--color-primary-shade-90); }
 .dz-dash-recent-order > div { display: grid; gap: 6px; }
-.dz-dash-recent-order strong { font-size: 14px; color: #eef5ff; }
-.dz-dash-recent-order small, .dz-dash-recent-note { font-size: 12px; color: #a9bbd0; }
-.dz-dash-recent-order b { font-size: 13px; color: #ffcc99; }
+.dz-dash-recent-order strong { font-size: 14px; color: var(--color-foreground); }
+.dz-dash-recent-order small, .dz-dash-recent-note { font-size: 12px; color: var(--color-info); }
+.dz-dash-recent-order b { font-size: 13px; color: var(--color-primary-tint-75); }
 .dz-dash-recent-note { margin: 6px 0 0; }
 </style>

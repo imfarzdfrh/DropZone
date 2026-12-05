@@ -182,8 +182,17 @@ try {
     shared: button.classList.contains('ui-button'),
   }));
   assert.equal(saveColors.shared, true, 'Save uses the shared Button component');
-  assert.equal(saveColors.foreground, 'rgb(242, 240, 233)', 'Save uses the shared foreground token');
-  assert.equal(saveColors.background, 'rgb(25, 31, 38)', 'Save uses the shared surface token');
+  const themeColors = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--color-foreground)';
+    probe.style.backgroundColor = 'var(--color-surface)';
+    document.body.appendChild(probe);
+    const result = { foreground: getComputedStyle(probe).color, background: getComputedStyle(probe).backgroundColor };
+    probe.remove();
+    return result;
+  });
+  assert.equal(saveColors.foreground, themeColors.foreground, 'Save uses the shared foreground token');
+  assert.equal(saveColors.background, themeColors.background, 'Save uses the shared surface token');
   // Brand choices are uniformly-styled logo placeholders above their name.
   // No tiny numeric pills; long brand directories scroll vertically in place.
   const brandGeometry = await page.locator('.studio-brand-options').evaluate(group => {

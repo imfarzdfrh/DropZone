@@ -163,10 +163,10 @@ onMounted(async () => {
 
 <style scoped>
 .dzlaunch-card { margin-block: 4px; }
-.dzlaunch-status { display: block; color: #ffd4a3; margin-block: 18px 14px; }
-.dzlaunch-status.ready { color: #8aefd4; }
+.dzlaunch-status { display: block; color: var(--color-primary-tint-75); margin-block: 18px 14px; }
+.dzlaunch-status.ready { color: var(--color-success-tint-75); }
 .dzlaunch-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; padding: 0; margin: 12px 0 20px; list-style: none; }
 .dzlaunch-list li { display: flex; gap: 10px; align-items: center; font-size: 14px; line-height: 1.7; }
-.dzlaunch-ok { color: #76eac8; font-weight: 800; }
-.dzlaunch-pending { color: #eab26c; font-weight: 800; }
+.dzlaunch-ok { color: var(--color-success-tint-50); font-weight: 800; }
+.dzlaunch-pending { color: var(--color-primary-tint-25); font-weight: 800; }
 </style>

@@ -147,7 +147,7 @@ const socialLinks = [
 }
 
 .dz-footer-social-heading {
-  color: #aeb8c4;
+  color: var(--color-muted);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.09em;
@@ -171,11 +171,11 @@ const socialLinks = [
   min-height: 48px;
   height: 48px;
   overflow: hidden;
-  color: #eceff3;
-  background: linear-gradient(145deg, #2b323d, #171c24);
-  border: 1px solid #46505b;
+  color: var(--color-foreground);
+  background: linear-gradient(145deg, var(--color-raised), var(--color-primary-foreground));
+  border: 1px solid var(--color-neutral-20);
   border-radius: 14px;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-white) 6%, transparent);
   transform: translateY(0) scale(1);
   transition:
     transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1.15),
@@ -207,11 +207,11 @@ const socialLinks = [
 
 .dz-social-link:hover,
 .dz-social-link:focus-visible {
-  color: #fff;
-  border-color: rgb(255 255 255 / 30%);
+  color: var(--color-white);
+  border-color: color-mix(in srgb, var(--color-white) 30%, transparent);
   box-shadow:
     0 10px 26px var(--dz-social-glow),
-    inset 0 1px 0 rgb(255 255 255 / 18%);
+    inset 0 1px 0 color-mix(in srgb, var(--color-white) 18%, transparent);
   transform: translateY(-4px) scale(1.07);
 }
 
@@ -227,33 +227,33 @@ const socialLinks = [
 }
 
 .dz-social-link:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--color-white);
   outline-offset: 4px;
 }
 
 .dz-social-link--instagram {
-  --dz-social-brand: radial-gradient(circle at 25% 110%, #feda75 0%, #fa7e1e 29%, #d62976 58%, #962fbf 81%, #4f5bd5 100%);
-  --dz-social-glow: rgb(225 48 108 / 42%);
+  --dz-social-brand: radial-gradient(circle at 25% 110%, var(--color-primary-tint-75) 0%, var(--color-primary-shade-90) 29%, var(--color-danger-shade-45) 58%, var(--color-primary-shade-45) 81%, var(--color-info-shade-45) 100%);
+  --dz-social-glow: color-mix(in srgb, var(--color-danger-shade-45) 42%, transparent);
 }
 
 .dz-social-link--telegram {
-  --dz-social-brand: linear-gradient(135deg, #40b9ed, #168ac4);
-  --dz-social-glow: rgb(34 158 217 / 42%);
+  --dz-social-brand: linear-gradient(135deg, var(--color-info-shade-90), var(--color-info-shade-60));
+  --dz-social-glow: color-mix(in srgb, var(--color-info-shade-75) 42%, transparent);
 }
 
 .dz-social-link--youtube {
-  --dz-social-brand: linear-gradient(135deg, #ff4444, #e60023);
-  --dz-social-glow: rgb(255 0 51 / 40%);
+  --dz-social-brand: linear-gradient(135deg, var(--color-danger-shade-60), var(--color-danger-shade-30));
+  --dz-social-glow: color-mix(in srgb, var(--color-danger-shade-30) 40%, transparent);
 }
 
 .dz-social-link--discord {
-  --dz-social-brand: linear-gradient(135deg, #7786ff, #5865f2);
-  --dz-social-glow: rgb(88 101 242 / 43%);
+  --dz-social-brand: linear-gradient(135deg, var(--color-info-shade-75), var(--color-info-shade-60));
+  --dz-social-glow: color-mix(in srgb, var(--color-info-shade-60) 43%, transparent);
 }
 
 .dz-social-link--twitch {
-  --dz-social-brand: linear-gradient(135deg, #ad70ff, #9146ff);
-  --dz-social-glow: rgb(145 70 255 / 43%);
+  --dz-social-brand: linear-gradient(135deg, var(--color-primary-shade-75), var(--color-primary-shade-60));
+  --dz-social-glow: color-mix(in srgb, var(--color-primary-shade-60) 43%, transparent);
 }
 
 /* Unconfigured profiles are non-clickable spans, but keep the original
