@@ -97,6 +97,7 @@ async function cancel(){
           <strong class="text-xl">جمع آزمایشی: {{ money(order.total_toman) }}</strong>
           <OperationalPaymentSimulation :key="order.id" :order-id="order.id" :total="order.total_toman" :active="order.status==='pending_payment' && order.hold_valid && remaining>0" />
           <OperationalDigitalDeliveryPreview :key="'digital-preview:'+order.id" :order-id="order.id" :active="order.status==='pending_payment' && order.hold_valid && remaining>0 && !loading" />
+          <OperationalShipmentTracking v-if="order.shipping" :key="'tracking:'+order.id" :order-id="order.id" :order-status="order.status" :active="order.status==='pending_payment' && order.hold_valid && remaining>0 && !loading" />
           <Button v-if="order.status==='pending_payment'" type="button" :disabled="loading" variant="danger" @click="cancel">لغو رزرو آزمایشی</Button>
         </section>
       </template>
