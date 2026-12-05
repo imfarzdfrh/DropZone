@@ -21,7 +21,8 @@ type Tx=postgres.TransactionSql
 /** Caller locks order for writes. Reads use a repeatable read snapshot. */
 export async function rehearsalState(tx:Tx,id:string){
   const [order]=await tx`
-    SELECT o.status,
+    SELECT o.status,o.subtotal_toman::text AS subtotal_toman,o.total_toman::text AS total_toman,
+      o.shipping_toman::text AS shipping_toman,o.discount_toman::text AS discount_toman,
       o.customer_id IS NOT DISTINCT FROM r.customer_id AS owner_matches,
       o.shipping_address IS NOT NULL AS address_present,
       sh.order_id IS NOT NULL AS shipping_present,
@@ -38,9 +39,11 @@ export async function rehearsalState(tx:Tx,id:string){
   if(!order)throw createError({statusCode:404,statusMessage:'Operational draft not found'})
   const items=await tx`
     SELECT oi.fulfillment_kind AS kind,oi.quantity,h.quantity AS hold_quantity,
+      oi.line_total_toman::text AS line_total_toman,v.stock_reserved,
       h.state,h.expires_at>clock_timestamp() AS hold_valid
     FROM commerce_order_items oi
     LEFT JOIN commerce_operational_order_holds h ON h.order_id=oi.order_id AND h.variant_id=oi.variant_id
+    LEFT JOIN commerce_product_variants v ON v.id=oi.variant_id
     WHERE oi.order_id=${id}::uuid
   `
   const [holdCount]=await tx`SELECT COUNT(*)::integer AS count FROM commerce_operational_order_holds WHERE order_id=${id}::uuid`
@@ -50,9 +53,17 @@ export async function rehearsalState(tx:Tx,id:string){
     ORDER BY created_at,id
   `
   const physical=items.some(item=>item.kind==='physical')
-  const eligible=order.status==='pending_payment'&&order.owner_matches===true&&order.valid_simulation===true&&
+  const subtotal=items.reduce((sum,item)=>sum+BigInt(String(item.line_total_toman)),0n)
+  const totalsMatch=subtotal===BigInt(String(order.subtotal_toman))&&
+    subtotal+BigInt(String(order.shipping_toman))-BigInt(String(order.discount_toman))===BigInt(String(order.total_toman))
+  const validHistory=(['digital','physical'] as const).every(kind=>{
+    const history=events.filter(event=>event.kind===kind)
+    return (!history.length||items.some(item=>item.kind===kind))&&
+      history.length<=rehearsalSteps.length&&history.every((event,index)=>event.step===rehearsalSteps[index])
+  })
+  const eligible=totalsMatch&&validHistory&&order.status==='pending_payment'&&order.owner_matches===true&&order.valid_simulation===true&&
     !order.actual_payment&&!order.actual_shipment&&items.length>0&&items.length===Number(holdCount?.count)&&
-    items.every(item=>(item.kind==='physical'||item.kind==='digital')&&item.quantity===item.hold_quantity&&item.state==='held'&&item.hold_valid===true)&&
+    items.every(item=>(item.kind==='physical'||item.kind==='digital')&&item.quantity===item.hold_quantity&&item.state==='held'&&item.hold_valid===true&&Number(item.stock_reserved)>=Number(item.quantity))&&
     (physical?(order.shipping_present===true&&order.address_present===true):(!order.shipping_present&&!order.address_present))
   return {order_id:id,order_status:String(order.status),eligible,
     groups:(['digital','physical'] as const).filter(kind=>items.some(item=>item.kind===kind)).map(kind=>{
