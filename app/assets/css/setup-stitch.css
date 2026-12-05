@@ -1148,3 +1148,9 @@ html[dir='rtl'] .studio-page .studio-brand-option {
   .studio-page .focused-side-spec,
   .studio-page .focused-side-spec + .focused-side-spec { padding: 8px; }
 }
+
+/* Owner review: remove informational clutter; keep the reset control and
+   actionable incompatibility warnings, not the general report card. */
+.studio-page .studio-library-footer { justify-content: flex-end; }
+.studio-page .studio-conflict-alert { margin-top: 20px; }
+.studio-page .studio-conflict-title { margin: 0 0 12px; color: #ffb7c8; font-size: 15px; font-weight: 750; }

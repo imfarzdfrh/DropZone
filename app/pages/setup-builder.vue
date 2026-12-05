@@ -4,7 +4,7 @@ import {
   getSetupPart, setupParts, type SetupPart, type SetupSelection, type SetupSlot,
 } from '~/data/setup/parts';
 import {
-  evaluateSetup, recommendParts, catalogReadyIds, estimatedPowerRequirement, selectedParts,
+  evaluateSetup, recommendParts, catalogReadyIds, selectedParts,
 } from '~/utils/setupCompatibility';
 import { setupShowcaseArtwork } from '~/utils/setupShowcase';
 import { brandsForSlot, filterByBrand, setupBrandLabel } from '~/data/setup/brands';
@@ -33,14 +33,12 @@ const activeTab = ref<'studio' | 'pc'>('studio');
 const hydrated = ref(false);
 const message = ref('');
 const isBusy = ref(false);
-const clearConfirmationOpen = ref(false);
 const productList = ref<HTMLElement | null>(null);
 const accent = '#b95cff';
 const isPcArea = computed(() => activeTab.value === 'pc');
 const numberFmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
 const studioPicture = (slot: SetupSlot) => setupShowcaseArtwork[slot];
 const availableSlotParts = computed(() => visibleCandidates.value.length);
-const currentModelIndex = computed(() => visibleCandidates.value.findIndex((item) => item.part.id === selection.value[activeSlot.value]) + 1);
 const completionPercent = computed(() => Math.round((chosenParts.value.length / setupSlots.length) * 100));
 
 const STORAGE_KEY = 'dropzone-setup-builder-v1';
@@ -92,7 +90,6 @@ const moneyToman = (amount: string | bigint) => BigInt(amount).toLocaleString(lo
 const liveReady = computed(() => chosenParts.value.filter(part => part.catalogVariantId && (part.availableUnits ?? 0) > 0));
 const readyToCart = computed(() => catalogReadyIds(selection.value, allParts.value));
 const previewOnlyCount = computed(() => chosenParts.value.filter((part) => !part.catalogId).length);
-const estimateWatts = computed(() => estimatedPowerRequirement(selection.value, allParts.value));
 const candidates = computed(() => recommendParts(selection.value, activeSlot.value, allParts.value));
 const visibleSlots = computed<SetupSlot[]>(() => activeTab.value === 'studio'
   ? selectableSetupSlots : ['case', ...internalSetupSlots]);
@@ -198,17 +195,6 @@ function saveBuild() {
   } catch {
     message.value = L('Unable to save in this browser.', 'ذخیره در این مرورگر امکان‌پذیر نیست.');
   }
-}
-function clearBuild() {
-  // Clearing the draft must NOT restore the six demo parts. An empty object is
-  // a valid persisted selection and stays empty on reload.
-  selection.value = {};
-  brandFilters.value = {};
-  activeSlot.value = 'monitor';
-  activeTab.value = 'studio';
-  clearConfirmationOpen.value = false;
-  void router.replace({ path: '/setup-builder', query: {} });
-  message.value = L('Your selected setup is empty. Choose the first item to start again.', 'لیست ستاپ خالی شد. برای شروع دوباره اولین محصول را انتخاب کن.');
 }
 function reset() {
   brandFilters.value = {};
@@ -370,8 +356,6 @@ async function addAvailable() {
             </div>
           </div>
           <div class="studio-library-footer">
-            <span>{{ L('Model changes update the preview', 'تغییر مدل همگام با پیش‌نمایش') }}</span>
-            <kbd>← / →</kbd>
             <button type="button" class="studio-reset-btn" @click="reset">{{ L('Restore default setup', 'بازیابی ستاپ اولیه') }}</button>
           </div>
         </aside>
@@ -382,22 +366,17 @@ async function addAvailable() {
             :part="selected(activeSlot)"
             :live-commerce-enabled="liveCommerceEnabled"
             :accent="accent"
-            :model-index="currentModelIndex"
-            :model-count="visibleCandidates.length"
             :can-navigate="visibleCandidates.length > 1"
             @previous="stepModel(-1)"
             @next="stepModel(1)"
           />
 
-          <p class="studio-navigation-hint">{{ L('Use left and right arrows to change models', 'برای تغییر مدل از فلش‌های چپ و راست استفاده کن') }}</p>
         </section>
 
         <aside class="studio-inspector" :aria-label="L('Selected setup summary', 'خلاصه ستاپ انتخابی')">
           <SetupSummaryHeading
-            v-model:confirmation-open="clearConfirmationOpen"
             :selected-count="chosenParts.length"
             :slot-count="setupSlots.length"
-            @clear="clearBuild"
           />
 
           <div class="studio-progress-section">
@@ -429,8 +408,8 @@ async function addAvailable() {
             </button>
 
             <SetupCompatibilityReport
+              v-if="compatibility.verdict === 'incompatible'"
               :compatibility="compatibility"
-              :estimate-watts="estimateWatts"
               @fix="changeSlot"
             />
           </div>

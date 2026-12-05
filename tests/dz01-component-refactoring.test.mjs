@@ -4,32 +4,27 @@ import test from 'node:test';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('setup page delegates summary actions but retains draft ownership', () => {
+test('summary heading is read-only and removed controls are not rendered', () => {
   const page = read('app/pages/setup-builder.vue');
   const summary = read('app/components/setup/SetupSummaryHeading.vue');
-  assert.match(page, /<SetupSummaryHeading\s+v-model:confirmation-open="clearConfirmationOpen"/);
-  assert.match(page, /@clear="clearBuild"/);
-  assert.match(page, /function clearBuild\(\)\s*\{[\s\S]*?selection\.value = \{\}/);
+  const showcase = read('app/components/setup/SetupProductShowcase.vue');
+  assert.match(page, /<SetupSummaryHeading\s+:selected-count="chosenParts.length"/);
   assert.match(summary, /class="studio-summary-heading"/);
-  assert.match(summary, /:disabled="!selectedCount"/);
-  assert.match(summary, /emit\('update:confirmationOpen', false\)/);
-  assert.match(summary, /emit\('clear'\)/);
-  assert.doesNotMatch(summary, /localStorage|router\.|useCommerceCart/);
+  assert.doesNotMatch(summary, /studio-clear-actions|confirmationOpen|defineEmits|localStorage|router\.|useCommerceCart/);
+  assert.doesNotMatch(page, /clearBuild|clearConfirmationOpen|Model changes update the preview|<kbd>←/);
+  assert.doesNotMatch(showcase, /class="focused-product-header"|modelIndex\?:|modelCount\?:/);
 });
 
-test('compatibility report is presentational and keeps verified, unknown and conflict states', () => {
+test('general compatibility report is removed but blocking conflicts remain actionable', () => {
   const page = read('app/pages/setup-builder.vue');
   const report = read('app/components/setup/SetupCompatibilityReport.vue');
-  assert.match(page, /<SetupCompatibilityReport\s+:compatibility="compatibility"\s+:estimate-watts="estimateWatts"\s+@fix="changeSlot"/);
+  assert.match(page, /<SetupCompatibilityReport\s+v-if="compatibility.verdict === 'incompatible'"/);
   assert.match(page, /evaluateSetup\(selection\.value, allParts\.value\)/);
-  assert.match(report, /class="studio-system-report"/);
-  assert.match(report, /compatibility\.verdict === 'compatible'/);
-  assert.match(report, /compatibility\.verdict === 'unknown'/);
-  assert.match(report, /compatibility\.verdict === 'incompatible'/);
-  assert.match(report, /compatibility\.verifiedRules\.length/);
-  assert.match(report, /issue in compatibility\.issues/);
+  assert.match(page, /if \(compatibility\.value\.verdict === 'incompatible'\)/);
+  assert.match(report, /class="studio-conflict-alert"/);
+  assert.match(report, /issue\.severity === 'error'/);
   assert.match(report, /emit\('fix', issue\.slots\[0\]!\)/);
-  assert.doesNotMatch(report, /evaluateSetup\(|useCommerceCart\(/);
+  assert.doesNotMatch(report, /studio-system-report|studio-report-title|compatibility\.verifiedRules\.length|evaluateSetup\(|useCommerceCart\(/);
 });
 
 test('initial and reset demo selections share one factory while live starts empty', () => {

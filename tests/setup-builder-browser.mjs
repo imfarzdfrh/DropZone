@@ -34,11 +34,11 @@ try {
   assert.equal(ssr.status(), 200, 'Direct SSR should not produce 500');
   await page.locator('.studio-stage').waitFor();
   assert.equal(await page.locator('.studio-summary-item').count(), 6);
-  assert.match(await page.locator('.studio-report-title').innerText(), /NOT VERIFIED/,
-    'Demo inventory must never be presented as fully compatible');
+  assert.equal(await page.locator('.studio-system-report, .studio-report-title, .studio-conflict-alert').count(), 0,
+    'Unknown compatibility must not show the removed report or a verified claim');
   assert.equal(await page.locator('.studio-progress-track').getAttribute('aria-valuenow'), '50');
   assert.equal((await page.locator('.studio-summary-purchase .studio-grand-total strong').textContent())?.trim(), '$974');
-  assert.equal(await page.locator('.focused-product-count').textContent(), 'Model 2 of 2');
+  assert.equal(await page.locator('.focused-product-header, .focused-product-count, .studio-clear-actions, .studio-library-footer kbd, .studio-library-footer > span').count(), 0, 'Requested UI sections are removed');
   // Desktop builder is one screen: no document-level vertical overflow.
   // Extra model/brand results may scroll inside their own bounded controls.
   for (const viewport of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
@@ -68,14 +68,13 @@ try {
         brand: size('.studio-brand-label'),
         product: size('.focused-product-name'),
         description: size('.focused-product-summary'),
-        report: size('.studio-report-title'),
         cart: size('.studio-add-cart'),
       };
     });
     assert.ok(readability.title >= 16 && readability.summary >= 16, 'Panel titles must be readable');
     assert.ok(readability.category >= 13 && readability.brand >= 13, 'Category and brand labels must be readable');
     assert.ok(readability.product >= 24 && readability.description >= 14, 'Preview typography must be readable');
-    assert.ok(readability.report >= 14 && readability.cart >= 14, 'Summary and purchase typography must be readable');
+    assert.ok(readability.cart >= 14, 'Purchase typography must be readable');
     assert.ok(await page.locator('.studio-layout').evaluate(el => parseFloat(getComputedStyle(el).columnGap)) >= 24);
     assert.ok(await page.locator('.studio-library-body').evaluate(el => getComputedStyle(el).overflowY === 'auto'));
     const previewFooter = await page.locator('.focused-product-details').evaluate(el => ({
@@ -295,14 +294,14 @@ try {
   assert.equal(await page.locator('.studio-product-tile').count(), 1);
   await page.getByRole('button', { name: 'Intel Core i5-12400F' }).click();
   await page.getByText(/CPU socket LGA1700 does not match motherboard socket AM5/).waitFor();
-  assert.match(await page.locator('.studio-report-title').innerText(), /INCOMPATIBLE/);
+  assert.match(await page.locator('.studio-conflict-title').innerText(), /Incompatible components/);
   assert.ok(await page.locator('.studio-report-issue.critical').count() >= 1,
     'A manufacturer-sourced CPU/socket conflict must be blocking');
   await brands.getByRole('button', { name: /AMD.*Ryzen/ }).click();
   assert.equal(await page.locator('.studio-product-tile').count(), 2);
   await page.getByRole('button', { name: 'AMD Ryzen 5 7600' }).click();
   assert.equal(await page.locator('.studio-report-issue.critical').count(), 0);
-  assert.match(await page.locator('.studio-report-title').innerText(), /NOT VERIFIED/,
+  assert.equal(await page.locator('.studio-conflict-alert, .studio-system-report, .studio-report-title').count(), 0,
     'Passing only the socket check must not imply full compatibility');
 
   // GPU facets are chip vendors: NVIDIA / AMD / Intel.
@@ -385,33 +384,16 @@ try {
   assert.equal(await page.locator('.focused-product-image').evaluate(el => getComputedStyle(el).transitionDuration),
     '0s');
 
-  // A dedicated Start over button must clear the draft instead of silently
-  // restoring demo components. Confirm/cancel are reachable in the sidebar.
+  // Empty saved setups remain valid even though the clear-all UI was removed.
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base + '/setup-builder');
-  const clear = page.getByRole('button', { name: 'Start over — clear all' });
-  await clear.click();
-  await page.getByRole('button', { name: 'Cancel' }).click();
-  assert.equal(await page.locator('.studio-summary-item').count(), 6,
-    'Cancelling clear must retain every selected component');
-  await clear.click();
-  await page.getByText('Remove every selected item?').waitFor();
-  await page.getByRole('button', { name: 'Clear all', exact: true }).click();
+  await page.evaluate(() => localStorage.setItem('dropzone-setup-builder-v1', '{}'));
+  await page.reload();
   await page.getByText('Choose a model to start.').waitFor();
   assert.equal(await page.locator('.studio-summary-item').count(), 0);
   assert.equal(await page.locator('.studio-progress-track').getAttribute('aria-valuenow'), '0');
-  assert.equal((await page.locator('.studio-grand-total strong').textContent())?.trim(), '$0');
   assert.equal(await page.locator('.studio-add-cart').isDisabled(), true);
-  assert.equal(await clear.isDisabled(), true);
-  // After clearing, the out-in image transition removes the previous model asynchronously.
-  await page.locator('.focused-product-image').waitFor({ state: 'detached' });
-  assert.equal(await page.locator('.focused-product-image').count(), 0);
-  assert.equal(new URL(page.url()).search, '', 'Shared-link selections should be cleared too');
-  assert.equal(await page.evaluate(() => localStorage.getItem('dropzone-setup-builder-v1')), '{}');
-  await page.reload();
-  await page.getByText('Choose a model to start.').waitFor();
-  assert.equal(await page.locator('.studio-summary-item').count(), 0,
-    'Empty setup must survive reload without reloading demo data');
+  assert.equal(await page.locator('.studio-clear-actions, .focused-product-header, .studio-system-report').count(), 0);
   await page.getByRole('button', { name: 'Velocity 24 FHD' }).click();
   assert.equal(await page.locator('.studio-summary-item').count(), 1);
   assert.equal((await page.locator('.studio-grand-total strong').textContent())?.trim(), '$189');
