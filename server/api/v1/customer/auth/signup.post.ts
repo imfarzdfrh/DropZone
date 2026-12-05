@@ -3,7 +3,7 @@ import { useCommerceDb } from '../../../../utils/commerce-db'
 import {
   attachGuestCart, authNoStore, checkRateLimit, customerEmail, customerPassword,
   passwordHash, peerHash, recordAttempt, requireAuthEnabled, requireCustomerOrigin,
-  startCustomerSession,
+  setCustomerSessionCookie, startCustomerSession,
 } from '../../../../utils/customer-auth'
 export default defineEventHandler(async (event) => {
   authNoStore(event)
@@ -31,8 +31,8 @@ export default defineEventHandler(async (event) => {
     await tx`INSERT INTO commerce_customer_credentials (customer_id,password_hash)
       VALUES (${String(customer!.id)}::uuid,${hash})`
     await attachGuestCart(event, tx, String(customer!.id))
-    await startCustomerSession(event, tx, String(customer!.id))
-    return { conflict: false as const, data: {
+    const token = await startCustomerSession(event, tx, String(customer!.id))
+    return { conflict: false as const, token, data: {
       id: String(customer!.id), email, full_name: name, phone: '', bio: '',
       created_at: (customer!.created_at as Date).toISOString(), email_verified: false,
     } }
@@ -43,5 +43,6 @@ export default defineEventHandler(async (event) => {
     throw error
   })
   if (result.conflict) throw createError({ statusCode: 409, statusMessage: 'Account cannot be created with this email' })
+  setCustomerSessionCookie(event, result.token)
   return { data: result.data }
 })
