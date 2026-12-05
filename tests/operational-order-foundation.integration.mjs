@@ -141,6 +141,24 @@ try {
     await sleep(150)
   }
   assert.equal(ready,true,'Nuxt did not start')
+  const healthResponse=await request('/api/v1/health/ready')
+  assert.equal(healthResponse.status,200)
+  assert.match(healthResponse.headers.get('cache-control')||'',/no-store/)
+  assert.equal(healthResponse.headers.get('x-content-type-options'),'nosniff')
+  const privateAdminResponse=await request('/api/v1/admin/products',{cookie:'dz_admin_session='+adminToken})
+  assert.equal(privateAdminResponse.status,200,await privateAdminResponse.clone().text())
+  assert.match(privateAdminResponse.headers.get('cache-control')||'',/no-store/)
+  const unauthorizedAdmin=await request('/api/v1/admin/products')
+  assert.equal(unauthorizedAdmin.status,401)
+  assert.match(unauthorizedAdmin.headers.get('cache-control')||'',/no-store/)
+  for(const name of ['forwarded','x-forwarded-for','x-forwarded-host','x-forwarded-proto','via','x-real-ip']){
+    const proxyResponse=await fetch(base+'/api/v1/sandbox/operational-drafts',{
+      headers:{Cookie:cookie(oneToken),[name]:'127.0.0.1'}
+    })
+    assert.equal(proxyResponse.status,404,'Sandbox must reject proxy indicator '+name)
+  }
+  assert.equal((await request('/api/v1/sandbox/operational-drafts',{cookie:cookie(oneToken)})).status,200)
+
 
   assert.equal((await order(unverifiedToken,'240000','op_unverified_20261108')).status,409)
   assert.equal((await request('/api/v1/sandbox/operational-drafts',{
