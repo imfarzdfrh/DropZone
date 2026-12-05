@@ -46,7 +46,7 @@ function movePage(next: number) {
       <nav v-if="data && data.pagination.totalPages > 1" class="dz-live-pagination" :aria-label="fa ? 'صفحه‌بندی تخفیف‌ها' : 'Deal pages'">
         <Button type="button" :disabled="page <= 1" @click="movePage(page - 1)" variant="outline" size="sm">{{ fa ? 'قبلی' : 'Previous' }}</Button>
         <span>{{ page }} / {{ data.pagination.totalPages }}</span>
-        <Button type="button" :disabled="page  variant="outline" size="sm">= data.pagination.totalPages" @click="movePage(page + 1)">{{ fa ? 'بعدی' : 'Next' }}</Button>
+        <Button type="button" :disabled="page >= data.pagination.totalPages" @click="movePage(page + 1)" variant="outline" size="sm">{{ fa ? 'بعدی' : 'Next' }}</Button>
       </nav>
     </template>
   </section>

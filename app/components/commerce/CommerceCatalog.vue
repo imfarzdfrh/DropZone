@@ -117,7 +117,7 @@ function clearFilters() {
       <nav v-if="data && data.pagination.totalPages > 1" class="dz-live-pagination" :aria-label="fa ? 'صفحه‌بندی محصولات' : 'Product pages'">
         <Button type="button" :disabled="page <= 1" @click="movePage(page - 1)" variant="outline" size="sm">{{ fa ? 'قبلی' : 'Previous' }}</Button>
         <span>{{ page }} / {{ data.pagination.totalPages }}</span>
-        <Button type="button" :disabled="page  variant="outline" size="sm">= data.pagination.totalPages" @click="movePage(page + 1)">{{ fa ? 'بعدی' : 'Next' }}</Button>
+        <Button type="button" :disabled="page >= data.pagination.totalPages" @click="movePage(page + 1)" variant="outline" size="sm">{{ fa ? 'بعدی' : 'Next' }}</Button>
       </nav>
     </template>
     <p class="dz-live-checkout-note">{{ fa ? 'ثبت سفارش و پرداخت آنلاین هنوز فعال نشده است.' : 'Checkout and online payment are not enabled yet.' }}</p>
