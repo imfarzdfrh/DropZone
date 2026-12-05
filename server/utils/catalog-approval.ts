@@ -52,7 +52,7 @@ export async function catalogApprovalSnapshot(sql: CatalogSql, productId: string
     typeof product.specifications === 'object' &&
     Object.keys(product.specifications as Record<string, unknown>).length > 0
   const validActiveVariants = variants.filter(v => v.is_active &&
-    BigInt(String(v.price_toman)) > 0n &&
+    BigInt(String(v.sale_price_toman ?? v.price_toman)) > 0n &&
     Number(v.stock_on_hand) > Number(v.stock_reserved))
   const readyForReview = product.status === 'active' && product.category_active &&
     hasImage && hasSpecifications && validActiveVariants.length > 0
