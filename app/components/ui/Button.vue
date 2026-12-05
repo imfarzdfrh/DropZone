@@ -43,7 +43,7 @@ const buttonClasses = computed(() => [
       props.variant === 'primary',
     'border-border bg-surface text-foreground hover:border-primary/50':
       props.variant === 'secondary',
-    'border-primary/60 bg-transparent text-primary hover:border-primary aria-pressed:bg-primary/15': props.variant === 'outline',
+    'border-primary/60 bg-transparent text-primary-text hover:border-primary aria-pressed:bg-primary/15': props.variant === 'outline',
     'border-transparent bg-transparent text-foreground hover:bg-surface/40': props.variant === 'ghost',
     'border-danger/50 bg-danger/10 text-danger-tint-50 hover:border-danger-tint-25': props.variant === 'danger',
     'min-h-11 px-3 text-sm': props.size === 'sm',
@@ -73,7 +73,7 @@ const liquidClasses = computed(() => {
 const contentClasses = computed(() => [
   'ui-button-content relative z-10 flex items-center gap-2 transition-colors duration-300',
   {
-    'group-hover/button:text-primary-foreground group-disabled/button:text-primary!': props.variant === 'outline',
+    'group-hover/button:text-primary-foreground group-disabled/button:text-primary-text!': props.variant === 'outline',
     'group-hover/button:text-white': props.variant === 'danger',
     'group-disabled/button:text-danger-tint-50!': props.variant === 'danger',
   },
@@ -136,7 +136,7 @@ defineExpose({
 .ui-button[data-size='md'], .ui-button[data-size='lg'] { font-size: 1rem; }
 .ui-button[data-variant='primary'] { color: var(--color-primary-foreground); }
 .ui-button[data-variant='secondary'], .ui-button[data-variant='ghost'] { color: var(--color-foreground); }
-.ui-button[data-variant='outline'] { color: var(--color-primary); }
+.ui-button[data-variant='outline'] { color: var(--color-primary-text); }
 .ui-button[data-variant='danger'] { color: var(--color-danger-tint-50); }
 .ui-button-content {
   width: 100%;

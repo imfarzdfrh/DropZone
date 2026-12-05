@@ -6,14 +6,16 @@
   --color-border: #333d47;
   --color-foreground: #f2f0e9;
   --color-muted: #adb5bf;
-  --color-primary: #a3e635;
-  --color-primary-hover: #bef264;
-  --color-primary-foreground: #171a1e;
+  --color-primary: #8b5cf6;
+  --color-primary-hover: #a78bfa;
+  --color-primary-foreground: #08080c;
   --color-success: #22c55e;
   --color-danger: #f08c7e;
   --color-info: #4cc9f0;
   --color-white: #ffffff;
   --color-black: #000000;
+  /* Accent text on dark surfaces needs a lighter shade than the fill. */
+  --color-primary-text: var(--color-primary-hover);
   --color-muted-foreground: var(--color-muted);
   --color-warning: var(--color-primary);
   --color-primary-shade-15: color-mix(in srgb, var(--color-primary) 15%, var(--color-background));

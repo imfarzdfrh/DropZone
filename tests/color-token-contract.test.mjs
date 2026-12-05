@@ -37,6 +37,7 @@ test('one central theme declares a small editable palette and semantic aliases',
   for (const [legacy, semantic] of Object.entries({ bg:'background', surface:'surface', raised:'raised', border:'border', text:'foreground', muted:'muted', accent:'primary' })) {
     assert.ok(read('app/assets/css/store.css').includes('--dz-' + legacy + ': var(--color-' + semantic + ');'));
   }
+  assert.match(theme, /--color-primary-text:\s*var\(--color-primary-hover\)/);
   assert.match(theme, /--color-danger-hover:\s*color-mix\(/);
   assert.match(theme, /--color-warning:\s*var\(--color-primary\)/);
 });
@@ -62,6 +63,9 @@ test('text and action colors retain accessible normal-text contrast', () => {
     [tokens.foreground, tokens.background],
     [tokens['primary-foreground'], tokens.primary],
     [tokens['primary-foreground'], tokens['primary-hover']],
+    [tokens['primary-hover'], tokens.background],
+    [tokens['primary-hover'], tokens.surface],
+    [tokens['primary-hover'], tokens.raised],
   ]) {
     assert.ok(contrast(foreground, background) >= 4.5,
       'Insufficient contrast for ' + foreground + ' on ' + background);
