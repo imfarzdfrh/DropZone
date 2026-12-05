@@ -91,14 +91,14 @@ watch(
               <span>{{ t('Email-based support') }}</span>
             </div>
           </div>
-          <button
+          <Button
             type="button"
             class="dz-chat-close"
             :aria-label="t('Close support chat')"
             @click="closePanel"
-          >
+           variant="ghost" size="icon">
             <X :size="20" aria-hidden="true" />
-          </button>
+          </Button>
         </header>
 
         <div class="dz-chat-content">
@@ -142,11 +142,11 @@ watch(
             <NuxtLink to="/support" class="dz-chat-help-link" @click="isOpen = false">
               {{ t('Help center') }}
             </NuxtLink>
-            <button class="dz-chat-send" type="submit" :disabled="!message.trim() || !supportAvailable">
+            <Button class="dz-chat-send" type="submit" :disabled="!message.trim() || !supportAvailable" variant="primary" size="sm">
               <Mail :size="17" aria-hidden="true" />
               {{ t('Open email') }}
               <Send :size="15" aria-hidden="true" />
-            </button>
+            </Button>
           </div>
           <p v-if="statusMessage" class="dz-chat-status" role="status">{{ statusMessage }}</p>
           <p class="dz-chat-disclaimer">
@@ -213,18 +213,18 @@ watch(
   width: 46px;
   height: 46px;
   padding: 0;
-  border: 1px solid rgb(105 204 226 / 44%);
+  border: 1px solid color-mix(in srgb, var(--color-info) 44%, transparent);
   border-radius: 15px;
   background:
-    linear-gradient(135deg, rgb(255 255 255 / 11%), transparent 32%) padding-box,
-    linear-gradient(150deg, rgb(20 49 69 / 94%), rgb(10 19 35 / 96%) 70%, rgb(51 35 27 / 90%)) border-box;
-  color: #e6faff;
+    linear-gradient(135deg, color-mix(in srgb, var(--color-white) 11%, transparent), transparent 32%) padding-box,
+    linear-gradient(150deg, color-mix(in srgb, var(--color-info-shade-15) 94%, transparent), color-mix(in srgb, var(--color-background) 96%, transparent) 70%, color-mix(in srgb, var(--color-raised) 90%, transparent)) border-box;
+  color: var(--color-foreground);
   cursor: pointer;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 18%),
-    0 10px 25px rgb(0 0 0 / 28%),
-    -3px -3px 16px rgb(55 215 240 / 12%),
-    3px 4px 17px rgb(255 161 69 / 10%);
+    inset 0 1px 0 color-mix(in srgb, var(--color-white) 18%, transparent),
+    0 10px 25px color-mix(in srgb, var(--color-black) 28%, transparent),
+    -3px -3px 16px color-mix(in srgb, var(--color-info) 12%, transparent),
+    3px 4px 17px color-mix(in srgb, var(--color-primary-tint-25) 10%, transparent);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   transition: transform 230ms ease, box-shadow 230ms ease, border-color 230ms ease;
@@ -239,12 +239,12 @@ watch(
   padding: 1px;
   border-radius: inherit;
   background: conic-gradient(from 20deg,
-    rgb(255 174 84 / 92%), transparent 72deg,
-    rgb(61 211 241 / 20%) 150deg, rgb(53 215 236 / 93%) 225deg,
-    transparent 302deg, rgb(255 174 84 / 92%));
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    color-mix(in srgb, var(--color-primary-tint-25) 92%, transparent), transparent 72deg,
+    color-mix(in srgb, var(--color-info) 20%, transparent) 150deg, color-mix(in srgb, var(--color-info) 93%, transparent) 225deg,
+    transparent 302deg, color-mix(in srgb, var(--color-primary-tint-25) 92%, transparent));
+  -webkit-mask: linear-gradient(var(--color-white) 0 0) content-box, linear-gradient(var(--color-white) 0 0);
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(var(--color-white) 0 0) content-box, linear-gradient(var(--color-white) 0 0);
   mask-composite: exclude;
   content: '';
   pointer-events: none;
@@ -257,7 +257,7 @@ watch(
   z-index: 0;
   inset: 5px;
   border-radius: 11px;
-  background: radial-gradient(circle at 24% 18%, rgb(51 207 231 / 13%), transparent 65%);
+  background: radial-gradient(circle at 24% 18%, color-mix(in srgb, var(--color-info) 13%, transparent), transparent 65%);
   content: '';
   pointer-events: none;
 }
@@ -269,58 +269,58 @@ watch(
   width: 34px;
   height: 34px;
   overflow: visible;
-  filter: drop-shadow(0 0 4px rgb(71 220 241 / 23%));
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-info-tint-25) 23%, transparent));
   transition: transform 240ms cubic-bezier(.2,.8,.2,1.2), filter 240ms ease;
 }
 
 .dz-chat-robot-face {
-  fill: rgb(8 22 38 / 68%);
-  stroke: #d1faff;
+  fill: color-mix(in srgb, var(--color-background) 68%, transparent);
+  stroke: var(--color-info-tint-75);
   stroke-width: 2;
 }
 .dz-chat-robot-band,
 .dz-chat-robot-antenna {
-  stroke: #7de5fa;
+  stroke: var(--color-info-tint-50);
   stroke-width: 2.2;
 }
 .dz-chat-robot-antenna-tip {
-  fill: #ffc36d;
-  filter: drop-shadow(0 0 2px rgb(255 188 98 / 70%));
+  fill: var(--color-primary-tint-50);
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--color-primary-tint-50) 70%, transparent));
 }
 .dz-chat-robot-ear {
-  fill: #26bfe6;
-  stroke: #8cf4ff;
+  fill: var(--color-info-shade-90);
+  stroke: var(--color-info-tint-75);
   stroke-width: 1.4;
 }
 .dz-chat-robot-eye {
-  fill: #85f6ff;
-  filter: drop-shadow(0 0 2px rgb(96 226 246 / 70%));
+  fill: var(--color-info-tint-75);
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--color-info-tint-25) 70%, transparent));
 }
 .dz-chat-robot-mic {
-  stroke: #ffc579;
+  stroke: var(--color-primary-tint-50);
   stroke-width: 2;
 }
 .dz-chat-robot-mic-tip {
-  fill: #ffb658;
-  stroke: #ffe8ac;
+  fill: var(--color-primary-tint-25);
+  stroke: var(--color-primary-tint-75);
   stroke-width: 1;
 }
 .dz-chat-close-icon {
   position: relative;
   z-index: 1;
-  color: #e7f9ff;
+  color: var(--color-foreground);
 }
 
 .dz-chat-launcher:hover,
 .dz-chat-launcher[aria-expanded='true'] {
   animation: none;
   transform: translateY(-3px);
-  border-color: rgb(101 228 247 / 78%);
+  border-color: color-mix(in srgb, var(--color-info-tint-50) 78%, transparent);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 22%),
-    0 14px 26px rgb(0 0 0 / 36%),
-    -3px -3px 20px rgb(55 215 240 / 28%),
-    4px 5px 22px rgb(255 161 69 / 20%);
+    inset 0 1px 0 color-mix(in srgb, var(--color-white) 22%, transparent),
+    0 14px 26px color-mix(in srgb, var(--color-black) 36%, transparent),
+    -3px -3px 20px color-mix(in srgb, var(--color-info) 28%, transparent),
+    4px 5px 22px color-mix(in srgb, var(--color-primary-tint-25) 20%, transparent);
 }
 
 .dz-chat-launcher:hover::before,
@@ -331,7 +331,7 @@ watch(
 .dz-chat-launcher:hover .dz-chat-robot,
 .dz-chat-launcher:focus-visible .dz-chat-robot {
   transform: translateY(-1px) scale(1.06);
-  filter: drop-shadow(0 0 5px rgb(71 220 241 / 44%));
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--color-info-tint-25) 44%, transparent));
 }
 
 .dz-chat-launcher:active {
@@ -339,24 +339,24 @@ watch(
 }
 .dz-chat-launcher:focus-visible,
 .dz-chat-panel :is(button, a):focus-visible {
-  outline: 2px solid #5bf5e5;
+  outline: 2px solid var(--color-info-tint-50);
   outline-offset: 3px;
 }
 
 @keyframes dz-chat-soft-glow {
   0%, 100% {
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 18%),
-      0 10px 25px rgb(0 0 0 / 28%),
-      -3px -3px 16px rgb(55 215 240 / 12%),
-      3px 4px 17px rgb(255 161 69 / 10%);
+      inset 0 1px 0 color-mix(in srgb, var(--color-white) 18%, transparent),
+      0 10px 25px color-mix(in srgb, var(--color-black) 28%, transparent),
+      -3px -3px 16px color-mix(in srgb, var(--color-info) 12%, transparent),
+      3px 4px 17px color-mix(in srgb, var(--color-primary-tint-25) 10%, transparent);
   }
   50% {
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 18%),
-      0 10px 25px rgb(0 0 0 / 28%),
-      -3px -3px 20px rgb(55 215 240 / 24%),
-      3px 4px 19px rgb(255 161 69 / 18%);
+      inset 0 1px 0 color-mix(in srgb, var(--color-white) 18%, transparent),
+      0 10px 25px color-mix(in srgb, var(--color-black) 28%, transparent),
+      -3px -3px 20px color-mix(in srgb, var(--color-info) 24%, transparent),
+      3px 4px 19px color-mix(in srgb, var(--color-primary-tint-25) 18%, transparent);
   }
 }
 .dz-chat-tooltip {
@@ -365,17 +365,17 @@ watch(
   top: 50%;
   transform: translateY(-50%);
   white-space: nowrap;
-  border: 1px solid #3b4c58;
+  border: 1px solid var(--color-info-shade-30);
   border-radius: 9px;
   padding: 8px 12px;
-  color: #f3f6f9;
-  background: #1a2531;
+  color: var(--color-foreground);
+  background: var(--color-surface);
   font-size: 12px;
   font-weight: 600;
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms ease;
-  box-shadow: 0 8px 22px rgb(0 0 0 / 25%);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--color-black) 25%, transparent);
 }
 .dz-chat-launcher:hover .dz-chat-tooltip,
 .dz-chat-launcher:focus-visible .dz-chat-tooltip {
@@ -390,11 +390,11 @@ watch(
   width: min(375px, calc(100vw - 32px));
   max-height: min(620px, calc(100dvh - 116px));
   overflow: hidden;
-  border: 1px solid rgb(103 189 224 / 30%);
+  border: 1px solid var(--dz-panel-border);
   border-radius: 19px;
-  color: #f3f6fa;
-  background: #111e2e;
-  box-shadow: 0 22px 60px rgb(0 0 0 / 51%), 0 0 25px rgb(44 193 226 / 9%);
+  color: var(--color-foreground);
+  background: var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
   text-align: start;
 }
 .dz-chat-header {
@@ -404,8 +404,8 @@ watch(
   justify-content: space-between;
   gap: 12px;
   padding: 15px 18px;
-  background: linear-gradient(110deg, #21364b, #15263a);
-  border-bottom: 1px solid rgb(108 165 197 / 24%);
+  background: linear-gradient(110deg, var(--color-info-shade-15), var(--color-surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--color-info-shade-90) 24%, transparent);
 }
 .dz-chat-heading {
   display: flex;
@@ -419,39 +419,23 @@ watch(
   height: 44px;
   display: grid;
   place-items: center;
-  border: 1px solid rgb(91 245 229 / 23%);
+  border: 1px solid color-mix(in srgb, var(--color-info-tint-50) 23%, transparent);
   border-radius: 14px;
-  color: #5bf5e5;
-  background: rgb(91 245 229 / 9%);
+  color: var(--color-info-tint-50);
+  background: color-mix(in srgb, var(--color-info-tint-50) 9%, transparent);
 }
 .dz-chat-heading strong {
   display: block;
   font-size: 15px;
-  color: #fff;
+  color: var(--color-white);
 }
 .dz-chat-heading span:not(.dz-chat-avatar) {
   display: block;
   margin-top: 3px;
-  color: #a9bec9;
+  color: var(--color-muted);
   font-size: 12px;
 }
-.dz-chat-close {
-  display: grid;
-  place-items: center;
-  flex: 0 0 38px;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  background: transparent;
-  color: #ccd6de;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  cursor: pointer;
-}
-.dz-chat-close:hover {
-  background: #2c3d49;
-  color: #fff;
-}
+.dz-chat-close { flex-shrink: 0; }
 .dz-chat-content {
   min-height: 0;
   overflow-y: auto;
@@ -461,10 +445,10 @@ watch(
 .dz-chat-availability {
   margin: 0 0 20px;
   padding: 9px 11px;
-  border: 1px solid #3b4650;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
-  background: #1b2733;
-  color: #b7c7d2;
+  background: var(--color-raised);
+  color: var(--color-muted);
   font-size: 12px;
   line-height: 1.7;
 }
@@ -480,16 +464,16 @@ watch(
   place-items: center;
   border-radius: 11px;
   font: 900 17px/1 sans-serif;
-  color: #15202c;
-  background: #efad4b;
+  color: var(--color-surface);
+  background: var(--color-primary-tint-25);
 }
 .dz-chat-bubble {
   margin: 0;
   padding: 13px 14px;
   border-radius: 13px;
   border-start-start-radius: 4px;
-  background: #253441;
-  color: #f1f5f7;
+  background: var(--color-info-shade-15);
+  color: var(--color-foreground);
   font-size: 13px;
   line-height: 1.85;
 }
@@ -503,29 +487,29 @@ watch(
   padding: 8px 12px;
   min-height: 36px;
   border-radius: 10px;
-  border: 1px solid #3c5866;
-  background: #182631;
-  color: #c3d7e1;
+  border: 1px solid var(--color-info-shade-45);
+  background: var(--color-surface);
+  color: var(--color-foreground);
   font-size: 12px;
   cursor: pointer;
   transition: background 180ms ease, border-color 180ms ease;
 }
 .dz-chat-topic:hover,
 .dz-chat-topic[aria-pressed='true'] {
-  color: #5bf5e5;
-  border-color: #438e95;
-  background: #1f3840;
+  color: var(--color-info-tint-50);
+  border-color: var(--color-info-shade-75);
+  background: var(--color-border);
 }
 .dz-chat-compose {
   flex-shrink: 0;
   padding: 14px 17px 16px;
-  border-top: 1px solid #31414d;
-  background: #192431;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 .dz-chat-compose label {
   display: block;
   margin-bottom: 9px;
-  color: #d9e4e9;
+  color: var(--color-foreground);
   font-size: 12px;
   font-weight: 700;
 }
@@ -535,10 +519,10 @@ watch(
   min-height: 72px;
   max-height: 130px;
   resize: vertical;
-  border: 1px solid #425563;
+  border: 1px solid var(--color-neutral-20);
   border-radius: 11px;
-  background: #111b25;
-  color: #f5f7f9;
+  background: var(--color-primary-foreground);
+  color: var(--color-foreground);
   padding: 11px 12px;
   font: inherit;
   font-size: 14px !important;
@@ -546,7 +530,7 @@ watch(
   outline: none;
 }
 .dz-chat-compose textarea::placeholder {
-  color: #899eab;
+  color: var(--color-info-shade-90);
 }
 .dz-chat-compose-actions {
   display: flex;
@@ -556,45 +540,23 @@ watch(
   margin-top: 12px;
 }
 .dz-chat-help-link {
-  color: #b0c4d0;
+  color: var(--color-muted);
   text-decoration: underline;
   text-underline-offset: 3px;
   font-size: 12px;
 }
 .dz-chat-help-link:hover {
-  color: #5bf5e5;
-}
-.dz-chat-send {
-  min-height: 42px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 9px 14px;
-  border: 0;
-  border-radius: 10px;
-  color: #182029;
-  background: linear-gradient(125deg, #f5c576, #eda343);
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.dz-chat-send:hover:not(:disabled) {
-  filter: brightness(1.08);
-}
-.dz-chat-send:disabled {
-  opacity: 0.46;
-  cursor: not-allowed;
+  color: var(--color-info-tint-50);
 }
 .dz-chat-status,
 .dz-chat-disclaimer {
   margin: 10px 0 0;
-  color: #a9bbc8;
+  color: var(--color-muted);
   font-size: 11px;
   line-height: 1.7;
 }
 .dz-chat-status {
-  color: #5bf5e5;
+  color: var(--color-info-tint-50);
 }
 .dz-chat-pop-enter-active,
 .dz-chat-pop-leave-active {

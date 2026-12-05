@@ -46,7 +46,7 @@ const L = (en: string, fa: string) => locale.value === 'fa' ? fa : en;
     <div v-for="issue in compatibility.issues" :key="issue.key" class="studio-report-issue" :class="{ critical: issue.severity === 'error' }">
       <span aria-hidden="true">{{ issue.severity === 'error' ? '!' : 'i' }}</span>
       <p>{{ L(issue.en, issue.fa) }}</p>
-      <button type="button" @click="emit('fix', issue.slots[0]!)">{{ L('Fix', 'اصلاح') }}</button>
+      <Button type="button" variant="outline" size="sm" @click="emit('fix', issue.slots[0]!)">{{ L('Fix', 'اصلاح') }}</Button>
     </div>
   </div>
 </template>

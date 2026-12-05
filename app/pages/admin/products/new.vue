@@ -89,7 +89,7 @@ async function submit() {
         <h1 class="dzadmin-heading">افزودن محصول جدید</h1>
         <p class="dzadmin-description">اطلاعات محصول و اولین مدل قابل فروش (SKU) رو ثبت کن. برای شروع بهتره وضعیت «پیش‌نویس» بمونه.</p>
       </div>
-      <NuxtLink class="dzadmin-button ghost" to="/admin/products">بازگشت به محصولات</NuxtLink>
+      <Button class="dzadmin-button" variant="ghost" size="sm" to="/admin/products">بازگشت به محصولات</Button>
     </div>
     <div v-if="error" class="dzadmin-notice" role="alert">{{ error }}</div>
     <form class="dzadmin-stack" @submit.prevent="submit">
@@ -135,8 +135,8 @@ async function submit() {
         <p class="dzadmin-note">همه قیمت‌ها بر حسب تومان ذخیره می‌شن؛ قیمت مرورگر هرگز مبنای تأیید پرداخت نیست.</p>
       </section>
       <div class="dzadmin-actions">
-        <button class="dzadmin-button primary" type="submit" :disabled="loading || uploadingImages || !categories.length">{{ uploadingImages ? 'آپلود عکس در حال انجام است...' : loading ? 'در حال ذخیره...' : 'ثبت محصول و تصاویر در دیتابیس ←' }}</button>
-        <NuxtLink class="dzadmin-button ghost" to="/admin/products">انصراف</NuxtLink>
+        <Button class="dzadmin-button" variant="primary" size="sm" type="submit" :disabled="loading || uploadingImages || !categories.length">{{ uploadingImages ? 'آپلود عکس در حال انجام است...' : loading ? 'در حال ذخیره...' : 'ثبت محصول و تصاویر در دیتابیس ←' }}</Button>
+        <Button class="dzadmin-button" variant="ghost" size="sm" to="/admin/products">انصراف</Button>
       </div>
     </form>
   </AdminShell>

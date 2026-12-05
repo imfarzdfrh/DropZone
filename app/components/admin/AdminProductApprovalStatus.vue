@@ -22,9 +22,9 @@ defineProps<{ approval: ApprovalState }>()
 </template>
 
 <style scoped>
-.dz-approval-label{border:1px solid #486078;border-radius:12px;background:#182438;padding:12px 16px;color:#dae3ed}
-.dz-approval-label strong{color:#93e9d9}
+.dz-approval-label{border:1px solid var(--color-info-shade-45);border-radius:12px;background:var(--color-surface);padding:12px 16px;color:var(--color-foreground)}
+.dz-approval-label strong{color:var(--color-info-tint-50)}
 .dz-approval-checks{display:flex;flex-wrap:wrap;gap:10px}
-.dz-approval-checks span{border-radius:12px;padding:9px 12px;border:1px solid #7e553d;background:#8c482015;color:#ecb9a2;font-size:12px}
-.dz-approval-checks span.ok{border-color:#438b7e;background:#3f9c8422;color:#91e7cc}
+.dz-approval-checks span{border-radius:12px;padding:9px 12px;border:1px solid var(--color-primary-shade-45);background:color-mix(in srgb, var(--color-primary-shade-45) 8.24%, transparent);color:var(--color-primary-tint-50);font-size:12px}
+.dz-approval-checks span.ok{border-color:var(--color-info-shade-60);background:color-mix(in srgb, var(--color-success-shade-90) 13.33%, transparent);color:var(--color-success-tint-75)}
 </style>

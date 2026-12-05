@@ -48,18 +48,18 @@ const fa = computed(() => locale.value === 'fa')
 @reference "tailwindcss";
 
 .dz-loading { @apply w-full min-w-0 m-[18px_0]; }
-.dz-loading-heading { margin: 0 0 14px; color: var(--dz-muted, #b3c1ce); font-size: 14px; line-height: 1.7; }
+.dz-loading-heading { margin: 0 0 14px; color: var(--dz-muted, var(--color-muted)); font-size: 14px; line-height: 1.7; }
 .dz-loading-grid { @apply grid grid-cols-4 gap-[20px]; }
-.dz-loading-card { @apply min-w-0 overflow-hidden rounded-[15px]; border: 1px solid var(--dz-border, #364454); background: var(--dz-surface, #182433); }
+.dz-loading-card { @apply min-w-0 overflow-hidden rounded-[15px]; border: 1px solid var(--dz-border, var(--color-info-shade-30)); background: var(--dz-surface, var(--color-surface)); }
 .dz-loading-card-image { @apply w-full aspect-[4/3]; }
 .dz-loading-card-body, .dz-loading-copy { @apply grid content-start gap-[16px] p-[20px]; }
 .dz-loading-line { @apply block w-full h-[12px] rounded-[6px]; }
 .dz-loading-line.short { @apply w-[45%]; }
 .dz-loading-line.title { @apply w-[78%] h-[22px]; }
 .dz-loading-detail { @apply grid grid-cols-2 gap-[24px]; }
-.dz-loading-image { min-height: 390px; border: 1px solid var(--dz-border, #364454); border-radius: 15px; }
+.dz-loading-image { min-height: 390px; border: 1px solid var(--dz-border, var(--color-info-shade-30)); border-radius: 15px; }
 .dz-loading-copy { @apply pt-[35px]; }
-.dz-loading-shimmer { background: linear-gradient(110deg, #263647 10%, #34485a 44%, #263647 80%); background-size: 230% 100%; animation: dz-loading-pulse 1.8s ease-in-out infinite; }
+.dz-loading-shimmer { background: linear-gradient(110deg, var(--color-border) 10%, var(--color-info-shade-30) 44%, var(--color-border) 80%); background-size: 230% 100%; animation: dz-loading-pulse 1.8s ease-in-out infinite; }
 @keyframes dz-loading-pulse { to { background-position-x: -230%; } }
 @media(max-width:1120px) { .dz-loading-grid { @apply grid-cols-3; } }
 @media(max-width:720px) {

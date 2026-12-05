@@ -5,7 +5,7 @@
  * discover them. Do not construct class names dynamically from partial strings.
  *
  * Spacing and sizing remain owned by individual components. Legacy focus
- * tracing and accessibility rules stay in focus-fields.css / ux-polish.css.
+ * tracing and accessibility rules stay in ui-controls.css.
  */
 export const uiFieldFrame =
   'w-full rounded-[var(--dz-radius)] border border-border bg-surface text-foreground';
@@ -18,4 +18,4 @@ export const uiFieldTransition =
 export const uiFieldInteraction =
   'outline-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none';
 
-export const uiFieldError = 'border-red-400';
+export const uiFieldError = 'border-danger';

@@ -74,29 +74,29 @@ async function cancel(){
     <SiteHeader />
     <main class="mx-auto max-w-3xl px-4 py-10 sm:px-8 grid gap-6">
       <h1 class="text-3xl font-bold">تأیید رزرو آزمایشی</h1>
-      <p class="rounded-xl border border-amber-500/50 p-4 text-amber-200">این صفحه رسید خرید یا پرداخت نیست. هیچ ارسال واقعی انجام نمی‌شود.</p>
+      <p class="rounded-xl bg-primary/10 p-4 text-primary-tint-50">این صفحه رسید خرید یا پرداخت نیست. هیچ ارسال واقعی انجام نمی‌شود.</p>
       <p v-if="!localEnabled">این رابط در محیط فعلی فعال نیست.</p>
       <p v-else-if="!signedIn">برای مشاهده رزرو با حساب آزمایشی وارد شو.</p>
       <template v-else>
         <p v-if="loading" role="status">در حال بررسی وضعیت سفارش…</p>
-        <p v-if="error" role="alert" class="text-amber-200">{{ error }}</p>
-        <button type="button" class="rounded-xl border p-3" :disabled="loading" @click="load">تازه‌سازی وضعیت</button>
-        <section v-if="order" class="rounded-xl border border-white/15 p-5 grid gap-4">
+        <p v-if="error" role="alert" class="text-primary-tint-50">{{ error }}</p>
+        <Button type="button" variant="secondary" :disabled="loading" @click="load">تازه‌سازی وضعیت</Button>
+        <section v-if="order" class="rounded-xl dz-glass-card p-5 grid gap-4">
           <h2 class="text-xl font-bold">سفارش #{{ order.order_number }}</h2>
           <p v-if="order.status==='cancelled'">رزرو لغو شده است.</p>
           <template v-else-if="order.status==='pending_payment'">
             <p v-if="order.hold_valid&&remaining>0">زمان تقریبی باقی‌مانده رزرو: <bdi class="text-2xl tabular-nums font-bold">{{ countdown }}</bdi></p>
-            <p v-else class="text-amber-200">مهلت رزرو پایان یافته یا وضعیت آن معتبر نیست. تا تأیید سرور، آزادسازی موجودی قطعی نیست.</p>
+            <p v-else class="text-primary-tint-50">مهلت رزرو پایان یافته یا وضعیت آن معتبر نیست. تا تأیید سرور، آزادسازی موجودی قطعی نیست.</p>
           </template>
           <p v-else>وضعیت سفارش نیاز به بررسی دارد.</p>
-          <div v-for="line in order.items" :key="line.sku" class="flex flex-wrap justify-between gap-3 border-b border-white/10 py-3">
+          <div v-for="line in order.items" :key="line.sku" class="flex flex-wrap justify-between gap-3 border-b border-border/40 py-3">
             <span>{{ line.title }} × {{ line.quantity }}</span><strong>{{ money(line.line_total_toman) }}</strong>
           </div>
           <p>جمع کالا: {{ money(order.subtotal_toman) }}</p>
           <p v-if="order.shipping">ارسال استعلامی به {{ order.shipping.province }} / {{ order.shipping.city }} · {{ order.shipping.carrier_name }} / {{ order.shipping.service_name }} · {{ money(order.shipping_toman) }}</p>
           <strong class="text-xl">جمع آزمایشی: {{ money(order.total_toman) }}</strong>
           <OperationalPaymentSimulation :key="order.id" :order-id="order.id" :total="order.total_toman" :active="order.status==='pending_payment' && order.hold_valid && remaining>0" />
-          <button v-if="order.status==='pending_payment'" type="button" :disabled="loading" class="rounded-xl border border-amber-500/50 p-3 text-amber-200" @click="cancel">لغو رزرو آزمایشی</button>
+          <Button v-if="order.status==='pending_payment'" type="button" :disabled="loading" variant="danger" @click="cancel">لغو رزرو آزمایشی</Button>
         </section>
       </template>
       <NuxtLink class="underline" to="/sandbox/operational-checkout">بازگشت به سفارش‌های آزمایشی</NuxtLink>
@@ -104,3 +104,6 @@ async function cancel(){
     <SiteFooter />
   </div>
 </template>
+<style scoped>
+.dz-glass-card { background:var(--dz-panel-background); box-shadow:var(--dz-panel-shadow); }
+</style>

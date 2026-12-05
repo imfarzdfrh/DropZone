@@ -93,9 +93,9 @@ watch(() => route.fullPath, closeMenu);
   min-width: 88px;
   min-height: 42px;
   padding: 0 11px;
-  color: #cfdae9;
-  background: rgb(25 38 54 / 55%);
-  border: 1px solid rgb(129 160 192 / 20%);
+  color: var(--color-foreground);
+  background: color-mix(in srgb, var(--color-raised) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-info-shade-90) 20%, transparent);
   border-radius: 13px;
   cursor: pointer;
   transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
@@ -103,12 +103,12 @@ watch(() => route.fullPath, closeMenu);
 
 .dz-language-trigger:hover,
 .dz-language-trigger[aria-expanded='true'] {
-  border-color: rgb(92 204 228 / 52%);
-  background: rgb(29 53 69 / 80%);
-  color: #fff;
+  border-color: color-mix(in srgb, var(--color-info) 52%, transparent);
+  background: color-mix(in srgb, var(--color-info-shade-15) 80%, transparent);
+  color: var(--color-white);
 }
 
-.dz-language-trigger :deep(.store-icon:first-child) { color: #78cddd; }
+.dz-language-trigger :deep(.store-icon:first-child) { color: var(--color-info-tint-25); }
 .dz-language-trigger :deep(.store-icon:last-child) { opacity: 0.65; }
 
 .dz-language-current {
@@ -121,18 +121,18 @@ watch(() => route.fullPath, closeMenu);
   top: calc(100% + 9px);
   inset-inline-end: 0;
   @apply w-[162px] grid gap-[4px] p-[6px];
-  color: #e9f2fc;
-  background: #111e30;
-  border: 1px solid rgb(126 174 214 / 28%);
+  color: var(--color-foreground);
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-info-shade-90) 28%, transparent);
   border-radius: 14px;
-  box-shadow: 0 20px 45px rgb(0 0 0 / 35%);
+  box-shadow: 0 20px 45px color-mix(in srgb, var(--color-black) 35%, transparent);
 }
 
 .dz-language-choice {
   @apply flex items-center justify-between w-full;
   min-height: 40px;
   padding: 9px 11px;
-  color: #c1cfe1;
+  color: var(--color-muted);
   background: transparent;
   border: 0;
   border-radius: 9px;
@@ -145,14 +145,14 @@ watch(() => route.fullPath, closeMenu);
 
 .dz-language-choice:hover,
 .dz-language-choice[aria-pressed='true'] {
-  background: rgb(86 156 204 / 13%);
-  color: #fff;
+  background: color-mix(in srgb, var(--color-info-shade-75) 13%, transparent);
+  color: var(--color-white);
 }
 
-.dz-language-choice :deep(.store-icon) { color: #75d9e8; }
+.dz-language-choice :deep(.store-icon) { color: var(--color-info-tint-25); }
 .dz-language-trigger:focus-visible,
 .dz-language-choice:focus-visible {
-  outline: 2px solid #77dce9;
+  outline: 2px solid var(--color-info-tint-25);
   outline-offset: 3px;
 }
 

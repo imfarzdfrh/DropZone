@@ -5,20 +5,21 @@
 .auth-result {
   @apply min-h-screen grid place-items-center;
   @apply p-[20px];
-  color: #eff3fb;
+  color: var(--color-foreground);
 }
 .auth-result-card {
   width: min(100%, 460px);
   @apply p-[32px] rounded-[16px];
-  background: #1a2134;
-  border: 1px solid #ffffff2b;
+  background: var(--dz-panel-background);
+  border: 1px solid var(--dz-panel-border);
+  box-shadow: var(--dz-panel-shadow);
 }
 h1 {
   @apply font-extrabold text-[26px];
   margin: 0 0 18px;
 }
 p {
-  color: #c7cddd;
+  color: var(--color-muted);
   line-height: 1.8;
   margin-bottom: 24px;
 }

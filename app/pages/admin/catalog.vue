@@ -66,11 +66,11 @@ onMounted(() => { void load() })
           <div class="dzadmin-field"><label for="category-name">نام فارسی</label><input id="category-name" v-model="category.name_fa" required placeholder="مثلاً مانیتور گیمینگ"></div>
           <div class="dzadmin-field"><label for="category-en">نام انگلیسی (اختیاری)</label><input id="category-en" v-model="category.name_en" dir="ltr" placeholder="Gaming Monitors"></div>
           <div class="dzadmin-field"><label for="category-slug">اسلاگ انگلیسی</label><input id="category-slug" v-model="category.slug" dir="ltr" pattern="[a-z0-9]+(-[a-z0-9]+)*" required placeholder="gaming-monitors"></div>
-          <button class="dzadmin-button primary" :disabled="loading" type="submit">ثبت دسته‌بندی</button>
+          <Button class="dzadmin-button" variant="primary" size="sm" :disabled="loading" type="submit">ثبت دسته‌بندی</Button>
         </form>
         <hr class="dzadmin-divider">
         <h2>دسته‌بندی‌های فعلی</h2>
-        <div v-for="c in categories" :key="c.slug" style="padding:10px 0;border-bottom:1px solid #293342">
+        <div v-for="c in categories" :key="c.slug" style="padding:10px 0;border-bottom:1px solid var(--color-info-shade-15)">
           <strong>{{ c.name_fa }}</strong><small class="dzadmin-note" style="display:block;direction:ltr;text-align:right">{{ c.slug }}</small>
         </div>
         <p v-if="!categories.length" class="dzadmin-note">هنوز دسته‌بندی‌ای ثبت نشده است.</p>
@@ -80,11 +80,11 @@ onMounted(() => { void load() })
         <form class="dzadmin-stack" @submit.prevent="addBrand">
           <div class="dzadmin-field"><label for="brand-name">نام برند</label><input id="brand-name" v-model="brand.name" required placeholder="مثلاً ASUS"></div>
           <div class="dzadmin-field"><label for="brand-slug">اسلاگ انگلیسی</label><input id="brand-slug" v-model="brand.slug" dir="ltr" pattern="[a-z0-9]+(-[a-z0-9]+)*" required placeholder="asus"></div>
-          <button class="dzadmin-button primary" :disabled="loading" type="submit">ثبت برند</button>
+          <Button class="dzadmin-button" variant="primary" size="sm" :disabled="loading" type="submit">ثبت برند</Button>
         </form>
         <hr class="dzadmin-divider">
         <h2>برندهای فعلی</h2>
-        <div v-for="b in brands" :key="b.slug" style="padding:10px 0;border-bottom:1px solid #293342">
+        <div v-for="b in brands" :key="b.slug" style="padding:10px 0;border-bottom:1px solid var(--color-info-shade-15)">
           <strong>{{ b.name }}</strong><small class="dzadmin-note" style="display:block;direction:ltr;text-align:right">{{ b.slug }}</small>
         </div>
         <p v-if="!brands.length" class="dzadmin-note">هنوز برندی ثبت نشده است.</p>

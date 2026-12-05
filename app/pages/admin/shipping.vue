@@ -138,7 +138,7 @@ onMounted(()=>{void load()})
         <h1 class="dzadmin-heading">استعلام هزینه ارسال</h1>
         <p class="dzadmin-description">ثبت مبلغ استعلام‌شده برای سبد دارای کالای فیزیکی؛ بدون اتصال خودکار شرکت حمل و بدون دریافت پول.</p>
       </div>
-      <button class="dzadmin-button secondary" type="button" :disabled="loading||saving" @click="load">تازه‌سازی</button>
+      <Button class="dzadmin-button" variant="secondary" size="sm" type="button" :disabled="loading||saving" @click="load">تازه‌سازی</Button>
     </header>
     <section class="dz-ship-admin-warning">
       این بخش هنوز استعلام مستقیم از شرکت حمل‌ونقل ندارد. فقط بعد از گرفتن نرخ قابل‌پیگیری از منبع بیرونی، نام شرکت، خدمت و شماره مرجع را وارد کن.
@@ -166,18 +166,18 @@ onMounted(()=>{void load()})
             <span v-else-if="row.quote_status==='offered'">در انتظار تأیید مشتری</span>
             <span v-else>بدون استعلام</span>
             <strong v-if="row.fee_toman">{{ money(row.fee_toman) }} تومان</strong>
-            <button type="button" class="dzadmin-button secondary" :disabled="saving||loading" @click="choose(row)">بررسی درخواست</button>
+            <Button type="button" class="dzadmin-button" variant="secondary" size="sm" :disabled="saving||loading" @click="choose(row)">بررسی درخواست</Button>
           </div>
         </article>
       </div>
       <div class="dzadmin-actions dz-ship-pages">
-        <button
-          type="button" class="dzadmin-button ghost" :disabled="page<=1||loading||saving"
-          @click="page--;load()">صفحه قبل</button>
+        <Button
+          type="button" class="dzadmin-button" variant="ghost" size="sm" :disabled="page<=1||loading||saving"
+          @click="page--;load()">صفحه قبل</Button>
         <span>صفحه {{ page }} · مجموع {{ total }} درخواست</span>
-        <button
-          type="button" class="dzadmin-button ghost" :disabled="loading||saving||page*20>=total"
-          @click="page++;load()">صفحه بعد</button>
+        <Button
+          type="button" class="dzadmin-button" variant="ghost" size="sm" :disabled="loading||saving||page*20>=total"
+          @click="page++;load()">صفحه بعد</Button>
       </div>
     </section>
     <section v-if="selected" class="dzadmin-card dz-ship-admin-form">
@@ -223,34 +223,34 @@ onMounted(()=>{void load()})
           <input v-model="form.source_confirmed" type="checkbox">
           تأیید می‌کنم مبلغ را از منبع حمل‌ونقل بررسی کرده‌ام و تخمینی تصادفی نیست.
         </label>
-        <button class="dzadmin-button primary" type="submit" :disabled="!summaryReady||!valid||saving||summaryLoading">
+        <Button class="dzadmin-button" variant="primary" size="sm" type="submit" :disabled="!summaryReady||!valid||saving||summaryLoading">
           {{ saving ? 'در حال ثبت…' : 'ثبت پیشنهاد ارسال ۱۵ دقیقه‌ای' }}
-        </button>
+        </Button>
       </form>
     </section>
   </AdminShell>
 </template>
 
 <style scoped>
-.dz-ship-admin-warning{border:1px solid #a4825c;background:#9b663517;border-radius:15px;padding:18px;color:#f0d2ae;font-size:13px;line-height:2;margin:16px 0 24px}
+.dz-ship-admin-warning{border:1px solid var(--color-primary-shade-75);background:color-mix(in srgb, var(--color-primary-shade-60) 9.02%, transparent);border-radius:15px;padding:18px;color:var(--color-primary-tint-75);font-size:13px;line-height:2;margin:16px 0 24px}
 .dz-ship-admin-list,.dz-ship-admin-form{display:grid;gap:18px;margin-bottom:22px}
 .dz-ship-admin-rows{display:grid;gap:12px}
-.dz-ship-admin-row{display:flex;gap:15px;justify-content:space-between;flex-wrap:wrap;border:1px solid #3c526a;border-radius:13px;padding:16px;background:#172335}
-.dz-ship-admin-row.chosen{border-color:#87d8c7}
+.dz-ship-admin-row{display:flex;gap:15px;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--color-info-shade-45);border-radius:13px;padding:16px;background:var(--color-surface)}
+.dz-ship-admin-row.chosen{border-color:var(--color-info-tint-25)}
 .dz-ship-admin-row>div:first-child{display:grid;gap:8px}
 .dz-ship-admin-row strong{font-size:14px}
-.dz-ship-admin-row small{font-size:12px;color:#aac2d2}
-.dz-ship-admin-side{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:12px;color:#e8cba9}
+.dz-ship-admin-row small{font-size:12px;color:var(--color-info-tint-25)}
+.dz-ship-admin-side{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:12px;color:var(--color-primary-tint-50)}
 .dz-ship-pages{justify-content:center;align-items:center;gap:14px}
-.dz-ship-pages span{font-size:12px;color:#a5c3d4}
+.dz-ship-pages span{font-size:12px;color:var(--color-info-tint-25)}
 .dz-ship-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.dz-ship-form label{display:grid;gap:9px;color:#cfe2e9;font-size:13px}
-.dz-ship-form input:not([type=checkbox]){min-width:0;border:1px solid #516880;background:#101c2b;padding:12px;border-radius:10px;color:#effaff}
+.dz-ship-form label{display:grid;gap:9px;color:var(--color-foreground);font-size:13px}
+.dz-ship-form input:not([type=checkbox]){min-width:0;border:1px solid var(--color-info-shade-45);background:var(--color-primary-foreground);padding:12px;border-radius:10px;color:var(--color-white)}
 .dz-ship-consent{display:flex!important;flex-direction:row;align-items:start;grid-column:1/-1;line-height:1.8}
-.dz-ship-consent input{accent-color:#87dec9}
+.dz-ship-consent input{accent-color:var(--color-info-tint-50)}
 .dz-ship-form .dzadmin-button{justify-self:start}
-.dz-ship-package-summary{display:grid;gap:12px;padding:16px;border:1px solid #416979;border-radius:12px}
+.dz-ship-package-summary{display:grid;gap:12px;padding:16px;border:1px solid var(--dz-panel-border);border-radius:12px;background:var(--dz-panel-background);box-shadow:var(--dz-panel-shadow)}
 .dz-ship-package-metrics,.dz-ship-package-line{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.dz-ship-package-line{padding:10px 0;border-top:1px solid #3c526a;font-size:13px}
+.dz-ship-package-line{padding:10px 0;border-top:1px solid var(--color-border);font-size:13px}
 @media(max-width:650px){.dz-ship-form{grid-template-columns:1fr}}
 </style>

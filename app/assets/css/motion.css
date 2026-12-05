@@ -2,16 +2,18 @@
    Every interaction remains usable before client hydration and with reduced motion. */
 :root {
   --dz-ease-out: cubic-bezier(.18, .8, .23, 1);
+  --dz-reveal-duration: 720ms;
+  --dz-reveal-distance: 24px;
   --dz-ease-pop: cubic-bezier(.2, 1.2, .3, 1);
-  --dz-motion-accent: #efac49;
+  --dz-motion-accent: var(--color-primary);
 }
 @keyframes dz-hero-arrive {
   from { opacity: 0; transform: translate3d(0, 22px, 0); filter: blur(5px); }
   to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
 }
 @keyframes dz-item-arrive {
-  from { opacity: 0; transform: translate3d(0, 19px, 0) scale(.985); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  from { opacity: 0; translate: 0 var(--dz-reveal-distance); }
+  to { opacity: 1; translate: 0 0; }
 }
 @keyframes dz-hero-float {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1.025); }
@@ -22,8 +24,8 @@
   50% { opacity: .72; transform: rotate(5deg) scale(1.08); }
 }
 @keyframes dz-hud-pulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 #efac4966, 0 0 12px #efac49bb; }
-  50% { opacity: .65; box-shadow: 0 0 0 7px #efac4900, 0 0 5px #efac4966; }
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 40%, transparent), 0 0 12px color-mix(in srgb, var(--color-primary) 73.33%, transparent); }
+  50% { opacity: .65; box-shadow: 0 0 0 7px transparent, 0 0 5px color-mix(in srgb, var(--color-primary) 40%, transparent); }
 }
 @keyframes dz-scan {
   0% { top: 0; opacity: 0; }
@@ -37,7 +39,7 @@
 }
 @keyframes dz-cart-pop {
   0%, 100% { transform: scale(1); }
-  40% { transform: scale(1.025); box-shadow: 0 0 0 3px #efac4922, 0 0 22px #efac4944; }
+  40% { transform: scale(1.025); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 13.33%, transparent), 0 0 22px color-mix(in srgb, var(--color-primary) 26.67%, transparent); }
 }
 @keyframes dz-drawer-in {
   from { opacity: .7; transform: translate3d(100%, 0, 0); }
@@ -56,21 +58,21 @@
 .storefront { animation: dz-page-fade 280ms ease-out both; }
 
 /* Above-the-fold entrance; CSS-only, works even with scripting disabled. */
-.dz-hero { position: relative; isolation: isolate; box-shadow: 0 20px 70px #00000031; }
+.dz-hero { position: relative; isolation: isolate; box-shadow: 0 20px 70px color-mix(in srgb, var(--color-black) 19.22%, transparent); }
 .dz-hero::before {
   content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(450px circle at var(--dz-pointer-x, 25%) var(--dz-pointer-y, 40%), #efac4926, transparent 75%),
-    repeating-linear-gradient(0deg, transparent 0 41px, #efac490b 42px),
-    repeating-linear-gradient(90deg, transparent 0 41px, #efac4909 42px);
+    radial-gradient(450px circle at var(--dz-pointer-x, 25%) var(--dz-pointer-y, 40%), color-mix(in srgb, var(--color-primary) 14.9%, transparent), transparent 75%),
+    repeating-linear-gradient(0deg, transparent 0 41px, color-mix(in srgb, var(--color-primary) 4.31%, transparent) 42px),
+    repeating-linear-gradient(90deg, transparent 0 41px, color-mix(in srgb, var(--color-primary) 3.53%, transparent) 42px);
   opacity: .72; transition: opacity 300ms ease;
 }
 .dz-hero:hover::before { opacity: 1; }
 .dz-hero::after {
   content: ''; position: absolute; left: 0; right: 0; height: 2px; top: 0;
   z-index: 3; pointer-events: none;
-  background: linear-gradient(90deg, transparent 2%, #efac4933 32%, #ffd38b75 55%, transparent 96%);
-  box-shadow: 0 0 22px #efac4933; opacity: .38;
+  background: linear-gradient(90deg, transparent 2%, color-mix(in srgb, var(--color-primary) 20%, transparent) 32%, color-mix(in srgb, var(--color-primary-tint-75) 45.88%, transparent) 55%, transparent 96%);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--color-primary) 20%, transparent); opacity: .38;
   animation: dz-scan 12s linear infinite; animation-delay: 1.6s;
 }
 .dz-hero-copy { z-index: 2; }
@@ -86,55 +88,56 @@
 .dz-hero-copy > p { animation-delay: 220ms; }
 .dz-hero-copy > .dz-hero-actions { animation-delay: 320ms; }
 .dz-hero-copy > .dz-hero-foot { animation-delay: 410ms; }
-.dz-hero h1 em { text-shadow: 0 0 28px #efac4933; }
+.dz-hero h1 em { text-shadow: 0 0 28px color-mix(in srgb, var(--color-primary) 20%, transparent); }
 .dz-hero-art { isolation: isolate; }
 .dz-hero-art > img { animation: dz-hero-float 9s ease-in-out infinite; will-change: transform; }
 .dz-hero-art::before {
   content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: repeating-linear-gradient(0deg, #090f180d 0 1px, transparent 1px 6px);
+  background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--color-background) 5.1%, transparent) 0 1px, transparent 1px 6px);
   opacity: .5;
 }
 .dz-hero-art::after {
   content: ''; position: absolute; z-index: 1; pointer-events: none;
   width: 60%; aspect-ratio: 1; top: 13%; left: 20%; border-radius: 50%;
-  border: 1px solid #efac493d;
-  box-shadow: 0 0 0 25px #efac4906, 0 0 0 60px #efac4905, 0 0 70px #efac491b;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 23.92%, transparent);
+  box-shadow: 0 0 0 25px color-mix(in srgb, var(--color-primary) 2.35%, transparent), 0 0 0 60px color-mix(in srgb, var(--color-primary) 1.96%, transparent), 0 0 70px color-mix(in srgb, var(--color-primary) 10.59%, transparent);
   animation: dz-ring 13s ease-in-out infinite;
 }
 .dz-art-label { z-index: 3; }
 .dz-hero-hud {
   position: absolute; bottom: 22px; right: 22px; z-index: 4;
   display: flex; align-items: center; gap: 8px; padding: 9px 12px;
-  border: 1px solid #efac4947; border-radius: 4px;
-  background: #131a20bd; color: #f4d29b; backdrop-filter: blur(8px);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 27.84%, transparent); border-radius: 4px;
+  background: color-mix(in srgb, var(--color-primary-foreground) 74.12%, transparent); color: var(--color-primary-tint-75); backdrop-filter: blur(8px);
   font: 600 10px/1.25 ui-monospace, monospace; letter-spacing: .1em;
-  box-shadow: 0 8px 24px #0005;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-black) 33.33%, transparent);
 }
-.dz-hero-hud-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #efac49; animation: dz-hud-pulse 2.8s ease-in-out infinite; }
-.dz-hero-hud-bar { width: 33px; height: 3px; margin-inline-start: 5px; background: linear-gradient(90deg, #efac49 68%, #efac4933 68%); border-radius: 6px; }
+.dz-hero-hud-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--color-primary); animation: dz-hud-pulse 2.8s ease-in-out infinite; }
+.dz-hero-hud-bar { width: 33px; height: 3px; margin-inline-start: 5px; background: linear-gradient(90deg, var(--color-primary) 68%, color-mix(in srgb, var(--color-primary) 20%, transparent) 68%); border-radius: 6px; }
 
 /* Motion is triggered by IntersectionObserver. Elements are NEVER initially hidden,
    so content remains readable for no-JS users, full-page captures, and slow devices. */
-.dz-reveal-play { animation: dz-item-arrive 650ms var(--dz-ease-out) both; animation-delay: var(--dz-stagger, 0ms); }
+.dz-reveal-play { animation: dz-item-arrive var(--dz-reveal-duration) var(--dz-ease-out) both; animation-delay: var(--dz-stagger, 0ms); }
+.dz-reveal-play:focus-within { animation: none; }
 .dz-section-heading::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: -10px; height: 1px;
-  background: linear-gradient(90deg, #efac4966, transparent 78%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 40%, transparent), transparent 78%);
   transform-origin: left center; animation: dz-line-reveal 850ms var(--dz-ease-out) both;
 }
 .dz-section-heading { position: relative; }
-.dz-store .section-kicker { text-shadow: 0 0 20px #efac4930; }
-.dz-store .accent-dash { box-shadow: 0 0 15px #efac4977; }
+.dz-store .section-kicker { text-shadow: 0 0 20px color-mix(in srgb, var(--color-primary) 18.82%, transparent); }
+.dz-store .accent-dash { box-shadow: 0 0 15px color-mix(in srgb, var(--color-primary) 46.67%, transparent); }
 
 /* Responsive luminous navigation. Underlines use transforms, not layout changes. */
-.dz-header { box-shadow: 0 12px 32px #0002; }
+.dz-header { box-shadow: 0 12px 32px color-mix(in srgb, var(--color-black) 13.33%, transparent); }
 .dz-header::after {
   content: ''; position: absolute; inset: auto 0 -1px; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, #efac496e, transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-primary) 43.14%, transparent), transparent);
   transform-origin: left; animation: dz-line-reveal 950ms ease-out both;
 }
 .dz-logo-mark { transition: box-shadow 260ms, transform 260ms var(--dz-ease-pop); }
-.dz-logo:hover .dz-logo-mark { transform: rotate(-7deg) scale(1.06); box-shadow: 0 0 22px #efac494c; }
-.dz-logo-dot { text-shadow: 0 0 12px #efac4970; }
+.dz-logo:hover .dz-logo-mark { transform: rotate(-7deg) scale(1.06); box-shadow: 0 0 22px color-mix(in srgb, var(--color-primary) 29.8%, transparent); }
+.dz-logo-dot { text-shadow: 0 0 12px color-mix(in srgb, var(--color-primary) 43.92%, transparent); }
 .dz-header-nav > nav a, .dz-footer nav a { position: relative; transition: color 190ms ease; }
 .dz-header-nav > nav a::after, .dz-footer nav a::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px;
@@ -146,14 +149,14 @@
 .dz-header-nav > nav a[aria-current='page']::after,
 .dz-footer nav a:hover::after { transform: scaleX(1); }
 .dz-search { transition: border-color 200ms, box-shadow 200ms; }
-.dz-search:focus-within { box-shadow: 0 0 0 3px #efac4924, 0 0 24px #efac4916; }
+.dz-search:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14.12%, transparent), 0 0 24px color-mix(in srgb, var(--color-primary) 8.63%, transparent); }
 .dz-search input { transition: color 160ms ease; }
 @keyframes dz-menu-open {
   from { opacity: 0; transform: translate3d(0, -9px, 0) scale(.985); filter: blur(4px); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
 }
 .dz-mega, .dz-profile-menu { animation: dz-menu-open 230ms var(--dz-ease-out) both; transform-origin: top right; }
-.dz-mega { box-shadow: 0 26px 60px #0008, 0 0 0 1px #efac4908; }
+.dz-mega { box-shadow: 0 26px 60px color-mix(in srgb, var(--color-black) 53.33%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-primary) 3.14%, transparent); }
 .category-group-heading > a, .category-children > a, .category-all {
   transition: background-color 180ms ease, color 180ms ease, transform 180ms var(--dz-ease-out);
 }
@@ -169,28 +172,28 @@
 .ui-drawer[open] .drawer-panel { animation: dz-drawer-in 300ms var(--dz-ease-out) both; }
 .ui-drawer[open]::backdrop { animation: dz-backdrop-in 220ms ease-out both; }
 .store-sidebar { transition: border-color 250ms ease, box-shadow 250ms ease; }
-.store-sidebar:hover { border-color: #efac493e; box-shadow: 0 8px 28px #0003; }
+.store-sidebar:hover { border-color: color-mix(in srgb, var(--color-primary) 24.31%, transparent); box-shadow: var(--dz-panel-hover-shadow); }
 
 /* Tactile components. Keep focus indicators and button hit targets intact. */
 .storefront .ui-button:not(:disabled) { transition: transform 200ms var(--dz-ease-out), border-color 200ms, box-shadow 200ms, background-color 200ms, color 200ms; }
-.storefront .ui-button:not(:disabled):hover { transform: translate3d(0, -2px, 0); box-shadow: 0 8px 22px #0004, 0 0 18px #efac4912; }
+.storefront .ui-button:not(:disabled):hover { transform: translate3d(0, -2px, 0); box-shadow: 0 8px 22px color-mix(in srgb, var(--color-black) 26.67%, transparent), 0 0 18px color-mix(in srgb, var(--color-primary) 7.06%, transparent); }
 .storefront .ui-button:not(:disabled):active { transform: translate3d(0, 0, 0) scale(.975); transition-duration: 90ms; }
 .storefront .ui-button:focus-visible { outline: 2px solid var(--dz-motion-accent); outline-offset: 3px; }
 .ui-button-liquid { pointer-events: none; }
-.dz-added-to-cart { animation: dz-cart-pop 460ms var(--dz-ease-pop) both; border-color: #efac49 !important; }
-.catalog-save[aria-pressed='true'] .store-icon { fill: #ff425e; filter: drop-shadow(0 0 6px #ff425e70); }
+.dz-added-to-cart { animation: dz-cart-pop 460ms var(--dz-ease-pop) both; border-color: var(--color-primary) !important; }
+.catalog-save[aria-pressed='true'] .store-icon { fill: var(--color-danger-shade-60); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-danger-shade-60) 43.92%, transparent)); }
 .catalog-save:hover .store-icon { transform: scale(1.18); }
 .catalog-save .store-icon { transition: transform 180ms var(--dz-ease-pop), filter 180ms; }
 .dz-category-tiles > a { position: relative; overflow: hidden; transition: transform 230ms var(--dz-ease-out), background-color 200ms, border-color 200ms, box-shadow 230ms; }
 .dz-category-tiles > a::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(110deg, transparent 30%, #efac4912 50%, transparent 70%);
+  background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--color-primary) 7.06%, transparent) 50%, transparent 70%);
   transform: translateX(-120%); transition: transform 520ms ease;
 }
 .dz-category-tiles > a:hover::before { transform: translateX(120%); }
-.dz-category-tiles > a:hover { transform: translate3d(0, -4px, 0); box-shadow: 0 13px 28px #0005, 0 0 18px #efac4916; }
+.dz-category-tiles > a:hover { transform: translate3d(0, -4px, 0); box-shadow: var(--dz-panel-hover-shadow); }
 .dz-category-tiles > a > svg:first-child { transition: transform 220ms var(--dz-ease-pop), filter 220ms; }
-.dz-category-tiles > a:hover > svg:first-child { transform: rotate(-9deg) scale(1.14); filter: drop-shadow(0 0 8px #efac4962); }
+.dz-category-tiles > a:hover > svg:first-child { transform: rotate(-9deg) scale(1.14); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--color-primary) 38.43%, transparent)); }
 .dz-category-tiles > a > svg:last-child { transition: transform 220ms ease; }
 .dz-category-tiles > a:hover > svg:last-child { transform: translateX(4px); }
 .catalog-product {
@@ -200,18 +203,18 @@
 .catalog-product::after {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   border-radius: inherit;
-  background: radial-gradient(320px circle at var(--dz-pointer-x, 50%) var(--dz-pointer-y, 30%), #efac491b, transparent 67%);
+  background: radial-gradient(320px circle at var(--dz-pointer-x, 50%) var(--dz-pointer-y, 30%), color-mix(in srgb, var(--color-primary) 10.59%, transparent), transparent 67%);
   opacity: 0; transition: opacity 260ms;
 }
 .catalog-product:hover::after { opacity: 1; }
 .catalog-product:hover {
   transform: translate3d(0, -5px, 0);
-  border-color: #efac4970; box-shadow: 0 18px 42px #0007, 0 0 18px #efac4912;
+  border-color: color-mix(in srgb, var(--color-primary) 43.92%, transparent); box-shadow: var(--dz-panel-hover-shadow);
 }
 .catalog-product-visual > img { transition: transform 440ms var(--dz-ease-out), filter 440ms; }
 .catalog-product:hover .catalog-product-visual > img {
   transform: translate3d(0, -4px, 0) scale(1.07);
-  filter: drop-shadow(0 12px 12px #0008);
+  filter: drop-shadow(0 12px 12px color-mix(in srgb, var(--color-black) 53.33%, transparent));
 }
 .catalog-product:focus-within { border-color: var(--dz-motion-accent); }
 .catalog-product:focus-within::after { opacity: .65; }
@@ -219,17 +222,17 @@
 /* Digital products, account, support, checkout: consistent but quiet motion. */
 .dz-digital-banner::before {
   content: ''; position: absolute; inset: -80% -15%; pointer-events: none;
-  background: radial-gradient(ellipse at 70% 50%, #efac492d, transparent 53%);
+  background: radial-gradient(ellipse at 70% 50%, color-mix(in srgb, var(--color-primary) 17.65%, transparent), transparent 53%);
   animation: dz-ring 11s ease-in-out infinite;
 }
 .dz-digital-banner img { transition: filter 450ms, transform 450ms var(--dz-ease-out); }
-.dz-digital-banner:hover img { transform: translate3d(0, -8px, 0) rotate(7deg) scale(1.06); filter: drop-shadow(0 20px 26px #0008); }
+.dz-digital-banner:hover img { transform: translate3d(0, -8px, 0) rotate(7deg) scale(1.06); filter: drop-shadow(0 20px 26px color-mix(in srgb, var(--color-black) 53.33%, transparent)); }
 .dz-subcategory-chips a, .dz-breadcrumb a { transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease, transform 180ms ease; }
 .dz-subcategory-chips a:hover { transform: translate3d(0, -2px, 0); }
 .cart-line, .account-panel, .account-stat, .order-summary {
   transition: border-color 230ms, box-shadow 230ms, transform 230ms var(--dz-ease-out);
 }
-.cart-line:hover, .account-stat:hover { border-color: #efac494a; box-shadow: 0 13px 30px #0003; }
+.cart-line:hover, .account-stat:hover { border-color: color-mix(in srgb, var(--color-primary) 29.02%, transparent); box-shadow: 0 13px 30px color-mix(in srgb, var(--color-black) 20%, transparent); }
 .account-stat:hover { transform: translate3d(0, -3px, 0); }
 
 /* Touch-first: no hover-only displacement when there is no precise pointer. */
@@ -241,6 +244,7 @@
   .catalog-product::after { display: none; }
 }
 @media (max-width: 760px) {
+  :root { --dz-reveal-duration: 520ms; --dz-reveal-distance: 14px; }
   .dz-hero::after { opacity: .22; }
   .dz-hero-art > img { animation-duration: 12s; }
   .dz-hero-hud { bottom: 12px; right: 12px; font-size: 9px; }
@@ -255,7 +259,7 @@
   .dz-added-to-cart, .ui-drawer[open] .drawer-panel, .ui-drawer[open]::backdrop {
     animation: none !important;
   }
-  .dz-reveal-play { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .dz-reveal-play { opacity: 1 !important; translate: none !important; }
   .dz-collapse-enter-active, .dz-collapse-leave-active, .storefront .ui-button,
   .catalog-product, .catalog-product-visual > img, .dz-category-tiles > a,
   .dz-digital-banner img { transition: none !important; }

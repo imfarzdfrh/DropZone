@@ -15,6 +15,8 @@ interface Props {
   disabled?: boolean;
   block?: boolean;
   type?: ButtonType;
+  /** Keep action feedback visible while a composite button is disabled. */
+  feedback?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -25,27 +27,29 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   block: false,
   type: 'button',
+  feedback: false,
 });
 
 const buttonClasses = computed(() => [
-  'group/button ui-button relative isolate inline-flex items-center justify-center gap-2 overflow-hidden',
-  'rounded-[var(--dz-radius)] border font-semibold whitespace-nowrap leading-[1.3] transition-all duration-300',
+  'group/button ui-button relative isolate inline-flex items-center justify-center gap-2 overflow-hidden text-center cursor-pointer touch-manipulation',
+  'rounded-[var(--dz-radius)] border border-transparent font-semibold whitespace-normal leading-[1.3] transition-all duration-300',
 
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-  'disabled:pointer-events-none disabled:opacity-50',
+  'disabled:cursor-not-allowed',
+  { 'disabled:opacity-50': !props.feedback },
 
   {
-    'border-primary bg-primary text-primary-foreground shadow-md shadow-primary/10':
+    'bg-primary text-primary-foreground shadow-md shadow-primary/10':
       props.variant === 'primary',
-    'border-border bg-surface text-foreground hover:border-primary/50':
+    'bg-surface text-foreground':
       props.variant === 'secondary',
-    'border-border bg-transparent text-foreground hover:border-primary/60': props.variant === 'outline',
-    'border-transparent bg-transparent text-foreground hover:bg-surface/40': props.variant === 'ghost',
-    'border-red-500/50 bg-red-500/10 text-red-300 hover:border-red-400': props.variant === 'danger',
+    'bg-primary/10 text-primary-text aria-pressed:bg-primary/20': props.variant === 'outline',
+    'bg-transparent text-foreground hover:bg-surface/40': props.variant === 'ghost',
+    'bg-danger/10 text-danger-tint-50': props.variant === 'danger',
     'min-h-11 px-3 text-sm': props.size === 'sm',
     'min-h-12 px-4 text-base': props.size === 'md',
     'min-h-12 px-6 text-base': props.size === 'lg',
-    'min-h-11 w-11 p-0': props.size === 'icon',
+    'min-h-11 w-11 shrink-0 p-0': props.size === 'icon',
     'w-full': props.block,
   },
 ]);
@@ -60,7 +64,7 @@ const liquidClasses = computed(() => {
     case 'outline':
       return 'bg-primary';
     case 'danger':
-      return 'bg-red-700';
+      return 'bg-danger-hover';
     default:
       return 'bg-primary';
   }
@@ -69,8 +73,9 @@ const liquidClasses = computed(() => {
 const contentClasses = computed(() => [
   'ui-button-content relative z-10 flex items-center gap-2 transition-colors duration-300',
   {
-    'group-hover/button:text-primary-foreground': props.variant === 'outline',
+    'group-hover/button:text-primary-foreground group-disabled/button:text-primary-text!': props.variant === 'outline',
     'group-hover/button:text-white': props.variant === 'danger',
+    'group-disabled/button:text-danger-tint-50!': props.variant === 'danger',
   },
 ]);
 
@@ -90,6 +95,8 @@ defineExpose({
     ref="element"
     :to="to && !isDisabled ? to : undefined"
     :class="buttonClasses"
+    :data-variant="variant"
+    :data-size="size"
     :disabled="isDisabled || undefined"
     :type="to && !isDisabled ? undefined : type"
     :aria-busy="loading ? 'true' : undefined"
@@ -97,8 +104,8 @@ defineExpose({
     <!-- Liquid -->
     <span
       :class="[
-        'ui-button-liquid pointer-events-none absolute inset-y-0 left-0 z-0 w-full origin-left scale-x-0',
-        'transition-transform duration-300 ease-out group-hover/button:scale-x-100',
+        'ui-button-liquid pointer-events-none absolute inset-y-0 left-0 z-0 w-full origin-left rtl:origin-right scale-x-0',
+        'transition-transform duration-300 ease-out group-hover/button:scale-x-100 group-disabled/button:scale-x-0',
         liquidClasses,
       ]"
       aria-hidden="true"
@@ -118,12 +125,29 @@ defineExpose({
 </template>
 
 <style scoped>
+/* Native button/link resets are unlayered; keep these semantic visual tokens
+   here so Tailwind's layered utilities cannot be overridden by those resets. */
+.ui-button {
+  border-color: var(--dz-panel-border);
+  font-family: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ui-button:is([data-variant='secondary'], [data-variant='outline'], [data-variant='danger']):not(:focus-visible) {
+  box-shadow: var(--dz-panel-shadow);
+}
+.ui-button[data-size='sm'] { font-size: 0.875rem; }
+.ui-button[data-size='md'], .ui-button[data-size='lg'] { font-size: 1rem; }
+.ui-button[data-variant='primary'] { color: var(--color-primary-foreground); }
+.ui-button[data-variant='secondary'], .ui-button[data-variant='ghost'] { color: var(--color-foreground); }
+.ui-button[data-variant='outline'] { color: var(--color-primary-text); }
+.ui-button[data-variant='danger'] { color: var(--color-danger-tint-50); }
 .ui-button-content {
   width: 100%;
+  min-width: 0;
   justify-content: inherit;
   gap: inherit;
   font-size: inherit;
-  color: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {

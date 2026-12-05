@@ -119,9 +119,9 @@ function reason(value: string) {
           'قیمت‌ها از سرور بررسی می‌شوند؛ این سند فاکتور مالیاتی، تأیید خرید یا درخواست پرداخت نیست.',
         ) }}</p>
       </div>
-      <button
+      <Button
         class="dz-proforma-refresh" type="button" :disabled="busy || !signedIn"
-        @click="refresh">{{ busy ? L('Checking…', 'در حال بررسی…') : L('Refresh estimate', 'به‌روزرسانی پیش‌فاکتور') }}</button>
+        @click="refresh" variant="outline" size="sm">{{ busy ? L('Checking…', 'در حال بررسی…') : L('Refresh estimate', 'به‌روزرسانی پیش‌فاکتور') }}</Button>
     </div>
     <p v-if="!signedIn" class="dz-proforma-note">
       {{ L('Sign in for a private order estimate.', 'برای دیدن پیش‌فاکتور اختصاصی وارد حساب شو.') }}
@@ -183,38 +183,37 @@ function reason(value: string) {
           'موجودی رزرو نشده، مالیات و زمان تحویل تأیید نشده و قیمت‌ها ممکنه تغییر کنن. ثبت سفارش و پرداخت واقعی همچنان غیرفعاله.',
         ) }}
       </p>
-      <button type="button" class="dz-proforma-locked" disabled>
+      <Button type="button" class="dz-proforma-locked" disabled variant="primary" block>
         {{ L('Order and payment unavailable', 'ثبت سفارش و پرداخت غیرفعال') }}
-      </button>
+      </Button>
     </template>
   </section>
 </template>
 
 <style scoped>
-.dz-proforma{display:grid;gap:17px;padding:clamp(18px,2.7vw,28px);border-radius:18px;border:1px solid #477a87;background:linear-gradient(130deg,#132d39,#101f30);color:#e8f6f8}
+.dz-proforma{display:grid;gap:17px;padding:clamp(18px,2.7vw,28px);border-radius:18px;border:1px solid var(--dz-panel-border);background:var(--dz-panel-background);color:var(--color-foreground);
+  box-shadow: var(--dz-panel-shadow);
+}
 .dz-proforma-head{display:flex;align-items:start;justify-content:space-between;flex-wrap:wrap;gap:16px}
 .dz-proforma-head>div{flex:1 1 300px}
 .dz-proforma-head h3{font-size:21px;font-weight:800;margin:7px 0 12px}
-.dz-proforma-head p,.dz-proforma-disclaimer{color:#a9c4cf;font-size:12px;line-height:1.9;margin:0}
-.dz-proforma-kicker{font-size:11px;font-weight:800;letter-spacing:.08em;color:#91e6d5}
-.dz-proforma-refresh{border:1px solid #75b8ad;border-radius:10px;background:transparent;color:#c1f4e8;padding:11px 14px;font-size:12px;font-weight:750;cursor:pointer}
-.dz-proforma-refresh:disabled{opacity:.5;cursor:default}
+.dz-proforma-head p,.dz-proforma-disclaimer{color:var(--color-info-tint-25);font-size:12px;line-height:1.9;margin:0}
+.dz-proforma-kicker{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--color-info-tint-50)}
 .dz-proforma-lines{display:grid;gap:0}
-.dz-proforma-line{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #365363}
+.dz-proforma-line{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--color-info-shade-30)}
 .dz-proforma-line>div{display:grid;gap:6px}
-.dz-proforma-line a{color:#e7f9f6}
-.dz-proforma-line small{font-size:12px;color:#a5c0ca}
+.dz-proforma-line a{color:var(--color-foreground)}
+.dz-proforma-line small{font-size:12px;color:var(--color-info-tint-25)}
 .dz-proforma-line b{font-size:13px;white-space:nowrap}
 .dz-proforma-totals{display:grid;gap:14px}
 .dz-proforma-totals>div:not(.dz-proforma-detail){display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:13px}
-.dz-proforma-totals strong{color:#eafbf4}
-.dz-proforma-grand{border-top:1px solid #497380;padding-top:16px;font-size:15px!important}
-.dz-proforma-grand strong{color:#9feedd}
-.dz-proforma-detail{font-size:12px;color:#a6d7d2;margin:0}
-.dz-proforma-blockers{border:1px solid #a28152;background:#ad75221e;padding:15px;border-radius:12px;color:#f6d6a6;font-size:12px;line-height:1.8}
+.dz-proforma-totals strong{color:var(--color-foreground)}
+.dz-proforma-grand{border-top:1px solid var(--color-info-shade-60);padding-top:16px;font-size:15px!important}
+.dz-proforma-grand strong{color:var(--color-info-tint-75)}
+.dz-proforma-detail{font-size:12px;color:var(--color-info-tint-50);margin:0}
+.dz-proforma-blockers{border:1px solid var(--color-primary-shade-75);background:color-mix(in srgb, var(--color-primary-shade-75) 11.76%, transparent);padding:15px;border-radius:12px;color:var(--color-primary-tint-75);font-size:12px;line-height:1.8}
 .dz-proforma-blockers ul{margin:8px 0 0;padding-inline-start:18px}
-.dz-proforma-note,.dz-proforma-success{color:#a3e5cb;font-size:12px;line-height:1.8;margin:0}
-.dz-proforma-error{color:#ffb2a5!important;font-size:12px}
-.dz-proforma-locked{border:0;border-radius:11px;padding:13px;background:#536773;color:#d6e2e7;font-weight:800;cursor:not-allowed;opacity:.72}
+.dz-proforma-note,.dz-proforma-success{color:var(--color-success-tint-75);font-size:12px;line-height:1.8;margin:0}
+.dz-proforma-error{color:var(--color-danger-tint-50)!important;font-size:12px}
 @media(max-width:590px){.dz-proforma-line{flex-wrap:wrap}.dz-proforma-line b{margin-inline-start:auto}.dz-proforma-totals>div{flex-wrap:wrap}}
 </style>

@@ -127,23 +127,23 @@ async function abandon(){
     <SiteHeader />
     <main class="mx-auto max-w-4xl px-4 py-10 sm:px-8 grid gap-6">
       <h1 class="text-3xl font-bold">ثبت سفارش آزمایشی</h1>
-      <p class="rounded-xl border border-amber-500/50 p-4 text-amber-200">فقط محیط محلی و دیتابیس دورریختنی؛ از داده واقعی گیرنده استفاده نکن. هیچ خرید، پرداخت یا ارسال واقعی انجام نمی‌شود.</p>
+      <p class="rounded-xl bg-primary/10 p-4 text-primary-tint-50">فقط محیط محلی و دیتابیس دورریختنی؛ از داده واقعی گیرنده استفاده نکن. هیچ خرید، پرداخت یا ارسال واقعی انجام نمی‌شود.</p>
       <p v-if="!localEnabled">این رابط در محیط فعلی فعال نیست.</p>
       <p v-else-if="!signedIn">برای ادامه با حساب آزمایشی وارد شو. <NuxtLink class="underline" to="/login?redirect=%2Fsandbox%2Foperational-checkout">ورود</NuxtLink></p>
       <template v-else>
-        <p v-if="error" role="alert" class="text-amber-200">{{ error }}</p>
-        <button v-if="!allowed" type="button" class="rounded-xl border p-3" :disabled="loading" @click="recover">بررسی دسترسی محیط آزمایشی</button>
+        <p v-if="error" role="alert" class="text-primary-tint-50">{{ error }}</p>
+        <Button v-if="!allowed" type="button" variant="secondary" :disabled="loading" @click="recover">بررسی دسترسی محیط آزمایشی</Button>
         <template v-else>
-          <section class="grid gap-3 rounded-xl border border-white/15 p-5">
+          <section class="grid gap-3 rounded-xl p-5 dz-glass-card">
             <h2 class="text-xl font-bold">پیش‌نویس‌های اخیر</h2>
-            <button type="button" :disabled="loading" class="rounded-xl border p-3" @click="recover">تازه‌سازی فهرست</button>
+            <Button type="button" :disabled="loading" variant="secondary" @click="recover">تازه‌سازی فهرست</Button>
             <p v-if="!recent.length">هنوز پیش‌نویسی ثبت نشده است.</p>
             <NuxtLink v-for="order in recent" :key="order.id" class="underline" :to="'/sandbox/operational-confirmation/'+order.id">#{{ order.order_number }} · {{ money(order.total_toman) }} · {{ order.status==='cancelled'?'لغوشده':'در انتظار' }}</NuxtLink>
           </section>
           <section v-if="!intent" class="grid gap-4">
             <CommerceShippingQuote v-if="!loading && String(config.shippingQuotesEnabled)==='true'" />
-            <button type="button" :disabled="loading" class="rounded-xl border p-3" @click="review">بازبینی مبلغ و استعلام فعلی</button>
-            <div v-if="estimate" class="grid gap-4 rounded-xl border border-white/15 p-5">
+            <Button type="button" :disabled="loading" variant="secondary" @click="review">بازبینی مبلغ و استعلام فعلی</Button>
+            <div v-if="estimate" class="grid gap-4 rounded-xl dz-glass-card p-5">
               <div v-for="line in estimate.lines" :key="line.variant_id" class="flex flex-wrap justify-between gap-3">
                 <span>{{ line.title_fa }} · {{ line.variant_title }} × {{ line.quantity }}</span><strong>{{ money(line.line_total_toman) }}</strong>
               </div>
@@ -161,15 +161,15 @@ async function abandon(){
                     <label class="grid gap-2 sm:col-span-2">نشانی آزمایشی<textarea v-model.trim="address.address" maxlength="500" required class="rounded-lg border p-3" autocomplete="off" /></label>
                     <label class="grid gap-2">کد پستی (اختیاری)<input v-model.trim="address.postal_code" maxlength="20" class="rounded-lg border p-3" autocomplete="off"></label>
                   </div>
-                  <button type="submit" :disabled="!ready||loading" class="rounded-xl bg-amber-300 p-3 font-bold text-slate-950 disabled:opacity-40">ثبت رزرو آزمایشی</button>
+                  <Button type="submit" :disabled="!ready||loading" variant="primary">ثبت رزرو آزمایشی</Button>
                 </form>
               </template>
             </div>
           </section>
-          <section v-else class="grid gap-3 rounded-xl border p-5">
+          <section v-else class="grid gap-3 rounded-xl p-5 dz-glass-card">
             <p>تلاش ثبت سفارش با همان اطلاعات و کلید محفوظ است.</p>
-            <button type="button" :disabled="loading" class="rounded-xl border p-3" @click="submit">تلاش مجدد با همان درخواست</button>
-            <button type="button" :disabled="loading" class="rounded-xl border p-3" @click="abandon">بررسی فهرست و کنار گذاشتن تلاش</button>
+            <Button type="button" :disabled="loading" variant="secondary" @click="submit">تلاش مجدد با همان درخواست</Button>
+            <Button type="button" :disabled="loading" variant="secondary" @click="abandon">بررسی فهرست و کنار گذاشتن تلاش</Button>
           </section>
         </template>
       </template>
@@ -178,3 +178,6 @@ async function abandon(){
     <SiteFooter />
   </div>
 </template>
+<style scoped>
+.dz-glass-card { background:var(--dz-panel-background); box-shadow:var(--dz-panel-shadow); }
+</style>

@@ -84,7 +84,7 @@ onMounted(() => {
         <h1 class="dzadmin-heading">تمام محصولات فروشگاه</h1>
         <p class="dzadmin-description">کاتالوگ واقعی دیتابیس؛ از همین فهرست هر محصول را ویرایش کن، تصویر آپلود کن و قیمت یا موجودی را تغییر بده.</p>
       </div>
-      <div class="dzadmin-actions"><NuxtLink class="dzadmin-button secondary" to="/admin/products/bulk">ویرایش گروهی قیمت و موجودی</NuxtLink><NuxtLink class="dzadmin-button secondary" to="/admin/products/images">تکمیل گروهی تصاویر</NuxtLink><NuxtLink class="dzadmin-button primary" to="/admin/products/new">＋ محصول جدید</NuxtLink></div>
+      <div class="dzadmin-actions"><Button class="dzadmin-button" variant="secondary" size="sm" to="/admin/products/bulk">ویرایش گروهی قیمت و موجودی</Button><Button class="dzadmin-button" variant="secondary" size="sm" to="/admin/products/images">تکمیل گروهی تصاویر</Button><Button class="dzadmin-button" variant="primary" size="sm" to="/admin/products/new">＋ محصول جدید</Button></div>
     </div>
     <section class="dzadmin-card">
       <form class="dzadmin-toolbar" @submit.prevent="applyFilter">
@@ -103,8 +103,8 @@ onMounted(() => {
           <option :value="20">۲۰ محصول</option>
           <option :value="50">۵۰ محصول</option>
         </select>
-        <button class="dzadmin-button secondary" type="submit" :disabled="loading">جستجو</button>
-        <button class="dzadmin-button ghost" type="button" :disabled="loading" @click="load">↻ به‌روزرسانی</button>
+        <Button class="dzadmin-button" variant="secondary" size="sm" type="submit" :disabled="loading">جستجو</Button>
+        <Button class="dzadmin-button" variant="ghost" size="sm" type="button" :disabled="loading" @click="load">↻ به‌روزرسانی</Button>
       </form>
       <p class="dzadmin-note" aria-live="polite">{{ loading ? 'در حال بارگذاری…' : 'نمایش ' + first + ' تا ' + last + ' از ' + total + ' محصول ثبت‌شده' }}</p>
       <div v-if="error" class="dzadmin-notice" role="alert">{{ error }}</div>
@@ -136,7 +136,7 @@ onMounted(() => {
                 </small>
               </td>
               <td class="dzadmin-row-actions">
-                <NuxtLink class="dzadmin-button secondary" :to="'/admin/products/' + p.id">ویرایش / عکس</NuxtLink>
+                <Button class="dzadmin-button" variant="secondary" size="sm" :to="'/admin/products/' + p.id">ویرایش / عکس</Button>
                 <NuxtLink v-if="p.status === 'active'" :to="'/products/' + p.slug" target="_blank" aria-label="مشاهده در فروشگاه">مشاهده ↗</NuxtLink>
               </td>
             </tr>
@@ -145,9 +145,9 @@ onMounted(() => {
       </div>
       <div v-if="!loading && !products.length" class="dzadmin-empty">محصولی با فیلتر انتخابی پیدا نشد. برای دیدن همه کالاها فیلترها را پاک کن.</div>
       <div class="dzadmin-actions dzadmin-pagination">
-        <button class="dzadmin-button ghost" type="button" :disabled="loading || page <= 1" @click="goPage(-1)">صفحه قبل</button>
+        <Button class="dzadmin-button" variant="ghost" size="sm" type="button" :disabled="loading || page <= 1" @click="goPage(-1)">صفحه قبل</Button>
         <span class="dzadmin-note">صفحه {{ page }} از {{ totalPages }}</span>
-        <button class="dzadmin-button ghost" type="button" :disabled="loading || page >= totalPages" @click="goPage(1)">صفحه بعد</button>
+        <Button class="dzadmin-button" variant="ghost" size="sm" type="button" :disabled="loading || page >= totalPages" @click="goPage(1)">صفحه بعد</Button>
       </div>
     </section>
   </AdminShell>

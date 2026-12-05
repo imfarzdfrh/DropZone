@@ -81,14 +81,14 @@ async function simulate(outcome:Outcome){
 }
 </script>
 <template>
-  <section class="grid gap-4 rounded-xl border border-amber-500/40 p-5" aria-label="شبیه‌ساز پرداخت">
+  <section class="grid gap-4 rounded-xl dz-glass-card p-5" aria-label="شبیه‌ساز پرداخت">
     <h2 class="text-xl font-bold">پرداخت صرفاً آزمایشی</h2>
-    <p class="text-amber-200">این شبیه‌ساز درگاه بانکی نیست. هیچ اطلاعات کارت، وجه یا تأیید بانکی دریافت نمی‌شود.</p>
-    <button type="button" class="rounded-lg border p-3" :disabled="busy" @click="refresh">بررسی وضعیت آزمایش</button>
+    <p class="text-primary-tint-50">این شبیه‌ساز درگاه بانکی نیست. هیچ اطلاعات کارت، وجه یا تأیید بانکی دریافت نمی‌شود.</p>
+    <Button type="button" variant="secondary" :disabled="busy" @click="refresh">بررسی وضعیت آزمایش</Button>
     <p v-if="busy" role="status">در حال بررسی…</p>
-    <p v-if="error" role="alert" class="text-amber-200">{{ error }}</p>
+    <p v-if="error" role="alert" class="text-primary-tint-50">{{ error }}</p>
     <template v-if="state">
-      <div v-if="state.result" class="grid gap-2 rounded-lg border p-4">
+      <div v-if="state.result" class="grid gap-2 rounded-lg dz-glass-card p-4">
         <strong>{{ state.result.outcome==='simulated_success'?'نتیجه موفق آزمایشی':'نتیجه ناموفق آزمایشی' }}</strong>
         <p>مبلغ آزمایش: {{ money(state.intent?.amount_toman||total) }}</p>
         <p class="break-all">مرجع آزمایشی: <bdi>{{ state.result.simulated_reference }}</bdi></p>
@@ -96,16 +96,19 @@ async function simulate(outcome:Outcome){
       </div>
       <template v-else-if="canPrepare">
         <p>مبلغ آزمایش: {{ money(total) }}</p>
-        <button type="button" class="rounded-lg bg-amber-300 p-3 font-bold text-slate-950" @click="prepare">{{ retryIntent?'تلاش مجدد با همان درخواست':'آماده‌سازی درخواست آزمایشی' }}</button>
+        <Button type="button" variant="primary" @click="prepare">{{ retryIntent?'تلاش مجدد با همان درخواست':'آماده‌سازی درخواست آزمایشی' }}</Button>
       </template>
       <template v-else-if="canSimulate">
         <p>مبلغ درخواست: {{ money(state.intent?.amount_toman||total) }}</p>
         <div class="grid gap-3 sm:grid-cols-2">
-          <button type="button" :disabled="!!retryResult&&retryResult.outcome!=='simulated_success'" class="rounded-lg border p-3 disabled:opacity-40" @click="simulate('simulated_success')">شبیه‌سازی موفق</button>
-          <button type="button" :disabled="!!retryResult&&retryResult.outcome!=='simulated_failure'" class="rounded-lg border p-3 disabled:opacity-40" @click="simulate('simulated_failure')">شبیه‌سازی ناموفق</button>
+          <Button type="button" :disabled="!!retryResult&&retryResult.outcome!=='simulated_success'" variant="secondary" @click="simulate('simulated_success')">شبیه‌سازی موفق</Button>
+          <Button type="button" :disabled="!!retryResult&&retryResult.outcome!=='simulated_failure'" variant="secondary" @click="simulate('simulated_failure')">شبیه‌سازی ناموفق</Button>
         </div>
       </template>
       <p v-else-if="!busy">ثبت نتیجه جدید در وضعیت فعلی مجاز نیست.</p>
     </template>
   </section>
 </template>
+<style scoped>
+.dz-glass-card { background:var(--dz-panel-background); box-shadow:var(--dz-panel-shadow); }
+</style>

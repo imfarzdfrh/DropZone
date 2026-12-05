@@ -102,7 +102,7 @@ onMounted(() => { void refresh() })
         <h2 id="shipping-quote-heading">استعلام دستی هزینه ارسال (فقط آزمایشی)</h2>
         <p>این بخش به شرکت حمل‌ونقل وصل نیست و برای سفارش واقعی قابل‌استفاده نیست؛ مبلغ را باید مدیر پس از بررسی وارد کند.</p>
       </div>
-      <button type="button" class="dzadmin-button secondary" :disabled="loading || saving" @click="refresh">تازه‌سازی</button>
+      <Button type="button" class="dzadmin-button" variant="secondary" size="sm" :disabled="loading || saving" @click="refresh">تازه‌سازی</Button>
     </div>
     <p v-if="error" role="alert" class="dzadmin-notice">{{ error }}</p>
     <p v-if="notice" role="status" class="dzadmin-success">{{ notice }}</p>
@@ -129,10 +129,10 @@ onMounted(() => { void refresh() })
         <label>هزینه ارسال آزمایشی به تومان
           <input v-model.trim="fee" type="text" dir="ltr" inputmode="numeric" placeholder="15000">
         </label>
-        <button type="submit" class="dzadmin-button primary" :disabled="!valid || saving">ثبت استعلام ۱۵ دقیقه‌ای</button>
+        <Button type="submit" class="dzadmin-button" variant="primary" size="sm" :disabled="!valid || saving">ثبت استعلام ۱۵ دقیقه‌ای</Button>
       </form>
       <p v-else class="dzadmin-note">برای این سفارش فعلاً امکان ثبت یا تغییر استعلام وجود ندارد.</p>
-      <button type="button" class="dzadmin-button ghost" :disabled="saving" @click="sweep">پاک‌سازی رزروهای آزمایشی منقضی‌شده</button>
+      <Button type="button" class="dzadmin-button" variant="ghost" size="sm" :disabled="saving" @click="sweep">پاک‌سازی رزروهای آزمایشی منقضی‌شده</Button>
     </template>
   </section>
 </template>
@@ -141,14 +141,14 @@ onMounted(() => { void refresh() })
 .dz-shipping-admin{display:grid;gap:17px}
 .dz-shipping-admin-head{display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:14px}
 .dz-shipping-admin-head h2{margin:6px 0;font-size:20px}
-.dz-shipping-admin-head p{max-width:670px;color:#b9cad5;font-size:12px;line-height:1.9;margin:0}
+.dz-shipping-admin-head p{max-width:670px;color:var(--color-muted);font-size:12px;line-height:1.9;margin:0}
 .dz-shipping-admin-status{display:flex;gap:10px;flex-wrap:wrap}
-.dz-shipping-admin-status span{font-size:12px;border-radius:10px;background:#152536;border:1px solid #3c5366;padding:10px;color:#a9bbc8}
-.dz-shipping-admin-status strong{color:#b4ece2}
-.dz-shipping-admin-quote{border-radius:12px;border:1px solid #467f74;background:#244d4733;padding:14px;color:#c8efe7;font-size:12px;line-height:1.9}
+.dz-shipping-admin-status span{font-size:12px;border-radius:10px;background:var(--color-surface);border:1px solid var(--color-info-shade-45);padding:10px;color:var(--color-muted)}
+.dz-shipping-admin-status strong{color:var(--color-info-tint-75)}
+.dz-shipping-admin-quote{border-radius:12px;border:1px solid var(--color-info-shade-60);background:color-mix(in srgb, var(--color-info-shade-30) 20%, transparent);padding:14px;color:var(--color-foreground);font-size:12px;line-height:1.9}
 .dz-shipping-admin-quote p{margin:4px 0}
 .dz-shipping-admin-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));align-items:end;gap:14px}
-.dz-shipping-admin-form label{display:grid;gap:8px;color:#d5e5ed;font-size:12px}
-.dz-shipping-admin-form input{background:#0f1927;color:#ecfaff;border:1px solid #466076;border-radius:10px;padding:12px;min-width:0;width:100%}
+.dz-shipping-admin-form label{display:grid;gap:8px;color:var(--color-foreground);font-size:12px}
+.dz-shipping-admin-form input{background:var(--color-primary-foreground);color:var(--color-foreground);border:1px solid var(--color-info-shade-45);border-radius:10px;padding:12px;min-width:0;width:100%}
 .dz-shipping-admin-form button{min-height:44px}
 </style>
