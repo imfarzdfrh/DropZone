@@ -27,7 +27,7 @@ test('retired frontend modules are absent and no runtime source references them'
 })
 
 test('old scene CSS is removed without losing current reduced-motion rules or product showcase', () => {
-  const css = readFileSync(join(root, 'app/assets/css/setup-studio.css'), 'utf8')
+  const css = readFileSync(join(root, 'app/assets/css/setup.css'), 'utf8')
   const page = readFileSync(join(root, 'app/pages/setup-builder.vue'), 'utf8')
   assert.doesNotMatch(css, /\.studio-(?:scene|hotspot)\b|studio-fan-spin|studio-hotspot-pulse/)
   assert.match(css, /\.studio-product-tile,\.studio-category-grid button,\.studio-save-btn \{ transition: none !important; \}/)

@@ -1,0 +1,1392 @@
+/* ===== Showcase hero ===== */
+/* DropZone / Floating-world homepage hero
+ * Scoped to the new hero only. The catalog, sidebar and other storefronts keep
+ * their existing tokens, layout and animation system. */
+.dz-store .dz-showcase-hero {
+  width: calc(100% - 72px);
+  max-width: 1528px;
+  min-height: 590px;
+  margin: 28px auto 0;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--dz-panel-border);
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse 46% 75% at 83% 40%, color-mix(in srgb, var(--color-info-shade-60) 30%, transparent), transparent 78%),
+    radial-gradient(ellipse 54% 74% at 8% 97%, color-mix(in srgb, var(--color-primary-shade-90) 12%, transparent), transparent 82%),
+    linear-gradient(118deg, var(--color-primary-foreground) 4%, var(--color-background) 48%, var(--color-surface) 100%);
+  box-shadow:
+    var(--dz-panel-shadow);
+}
+.dz-store .dz-showcase-hero::before {
+  inset: 0;
+  opacity: 1;
+  background:
+    radial-gradient(circle at 73% 24%, color-mix(in srgb, var(--color-info) 10%, transparent) 0 1px, transparent 2px),
+    linear-gradient(115deg, transparent 24%, color-mix(in srgb, var(--color-info-tint-50) 3%, transparent) 45%, transparent 70%);
+  background-size:
+    46px 46px,
+    100% 100%;
+  transition: none;
+}
+.dz-store .dz-showcase-hero::after {
+  top: auto;
+  bottom: 0;
+  height: 2px;
+  opacity: 0.85;
+  animation: none;
+  background: linear-gradient(90deg, transparent 4%, var(--color-primary) 26%, var(--color-info-tint-25) 71%, transparent 98%);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--color-info-tint-25) 30%, transparent);
+}
+.dz-showcase-hero .dz-hero-copy {
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 62px 12px 48px clamp(30px, 5.5vw, 92px);
+  text-align: start;
+}
+.dz-showcase-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  width: fit-content;
+  padding: 11px 15px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 28%, transparent);
+  border-radius: 100px;
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  color: var(--color-primary-tint-50);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+  line-height: 1.3;
+  white-space: normal;
+}
+.dz-showcase-eyebrow .store-icon {
+  color: var(--color-primary-tint-25);
+}
+.dz-showcase-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 100%;
+  background: var(--color-info-tint-50);
+  box-shadow: 0 0 12px var(--color-info-tint-50);
+}
+.dz-showcase-hero .dz-hero-copy h1 {
+  margin: 29px 0 21px;
+  color: var(--color-white);
+  font-size: clamp(55px, 5.7vw, 94px);
+  font-weight: 800;
+  line-height: 1.07;
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+  filter: none;
+}
+.dz-showcase-hero .dz-hero-copy h1 em {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--color-primary);
+  font-style: normal;
+  background: linear-gradient(110deg, var(--color-primary-tint-75) 0%, var(--color-primary) 43%, var(--color-primary-shade-90) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+.dz-showcase-hero .dz-hero-copy > p {
+  max-width: 540px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: clamp(15px, 1.23vw, 17px);
+  font-weight: 400;
+  line-height: 1.85;
+  text-wrap: pretty;
+}
+.dz-showcase-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px !important;
+}
+.dz-showcase-browse {
+  width: 100%;
+  max-width: 650px;
+  margin-top: clamp(35px, 5.5vw, 66px);
+}
+.dz-showcase-browse > span {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--color-info);
+  font-size: 12px;
+  font-weight: 650;
+}
+.dz-showcase-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.dz-showcase-chips > a {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--color-info) 22%, transparent);
+  border-radius: 30px;
+  background: color-mix(in srgb, var(--color-info-shade-15) 68%, transparent);
+  color: var(--color-foreground);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition:
+    background 200ms ease,
+    border-color 200ms ease,
+    transform 200ms ease;
+}
+.dz-showcase-chips > a svg {
+  color: var(--color-info-tint-25);
+}
+.dz-showcase-chips > a:hover,
+.dz-showcase-chips > a:focus-visible {
+  border-color: var(--color-info-tint-25);
+  background: color-mix(in srgb, var(--color-info-shade-30) 85%, transparent);
+  transform: translateY(-2px);
+}
+/* The island and merchandise are independent decorative layers, not one flat
+ * rectangular catalog graphic. No external image requests or JS animation. */
+.dz-store .dz-showcase-art {
+  position: relative;
+  overflow: hidden;
+  min-height: 590px;
+  background: transparent;
+  direction: ltr;
+  isolation: isolate;
+}
+.dz-store .dz-showcase-art::before,
+.dz-store .dz-showcase-art::after {
+  content: none;
+  display: none;
+}
+.dz-showcase-glow {
+  position: absolute;
+  z-index: 0;
+  inset: 9% -8% 0;
+  background:
+    radial-gradient(ellipse 46% 35% at 47% 55%, color-mix(in srgb, var(--color-info) 45%, transparent), transparent 95%),
+    radial-gradient(ellipse 35% 27% at 65% 81%, color-mix(in srgb, var(--color-primary-shade-90) 26%, transparent), transparent 92%),
+    radial-gradient(ellipse 60% 40% at 66% 18%, color-mix(in srgb, var(--color-info-shade-60) 15%, transparent), transparent 95%);
+  filter: blur(7px);
+}
+.dz-showcase-orbit {
+  position: absolute;
+  z-index: 1;
+  border: 1px solid color-mix(in srgb, var(--color-info-shade-90) 24%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.dz-showcase-orbit-one {
+  width: 80%;
+  aspect-ratio: 1;
+  top: 7%;
+  left: 11%;
+  transform: rotateX(64deg) rotate(-18deg);
+}
+.dz-showcase-orbit-two {
+  width: 62%;
+  aspect-ratio: 1;
+  top: 16%;
+  left: 24%;
+  border-color: color-mix(in srgb, var(--color-primary) 19%, transparent);
+  transform: rotateX(65deg) rotate(18deg);
+}
+.dz-showcase-spark {
+  position: absolute;
+  z-index: 4;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--color-info-tint-50);
+  box-shadow:
+    0 0 19px var(--color-info-tint-50),
+    0 0 30px color-mix(in srgb, var(--color-info-tint-50) 40%, transparent);
+  transform: rotate(38deg);
+}
+.dz-showcase-spark-one {
+  top: 16%;
+  left: 25%;
+}
+.dz-showcase-spark-two {
+  top: 28%;
+  right: 13%;
+  background: var(--color-primary-tint-50);
+  box-shadow: 0 0 20px var(--color-primary-tint-50);
+}
+.dz-showcase-spark-three {
+  bottom: 19%;
+  left: 9%;
+  width: 5px;
+  height: 5px;
+}
+.dz-showcase-island {
+  position: absolute;
+  z-index: 2;
+  width: 85%;
+  height: 47%;
+  bottom: 1%;
+  left: 8%;
+  filter: drop-shadow(0 42px 28px color-mix(in srgb, var(--color-black) 65%, transparent));
+  animation: dz-showcase-platform-float 9s ease-in-out infinite;
+}
+.dz-showcase-island-top {
+  position: absolute;
+  z-index: 3;
+  top: 3%;
+  left: 2%;
+  width: 96%;
+  height: 48%;
+  clip-path: polygon(12% 10%, 63% 0, 97% 31%, 91% 70%, 58% 100%, 10% 84%, 0 44%);
+  background: linear-gradient(
+    135deg,
+    var(--color-info-shade-60) 0%,
+    var(--color-info-shade-30) 31%,
+    var(--color-info-shade-45) 46%,
+    var(--color-surface) 70%,
+    var(--color-primary-tint-25) 100%
+  );
+  box-shadow: inset 0 0 26px color-mix(in srgb, var(--color-info-tint-75) 30%, transparent);
+}
+.dz-showcase-island-edge {
+  position: absolute;
+  z-index: 2;
+  top: 19%;
+  left: 2%;
+  width: 96%;
+  height: 52%;
+  clip-path: polygon(0 7%, 11% 30%, 58% 53%, 91% 31%, 100% 5%, 84% 68%, 51% 100%, 14% 70%);
+  background: linear-gradient(145deg, var(--color-info-shade-45) 3%, var(--color-info-shade-15) 30%, var(--color-primary-foreground) 58%, var(--color-info-shade-15) 90%);
+}
+.dz-showcase-island-core {
+  position: absolute;
+  z-index: 1;
+  left: 20%;
+  bottom: 1%;
+  width: 63%;
+  height: 56%;
+  clip-path: polygon(0 0, 86% 0, 100% 21%, 71% 73%, 49% 100%, 26% 75%);
+  background:
+    repeating-linear-gradient(
+      120deg,
+      transparent 0 33px,
+      color-mix(in srgb, var(--color-white) 5%, transparent) 34px,
+      transparent 37px
+    ),
+    linear-gradient(130deg, var(--color-info-shade-30), var(--color-background) 70%, var(--color-info-shade-30));
+}
+.dz-showcase-island-light {
+  position: absolute;
+  z-index: 4;
+  top: 32%;
+  left: 12%;
+  width: 77%;
+  height: 4px;
+  transform: rotate(5deg);
+  border-radius: 100%;
+  background: linear-gradient(90deg, transparent, var(--color-info-tint-50), var(--color-primary-tint-25), transparent);
+  box-shadow: 0 0 18px var(--color-info-tint-25);
+  opacity: 0.8;
+}
+.dz-store .dz-showcase-art > .dz-showcase-product {
+  position: absolute;
+  z-index: 3;
+  height: auto;
+  max-width: none;
+  object-fit: contain;
+  pointer-events: none;
+  animation: none;
+  /* Override the legacy hero's blanket will-change on all five static SVGs.
+     Only the two actually animated accessories may need a compositor hint. */
+  will-change: auto;
+  filter: drop-shadow(0 20px 14px color-mix(in srgb, var(--color-black) 48%, transparent)) drop-shadow(0 0 15px color-mix(in srgb, var(--color-info-shade-90) 15%, transparent));
+}
+.dz-store .dz-showcase-art > .dz-showcase-pc {
+  top: 19%;
+  right: 2%;
+  width: 54%;
+  transform: rotate(5deg);
+}
+.dz-store .dz-showcase-art > .dz-showcase-monitor {
+  top: 25%;
+  left: 7%;
+  width: 60%;
+  transform: rotate(-7deg);
+}
+.dz-store .dz-showcase-art > .dz-showcase-keyboard {
+  z-index: 5;
+  bottom: 12%;
+  left: 27%;
+  width: 49%;
+  transform: rotate(-10deg);
+}
+.dz-store .dz-showcase-art > .dz-showcase-controller {
+  z-index: 5;
+  top: 7%;
+  right: 7%;
+  width: 37%;
+  transform: rotate(18deg);
+  animation: dz-showcase-controller-float 7s ease-in-out infinite;
+}
+.dz-store .dz-showcase-art > .dz-showcase-headset {
+  z-index: 5;
+  top: 1%;
+  left: 9%;
+  width: 35%;
+  transform: rotate(-16deg);
+  animation: dz-showcase-headset-float 8s ease-in-out infinite;
+}
+.dz-showcase-art-tag {
+  position: absolute;
+  z-index: 6;
+  top: 17%;
+  left: 7%;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-info-tint-25) 30%, transparent);
+  border-radius: 12px;
+  padding: 10px 13px;
+  color: var(--color-foreground);
+  background: color-mix(in srgb, var(--color-primary-foreground) 79%, transparent);
+  box-shadow: 0 18px 36px color-mix(in srgb, var(--color-black) 26%, transparent);
+  font: 650 11px/1.4 var(--font-body);
+  letter-spacing: 0.05em;
+  backdrop-filter: blur(9px);
+}
+.dz-showcase-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-info-tint-50);
+  box-shadow: 0 0 14px var(--color-info-tint-50);
+}
+/* Stop invisible ambient motion during long storefront scrolls. The visual
+   design and animation timing are unchanged whenever the hero is visible. */
+.dz-showcase-hero.dz-ambient-offscreen .dz-showcase-island,
+.dz-showcase-hero.dz-ambient-offscreen .dz-showcase-controller,
+.dz-showcase-hero.dz-ambient-offscreen .dz-showcase-headset {
+  animation-play-state: paused;
+}
+
+@keyframes dz-showcase-platform-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+@keyframes dz-showcase-controller-float {
+  0%,
+  100% {
+    transform: rotate(18deg) translateY(0);
+  }
+  50% {
+    transform: rotate(12deg) translateY(-11px);
+  }
+}
+@keyframes dz-showcase-headset-float {
+  0%,
+  100% {
+    transform: rotate(-16deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-12deg) translateY(10px);
+  }
+}
+/* Read in the selected language; images stay in their designed orientation. */
+html[dir='rtl'] .dz-store .dz-showcase-hero {
+  direction: rtl;
+}
+html[dir='rtl'] .dz-showcase-hero .dz-hero-copy {
+  padding: 62px clamp(30px, 5.5vw, 92px) 48px 12px;
+  text-align: right;
+  align-items: flex-start;
+}
+html[lang='fa'] .dz-showcase-hero .dz-hero-copy h1 {
+  font-family: var(--dz-font-persian), sans-serif;
+  font-size: clamp(45px, 4.4vw, 75px);
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+html[lang='fa'] .dz-showcase-eyebrow {
+  font-family: var(--dz-font-persian), sans-serif;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+html[dir='rtl'] .dz-showcase-art-tag {
+  direction: rtl;
+}
+@media (max-width: 1250px) {
+  .dz-store .dz-showcase-hero {
+    min-height: 510px;
+  }
+  .dz-showcase-hero .dz-hero-copy {
+    padding-top: 42px;
+    padding-bottom: 38px;
+  }
+  .dz-showcase-hero .dz-hero-copy h1 {
+    font-size: clamp(52px, 5.3vw, 75px);
+  }
+  .dz-store .dz-showcase-art {
+    min-height: 510px;
+  }
+  .dz-showcase-browse {
+    margin-top: 38px;
+  }
+  html[lang='fa'] .dz-showcase-hero .dz-hero-copy h1 {
+    font-size: clamp(42px, 4.4vw, 62px);
+  }
+}
+@media (max-width: 950px) {
+  .dz-store .dz-showcase-hero {
+    width: calc(100% - 40px);
+    grid-template-columns: 1fr;
+    min-height: 0;
+    margin-top: 20px;
+    border-radius: 22px;
+  }
+  .dz-showcase-hero .dz-hero-copy,
+  html[dir='rtl'] .dz-showcase-hero .dz-hero-copy {
+    padding: 46px 44px 12px;
+  }
+  .dz-showcase-hero .dz-hero-copy h1 {
+    font-size: clamp(52px, 8vw, 74px);
+  }
+  html[lang='fa'] .dz-showcase-hero .dz-hero-copy h1 {
+    font-size: clamp(43px, 7vw, 63px);
+  }
+  .dz-showcase-browse {
+    margin-top: 26px;
+  }
+  .dz-store .dz-showcase-art {
+    min-height: 440px;
+  }
+  .dz-showcase-art-tag {
+    top: 9%;
+  }
+}
+@media (max-width: 600px) {
+  .dz-store .dz-showcase-hero {
+    width: calc(100% - 24px);
+    margin-top: 12px;
+    border-radius: 19px;
+  }
+  .dz-showcase-hero .dz-hero-copy,
+  html[dir='rtl'] .dz-showcase-hero .dz-hero-copy {
+    padding: 29px 22px 10px;
+  }
+  .dz-showcase-eyebrow {
+    padding: 9px 12px;
+    gap: 8px;
+    font-size: 9px;
+  }
+  .dz-showcase-hero .dz-hero-copy h1 {
+    margin: 20px 0 13px;
+    font-size: clamp(43px, 12vw, 62px);
+  }
+  html[lang='fa'] .dz-showcase-hero .dz-hero-copy h1 {
+    font-size: clamp(34px, 9.6vw, 49px);
+    line-height: 1.5;
+  }
+  .dz-showcase-hero .dz-hero-copy > p {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .dz-showcase-actions {
+    width: 100%;
+    gap: 9px;
+    margin-top: 23px !important;
+  }
+  .dz-showcase-chips {
+    gap: 7px;
+  }
+  .dz-showcase-chips > a {
+    padding: 7px 10px;
+    min-height: 36px;
+    font-size: 11px;
+  }
+  .dz-showcase-browse {
+    margin-top: 27px;
+  }
+  .dz-store .dz-showcase-art {
+    min-height: 320px;
+  }
+  .dz-showcase-art-tag {
+    font-size: 9px;
+    left: 5%;
+    top: 8%;
+    padding: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dz-showcase-hero *,
+  .dz-showcase-hero *::before,
+  .dz-showcase-hero *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* DROPZONE HERO SIDECAR PATCH
+ * The original .dz-showcase-hero rules are untouched: exact original width,
+ * max-width, height and centered margins. This dock is out of document flow
+ * on large screens, and becomes a separate row where side space is too small.
+ */
+.dz-store .dz-home-main {
+  position: relative;
+}
+.dz-store .dz-home-sidecar {
+  position: absolute;
+  z-index: 8;
+  top: 126px;
+  inset-inline-start: calc(50% + min(764px, (100% - 72px) / 2) + 14px);
+  width: clamp(108px, calc((100% - 1528px) / 2 - 16px), 158px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  direction: inherit;
+}
+.dz-store .dz-home-sidecar-item {
+  --side-neon: var(--color-primary);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  isolation: isolate;
+  min-width: 0;
+  min-height: 115px;
+  padding: 15px;
+  border: 1px solid var(--dz-panel-border);
+  border-radius: 16px;
+  color: var(--color-white);
+  background: var(--dz-panel-background);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    var(--dz-panel-shadow);
+  overflow: hidden;
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+.dz-store .dz-home-sidecar-item::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(
+    circle at 95% 0,
+    color-mix(in srgb, var(--side-neon), transparent 80%),
+    transparent 67%
+  );
+  pointer-events: none;
+}
+.dz-store .dz-home-sidecar-item:hover,
+.dz-store .dz-home-sidecar-item:focus-visible {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--side-neon), transparent 25%);
+  box-shadow:
+    var(--dz-panel-hover-shadow);
+}
+.dz-store .dz-home-sidecar-psplus {
+  --side-neon: var(--color-info-shade-90);
+}
+.dz-store .dz-home-sidecar-steam {
+  --side-neon: var(--color-info-tint-25);
+}
+.dz-store .dz-home-sidecar-logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-white) 8%, transparent);
+  color: var(--side-neon);
+  font-size: 23px;
+  font-weight: 900;
+}
+.dz-store .dz-home-sidecar-logo img {
+  position: absolute;
+  inset: 3px;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.dz-store .dz-home-sidecar-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.dz-store .dz-home-sidecar-copy strong {
+  color: var(--color-white);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.dz-store .dz-home-sidecar-copy small {
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.dz-store .dz-home-sidecar-item > .store-icon {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 14px;
+  color: var(--side-neon);
+}
+html[lang='fa'] .dz-store .dz-home-sidecar-copy {
+  font-family: var(--dz-font-persian), sans-serif;
+}
+
+/* Below this width there is physically not enough empty space outside the
+ * unchanged full-width hero for 158px cards. Never squeeze, crop or cover it. */
+/* Preserve the right-side shortcut rail at normal desktop zoom when room exists. */
+@media (min-width: 1760px) and (max-width: 1879px) {
+  .dz-store .dz-home-sidecar-item {
+    min-height: 105px;
+    padding: 11px;
+  }
+  .dz-store .dz-home-sidecar-copy strong { font-size: 11px; }
+  .dz-store .dz-home-sidecar-copy small { font-size: 9px; }
+}
+/* Below this width, keep the hero untouched and move shortcuts below it. */
+@media (max-width: 1759px) {
+  .dz-store .dz-home-sidecar {
+    position: static;
+    width: calc(100% - 72px);
+    max-width: 1528px;
+    margin: 14px auto 0;
+    flex-direction: row;
+    gap: 12px;
+  }
+  .dz-store .dz-home-sidecar-item {
+    flex: 1 1 0;
+    min-height: 86px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 14px;
+  }
+  .dz-store .dz-home-sidecar-logo {
+    flex: none;
+    margin: 0;
+  }
+  .dz-store .dz-home-sidecar-item > .store-icon {
+    position: static;
+    margin-inline-start: auto;
+  }
+}
+@media (max-width: 950px) {
+  .dz-store .dz-home-sidecar {
+    width: calc(100% - 40px);
+  }
+}
+@media (max-width: 600px) {
+  .dz-store .dz-home-sidecar {
+    width: calc(100% - 24px);
+    flex-direction: column;
+  }
+  .dz-store .dz-home-sidecar-item {
+    width: 100%;
+    min-height: 67px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dz-store .dz-home-sidecar-item {
+    transition: none;
+  }
+  .dz-store .dz-home-sidecar-item:hover {
+    transform: none;
+  }
+}
+
+
+/* Short desktop viewports: keep breathing room below the hero at 100% zoom.
+   Adapt the hero rather than adding margin that pushes the following section offscreen. */
+@media (min-width: 1100px) and (max-height: 960px) {
+  .dz-store .dz-showcase-hero {
+    min-height: clamp(500px, calc(100dvh - 385px), 590px);
+    margin-top: 22px;
+    margin-bottom: 40px;
+  }
+  .dz-showcase-hero .dz-hero-copy {
+    padding-top: clamp(24px, 4vh, 48px);
+    padding-bottom: clamp(24px, 4vh, 42px);
+  }
+  .dz-showcase-hero .dz-hero-copy h1 {
+    font-size: clamp(50px, 5vw, 82px);
+  }
+}
+
+/* ===== Final homepage layout ===== */
+/* DropZone homepage refinement
+ * A slightly smaller, centered hero with a dedicated outside shortcut rail.
+ * The original illustration layers and existing commerce sections stay intact.
+ */
+
+.dz-store .dz-home-main {
+  position: relative;
+  width: 100%;
+  max-width: 1568px;
+  margin-inline: auto;
+}
+
+.dz-store .dz-showcase-hero {
+  width: min(1280px, calc(100% - 144px));
+  max-width: 1280px;
+  min-height: 548px;
+  margin-block: 22px 0;
+  margin-inline-start: auto;
+  margin-inline-end: 144px;
+  grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.02fr);
+  border-radius: 26px;
+  box-shadow:
+    var(--dz-panel-shadow);
+}
+
+.dz-store .dz-showcase-art {
+  min-height: 548px;
+}
+
+.dz-showcase-hero .dz-hero-copy {
+  padding: 42px 52px 38px;
+}
+
+html[dir='rtl'] .dz-showcase-hero .dz-hero-copy {
+  padding: 42px 52px 38px;
+  text-align: right;
+}
+
+.dz-showcase-hero .dz-hero-copy h1 {
+  margin: 22px 0 16px;
+  font-size: clamp(44px, 4.1vw, 66px);
+  line-height: 1.16;
+  letter-spacing: -0.045em;
+}
+
+html[lang='fa'] .dz-showcase-hero .dz-hero-copy h1 {
+  margin: 20px 0 15px;
+  font-size: clamp(39px, 3.75vw, 64px);
+  line-height: 1.42;
+  letter-spacing: 0;
+}
+
+.dz-showcase-hero .dz-hero-copy > p {
+  max-width: 500px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.dz-showcase-hero .dz-showcase-actions {
+  gap: 10px;
+  margin-top: 24px !important;
+}
+
+
+.dz-showcase-browse {
+  margin-top: 36px;
+}
+
+.dz-showcase-browse > span {
+  margin-bottom: 10px;
+  font-size: 11px;
+}
+
+.dz-showcase-chips {
+  gap: 8px;
+}
+
+.dz-showcase-chips > a {
+  min-height: 35px;
+  padding: 7px 11px;
+  font-size: 11px;
+}
+
+/* Keep the three quick links outside the hero, as a separate compact rail. */
+@media (min-width: 1200px) {
+  .dz-store .dz-home-sidecar {
+    position: absolute;
+    z-index: 8;
+    top: 126px;
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    width: 132px;
+    max-width: none;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .dz-store .dz-home-sidecar-item {
+    min-height: 91px;
+    padding: 11px 9px;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 14px;
+  }
+
+  .dz-store .dz-home-sidecar-logo {
+    width: 33px;
+    height: 33px;
+    margin: 0 0 4px;
+    border-radius: 9px;
+  }
+
+  .dz-store .dz-home-sidecar-logo img {
+    inset: 2px;
+    width: 29px;
+    height: 29px;
+  }
+
+  .dz-store .dz-home-sidecar-copy {
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .dz-store .dz-home-sidecar-copy strong {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .dz-store .dz-home-sidecar-copy small {
+    font-size: 9px;
+    line-height: 1.45;
+  }
+
+  .dz-store .dz-home-sidecar-item > .store-icon {
+    inset-inline-end: 9px;
+    top: 9px;
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* A balanced service bar and a category row that matches the new hero scale. */
+.dz-store .store-layout {
+  padding: 26px 36px 68px;
+  gap: 24px;
+}
+
+.dz-store .dz-service-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 10px;
+  border: 1px solid var(--dz-panel-border);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-info-shade-75) 24%, transparent);
+  border-radius: 15px;
+  background:
+    var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
+}
+
+.dz-store .dz-service-strip > div {
+  position: relative;
+  min-width: 0;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-inline: 13px;
+}
+
+.dz-store .dz-service-strip > div:not(:last-child)::after {
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-end: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--color-info-shade-90) 16%, transparent);
+  content: '';
+}
+
+.dz-store .dz-service-strip svg {
+  width: 21px;
+  height: 21px;
+  color: var(--color-info-tint-25);
+}
+
+.dz-store .dz-service-strip strong {
+  color: var(--color-foreground);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.dz-store .dz-service-strip small {
+  margin-top: 3px;
+  color: var(--color-info);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.dz-store .dz-home-categories-section {
+  margin-top: 32px;
+}
+
+.dz-store .dz-home-categories-heading {
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.dz-store .dz-home-categories-heading .section-kicker {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--color-info-shade-90);
+  font-family: var(--dz-font-persian), sans-serif;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.dz-store .dz-home-categories-heading h2 {
+  margin: 0;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--color-primary-tint-25);
+  color: var(--color-foreground);
+  font-family: var(--dz-font-persian), sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.dz-store .dz-home-category-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: color 180ms ease;
+}
+
+.dz-store .dz-home-category-all .store-icon {
+  color: var(--color-primary-tint-25);
+}
+
+.dz-store .dz-home-category-all:hover {
+  color: var(--color-white);
+}
+
+.dz-store .dz-category-tiles.dz-home-category-tiles {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+html[dir='rtl'] .dz-store .dz-category-tiles.dz-home-category-tiles {
+  direction: rtl;
+}
+
+html[dir='rtl'] .dz-home-categories-heading,
+html[dir='rtl'] .dz-home-category-meta,
+html[dir='rtl'] .dz-service-strip > div {
+  direction: rtl;
+  text-align: right;
+}
+
+.dz-store .dz-category-tiles > a.dz-home-category-card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--dz-panel-border);
+  border-radius: 15px;
+  color: var(--color-foreground);
+  background:
+    var(--dz-panel-background);
+  box-shadow:
+    var(--dz-panel-shadow);
+  text-decoration: none;
+  transition:
+    transform 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.dz-store .dz-home-category-art {
+  position: relative;
+  min-width: 0;
+  height: 126px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 78%, color-mix(in srgb, var(--color-info-shade-75) 14%, transparent), transparent 66%),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-raised) 35%, transparent), color-mix(in srgb, var(--color-background) 12%, transparent));
+}
+
+.dz-store .dz-home-category-art::before {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, transparent 49.7%, color-mix(in srgb, var(--color-white) 3%, transparent) 50%, transparent 50.3%),
+    radial-gradient(circle at 50% 90%, color-mix(in srgb, var(--color-primary) 13%, transparent), transparent 50%);
+  content: '';
+  pointer-events: none;
+}
+
+.dz-store .dz-home-category-glow {
+  position: absolute;
+  width: 74%;
+  height: 60%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-info-shade-90) 13%, transparent);
+  filter: blur(24px);
+  pointer-events: none;
+}
+
+.dz-store .dz-home-category-art img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 126px;
+  max-width: 100%;
+  object-fit: contain;
+  padding: 10px 13px 0;
+  filter: drop-shadow(0 13px 11px color-mix(in srgb, var(--color-black) 38%, transparent));
+  transition: transform 240ms ease;
+}
+
+.dz-store .dz-home-category-art img[src*='/brands/'] {
+  width: 100px;
+  height: 100px;
+  padding: 0;
+  filter: drop-shadow(0 10px 16px color-mix(in srgb, var(--color-black) 30%, transparent));
+}
+
+.dz-store .dz-home-category-meta {
+  position: relative;
+  z-index: 2;
+  min-height: 47px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-top: 1px solid color-mix(in srgb, var(--color-info-shade-75) 18%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-background) 85%, transparent), color-mix(in srgb, var(--color-background) 98%, transparent));
+}
+
+.dz-store .dz-home-category-meta strong {
+  min-width: 0;
+  color: var(--color-foreground);
+  font-family: var(--dz-font-persian), sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.dz-store .dz-home-category-meta .store-icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--color-primary-tint-25);
+}
+
+.dz-store .dz-category-tiles > a.dz-home-category-card:hover,
+.dz-store .dz-category-tiles > a.dz-home-category-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--color-info) 62%, transparent);
+  box-shadow:
+    var(--dz-panel-hover-shadow);
+}
+
+.dz-store .dz-home-category-card:hover .dz-home-category-art img,
+.dz-store .dz-home-category-card:focus-visible .dz-home-category-art img {
+  transform: scale(1.055);
+}
+
+/* Tablet and laptop widths: move the shortcut rail below the hero, never over it. */
+@media (max-width: 1199px) {
+  .dz-store .dz-showcase-hero {
+    width: calc(100% - 48px);
+    max-width: 1280px;
+    min-height: 520px;
+    margin: 20px auto 0;
+  }
+
+  .dz-store .dz-showcase-art {
+    min-height: 520px;
+  }
+
+  .dz-store .dz-home-sidecar {
+    position: static;
+    width: calc(100% - 48px);
+    max-width: 1280px;
+    margin: 12px auto 0;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .dz-store .dz-home-sidecar-item {
+    min-width: 0;
+    min-height: 78px;
+    flex: 1 1 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    padding: 10px 12px;
+  }
+
+  .dz-store .dz-home-sidecar-logo {
+    flex: none;
+    margin: 0;
+  }
+
+  .dz-store .dz-home-sidecar-copy strong {
+    font-size: 10px;
+  }
+
+  .dz-store .dz-home-sidecar-copy small {
+    font-size: 9px;
+  }
+
+  .dz-store .dz-home-sidecar-item > .store-icon {
+    position: static;
+    margin-inline-start: auto;
+  }
+}
+
+@media (max-width: 950px) {
+  .dz-store .dz-showcase-hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .dz-store .dz-showcase-art {
+    min-height: 390px;
+  }
+
+  .dz-showcase-hero .dz-hero-copy,
+  html[dir='rtl'] .dz-showcase-hero .dz-hero-copy {
+    padding: 36px 38px 16px;
+  }
+
+  html[lang='fa'] .dz-showcase-hero .dz-hero-copy h1 {
+    font-size: clamp(38px, 6.5vw, 58px);
+  }
+
+  .dz-store .store-layout {
+    padding-inline: 24px;
+  }
+
+  .dz-store .dz-category-tiles.dz-home-category-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .dz-store .dz-showcase-hero {
+    width: calc(100% - 28px);
+    margin-top: 14px;
+    border-radius: 20px;
+  }
+
+  .dz-showcase-hero .dz-hero-copy,
+  html[dir='rtl'] .dz-showcase-hero .dz-hero-copy {
+    padding: 28px 22px 10px;
+  }
+
+  .dz-showcase-hero .dz-hero-copy h1 {
+    margin: 18px 0 12px;
+    font-size: clamp(40px, 10vw, 56px);
+  }
+
+  html[lang='fa'] .dz-showcase-hero .dz-hero-copy h1 {
+    font-size: clamp(34px, 8.8vw, 47px);
+    line-height: 1.48;
+  }
+
+  .dz-store .dz-showcase-art {
+    min-height: 315px;
+  }
+
+  .dz-store .dz-home-sidecar {
+    width: calc(100% - 28px);
+    gap: 8px;
+  }
+
+  .dz-store .dz-home-sidecar-item {
+    min-height: 66px;
+    padding: 9px 11px;
+  }
+
+  .dz-store .store-layout {
+    padding: 20px 18px 44px;
+  }
+
+  .dz-store .dz-service-strip {
+    grid-template-columns: 1fr;
+    gap: 7px;
+    padding: 12px;
+  }
+
+  .dz-store .dz-service-strip > div {
+    min-height: 48px;
+    padding-inline: 8px;
+  }
+
+  .dz-store .dz-service-strip > div:not(:last-child)::after {
+    inset-block: auto 0;
+    inset-inline: 8px;
+    width: auto;
+    height: 1px;
+  }
+
+  .dz-store .dz-home-categories-section {
+    margin-top: 26px;
+  }
+
+  .dz-store .dz-home-categories-heading h2 {
+    font-size: 20px;
+  }
+
+  .dz-store .dz-category-tiles.dz-home-category-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dz-store .dz-home-category-art,
+  .dz-store .dz-home-category-art img {
+    height: 112px;
+  }
+
+  .dz-store .dz-home-category-meta {
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+
+  .dz-store .dz-home-category-meta strong {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .dz-store .dz-home-sidecar {
+    flex-direction: column;
+  }
+
+  .dz-store .dz-home-sidecar-item {
+    width: 100%;
+    min-height: 64px;
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: start;
+  }
+
+  .dz-store .dz-home-sidecar-copy {
+    align-items: flex-start;
+    text-align: start;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dz-store .dz-home-category-card,
+  .dz-store .dz-home-category-art img,
+  .dz-store .dz-home-category-all {
+    transition: none;
+  }
+
+  .dz-store .dz-category-tiles > a.dz-home-category-card:hover {
+    transform: none;
+  }
+}
+
+
+/* DropZone category artwork contains full product compositions.
+   Keep each image fully visible instead of using cover/cropping. */
+.dz-store .dz-home-category-art img[src^='/images/home/categories/'] {
+  width: calc(100% - 22px);
+  height: calc(100% - 16px);
+  max-width: 100%;
+  max-height: 112px;
+  padding: 0;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 8px;
+  filter: none;
+}
+
+@media (max-width: 760px) {
+  .dz-store .dz-home-category-art img[src^='/images/home/categories/'] {
+    width: calc(100% - 16px);
+    height: calc(100% - 14px);
+    max-height: 98px;
+  }
+}
+
+/* Homepage vertical rhythm: comfortable spacing between complete sections. */
+.dz-store .dz-home-main {
+  --dz-home-section-gap: 76px;
+  --dz-home-first-section-gap: 48px;
+}
+
+/* Keep the spacing within this homepage only. Other storefront pages,
+   product card grids, and the sidebar retain their existing layout. */
+.dz-store .dz-home-main .store-main > :is(.dz-section, .dz-product-spotlight, .dz-digital-banner) {
+  margin-block-start: var(--dz-home-section-gap);
+  margin-block-end: 0;
+}
+
+/* The benefit strip is visually linked to the hero; the category row gets
+   a smaller introduction gap than the following showcases. */
+.dz-store .dz-home-main .store-main > .dz-home-categories-section {
+  margin-block-start: var(--dz-home-first-section-gap);
+}
+
+/* Section headings should not feel glued to the cards beneath them. */
+.dz-store .dz-home-categories-heading {
+  margin-bottom: 22px;
+}
+
+@media (max-width: 1199px) {
+  .dz-store .dz-home-main {
+    --dz-home-section-gap: 60px;
+    --dz-home-first-section-gap: 42px;
+  }
+}
+
+@media (max-width: 760px) {
+  .dz-store .dz-home-main {
+    --dz-home-section-gap: 44px;
+    --dz-home-first-section-gap: 34px;
+  }
+
+  .dz-store .dz-home-categories-heading {
+    margin-bottom: 18px;
+  }
+}

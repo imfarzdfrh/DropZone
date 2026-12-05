@@ -64,8 +64,8 @@ onMounted(()=>{
         <p class="dzadmin-description">گزارش فقط‌خواندنی سازگاری سفارش، درخواست و نتیجه شبیه‌سازی.</p>
       </div>
       <div class="dzadmin-actions">
-        <NuxtLink class="dzadmin-button secondary" to="/admin/orders">سفارش‌ها</NuxtLink>
-        <button type="button" class="dzadmin-button secondary" :disabled="loading" @click="load">تازه‌سازی</button>
+        <Button class="dzadmin-button" variant="secondary" size="sm" to="/admin/orders">سفارش‌ها</Button>
+        <Button type="button" class="dzadmin-button" variant="secondary" size="sm" :disabled="loading" @click="load">تازه‌سازی</Button>
       </div>
     </div>
     <p class="dzadmin-notice mb-4" role="note">این گزارش درآمد یا تأیید بانک نیست. هیچ پرداخت واقعی یا اصلاح خودکار سفارش انجام نمی‌شود.</p>
@@ -90,7 +90,7 @@ onMounted(()=>{
       <section class="dzadmin-card mb-6 grid gap-3">
         <p>جمع مبالغ نتایج موفق آزمایشی بدون مغایرت شناسایی‌شده</p>
         <strong class="text-xl break-words">{{ adminToman(report.totals.simulated_success_amount_toman) }}</strong>
-        <div class="grid gap-2 border-t border-white/10 pt-3">
+        <div class="grid gap-2 border-t border-border/40 pt-3">
           <p>بازگشت وجه ثبت‌شده (صرفاً آزمایشی): {{ report.totals.simulated_refund_count }} رویداد</p>
           <strong>{{ adminToman(report.totals.simulated_refunded_amount_toman) }}</strong>
           <p class="dzadmin-note">جمع بازگشت‌های ثبت‌شده شامل رکوردهای نیازمند بررسی نیز هست؛ مانده حساب واقعی نیست.</p>
@@ -115,7 +115,7 @@ onMounted(()=>{
               <td>{{ states[row.simulation_status]||'نامشخص' }}</td>
               <td class="whitespace-nowrap"><div>{{ adminToman(row.order_total_toman) }}</div><div>{{ row.intent_amount_toman?adminToman(row.intent_amount_toman):'—' }}</div><div>{{ row.result_amount_toman?adminToman(row.result_amount_toman):'—' }}</div></td>
               <td class="whitespace-nowrap"><div>{{ adminToman(row.simulated_refunded_toman) }}</div><div>{{ row.simulated_remaining_toman!==null?adminToman(row.simulated_remaining_toman):'—' }}</div></td>
-              <td><div v-for="issue in row.issues" :key="issue" class="text-amber-200">{{ issueLabels[issue]||'نیازمند بررسی' }}</div><span v-if="!row.issues.length">بدون مغایرت شناسایی‌شده</span></td>
+              <td><div v-for="issue in row.issues" :key="issue" class="text-primary-tint-50">{{ issueLabels[issue]||'نیازمند بررسی' }}</div><span v-if="!row.issues.length">بدون مغایرت شناسایی‌شده</span></td>
             </tr></tbody>
           </table>
         </div>

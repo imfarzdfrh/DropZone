@@ -106,8 +106,8 @@ useSeoMeta({
           <h1>{{ fa ? 'محصول در دسترس نیست' : 'Product unavailable' }}</h1>
           <p>{{ fa ? 'ممکن است حذف شده یا هنوز منتشر نشده باشد. اگر خطای اتصال رخ داده، دوباره تلاش کن.' : 'This product may be unpublished, or the catalog may be temporarily unavailable.' }}</p>
           <div class="dz-live-detail-actions">
-            <button class="dz-live-card-action" type="button" @click="refresh()">{{ fa ? 'تلاش دوباره' : 'Try again' }}</button>
-            <NuxtLink class="dz-live-card-action" to="/shop">{{ fa ? 'بازگشت به فروشگاه' : 'Back to shop' }}</NuxtLink>
+            <Button class="dz-live-card-action" type="button" @click="refresh()" variant="primary" size="sm">{{ fa ? 'تلاش دوباره' : 'Try again' }}</Button>
+            <Button class="dz-live-card-action" to="/shop" variant="primary" size="sm">{{ fa ? 'بازگشت به فروشگاه' : 'Back to shop' }}</Button>
           </div>
         </section>
         <div v-else-if="product" class="dz-live-detail">
@@ -155,7 +155,7 @@ useSeoMeta({
             </div>
             <div class="dz-live-checkout-note">{{ fa ? 'می‌توانی کالاها را در سبد خرید ذخیره کنی، ولی فعلاً سفارش و پرداخت آنلاین فعال نیست.' :
               'You can save items to your cart, but checkout and payments are not enabled yet.' }}</div>
-            <NuxtLink class="dz-live-card-action" to="/shop">{{ fa ? 'محصولات دیگر' : 'More products' }} ←</NuxtLink>
+            <Button class="dz-live-card-action" to="/shop" variant="primary" size="sm">{{ fa ? 'محصولات دیگر' : 'More products' }} ←</Button>
           </div>
           <section v-if="specs.length" class="dz-live-specs">
             <h2>{{ fa ? 'مشخصات فنی' : 'Specifications' }}</h2>

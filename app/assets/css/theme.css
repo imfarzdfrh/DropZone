@@ -1,0 +1,91 @@
+/* DropZone design palette. Change these base values to retheme the application. */
+@theme static {
+  --color-background: #0d1321;
+  --color-surface: #191f26;
+  --color-raised: #232b34;
+  --color-border: #333d47;
+  --color-foreground: #f2f0e9;
+  --color-muted: #adb5bf;
+  --color-primary: #d6a06a;
+  --color-primary-hover: #e7b98b;
+  --color-primary-foreground: #171a1e;
+  --color-success: #22c55e;
+  --color-danger: #f08c7e;
+  --color-info: #4cc9f0;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  /* Accent text on dark surfaces needs a lighter shade than the fill. */
+  --color-primary-text: var(--color-primary-hover);
+  --color-muted-foreground: var(--color-muted);
+  --color-warning: var(--color-primary);
+  --color-primary-shade-15: color-mix(in srgb, var(--color-primary) 15%, var(--color-background));
+  --color-primary-shade-30: color-mix(in srgb, var(--color-primary) 30%, var(--color-background));
+  --color-primary-shade-45: color-mix(in srgb, var(--color-primary) 45%, var(--color-background));
+  --color-primary-shade-60: color-mix(in srgb, var(--color-primary) 60%, var(--color-background));
+  --color-primary-shade-75: color-mix(in srgb, var(--color-primary) 75%, var(--color-background));
+  --color-primary-shade-90: color-mix(in srgb, var(--color-primary) 90%, var(--color-background));
+  --color-primary-tint-25: color-mix(in srgb, var(--color-primary) 75%, var(--color-foreground));
+  --color-primary-tint-50: color-mix(in srgb, var(--color-primary) 50%, var(--color-foreground));
+  --color-primary-tint-75: color-mix(in srgb, var(--color-primary) 25%, var(--color-foreground));
+  --color-success-shade-15: color-mix(in srgb, var(--color-success) 15%, var(--color-background));
+  --color-success-shade-30: color-mix(in srgb, var(--color-success) 30%, var(--color-background));
+  --color-success-shade-45: color-mix(in srgb, var(--color-success) 45%, var(--color-background));
+  --color-success-shade-60: color-mix(in srgb, var(--color-success) 60%, var(--color-background));
+  --color-success-shade-75: color-mix(in srgb, var(--color-success) 75%, var(--color-background));
+  --color-success-shade-90: color-mix(in srgb, var(--color-success) 90%, var(--color-background));
+  --color-success-tint-25: color-mix(in srgb, var(--color-success) 75%, var(--color-foreground));
+  --color-success-tint-50: color-mix(in srgb, var(--color-success) 50%, var(--color-foreground));
+  --color-success-tint-75: color-mix(in srgb, var(--color-success) 25%, var(--color-foreground));
+  --color-danger-shade-15: color-mix(in srgb, var(--color-danger) 15%, var(--color-background));
+  --color-danger-shade-30: color-mix(in srgb, var(--color-danger) 30%, var(--color-background));
+  --color-danger-shade-45: color-mix(in srgb, var(--color-danger) 45%, var(--color-background));
+  --color-danger-shade-60: color-mix(in srgb, var(--color-danger) 60%, var(--color-background));
+  --color-danger-shade-75: color-mix(in srgb, var(--color-danger) 75%, var(--color-background));
+  --color-danger-shade-90: color-mix(in srgb, var(--color-danger) 90%, var(--color-background));
+  --color-danger-tint-25: color-mix(in srgb, var(--color-danger) 75%, var(--color-foreground));
+  --color-danger-tint-50: color-mix(in srgb, var(--color-danger) 50%, var(--color-foreground));
+  --color-danger-tint-75: color-mix(in srgb, var(--color-danger) 25%, var(--color-foreground));
+  --color-info-shade-15: color-mix(in srgb, var(--color-info) 15%, var(--color-background));
+  --color-info-shade-30: color-mix(in srgb, var(--color-info) 30%, var(--color-background));
+  --color-info-shade-45: color-mix(in srgb, var(--color-info) 45%, var(--color-background));
+  --color-info-shade-60: color-mix(in srgb, var(--color-info) 60%, var(--color-background));
+  --color-info-shade-75: color-mix(in srgb, var(--color-info) 75%, var(--color-background));
+  --color-info-shade-90: color-mix(in srgb, var(--color-info) 90%, var(--color-background));
+  --color-info-tint-25: color-mix(in srgb, var(--color-info) 75%, var(--color-foreground));
+  --color-info-tint-50: color-mix(in srgb, var(--color-info) 50%, var(--color-foreground));
+  --color-info-tint-75: color-mix(in srgb, var(--color-info) 25%, var(--color-foreground));
+  --color-neutral-20: color-mix(in srgb, var(--color-muted) 20%, var(--color-border));
+  --color-neutral-40: color-mix(in srgb, var(--color-muted) 40%, var(--color-border));
+  --color-neutral-60: color-mix(in srgb, var(--color-muted) 60%, var(--color-border));
+  --color-neutral-80: color-mix(in srgb, var(--color-muted) 80%, var(--color-border));
+  --color-danger-hover: color-mix(in srgb, var(--color-danger) 50%, var(--color-black));
+}
+
+/* Fixed external brand identities: independent of the editable UI palette. */
+:root {
+  --brand-instagram-gradient: radial-gradient(circle at 25% 110%, #feda75 0%, #fa7e1e 29%, #d62976 58%, #962fbf 81%, #4f5bd5 100%);
+  --brand-instagram-glow: rgb(225 48 108 / 42%);
+  --brand-telegram-gradient: linear-gradient(135deg, #40b9ed, #168ac4);
+  --brand-telegram-glow: rgb(34 158 217 / 42%);
+  --brand-youtube-gradient: linear-gradient(135deg, #ff4444, #e60023);
+  --brand-youtube-glow: rgb(255 0 51 / 40%);
+  --brand-discord-gradient: linear-gradient(135deg, #7786ff, #5865f2);
+  --brand-discord-glow: rgb(88 101 242 / 43%);
+  --brand-twitch-gradient: linear-gradient(135deg, #ad70ff, #9146ff);
+  --brand-twitch-glow: rgb(145 70 255 / 43%);
+}
+
+/* Shared glass surfaces. No per-card backdrop blur: inexpensive on long grids. */
+:root {
+  --dz-panel-fill: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  --dz-panel-background: linear-gradient(145deg,
+    color-mix(in srgb, var(--color-raised) 86%, transparent),
+    var(--dz-panel-fill) 56%,
+    color-mix(in srgb, var(--color-background) 94%, transparent));
+  /* Reserve the existing edge geometry without drawing a visible line. */
+  --dz-panel-border: transparent;
+  --dz-panel-shadow: 0 5px 16px color-mix(in srgb, var(--color-black) 18%, transparent),
+    0 0 18px color-mix(in srgb, var(--color-foreground) 3%, transparent);
+  --dz-panel-hover-shadow: 0 8px 22px color-mix(in srgb, var(--color-black) 23%, transparent),
+    0 0 22px color-mix(in srgb, var(--color-foreground) 5%, transparent);
+}

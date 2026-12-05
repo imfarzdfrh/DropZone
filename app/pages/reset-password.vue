@@ -45,7 +45,7 @@ async function save() {
         <input id="new-password" v-model="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128">
         <label for="confirm-password">{{ L('Confirm new password', 'تکرار رمز جدید') }}</label>
         <input id="confirm-password" v-model="confirm" type="password" autocomplete="new-password" required minlength="12" maxlength="128">
-        <button type="submit" :disabled="pending || !token">{{ L('Update password', 'ثبت رمز جدید') }}</button>
+        <Button type="submit" variant="primary" block :loading="pending" :disabled="!token">{{ L('Update password', 'ثبت رمز جدید') }}</Button>
       </form>
       <p v-if="status" role="alert">{{ status }}</p>
       <NuxtLink to="/login">{{ L('Return to sign in', 'بازگشت به ورود') }}</NuxtLink>
@@ -56,8 +56,7 @@ async function save() {
 <style scoped>
 @reference "tailwindcss";
 
-.auth-result { background:radial-gradient(circle at 15% 0%,#44226b77,transparent 48%),#0e121e }
-form { @apply grid gap-[10px] m-[24px_0]; } input { padding:12px; border:1px solid #647188; border-radius:9px; background:#0d1322; color:white; direction:ltr }
-button { padding:12px; background:#f9a76f; color:#141624; border:0; border-radius:9px; font-weight:800 } button:disabled { @apply opacity-60; }
-a { color:#ffbe87 }
+.auth-result { background:radial-gradient(circle at 15% 0%,color-mix(in srgb, var(--color-primary-shade-15) 46.67%, transparent),transparent 48%),var(--color-background) }
+form { @apply grid gap-[10px] m-[24px_0]; } input { padding:12px; border:1px solid var(--color-info-shade-60); border-radius:9px; background:var(--color-background); color:var(--color-white); direction:ltr }
+a { color:var(--color-primary-tint-50) }
 </style>

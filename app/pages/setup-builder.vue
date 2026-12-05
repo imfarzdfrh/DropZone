@@ -35,7 +35,7 @@ const message = ref('');
 const isBusy = ref(false);
 const clearConfirmationOpen = ref(false);
 const productList = ref<HTMLElement | null>(null);
-const accent = '#b95cff';
+const accent = 'var(--color-primary)';
 const isPcArea = computed(() => activeTab.value === 'pc');
 const numberFmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
 const studioPicture = (slot: SetupSlot) => setupShowcaseArtwork[slot];
@@ -363,14 +363,14 @@ async function addAvailable() {
               <div v-if="!visibleCandidates.length" class="studio-brand-empty" role="status">
                 <strong>{{ liveCommerceEnabled ? L('No verified-catalogue model available', 'مدل ثبت‌شده در کاتالوگ یافت نشد') : L('No models found for this brand', 'هنوز مدلی از این برند پیدا نشده') }}</strong>
                 <p>{{ L('There are no matching products in this category. Your current selection has been saved.', 'در حال حاضر محصولی از این برند موجود نیست. انتخاب قبلی شما حفظ می‌شود.') }}</p>
-                <button type="button" @click="setBrand(activeSlot, 'all')">{{ L('Show all brands', 'نمایش همه برندها') }}</button>
+                <Button type="button" variant="outline" size="sm" @click="setBrand(activeSlot, 'all')">{{ L('Show all brands', 'نمایش همه برندها') }}</Button>
               </div>
             </div>
           </div>
           <div class="studio-library-footer">
             <span>{{ L('Model changes update the preview', 'تغییر مدل همگام با پیش‌نمایش') }}</span>
             <kbd>← / →</kbd>
-            <button type="button" class="studio-reset-btn" @click="reset">{{ L('Restore default setup', 'بازیابی ستاپ اولیه') }}</button>
+            <Button type="button" class="studio-reset-btn" @click="reset" variant="ghost" size="sm">{{ L('Restore default setup', 'بازیابی ستاپ اولیه') }}</Button>
           </div>
         </aside>
 
@@ -440,12 +440,12 @@ async function addAvailable() {
               </span>
               <strong v-if="liveCommerceEnabled"><bdi>{{ moneyToman(totalToman) }} {{ L('Toman', 'تومان') }}</bdi></strong><strong v-else><bdi>${{ numberFmt(total) }}</bdi></strong>
             </div>
-            <button class="studio-add-cart" type="button" :disabled="isBusy || (liveCommerceEnabled ? !liveReady.length || compatibility.verdict === 'incompatible' : !readyToCart.length)" @click="addAvailable">
+            <Button class="studio-add-cart" type="button" :disabled="isBusy || (liveCommerceEnabled ? !liveReady.length || compatibility.verdict === 'incompatible' : !readyToCart.length)" @click="addAvailable" variant="primary" size="sm" block>
               <StoreIcon name="cart" :size="17" />
               {{ liveCommerceEnabled
                 ? L('Add ' + liveReady.length + ' live items to cart', 'افزودن ' + liveReady.length + ' کالای واقعی به سبد')
                 : L(`Add ${readyToCart.length} catalog items to cart`, `افزودن ${readyToCart.length} محصول موجود به سبد خرید`) }}
-            </button>
+            </Button>
             <p v-if="liveCommerceEnabled" class="studio-summary-note">
               {{ liveLoadError
                 ? L('Live catalogue unavailable; no sample products are substituted.', 'کاتالوگ واقعی در دسترس نیست؛ کالای نمونه جایگزین نمی‌شود.')
@@ -454,8 +454,8 @@ async function addAvailable() {
                   : L('Live prices and stock come from the store database. Unknown compatibility requires manual verification before assembly.', 'قیمت و موجودی از دیتابیس فروشگاه می‌آیند؛ برای سازگاری نامشخص قبل از مونتاژ بررسی فنی لازم است.') }}
             </p>
             <div class="studio-inspector-actions">
-              <button class="studio-save-btn" type="button" @click="saveBuild"><StoreIcon name="check" :size="16" />{{ L('Save setup', 'ذخیره ستاپ') }}</button>
-              <button class="studio-share-btn" type="button" @click="share"><StoreIcon name="share" :size="16" />{{ L('Share', 'اشتراک‌گذاری') }}</button>
+              <Button class="studio-save-btn" type="button" @click="saveBuild" variant="secondary" size="sm"><StoreIcon name="check" :size="16" />{{ L('Save setup', 'ذخیره ستاپ') }}</Button>
+              <Button class="studio-share-btn" type="button" @click="share" variant="outline" size="sm"><StoreIcon name="share" :size="16" />{{ L('Share', 'اشتراک‌گذاری') }}</Button>
             </div>
             <p v-if="previewOnlyCount && !liveCommerceEnabled" class="studio-summary-note">{{ L(`${previewOnlyCount} components are not available for purchase yet.`, `${previewOnlyCount} قطعه فعلاً برای خرید در دسترس نیست.`) }}</p>
             <p v-if="message" class="studio-message" role="status">{{ message }}</p>
@@ -468,8 +468,4 @@ async function addAvailable() {
 </template>
 
 <!-- Intentionally unscoped: existing selectors and RTL styling remain unchanged. -->
-<style src="../assets/css/setup-studio.css"></style>
-<style src="../assets/css/setup-product-focus.css"></style>
-<style src="../assets/css/setup-brand-filter.css"></style>
-<style src="../assets/css/setup-one-screen.css"></style>
-<style src="../assets/css/setup-stitch.css"></style>
+<style src="../assets/css/setup.css"></style>

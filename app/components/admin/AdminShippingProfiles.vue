@@ -101,7 +101,7 @@ onMounted(()=>{void load()})
     </div>
     <p v-if="error" class="dzadmin-notice" role="alert">{{ error }}</p>
     <p v-if="success" class="dzadmin-success" role="status">{{ success }}</p>
-    <button v-if="!chosen" class="dzadmin-button secondary" type="button" :disabled="busy||loading" @click="load">تازه‌سازی مدل‌ها</button>
+    <Button v-if="!chosen" class="dzadmin-button" variant="secondary" size="sm" type="button" :disabled="busy||loading" @click="load">تازه‌سازی مدل‌ها</Button>
     <p v-if="loading" role="status">در حال دریافت اطلاعات بسته‌بندی…</p>
     <div v-else class="dz-packages">
       <button v-for="row in rows" :key="row.variant_id" type="button"
@@ -136,10 +136,10 @@ onMounted(()=>{void load()})
         </label>
       </div>
       <div class="dzadmin-actions">
-        <button class="dzadmin-button primary" type="submit" :disabled="busy||loading||!valid">
+        <Button class="dzadmin-button" variant="primary" size="sm" type="submit" :disabled="busy||loading||!valid">
           {{ busy ? 'در حال ذخیره…' : 'ثبت وزن و ابعاد تأییدشده' }}
-        </button>
-        <button class="dzadmin-button secondary" type="button" :disabled="busy||loading" @click="load">تازه‌سازی</button>
+        </Button>
+        <Button class="dzadmin-button" variant="secondary" size="sm" type="button" :disabled="busy||loading" @click="load">تازه‌سازی</Button>
       </div>
     </form>
     <p class="dzadmin-note">
@@ -153,19 +153,19 @@ onMounted(()=>{void load()})
 .dz-shipping-profiles{display:grid;gap:18px}
 .dz-shipping-profiles h2{font-size:20px;margin:6px 0}
 .dz-packages{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
-.dz-package-model{display:grid;text-align:start;gap:6px;border:1px solid #48677b;
-  background:#142738;color:#e9f4f8;border-radius:12px;padding:14px;cursor:pointer}
-.dz-package-model.chosen{border-color:#8ae1d1;background:#16423f}
+.dz-package-model{display:grid;text-align:start;gap:6px;border:1px solid var(--dz-panel-border);
+  background:var(--color-surface);color:var(--color-foreground);border-radius:12px;padding:14px;cursor:pointer;box-shadow:var(--dz-panel-shadow)}
+.dz-package-model.chosen{border-color:var(--dz-panel-border);background:var(--color-primary-shade-30)}
 .dz-package-model strong{font-size:13px}
-.dz-package-model span,.dz-package-model small{font-size:12px;color:#adcad3}
-.dz-package-form{display:grid;gap:18px;padding:18px;border:1px solid #416979;border-radius:14px}
+.dz-package-model span,.dz-package-model small{font-size:12px;color:var(--color-muted)}
+.dz-package-form{display:grid;gap:18px;padding:18px;border:1px solid var(--dz-panel-border);border-radius:14px;background:var(--dz-panel-background);box-shadow:var(--dz-panel-shadow)}
 .dz-package-form h3{font-size:16px}
 .dz-package-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.dz-package-grid label{display:grid;gap:8px;font-size:12px;color:#cfe6eb}
-.dz-package-grid input:not([type=checkbox]){min-width:0;border:1px solid #557586;border-radius:10px;
-  padding:12px;background:#0e1d2d;color:#f1fafa}
+.dz-package-grid label{display:grid;gap:8px;font-size:12px;color:var(--color-foreground)}
+.dz-package-grid input:not([type=checkbox]){min-width:0;border:1px solid var(--color-border);border-radius:10px;
+  padding:12px;background:var(--color-background);color:var(--color-foreground)}
 .dz-package-wide{grid-column:1/-1}
 .dz-package-grid .dz-package-check{grid-column:1/-1;display:flex;align-items:center;gap:9px}
-.dz-package-check input{accent-color:#8be1cc}
+.dz-package-check input{accent-color:var(--color-primary)}
 @media(max-width:570px){.dz-package-grid{grid-template-columns:1fr}}
 </style>

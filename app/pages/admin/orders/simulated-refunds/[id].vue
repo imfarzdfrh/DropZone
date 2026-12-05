@@ -95,12 +95,12 @@ function abandon(){
         <p class="dzadmin-kicker">ORDERS / SIMULATED REFUND</p>
         <h1 class="dzadmin-heading">مدیریت بازگشت وجه آزمایشی</h1>
       </div>
-      <NuxtLink class="dzadmin-button secondary" to="/admin/orders/payment-reconciliation">بازگشت به تطبیق تراکنش‌ها</NuxtLink>
+      <Button class="dzadmin-button" variant="secondary" size="sm" to="/admin/orders/payment-reconciliation">بازگشت به تطبیق تراکنش‌ها</Button>
     </div>
     <p class="dzadmin-notice mb-4" role="note">فقط sandbox محلی؛ هیچ بازپرداخت بانکی یا تغییر موجودی انجام نمی‌شود.</p>
     <p v-if="!enabled">این رابط در محیط فعلی فعال نیست.</p>
     <template v-else>
-      <button class="dzadmin-button secondary mb-4" type="button" :disabled="busy" @click="load">تازه‌سازی دفتر آزمایشی</button>
+      <Button class="dzadmin-button mb-4" variant="secondary" size="sm" type="button" :disabled="busy" @click="load">تازه‌سازی دفتر آزمایشی</Button>
       <p v-if="busy" role="status">در حال بررسی…</p>
       <p v-if="error" class="dzadmin-notice mb-4" role="alert">{{ error }}</p>
       <p v-if="notice" role="status" class="mb-4">{{ notice }}</p>
@@ -113,22 +113,22 @@ function abandon(){
             <input v-model.trim="amount" inputmode="numeric" maxlength="18" class="dzadmin-search" required autocomplete="off">
           </label>
           <div class="flex flex-wrap gap-3">
-            <button type="button" class="dzadmin-button secondary" :disabled="busy" @click="amount=ledger.simulated_remaining_toman||''">تمام مانده</button>
-            <button type="submit" class="dzadmin-button" :disabled="!canSubmit">ثبت بازگشت آزمایشی</button>
+            <Button type="button" class="dzadmin-button" variant="secondary" size="sm" :disabled="busy" @click="amount=ledger.simulated_remaining_toman||''">تمام مانده</Button>
+            <Button type="submit" class="dzadmin-button" variant="primary" size="sm" :disabled="!canSubmit">ثبت بازگشت آزمایشی</Button>
           </div>
         </form>
         <p v-else-if="!pending">ثبت بازگشت جدید مجاز نیست یا مانده پایان یافته است.</p>
         <p v-if="!ledger.refunds.length">رویدادی ثبت نشده است.</p>
         <div v-else class="grid gap-2">
-          <div v-for="row in ledger.refunds" :key="row.id" class="flex flex-wrap justify-between gap-3 border-t border-white/10 py-3">
+          <div v-for="row in ledger.refunds" :key="row.id" class="flex flex-wrap justify-between gap-3 border-t border-border/40 py-3">
             <strong>{{ adminToman(row.amount_toman) }}</strong><time :datetime="row.created_at">{{ adminOrderDate(row.created_at) }}</time>
           </div>
         </div>
       </section>
       <section v-if="pending" class="dzadmin-card grid gap-3">
         <p>تلاش قبلی: {{ adminToman(pending.amount_toman) }}</p>
-        <button type="button" class="dzadmin-button secondary" :disabled="busy" @click="submit">تلاش مجدد با همان کلید</button>
-        <button type="button" class="dzadmin-button secondary" :disabled="busy||!ledger" @click="abandon">پس از بررسی تاریخچه، کنار گذاشتن تلاش</button>
+        <Button type="button" class="dzadmin-button" variant="secondary" size="sm" :disabled="busy" @click="submit">تلاش مجدد با همان کلید</Button>
+        <Button type="button" class="dzadmin-button" variant="secondary" size="sm" :disabled="busy||!ledger" @click="abandon">پس از بررسی تاریخچه، کنار گذاشتن تلاش</Button>
       </section>
     </template>
   </AdminShell>

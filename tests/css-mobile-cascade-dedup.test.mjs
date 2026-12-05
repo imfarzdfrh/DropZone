@@ -19,7 +19,10 @@ test('370px shop card and cart retain later effective values without earlier sha
 });
 
 test('home mobile shortcut icons and logos inherit styling from tablet breakpoint', () => {
-  const css = read('app/assets/css/home-refined-layout.css');
+  const hero = read('app/assets/css/home-hero.css');
+  const layout = hero.indexOf('/* ===== Final homepage layout ===== */');
+  assert.ok(layout >= 0);
+  const css = hero.slice(layout);
   const tablet = css.indexOf('@media (max-width: 1199px) {');
   const phone = css.indexOf('@media (max-width: 600px) {');
   assert.ok(tablet >= 0 && phone > tablet);

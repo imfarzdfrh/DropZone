@@ -50,7 +50,7 @@ async function login() {
           <input id="admin-password" v-model="password" type="password" dir="ltr" autocomplete="current-password" minlength="12" required placeholder="••••••••••••">
         </div>
         <div v-if="error" role="alert" class="dzadmin-notice">{{ error }}</div>
-        <button class="dzadmin-button primary" type="submit" :disabled="loading">{{ loading ? 'در حال بررسی...' : 'ورود به کنترل سنتر ←' }}</button>
+        <Button class="dzadmin-button" variant="primary" size="sm" type="submit" :disabled="loading">{{ loading ? 'در حال بررسی...' : 'ورود به کنترل سنتر ←' }}</Button>
       </form>
       <p class="dzadmin-note" style="margin:22px 0 0">ورود این بخش مستقل از حساب‌های آزمایشی فروشگاه است.</p>
     </section>

@@ -53,9 +53,9 @@ onMounted(() => { void load() })
         <p class="dzadmin-description">مشاهده سفارش‌های ثبت‌شده در دیتابیس، بدون تغییر وضعیت پرداخت یا موجودی.</p>
       </div>
       <div class="dzadmin-actions">
-        <NuxtLink to="/admin/orders/reservations" class="dzadmin-button secondary">پایش رزرو موجودی</NuxtLink>
-        <NuxtLink to="/admin/orders/payment-reconciliation" class="dzadmin-button secondary">تطبیق پرداخت آزمایشی</NuxtLink>
-      <button type="button" class="dzadmin-button secondary" :disabled="loading" @click="load">به‌روزرسانی فهرست</button>
+        <Button to="/admin/orders/reservations" class="dzadmin-button" variant="secondary" size="sm">پایش رزرو موجودی</Button>
+        <Button to="/admin/orders/payment-reconciliation" class="dzadmin-button" variant="secondary" size="sm">تطبیق پرداخت آزمایشی</Button>
+      <Button type="button" class="dzadmin-button" variant="secondary" size="sm" :disabled="loading" @click="load">به‌روزرسانی فهرست</Button>
       </div>
     </div>
 
@@ -73,7 +73,7 @@ onMounted(() => { void load() })
           <option value="">همه وضعیت‌ها</option>
           <option v-for="(label, value) in adminOrderLabels" :key="value" :value="value">{{ label }}</option>
         </select>
-        <button class="dzadmin-button secondary" type="submit" :disabled="loading">اعمال فیلتر</button>
+        <Button class="dzadmin-button" variant="secondary" size="sm" type="submit" :disabled="loading">اعمال فیلتر</Button>
       </form>
 
       <p class="dzadmin-note" aria-live="polite">
@@ -81,7 +81,7 @@ onMounted(() => { void load() })
       </p>
       <p v-if="error" class="dzadmin-notice" role="alert">
         {{ error }}
-        <button type="button" class="dzadmin-button ghost" @click="load">تلاش دوباره</button>
+        <Button type="button" class="dzadmin-button" variant="ghost" size="sm" @click="load">تلاش دوباره</Button>
       </p>
 
       <div v-if="!error" class="dzadmin-table-wrap" :aria-busy="loading">
@@ -115,23 +115,23 @@ onMounted(() => { void load() })
         </p>
       </div>
       <nav v-if="!error && pagination.totalPages > 1" class="dzadmin-actions dzadmin-order-pages" aria-label="صفحه‌های سفارش">
-        <button type="button" class="dzadmin-button ghost" :disabled="loading || page <= 1" @click="move(-1)">صفحه قبل</button>
+        <Button type="button" class="dzadmin-button" variant="ghost" size="sm" :disabled="loading || page <= 1" @click="move(-1)">صفحه قبل</Button>
         <span class="dzadmin-note">صفحه {{ page.toLocaleString('fa-IR') }} از {{ pagination.totalPages.toLocaleString('fa-IR') }}</span>
-        <button type="button" class="dzadmin-button ghost" :disabled="loading || page >= pagination.totalPages" @click="move(1)">صفحه بعد</button>
+        <Button type="button" class="dzadmin-button" variant="ghost" size="sm" :disabled="loading || page >= pagination.totalPages" @click="move(1)">صفحه بعد</Button>
       </nav>
     </section>
   </AdminShell>
 </template>
 
 <style scoped>
-.dzadmin-order-warning { display:flex;align-items:flex-start;gap:10px;border:1px solid #856b42;background:#65492828;color:#ffe0a8;border-radius:12px;padding:13px;margin:0 0 20px;line-height:1.9;font-size:12px; }
+.dzadmin-order-warning { display:flex;align-items:flex-start;gap:10px;border:1px solid var(--color-primary-shade-60);background:color-mix(in srgb, var(--color-primary-shade-45) 15.69%, transparent);color:var(--color-primary-tint-75);border-radius:12px;padding:13px;margin:0 0 20px;line-height:1.9;font-size:12px; }
 .dzadmin-orders-table { min-width:820px; }
 .dzadmin-orders-table strong { display:block;font-size:13px; }
-.dzadmin-order-email { display:block;max-width:235px;overflow-wrap:anywhere;text-align:right;color:#95a4b7;margin-top:6px; }
+.dzadmin-order-email { display:block;max-width:235px;overflow-wrap:anywhere;text-align:right;color:var(--color-info-shade-90);margin-top:6px; }
 .dzadmin-orders-table time { white-space:nowrap; }
 .dzadmin-order-pages { justify-content:space-between;margin-top:22px; }
-.dz-order-paid,.dz-order-delivered { color:#96ebc9;border-color:#397968;background:#18483850; }
-.dz-order-pending_payment { color:#ffd48f;border-color:#806139;background:#583c2050; }
-.dz-order-cancelled,.dz-order-refunded { color:#ffb4b4;border-color:#8a5151;background:#4a202050; }
+.dz-order-paid,.dz-order-delivered { color:var(--color-success-tint-75);border-color:var(--color-success-shade-60);background:color-mix(in srgb, var(--color-success-shade-30) 31.37%, transparent); }
+.dz-order-pending_payment { color:var(--color-primary-tint-75);border-color:var(--color-primary-shade-60);background:color-mix(in srgb, var(--color-primary-shade-30) 31.37%, transparent); }
+.dz-order-cancelled,.dz-order-refunded { color:var(--color-danger-tint-50);border-color:var(--color-danger-shade-60);background:color-mix(in srgb, var(--color-danger-shade-15) 31.37%, transparent); }
 .dzadmin-orders-table .dzadmin-badge { white-space:nowrap; }
 </style>

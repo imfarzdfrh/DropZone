@@ -23,7 +23,7 @@ const fa = computed(() => locale.value === 'fa')
     <CommerceLoadingGrid v-if="status === 'pending' && !data" :count="8" />
     <div v-else-if="error" class="dz-live-empty" role="alert">
       <p>{{ fa ? 'فعلاً امکان دریافت محصولات وجود ندارد.' : 'The live catalog is currently unavailable.' }}</p>
-      <button type="button" class="dz-live-card-action" @click="emit('refresh')">{{ fa ? 'تلاش دوباره' : 'Retry' }}</button>
+      <Button type="button" class="dz-live-card-action" @click="emit('refresh')" variant="primary" size="sm">{{ fa ? 'تلاش دوباره' : 'Retry' }}</Button>
     </div>
     <div v-else-if="data?.data.length" class="dz-live-grid" :aria-busy="status === 'pending'">
       <CommerceProductCard v-for="item in data.data" :key="item.id" :product="item" />

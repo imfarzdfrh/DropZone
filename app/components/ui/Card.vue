@@ -14,13 +14,24 @@ withDefaults(defineProps<Props>(), {
   <component
     :is="as"
     :class="[
-      'rounded-[var(--dz-radius)] border border-border bg-surface shadow-lg shadow-black/20',
-      'transition-[transform,border-color,box-shadow] duration-300 motion-reduce:transition-none',
+      'rounded-[var(--dz-radius)] dz-glass-card border',
+      'transition-[transform,box-shadow] duration-300 motion-reduce:transition-none',
       {
-        'motion-safe:hover:-translate-y-1 hover:border-primary/35 hover:shadow-xl hover:shadow-black/30': hover,
+        'dz-glass-card-hover motion-safe:hover:-translate-y-1': hover,
       },
     ]"
   >
     <slot />
   </component>
 </template>
+
+<style scoped>
+.dz-glass-card {
+  background: var(--dz-panel-background);
+  border-color: var(--dz-panel-border);
+  box-shadow: var(--dz-panel-shadow);
+}
+.dz-glass-card-hover:hover {
+  box-shadow: var(--dz-panel-hover-shadow);
+}
+</style>

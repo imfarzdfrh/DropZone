@@ -9,6 +9,11 @@ const config = readFileSync(join(root, 'nuxt.config.ts'), 'utf8');
 const cssList = config.match(/\bcss:\s*\[([\s\S]*?)\]/)?.[1] || '';
 const globalFiles = new Set([...cssList.matchAll(/['"]~\/assets\/css\/([^'"]+\.css)['"]/g)]
   .map(match => match[1]));
+// Follow local CSS imports so the palette imported by main.css is counted as global.
+for (const name of globalFiles) {
+  const source = readFileSync(join(directory, name), 'utf8');
+  for (const match of source.matchAll(/@import\s+['"]\.\/([^'"/]+\.css)['"]/g)) globalFiles.add(match[1]);
+}
 const byToken = new Map();
 const files = readdirSync(directory).filter(name => name.endsWith('.css')).sort().map(name => {
   const input = readFileSync(join(directory, name), 'utf8');

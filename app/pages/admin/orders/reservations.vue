@@ -55,8 +55,8 @@ onMounted(() => { void load() })
         <p class="dzadmin-description">گزارش فقط‌خواندنی رزروهای عملیاتی و تاریخچه آزادسازی موجودی.</p>
       </div>
       <div class="dzadmin-actions">
-        <NuxtLink class="dzadmin-button secondary" to="/admin/orders">سفارش‌ها</NuxtLink>
-        <button class="dzadmin-button secondary" type="button" :disabled="loading" @click="load">تازه‌سازی</button>
+        <Button class="dzadmin-button" variant="secondary" size="sm" to="/admin/orders">سفارش‌ها</Button>
+        <Button class="dzadmin-button" variant="secondary" size="sm" type="button" :disabled="loading" @click="load">تازه‌سازی</Button>
       </div>
     </div>
     <p v-if="loading" role="status" class="dzadmin-note">در حال دریافت اطلاعات…</p>
