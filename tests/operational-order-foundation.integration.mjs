@@ -190,6 +190,16 @@ try {
   `
   assert.equal(afterHold.stock_on_hand,2)
   assert.equal(afterHold.stock_reserved,2)
+  const healthPath='/api/v1/admin/orders/reservation-health'
+  assert.equal((await request(healthPath)).status,401)
+  const healthResponse=await request(healthPath,{cookie:'dz_admin_session='+adminToken})
+  assert.equal(healthResponse.status,200,await healthResponse.clone().text())
+  assert.match(healthResponse.headers.get('cache-control')||'',/no-store/)
+  const health=(await healthResponse.json()).data
+  assert.equal(health.pending_orders,1)
+  assert.equal(health.held_units,'2')
+  assert.equal(health.payment_enabled,false)
+
   const afterApproval=await request(approvalPath,{cookie:'dz_admin_session='+adminToken})
   assert.equal((await afterApproval.json()).data.status,'approved',
     'A temporary reservation must not revoke a seller approval')
