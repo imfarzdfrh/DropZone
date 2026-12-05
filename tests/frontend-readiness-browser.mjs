@@ -137,6 +137,9 @@ try {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `fa ${width} ${path}`);
+      if (path === '/setup-builder') {
+        assert.ok(await page.locator('.studio-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= (width <= 790 ? 24 : width < 1100 ? 20 : 18), 'Builder panel gap');
+      }
       if (path.startsWith('/account')) {
         assert.ok(await page.locator('.account-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
           'Account panels need separation');
@@ -194,6 +197,9 @@ try {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `en ${width} ${path}`);
+      if (path === '/setup-builder') {
+        assert.ok(await page.locator('.studio-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= (width <= 790 ? 24 : width < 1100 ? 20 : 18), 'Builder panel gap');
+      }
       if (path.startsWith('/account')) {
         assert.ok(await page.locator('.account-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
           'Account panels need separation');

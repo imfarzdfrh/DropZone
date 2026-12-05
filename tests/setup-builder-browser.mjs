@@ -51,6 +51,7 @@ try {
     assert.ok(dimensions.pageHeight <= dimensions.viewportHeight + 2,
       `Desktop builder must fit in one viewport at ${viewport.width}x${viewport.height}: ${JSON.stringify(dimensions)}`);
     assert.equal(dimensions.horizontalOverflow, false, 'Desktop builder must not overflow horizontally');
+    assert.ok(await page.locator('.studio-layout').evaluate(el => parseFloat(getComputedStyle(el).columnGap)) >= 18, 'Desktop builder panels need separation');
     const visiblePanels = await page.locator('.studio-library, .studio-stage, .studio-inspector').evaluateAll(
       panels => panels.every(panel => {
         const rect = panel.getBoundingClientRect();
@@ -343,6 +344,8 @@ try {
   await page.goto(base + '/setup-builder');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
     'No Persian mobile horizontal overflow');
+  assert.ok(await page.locator('.studio-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24, 'Mobile builder panels need separation');
+  assert.ok(await page.locator('.studio-category-grid').evaluate(el => parseFloat(getComputedStyle(el).columnGap)) >= 9, 'Mobile category cards need separation');
   const mobileSpecsInside = await page.locator('.focused-product-stage').evaluate(stage => {
     const stageBox = stage.getBoundingClientRect();
     return [...stage.querySelectorAll('.focused-spec-panel')].every(panel => {

@@ -404,14 +404,14 @@
   .studio-page .studio-shell { padding: 10px 0 12px; }
   .studio-page .studio-layout {
     grid-template-columns: minmax(260px, 290px) minmax(0,1fr) minmax(270px,300px);
-    gap: 13px;
+    gap: 18px;
   }
   .studio-page .studio-library, .studio-page .studio-inspector { display: flex; flex-direction: column; overflow: hidden; }
   .studio-page .studio-library-top { padding: 12px; }
   .studio-page .studio-mini-title { margin-bottom: 9px; font-size: 13px; }
   .studio-page .studio-mini-tabs { margin-bottom: 7px; }
   .studio-page .studio-mini-tabs button { min-height: 32px; }
-  .studio-page .studio-category-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; }
+  .studio-page .studio-category-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; }
   .studio-page .studio-category-grid button { min-height: 57px; padding: 4px 2px; }
   .studio-page .studio-library-products { padding: 10px 12px; }
   .studio-page .studio-product-tile { min-height: 67px; }
@@ -443,7 +443,7 @@
   .studio-page .focused-product-details { padding: 12px; }
   .studio-page .focused-product-bottom-row { flex-wrap: wrap; }
   .studio-page .focused-confirm-button { width: 100%; }
-  .studio-page .studio-category-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; }
+  .studio-page .studio-category-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px; }
   .studio-page .studio-category-grid button { min-height: 66px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -948,4 +948,15 @@ html[dir='rtl'] .studio-page .studio-brand-option {
 }
 @media (prefers-reduced-motion: reduce) {
   .studio-page .studio-brand-option { transition: none !important; }
+}
+
+/* DZ-02: more space in scrolling layouts; preserve the compact desktop height budget. */
+@media (max-width: 1099px) {
+  .studio-page .studio-library-top { padding-block: 22px 18px; }
+  .studio-page .studio-library-products { padding-block: 22px 18px; }
+  .studio-page .studio-summary-heading, .studio-page .studio-progress-section { padding-block: 18px; }
+  .studio-page .studio-summary-item { margin-bottom: 11px; }
+  .studio-page .studio-system-report { margin-top: 18px; padding: 14px; }
+  .studio-page .studio-summary-purchase { padding-block: 18px; }
+  .studio-page .studio-inspector-actions { gap: 12px; }
 }

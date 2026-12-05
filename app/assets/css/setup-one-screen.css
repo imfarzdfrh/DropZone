@@ -195,7 +195,7 @@
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    gap: 7px;
+    gap: 10px;
     min-height: 0;
     max-height: none;
     padding: 1px 3px 3px 1px;
@@ -344,7 +344,7 @@
     display: grid;
     grid-template-areas: 'library stage' 'inspector inspector';
     grid-template-columns: minmax(260px,32%) minmax(0,1fr);
-    gap: 12px;
+    gap: 20px;
   }
   .studio-page .studio-library { grid-area: library; }
   .studio-page .studio-stage { grid-area: stage; }
