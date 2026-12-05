@@ -103,6 +103,7 @@ onMounted(() => { void load() })
       <AdminFulfillmentRehearsal :key="'rehearsal:'+order.id" :order-id="order.id" />
       <AdminSyntheticLicenses :key="'licenses:'+order.id" :order-id="order.id" />
       <AdminShipmentRehearsal :key="'shipment:'+order.id" :order-id="order.id" />
+      <OperationalReturnRehearsal :key="'return:'+order.id" :order-id="order.id" admin />
       <p class="dzadmin-order-lock" role="note">
         هیچ دکمه‌ای برای تأیید پرداخت، تغییر وضعیت سفارش، رزرو موجودی یا ارسال کالا در این مرحله وجود ندارد.
         وضعیت ذخیره‌شده به‌تنهایی تأیید بانکی نیست.

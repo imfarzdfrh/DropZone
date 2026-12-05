@@ -50,7 +50,7 @@ try {
     '004_live_carts','005_customer_auth','006_customer_recovery',
     '007_customer_profile','009_product_approval_audit',
     '011_operational_order_foundation','012_checkout_shipping_quotes','013_shipping_package_profiles',
-    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents','017_operational_payment_simulations','018_operational_payment_refunds','019_order_item_fulfillment_kind','020_fulfillment_rehearsal_events','021_digital_license_rehearsal','022_physical_shipment_rehearsal'
+    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents','017_operational_payment_simulations','018_operational_payment_refunds','019_order_item_fulfillment_kind','020_fulfillment_rehearsal_events','021_digital_license_rehearsal','022_physical_shipment_rehearsal','023_physical_return_rehearsal'
   ]) await sql.unsafe(readFileSync('server/db/migrations/'+name+'.sql','utf8'))
 
   const [category]=await sql`
@@ -629,6 +629,18 @@ try {
   const shipmentBase='/api/v1/admin/orders/'+shipmentDraft.id
   const shipmentPath=shipmentBase+'/shipment-rehearsal'
   const trackingPath='/api/v1/sandbox/operational-drafts/'+shipmentDraft.id+'/shipment-tracking'
+  const customerReturnPath='/api/v1/sandbox/operational-drafts/'+shipmentDraft.id+'/return-rehearsal'
+  const adminReturnPath=shipmentBase+'/return-rehearsal'
+  const returnBody={request_key:'op_return_request_ci',reason:'damaged'}
+  const submitReturn=(body=returnBody,token=oneToken,origin=base)=>request(customerReturnPath,{method:'POST',cookie:cookie(token),body,origin})
+  const decideReturn=(body={request_key:'op_return_decision_ci',decision:'approved_test'},origin=base)=>request(adminReturnPath,{method:'POST',cookie:adminCookie,body,origin})
+  assert.equal((await request(customerReturnPath)).status,401)
+  assert.equal((await request(customerReturnPath,{cookie:cookie(twoToken)})).status,404)
+  assert.equal((await submitReturn(returnBody,twoToken)).status,404)
+  assert.equal((await submitReturn(returnBody,oneToken,'https://evil.test')).status,403)
+  assert.equal((await submitReturn()).status,409)
+  assert.equal((await decideReturn()).status,409)
+
   const readTracking=()=>request(trackingPath,{cookie:cookie(oneToken)})
   assert.equal((await request(trackingPath)).status,401)
   assert.equal((await request(trackingPath,{cookie:cookie(twoToken)})).status,404)
@@ -691,6 +703,38 @@ try {
   assert.equal(tracking.real_shipping_enabled,false)
   assert.equal(tracking.payment_verified,false)
   assert.equal(tracking.history.parcel_count,2)
+  assert.equal((await submitReturn({...returnBody,reason:'invalid'})).status,400)
+  const returnAttempts=await Promise.all([submitReturn(),submitReturn()])
+  for(const response of returnAttempts)assert.equal(response.status,200,await response.clone().text())
+  const returns=await Promise.all(returnAttempts.map(response=>response.json()))
+  assert.equal(returns[0].data.request.id,returns[1].data.request.id)
+  assert.deepEqual(returns.map(result=>result.data.replayed).sort(),[false,true])
+  assert.equal((await submitReturn({...returnBody,reason:'wrong_item'})).status,409)
+  assert.equal((await request(adminReturnPath)).status,401)
+  assert.equal((await decideReturn(undefined,'https://evil.test')).status,403)
+  const reviewResponse=await request(adminReturnPath,{cookie:adminCookie})
+  assert.equal(reviewResponse.status,200,await reviewResponse.clone().text())
+  assert.equal((await reviewResponse.json()).data.can_review,true)
+  const decisions=await Promise.all([decideReturn(),decideReturn()])
+  for(const response of decisions)assert.equal(response.status,200,await response.clone().text())
+  assert.deepEqual((await Promise.all(decisions.map(response=>response.json()))).map(result=>result.data.replayed).sort(),[false,true])
+  assert.equal((await decideReturn({request_key:'op_return_reject_ci',decision:'rejected_test'})).status,409)
+  const returnResponse=await request(customerReturnPath,{cookie:cookie(oneToken)})
+  assert.equal(returnResponse.status,200,await returnResponse.clone().text())
+  assert.match(returnResponse.headers.get('cache-control')||'',/no-store/)
+  const returned=(await returnResponse.json()).data
+  assert.equal(returned.request.decision,'approved_test')
+  assert.equal(returned.request.reason,'damaged')
+  assert.equal(returned.real_return_enabled,false)
+  assert.equal(returned.refund_enabled,false)
+  assert.equal(returned.payment_verified,false)
+  assert.equal(returned.order_status,'pending_payment')
+  assert.equal(returned.can_request,false)
+  assert.equal(returned.can_review,false)
+  assert.ok(!JSON.stringify(returned).includes('admin_id'))
+  assert.ok(!JSON.stringify(returned).includes('request_key'))
+  assert.equal((await sql`SELECT COUNT(*)::integer AS count FROM commerce_payments WHERE order_id=${shipmentDraft.id}`)[0].count,0)
+
   assert.equal(tracking.history.tracking_reference,shipmentState.shipment.tracking_reference)
   assert.deepEqual(tracking.history.events.map(event=>event.step),['packed_test','dispatch_test','delivery_test'])
   assert.deepEqual(tracking.destination,{province:'Tehran',city:'Tehran'})
@@ -708,6 +752,12 @@ try {
   assert.equal(historicalTracking.order_status,'cancelled')
   assert.deepEqual(historicalTracking.history,tracking.history)
   assert.equal(historicalTracking.real_shipping_enabled,false)
+  const historicalReturn=(await (await request(customerReturnPath,{cookie:cookie(oneToken)})).json()).data
+  assert.equal(historicalReturn.order_status,'cancelled')
+  assert.deepEqual(historicalReturn.request,returned.request)
+  assert.equal(historicalReturn.can_request,false)
+  assert.equal(historicalReturn.can_review,false)
+
 
 
   // Concurrent customers try to reserve the same 2 units.
