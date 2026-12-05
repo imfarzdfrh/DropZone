@@ -79,7 +79,7 @@ async function handleSubmit(event: SubmitEvent) {
           isLogin ? t('GOOD TO SEE YOU AGAIN') : t('JOIN THE DROP')
         }}</span>
         <h1 class="py-3">{{ isLogin ? t('Welcome back.') : t('Create your account') }}</h1>
-        <p class="auth-status" role="note">
+        <p v-if="!isLogin || !account.isReal" class="auth-status" role="note">
           {{ account.isReal
             ? (t('Customer sessions are secured. Verify your email from your account; purchases are not available yet.'))
             : t('Password verification is not available yet. Avoid entering a password you use elsewhere.') }}
