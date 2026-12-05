@@ -6,9 +6,19 @@ const props = defineProps<{
 
 const isLogin = computed(() => props.mode === 'login');
 const showPassword = ref(false);
+const passwordValue = ref('');
 const statusMessage = ref('');
 const submitting = ref(false);
 const account = useAccount();
+
+function togglePassword(event: MouseEvent) {
+  // Read the live value before changing type, including browser autofill
+  // that may not have dispatched an input event yet.
+  const button = event.currentTarget as HTMLButtonElement;
+  const field = button.form?.elements.namedItem('password');
+  if (field instanceof HTMLInputElement) passwordValue.value = field.value;
+  showPassword.value = !showPassword.value;
+}
 
 async function handleSubmit(event: SubmitEvent) {
   const form = event.currentTarget as HTMLFormElement;
@@ -78,8 +88,8 @@ async function handleSubmit(event: SubmitEvent) {
         <span class="auth-kicker auth-form-kicker">{{
           isLogin ? t('GOOD TO SEE YOU AGAIN') : t('JOIN THE DROP')
         }}</span>
-        <h1 class="py-3">{{ isLogin ? t('Welcome back.') : t('Create your account') }}</h1>
-        <p class="auth-status" role="note">
+        <h1 class="py-3">{{ isLogin ? t('Welcome back.') : t('Create your account.') }}</h1>
+        <p v-if="!isLogin || !account.isReal" class="auth-status" role="note">
           {{ account.isReal
             ? (t('Customer sessions are secured. Verify your email from your account; purchases are not available yet.'))
             : t('Password verification is not available yet. Avoid entering a password you use elsewhere.') }}
@@ -87,8 +97,8 @@ async function handleSubmit(event: SubmitEvent) {
         <p class="auth-intro">
           {{
             isLogin
-              ? t('Your loadout is waiting. Sign in to pick up where you left off')
-              : t('Keep your games, gear and saved picks in one place. It only takes a minute')
+              ? t('Your loadout is waiting. Sign in to pick up where you left off.')
+              : t('Keep your games, gear and saved picks in one place. It only takes a minute.')
           }}
         </p>
 
@@ -125,6 +135,7 @@ async function handleSubmit(event: SubmitEvent) {
             <span class="auth-password-wrap">
               <Input
                 id="password"
+                v-model="passwordValue"
                 :type="showPassword ? 'text' : 'password'"
                 name="password"
                 :autocomplete="isLogin ? 'current-password' : 'new-password'"
@@ -138,9 +149,9 @@ async function handleSubmit(event: SubmitEvent) {
                 class="auth-password-toggle"
                 type="button"
                 :aria-label="showPassword ? t('Hide password') : t('Show password')"
-                @click="showPassword = !showPassword"
+                @click="togglePassword"
               >
-                {{ showPassword ? t('Hide') : t('Show') }}
+                <StoreIcon :name="showPassword ? 'eye-off' : 'eye'" :size="20" />
               </Button>
             </span>
           </FormField>
@@ -175,14 +186,10 @@ async function handleSubmit(event: SubmitEvent) {
             {{ isLogin ? t('Create an account') : t('Sign in') }}
           </NuxtLink>
         </p>
-        <div class="auth-safe-note">
-          <span>✳</span> {{ t('YOUR ACCOUNT. YOUR LOADOUT. YOUR CALL.') }}
-        </div>
       </div>
 
       <footer class="auth-footer">
-        <span>© {{ new Date().getFullYear() }} DROPZONE</span
-        ><span>{{ t('PLAY ON YOUR TERMS.') }}</span>
+        <span>© {{ new Date().getFullYear() }} DROPZONE</span>
       </footer>
     </section>
   </main>
@@ -297,5 +304,18 @@ async function handleSubmit(event: SubmitEvent) {
   .auth-main {
     padding-top: 96px;
   }
+}
+
+/* Artwork copy only. Preserve the existing headline size and page layout.
+   --font-display already resolves to the locale's bundled display font. */
+.auth-visual .auth-visual-copy > p {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-shadow: 0 3px 14px color-mix(in srgb, var(--color-black) 65%, transparent);
+}
+.auth-visual .auth-visual-copy > p > em {
+  font-weight: inherit;
+  text-shadow: 0 3px 14px color-mix(in srgb, var(--color-black) 65%, transparent),
+    0 0 14px color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
 </style>

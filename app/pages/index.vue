@@ -250,9 +250,6 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
         <section class="dz-section dz-home-categories-section">
           <div class="dz-section-heading dz-home-categories-heading">
             <div>
-              <span class="section-kicker">{{
-                locale === 'fa' ? 'دسته‌بندی‌های محبوب' : 'DISCOVER BY CATEGORY'
-              }}</span>
               <h2>{{ locale === 'fa' ? 'دسته‌بندی محصولات' : 'Shop by category' }}</h2>
             </div>
             <NuxtLink class="dz-home-category-all" :to="shopLink()">

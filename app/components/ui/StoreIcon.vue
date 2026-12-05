@@ -34,6 +34,8 @@ import {
   HelpCircle,
   Share2,
   Mail,
+  Eye,
+  EyeOff,
 } from '@lucide/vue';
 const icons = {
   right: ChevronRight,
@@ -70,6 +72,8 @@ const icons = {
   help: HelpCircle,
   share: Share2,
   mail: Mail,
+  eye: Eye,
+  'eye-off': EyeOff,
 };
 </script>
 

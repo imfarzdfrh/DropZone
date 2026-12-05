@@ -267,8 +267,7 @@
 }
 .dz-product-page .dz-gallery-illustrative small { max-width:360px;font-size:12px;line-height:1.7; }
 
-/* Starter-catalog provenance is visible wherever provisional prices appear. */
-.dz-live-card-body .dz-live-curated-note,
+/* Full starter-catalog disclosure on the product detail page. Cards use compact price and stock labels. */
 .dz-product-page .dz-live-curated-note {
   display:block; margin:2px 0 7px; padding:10px 12px;
   border:1px solid color-mix(in srgb, var(--color-primary) 45%, transparent);border-radius:9px;
