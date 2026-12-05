@@ -23,12 +23,12 @@ export function buildFulfillmentPlan(lines:readonly FulfillmentLine[],context:Fu
     const items=lines.filter(line=>line.kind===kind)
     return {kind,units:items.reduce((sum,line)=>sum+line.quantity,0),items}
   })
-  const physical=groups[1].units>0
+  const physical=lines.some(line=>line.kind==='physical')
   const issues:string[]=[]
   if(!lines.length)issues.push('missing_items')
-  if(groups[2].items.length)issues.push('unknown_item_kind')
+  if(lines.some(line=>line.kind==='unknown'))issues.push('unknown_item_kind')
   if(physical&&(!context.shipping_snapshot||!context.shipping_address_present))issues.push('missing_shipping_snapshot')
-  if(!physical&&!groups[2].items.length&&(context.shipping_snapshot||context.shipping_address_present))issues.push('unexpected_shipping_snapshot')
+  if(!physical&&!lines.some(line=>line.kind==='unknown')&&(context.shipping_snapshot||context.shipping_address_present))issues.push('unexpected_shipping_snapshot')
   if(!context.owner_matches)issues.push('owner_mismatch')
   if(context.actual_payment_record)issues.push('unexpected_payment_record')
   if(context.existing_shipment)issues.push('unexpected_shipment')
