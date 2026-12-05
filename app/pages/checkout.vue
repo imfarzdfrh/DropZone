@@ -138,10 +138,10 @@ useSeoMeta({
 
 <style scoped>
 .dz-checkout { background:var(--color-background); min-height:100vh; color:var(--color-foreground); }
-.dz-checkout-shell { max-width:1320px; margin:auto; padding:30px clamp(16px,3.3vw,48px) 100px; }
+.dz-checkout-shell { max-width:1320px; margin:auto; padding:38px clamp(16px,3.3vw,48px) 100px; }
 .dz-checkout-breadcrumb { display:flex; gap:12px; color:var(--color-info); font-size:13px; }
 .dz-checkout-breadcrumb a:hover,.dz-checkout-back:hover { color:var(--color-primary-tint-25); }
-.dz-checkout-heading { max-width:850px; margin:42px 0 34px; }
+.dz-checkout-heading { max-width:850px; margin:48px 0 42px; }
 .dz-checkout-kicker { font-size:12px; font-weight:800; letter-spacing:.11em; color:var(--color-primary-tint-25); }
 .dz-checkout-heading h1 { font-size:clamp(30px,4vw,52px); line-height:1.2; margin:14px 0 12px; }
 .dz-checkout-heading p,.dz-checkout-form p,.dz-checkout-shipping { color:var(--color-muted); line-height:1.8; }
@@ -174,6 +174,10 @@ useSeoMeta({
 .dz-checkout-notice { max-width:680px; }.dz-checkout-notice .ui-button { margin-top:20px; }
 @media (max-width:880px) { .dz-checkout-layout { grid-template-columns:1fr; }.dz-checkout-summary { order:-1; } }
 @media (max-width:520px) {
+  .dz-checkout-shell { padding-block:26px 72px; }
+  .dz-checkout-heading { margin-block:32px; }
+  .dz-checkout-layout { gap:24px; }
+  .dz-checkout-fields { gap:20px; }
   .dz-checkout-line { flex-wrap:wrap; }
   .dz-checkout-line b { margin-inline-start:auto; }
   .dz-checkout-primary,.dz-checkout-secondary { width:100%; }

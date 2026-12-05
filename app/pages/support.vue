@@ -176,7 +176,7 @@ function submitSupportRequest(event: Event) {
 .dz-support-page .support-hero h1 {color:var(--color-white);font-size:clamp(34px,4.2vw,62px);line-height:1.14;margin:15px 0;}
 .dz-support-page .support-hero h1 em {color:var(--color-primary-tint-50);font-style:normal;}
 .dz-support-page .support-hero p {color:var(--color-muted);max-width:700px;font-size:clamp(14px,1.25vw,17px);line-height:1.85;margin:0;}
-.dz-support-page .dz-support-highlights {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 22px;}
+.dz-support-page .dz-support-highlights {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0 0 32px;}
 .dz-support-page .dz-support-highlights > div {display:flex;align-items:center;gap:12px;min-height:67px;padding:14px 18px;background:var(--dz-panel-background);border:1px solid var(--dz-panel-border);border-radius:14px;color:var(--color-foreground);font-size:13px;font-weight:650;
   box-shadow: var(--dz-panel-shadow);
 }
@@ -186,14 +186,14 @@ function submitSupportRequest(event: Event) {
 .dz-support-page .support-panel-head {color:var(--color-info-tint-50);font-size:12px;letter-spacing:.12em;margin-bottom:19px;}
 .dz-support-page .support-contact h2,.dz-support-page .support-faq h2 {font-size:clamp(22px,2vw,29px);line-height:1.35;color:var(--color-white);margin:0 0 12px;}
 .dz-support-page .support-contact > p {color:var(--color-muted);font-size:14px;line-height:1.85;margin-bottom:24px;}
-.dz-support-page .support-form {display:grid;gap:17px;}
+.dz-support-page .support-form {display:grid;gap:24px;}
 .dz-support-page .support-form input,.dz-support-page .support-form select,.dz-support-page .support-form textarea {width:100%;border:1px solid var(--color-info-shade-45)!important;border-radius:11px!important;background:var(--color-primary-foreground)!important;color:var(--color-foreground)!important;min-height:48px;}
 .dz-support-page .support-form textarea {min-height:116px;resize:vertical;}
 .dz-support-page .support-form :is(input,select,textarea):focus {border-color:var(--color-info-tint-25)!important;box-shadow:0 0 0 3px color-mix(in srgb, var(--color-info-tint-25) 12.55%, transparent);outline:0;}
 .dz-support-page .support-form label {display:block;color:var(--color-foreground);margin-bottom:7px;font-size:13px;}
 .dz-support-page .support-submit { margin-top:5px; }
 .dz-support-page .support-status {border:1px solid var(--color-info-shade-45);border-radius:10px;padding:12px;background:var(--color-info-shade-15);color:var(--color-info-tint-75);}
-.dz-support-page .faq-list {display:grid;gap:10px;margin-top:23px;}
+.dz-support-page .faq-list {display:grid;gap:16px;margin-top:28px;}
 .dz-support-page .faq-list details {border:1px solid var(--dz-panel-border);border-radius:12px;background:var(--dz-panel-background);padding:0 17px;transition:border-color .2s ease;
   box-shadow: var(--dz-panel-shadow);
 }
@@ -207,7 +207,7 @@ function submitSupportRequest(event: Event) {
 .dz-support-page .support-email > span {color:var(--color-primary-tint-50);font-size:13px;}
 .dz-support-page .support-email b {display:flex;gap:9px;align-items:center;color:var(--color-white);font-size:15px;overflow-wrap:anywhere;}
 @media(max-width:900px){.dz-support-page .support-layout{grid-template-columns:1fr}.dz-support-page .dz-support-highlights{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.dz-support-page .dz-support-shell{width:calc(100% - 24px);padding-top:16px}.dz-support-page .support-hero{border-radius:17px;min-height:270px;padding:24px}.dz-support-page .dz-support-highlights{grid-template-columns:1fr}.dz-support-page .support-contact,.dz-support-page .support-faq{padding:20px;border-radius:16px}}
+@media(max-width:600px){.dz-support-page .dz-support-shell{width:calc(100% - 28px);padding-top:24px}.dz-support-page .support-hero{border-radius:17px;min-height:270px;padding:24px}.dz-support-page .dz-support-highlights{grid-template-columns:1fr}.dz-support-page .support-contact,.dz-support-page .support-faq{padding:20px;border-radius:16px}.dz-support-page .support-layout{gap:26px}.dz-support-page .support-form{gap:20px}}
 @media(prefers-reduced-motion:reduce){.dz-support-page .faq-list *{transition:none!important}}
 </style>
 <style scoped>

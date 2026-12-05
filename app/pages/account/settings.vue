@@ -63,7 +63,7 @@ useSeoMeta({
 </template>
 
 <style scoped>
-.dz-preferences { display:grid; gap:18px; }
+.dz-preferences { display:grid; gap:26px; }
 .dz-preferences-heading { margin-bottom:12px; }
 .dz-preferences-heading>span { font-size:12px; font-weight:800; letter-spacing:.09em; color:var(--color-primary-tint-25); }
 .dz-preferences-heading h2 { font-size:clamp(23px,2.8vw,33px); font-weight:850; margin:12px 0; line-height:1.3; }
@@ -73,7 +73,7 @@ useSeoMeta({
 .dz-preferences-title h3 { font-size:17px; font-weight:800; margin:0 0 4px; }
 .dz-preferences-title p { margin:0; }
 .dz-preferences-icon { display:grid; place-items:center; flex:0 0 45px; width:45px; height:45px; border-radius:13px; background:color-mix(in srgb, var(--color-primary) 10.98%, transparent); color:var(--color-primary-tint-50); font-size:24px; }
-.dz-language-options { display:flex; gap:9px; }
+.dz-language-options { display:flex; gap:12px; }
 .dz-language-options button { background:var(--color-surface); border:1px solid var(--color-info-shade-45); padding:11px 17px; border-radius:10px; color:var(--color-foreground); cursor:pointer; font-weight:750; }
 .dz-language-options button.selected { border-color:var(--color-primary-tint-25); background:color-mix(in srgb, var(--color-primary) 15.69%, transparent); color:var(--color-primary-tint-75); }
 .dz-language-options small { margin-inline-start:8px; font-size:10px; opacity:.65; }
@@ -88,5 +88,5 @@ useSeoMeta({
 .dz-preferences-switch strong { min-width:48px; color:var(--color-foreground); }
 .dz-preferences-link { flex-shrink:0; display:inline-flex; align-items:center; gap:10px; color:var(--color-primary-tint-50); border:1px solid var(--color-primary-shade-60); padding:11px 16px; border-radius:9px; font-weight:750; }
 .dz-preferences-footnote { color:var(--color-muted); font-size:12px; line-height:1.85; margin:0; }
-@media(max-width:600px) { .dz-preferences-card { align-items:stretch; }.dz-language-options { width:100%; }.dz-language-options button { flex:1; } }
+@media(max-width:600px) { .dz-preferences-card { align-items:stretch; padding:20px; gap:20px; }.dz-preferences { gap:22px; }.dz-language-options { width:100%; }.dz-language-options button { flex:1; } }
 </style>
