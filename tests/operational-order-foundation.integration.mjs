@@ -50,7 +50,7 @@ try {
     '004_live_carts','005_customer_auth','006_customer_recovery',
     '007_customer_profile','009_product_approval_audit',
     '011_operational_order_foundation','012_checkout_shipping_quotes','013_shipping_package_profiles',
-    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents','017_operational_payment_simulations','018_operational_payment_refunds','019_order_item_fulfillment_kind','020_fulfillment_rehearsal_events','021_digital_license_rehearsal'
+    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents','017_operational_payment_simulations','018_operational_payment_refunds','019_order_item_fulfillment_kind','020_fulfillment_rehearsal_events','021_digital_license_rehearsal','022_physical_shipment_rehearsal'
   ]) await sql.unsafe(readFileSync('server/db/migrations/'+name+'.sql','utf8'))
 
   const [category]=await sql`
@@ -611,6 +611,66 @@ try {
   await sql`INSERT INTO commerce_cart_items(cart_id,variant_id,quantity) VALUES (${first.cart},${physicalVariant.id},1)`
   assert.equal((await order(oneToken,'100000','op_physical_reused_quote_ci',intent)).status,409)
   await sql`DELETE FROM commerce_cart_items WHERE cart_id=${first.cart}`
+
+  // Independent successful physical rehearsal, still no actual shipping or payment.
+  await sql`INSERT INTO commerce_cart_items(cart_id,variant_id,quantity) VALUES (${first.cart},${physicalVariant.id},1)`
+  const shippingTestReq=await request('/api/v1/customer/shipping/requests',{method:'POST',cookie:cookie(oneToken),
+    body:{request_key:'op_shipment_rehearsal_quote_ci',province:'Tehran',city:'Tehran'}})
+  assert.equal(shippingTestReq.status,200,await shippingTestReq.clone().text())
+  const shippingTestId=(await shippingTestReq.json()).data.id
+  const shippingTestOffer=await request('/api/v1/admin/shipping/requests/'+shippingTestId+'/quote',{method:'POST',cookie:adminCookie,
+    body:{carrier_name:'CI carrier',service_name:'CI standard',source_reference:'CI-REHEARSAL',fee_toman:'25000',source_confirmed:true}})
+  assert.equal(shippingTestOffer.status,200,await shippingTestOffer.clone().text())
+  const shippingTestQuote=(await shippingTestOffer.json()).data.id
+  assert.equal((await request('/api/v1/customer/shipping/requests/'+shippingTestId+'/accept',{method:'POST',cookie:cookie(oneToken),body:{quote_id:shippingTestQuote,expected_fee_toman:'25000'}})).status,200)
+  const shipmentDraftResponse=await order(oneToken,'100000','op_shipment_rehearsal_order_ci',{...intent,request_id:shippingTestId,quote_id:shippingTestQuote})
+  assert.equal(shipmentDraftResponse.status,200,await shipmentDraftResponse.clone().text())
+  const shipmentDraft=(await shipmentDraftResponse.json()).data
+  const shipmentBase='/api/v1/admin/orders/'+shipmentDraft.id
+  const shipmentPath=shipmentBase+'/shipment-rehearsal'
+  const parcelBody={request_key:'op_shipment_create_ci',parcels:[{weight_grams:1200,length_mm:250,width_mm:200,height_mm:150},{weight_grams:100,length_mm:100,width_mm:100,height_mm:100}]}
+  const createParcel=(body=parcelBody,origin=base)=>request(shipmentPath,{method:'POST',cookie:adminCookie,body,origin})
+  const shipmentStep=(step,key)=>request(shipmentBase+'/shipment-rehearsal-event',{method:'POST',cookie:adminCookie,body:{step,request_key:key}})
+  assert.equal((await request(shipmentPath)).status,401)
+  assert.equal((await createParcel()).status,409)
+  assert.equal((await createParcel(parcelBody,'https://evil.test')).status,403)
+  const syntheticPayment=await request('/api/v1/sandbox/operational-drafts/'+shipmentDraft.id+'/payment-intent',{method:'POST',cookie:cookie(oneToken),body:{request_key:'op_shipment_payment_intent_ci',expected_total_toman:'125000'}})
+  assert.equal(syntheticPayment.status,200,await syntheticPayment.clone().text())
+  const shipmentIntent=(await syntheticPayment.json()).data
+  const syntheticResult=await request('/api/v1/sandbox/operational-drafts/'+shipmentDraft.id+'/payment-simulation',{method:'POST',cookie:cookie(oneToken),body:{intent_id:shipmentIntent.id,event_key:'op_shipment_sim_result_ci',expected_total_toman:'125000',outcome:'simulated_success'}})
+  assert.equal(syntheticResult.status,200,await syntheticResult.clone().text())
+  for(const step of ['reviewed','prepared']){
+    const response=await request(shipmentBase+'/fulfillment-rehearsal',{method:'POST',cookie:adminCookie,body:{kind:'physical',step,request_key:'op_shipment_'+step+'_ci'}})
+    assert.equal(response.status,200,await response.clone().text())
+  }
+  assert.equal((await createParcel({...parcelBody,parcels:[{...parcelBody.parcels[0],weight_grams:0}]})).status,400)
+  const shipmentAttempts=await Promise.all([createParcel(),createParcel()])
+  for(const response of shipmentAttempts)assert.equal(response.status,200,await response.clone().text())
+  const shipments=await Promise.all(shipmentAttempts.map(response=>response.json()))
+  assert.equal(shipments[0].data.shipment.id,shipments[1].data.shipment.id)
+  assert.deepEqual(shipments.map(entry=>entry.data.replayed).sort(),[false,true])
+  assert.equal(shipments[0].data.shipment.total_weight_grams,1300)
+  assert.equal(shipments[0].data.shipment.parcel_count,2)
+  assert.match(shipments[0].data.shipment.tracking_reference,/^TEST-SHIP-/)
+  assert.equal((await createParcel({...parcelBody,parcels:[parcelBody.parcels[0]]})).status,409)
+  assert.equal((await shipmentStep('delivery_test','op_shipment_skip_ci')).status,409)
+  assert.equal((await shipmentStep('packed_test','op_shipment_pack_ci')).status,200)
+  assert.equal((await shipmentStep('dispatch_test','op_shipment_dispatch_ci')).status,409)
+  const handoff=await request(shipmentBase+'/fulfillment-rehearsal',{method:'POST',cookie:adminCookie,body:{kind:'physical',step:'handoff_rehearsed',request_key:'op_shipment_handoff_ci'}})
+  assert.equal(handoff.status,200,await handoff.clone().text())
+  const dispatch=await Promise.all([shipmentStep('dispatch_test','op_shipment_dispatch_ci'),shipmentStep('dispatch_test','op_shipment_dispatch_ci')])
+  for(const response of dispatch)assert.equal(response.status,200,await response.clone().text())
+  assert.equal((await shipmentStep('delivery_test','op_shipment_delivery_ci')).status,200)
+  const shipmentState=(await (await request(shipmentPath,{cookie:adminCookie})).json()).data
+  assert.deepEqual(shipmentState.events.map(event=>event.step),['packed_test','dispatch_test','delivery_test'])
+  assert.equal(shipmentState.real_shipping_enabled,false)
+  assert.equal(shipmentState.next_step,null)
+  assert.equal((await sql`SELECT COUNT(*)::integer AS count FROM commerce_shipments WHERE order_id=${shipmentDraft.id}`)[0].count,0)
+  assert.equal((await sql`SELECT status FROM commerce_orders WHERE id=${shipmentDraft.id}`)[0].status,'pending_payment')
+  assert.equal((await cancel(oneToken,shipmentDraft.id)).status,200)
+  const cancelledShipment=(await (await request(shipmentPath,{cookie:adminCookie})).json()).data
+  assert.equal(cancelledShipment.eligible,false)
+  assert.equal(cancelledShipment.events.length,3)
 
   // Concurrent customers try to reserve the same 2 units.
   for(const c of [first,second]){
