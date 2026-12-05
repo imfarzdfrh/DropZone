@@ -74,8 +74,31 @@ export async function currentShippingCart(sql: Sql, customerId: string): Promise
   let subtotal = 0n
   const revision: unknown[] = []
   const reviewed = new Map<string, string>()
+  const requirePackages = process.env.DROPZONE_SHIPPING_PACKAGE_PROFILES_ENABLED === 'true'
+  // Load all package profiles in one query, and never query the optional
+  // migration when its feature gate is off.
+  const packageRows = requirePackages && lines.some(row => row.kind === 'physical')
+    ? await sql`
+        SELECT p.variant_id::text AS variant_id,p.revision,p.weight_grams,
+          p.length_mm,p.width_mm,p.height_mm,p.fragile
+        FROM commerce_variant_shipping_profiles p
+        JOIN commerce_cart_items ci ON ci.variant_id=p.variant_id
+        WHERE ci.cart_id=${String(cart.id)}::uuid
+      `
+    : []
+  const packages = new Map(packageRows.map(row => [String(row.variant_id), row] as const))
   for (const row of lines) {
     const productId = String(row.product_id)
+    if (row.kind === 'physical' && requirePackages) {
+      const pack = packages.get(String(row.variant_id))
+      if (!pack) throw createError({
+        statusCode: 409, statusMessage: 'Verified package dimensions are missing for a physical SKU',
+      })
+      // Dimensions and weight are included to expire a quote after any update.
+      revision.push(['package', String(row.variant_id), Number(pack.weight_grams),
+        Number(pack.length_mm), Number(pack.width_mm), Number(pack.height_mm),
+        Boolean(pack.fragile), Number(pack.revision)])
+    }
     const qty = Number(row.quantity)
     const available = Number(row.stock_on_hand) - Number(row.stock_reserved)
     const normal = BigInt(String(row.regular_toman))
@@ -110,7 +133,7 @@ export async function currentShippingOffer(sql: Sql, requestId: string) {
     SELECT id::text AS id,version,carrier_name,service_name,source_reference,
       fee_toman::text AS fee_toman,status,expires_at::text AS expires_at,
       created_at::text AS created_at,accepted_at::text AS accepted_at,
-      expires_at<=now() AS expired
+      expires_at<=clock_timestamp() AS expired
     FROM commerce_checkout_shipping_quotes
     WHERE request_id=${requestId}::uuid AND status IN ('offered','accepted')
     ORDER BY version DESC LIMIT 1
@@ -198,7 +221,7 @@ export async function issueManualShippingQuote(
   const current=await currentShippingCart(tx,String(preview.customer_id))
   const [request]=await tx`
     SELECT cart_id::text AS cart_id,cart_fingerprint,subtotal_toman::text AS subtotal,
-      created_at>now()-interval '24 hours' AS fresh
+      created_at>clock_timestamp()-interval '24 hours' AS fresh
     FROM commerce_checkout_shipping_requests WHERE id=${requestId}::uuid FOR UPDATE
   `
   if (!request || !request.fresh || request.cart_id!==current.cart_id ||
@@ -252,17 +275,20 @@ export async function acceptManualShippingQuote(
     request.subtotal!==current.subtotal_toman)
     throw createError({ statusCode:409,statusMessage:'Cart changed; request a new shipping quote' })
   const [quote]=await tx`
-    SELECT id::text AS id,fee_toman::text AS fee,status,expires_at>now() AS valid
+    SELECT id::text AS id,fee_toman::text AS fee,status,expires_at>clock_timestamp() AS valid
     FROM commerce_checkout_shipping_quotes
     WHERE id=${quoteId}::uuid AND request_id=${requestId}::uuid FOR UPDATE
   `
   if(!quote || quote.status!=='offered' || !quote.valid || quote.fee!==expectedFee)
     throw createError({ statusCode:409,statusMessage:'Shipping fee was replaced or expired' })
-  await tx`
+  const [accepted] = await tx`
     UPDATE commerce_checkout_shipping_quotes
-    SET status='accepted',accepted_at=now()
+    SET status='accepted',accepted_at=clock_timestamp()
     WHERE id=${quoteId}::uuid AND status='offered'
+      AND expires_at>clock_timestamp()
+    RETURNING id
   `
+  if (!accepted) throw createError({ statusCode:409,statusMessage:'Shipping fee was replaced or expired' })
   const total=BigInt(current.subtotal_toman)+BigInt(expectedFee)
   return {id:requestId,quote_id:quoteId,shipping_toman:expectedFee,
     advisory_total_toman:total.toString(),accepted:true,payment_enabled:false as const}
