@@ -308,6 +308,15 @@ try {
   assert.equal((await sweptAgain.json()).data.expired_orders,0)
   const expiryEvents=await sql`SELECT event_type FROM commerce_operational_order_events WHERE order_id=${expiryDraft.id} ORDER BY id`
   assert.deepEqual(expiryEvents.map(e=>e.event_type),['reserved','hold_expired'])
+  const historyPath='/api/v1/admin/orders/reservation-events'
+  assert.equal((await request(historyPath)).status,401)
+  const historyResponse=await request(historyPath,{cookie:'dz_admin_session='+adminToken})
+  assert.equal(historyResponse.status,200,await historyResponse.clone().text())
+  assert.match(historyResponse.headers.get('cache-control')||'',/no-store/)
+  const history=(await historyResponse.json()).data
+  assert.ok(history.some(e=>e.order_id===expiryDraft.id&&e.event_type==='hold_expired'))
+  assert.ok(history.length<=50)
+
 
 
   const [orders]=await sql`
