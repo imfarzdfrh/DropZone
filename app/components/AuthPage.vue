@@ -50,12 +50,13 @@ async function handleSubmit(event: SubmitEvent) {
         <span>DROPZONE<span class="wordmark-period">.</span></span>
       </a>
 
-      <div class="auth-visual-copy">
-        <span class="auth-kicker"><i /> {{ t('YOUR NEXT ROUND STARTS HERE') }}</span>
-        <p>
-          {{ t('Make every') }}<br >{{ t('match') }} <em>{{ t('yours.') }}</em>
+      <div class="auth-visual-copy auth-gaming-copy">
+        <span class="auth-kicker auth-gaming-kicker"><i aria-hidden="true" /> {{ t('YOUR NEXT ROUND STARTS HERE') }}</span>
+        <p class="auth-gaming-headline">
+          <span class="auth-gaming-line">{{ t('Make every') }} {{ t('match') }}</span>
+          <strong class="auth-gaming-accent">{{ t('yours.') }}</strong>
         </p>
-        <div class="auth-visual-bottom">
+        <div class="auth-visual-bottom auth-gaming-caption">
           <span>{{ t('THE RIGHT LOOK CHANGES EVERYTHING') }}</span>
         </div>
       </div>
@@ -294,4 +295,107 @@ async function handleSubmit(event: SubmitEvent) {
     padding-top: 88px;
   }
 }
+
+/* Gaming display typography. Reuse the bundled locale fonts and theme. */
+.auth-visual {
+  container-type: inline-size;
+}
+.auth-visual-copy.auth-gaming-copy {
+  inset-inline: 7.5%;
+  bottom: clamp(24px, 5vh, 60px);
+  padding: 0;
+  display: grid;
+  gap: clamp(14px, 3cqi, 25px);
+  min-width: 0;
+}
+.auth-gaming-copy .auth-gaming-kicker {
+  width: fit-content;
+  max-width: 100%;
+  gap: 10px;
+  padding: 7px 12px;
+  background: color-mix(in srgb, var(--color-background) 72%, transparent);
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: clamp(10px, 2cqi, 13px);
+  font-weight: 650;
+  letter-spacing: .12em;
+  line-height: 1.6;
+  color: var(--color-primary-text);
+}
+.auth-gaming-copy .auth-gaming-headline {
+  display: grid;
+  gap: .12em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 7.2cqi, 72px);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: 1.12;
+  color: var(--color-white);
+  text-shadow: 0 3px 20px color-mix(in srgb, var(--color-black) 72%, transparent);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.auth-gaming-line,
+.auth-gaming-accent {
+  display: block;
+}
+.auth-gaming-accent {
+  color: var(--color-primary);
+  font-weight: inherit;
+  text-shadow: 0 3px 18px color-mix(in srgb, var(--color-black) 65%, transparent),
+    0 0 24px color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+.auth-gaming-copy .auth-gaming-caption {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-start;
+  border: 0;
+  padding: 0;
+  color: var(--color-foreground);
+  font-family: var(--font-display);
+  font-size: clamp(11px, 2cqi, 14px);
+  font-weight: 500;
+  letter-spacing: .07em;
+  line-height: 1.7;
+  text-shadow: 0 2px 8px var(--color-black);
+}
+.auth-gaming-caption::before {
+  content: '';
+  width: 30px;
+  height: 3px;
+  flex: 0 0 30px;
+  border-radius: 2px;
+  background: var(--color-primary);
+}
+:global(html[lang='fa']) .auth-gaming-copy .auth-gaming-headline,
+:global(html[lang='fa']) .auth-gaming-copy .auth-gaming-kicker,
+:global(html[lang='fa']) .auth-gaming-copy .auth-gaming-caption {
+  font-family: var(--dz-font-persian);
+  letter-spacing: normal;
+}
+:global(html[lang='fa']) .auth-gaming-copy .auth-gaming-headline {
+  font-weight: 850;
+  font-size: clamp(26px, 7.4cqi, 70px);
+  line-height: 1.4;
+}
+@media (max-width: 650px) {
+  .auth-visual {
+    min-height: 265px;
+  }
+  .auth-visual-copy.auth-gaming-copy {
+    inset-inline: 23px;
+    bottom: 20px;
+    gap: 10px;
+  }
+  .auth-gaming-copy .auth-gaming-headline {
+    font-size: clamp(24px, 7.2cqi, 38px);
+  }
+  :global(html[lang='fa']) .auth-gaming-copy .auth-gaming-headline {
+    font-size: clamp(24px, 7.4cqi, 38px);
+  }
+  .auth-gaming-copy .auth-gaming-caption { display: none; }
+}
+
 </style>
