@@ -137,6 +137,37 @@ try {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `fa ${width} ${path}`);
+      if (path === '/') {
+        const header = page.locator('.dz-header');
+        const fit = await header.evaluate(el => {
+          const selectors = '.dz-logo, .dz-search, .dz-header-actions-refined, .dz-header-nav > nav a, .dz-mobile-categories, .dz-desktop-categories';
+          return [...el.querySelectorAll(selectors)].filter(node => node.getClientRects().length).every(node => {
+            const rect = node.getBoundingClientRect();
+            return rect.width > 0 && rect.left >= -1 && rect.right <= innerWidth + 1;
+          });
+        });
+        assert.ok(fit, 'Every visible header control must fit the viewport');
+        assert.equal(await header.locator('.dz-header-nav > nav a').count(), 4);
+        const actionsGap = await header.locator('.dz-header-actions-refined').evaluate(el => parseFloat(getComputedStyle(el).columnGap));
+        assert.ok(actionsGap >= (width <= 370 ? 7 : width <= 760 ? 9 : 14), 'Header action spacing');
+        if (width === 320 || width === 390) {
+          await header.locator('.dz-mobile-categories').click();
+          const drawer = page.locator('.ui-drawer[open]');
+          await drawer.waitFor();
+          assert.ok(await drawer.locator('.category-navigation a').count() > 0);
+          await page.keyboard.press('Escape');
+          await drawer.waitFor({ state: 'hidden' });
+          await header.locator('.dz-language-trigger').click();
+          const menu = header.locator('.dz-language-menu');
+          await menu.waitFor();
+          assert.ok(await menu.evaluate(el => {
+            const r = el.getBoundingClientRect();
+            return r.left >= -1 && r.right <= innerWidth + 1;
+          }), 'Language menu must fit narrow phones');
+          await page.keyboard.press('Escape');
+          await menu.waitFor({ state: 'hidden' });
+        }
+      }
       if (path === '/setup-builder') {
         assert.ok(await page.locator('.studio-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= (width <= 790 ? 24 : width < 1100 ? 20 : 18), 'Builder panel gap');
       }
@@ -197,6 +228,37 @@ try {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `en ${width} ${path}`);
+      if (path === '/') {
+        const header = page.locator('.dz-header');
+        const fit = await header.evaluate(el => {
+          const selectors = '.dz-logo, .dz-search, .dz-header-actions-refined, .dz-header-nav > nav a, .dz-mobile-categories, .dz-desktop-categories';
+          return [...el.querySelectorAll(selectors)].filter(node => node.getClientRects().length).every(node => {
+            const rect = node.getBoundingClientRect();
+            return rect.width > 0 && rect.left >= -1 && rect.right <= innerWidth + 1;
+          });
+        });
+        assert.ok(fit, 'Every visible header control must fit the viewport');
+        assert.equal(await header.locator('.dz-header-nav > nav a').count(), 4);
+        const actionsGap = await header.locator('.dz-header-actions-refined').evaluate(el => parseFloat(getComputedStyle(el).columnGap));
+        assert.ok(actionsGap >= (width <= 370 ? 7 : width <= 760 ? 9 : 14), 'Header action spacing');
+        if (width === 320 || width === 390) {
+          await header.locator('.dz-mobile-categories').click();
+          const drawer = page.locator('.ui-drawer[open]');
+          await drawer.waitFor();
+          assert.ok(await drawer.locator('.category-navigation a').count() > 0);
+          await page.keyboard.press('Escape');
+          await drawer.waitFor({ state: 'hidden' });
+          await header.locator('.dz-language-trigger').click();
+          const menu = header.locator('.dz-language-menu');
+          await menu.waitFor();
+          assert.ok(await menu.evaluate(el => {
+            const r = el.getBoundingClientRect();
+            return r.left >= -1 && r.right <= innerWidth + 1;
+          }), 'Language menu must fit narrow phones');
+          await page.keyboard.press('Escape');
+          await menu.waitFor({ state: 'hidden' });
+        }
+      }
       if (path === '/setup-builder') {
         assert.ok(await page.locator('.studio-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= (width <= 790 ? 24 : width < 1100 ? 20 : 18), 'Builder panel gap');
       }

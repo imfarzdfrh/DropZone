@@ -103,7 +103,7 @@ bdi {
   margin: auto;
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 40px;
   padding: 18px 36px;
   min-height: 82px;
 }
@@ -172,7 +172,7 @@ bdi {
 .dz-header-nav {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 36px;
   max-width: 1600px;
   margin: auto;
   padding: 0 36px;
@@ -184,7 +184,7 @@ bdi {
 }
 .dz-header-nav > nav {
   display: flex;
-  gap: 28px;
+  gap: 36px;
 }
 .dz-header-nav a {
   display: flex;
@@ -235,17 +235,23 @@ bdi {
   position: absolute;
   inset-inline-end: 0;
   top: calc(100% + 14px);
-  width: 240px;
+  width: min(250px, calc(100vw - 28px));
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
   display: grid;
-  padding: 12px;
+  gap: 5px;
+  padding: 14px;
   background: var(--dz-surface);
   border: 1px solid var(--dz-border);
   border-radius: 10px;
   box-shadow: 0 20px 40px #0006;
 }
 .dz-profile-menu a {
-  padding: 11px;
-  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 12px 14px;
+  border-radius: 8px;
 }
 .dz-profile-menu a:hover {
   background: var(--dz-raised);
@@ -262,14 +268,14 @@ bdi {
   border: 1px solid #3b444e;
   border-radius: 0 0 12px 12px;
   box-shadow: 0 32px 70px #0009;
-  padding: 24px 28px;
+  padding: 30px 34px;
 }
 .dz-mega-title {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 20px;
-  margin-bottom: 18px;
+  padding-bottom: 24px;
+  margin-bottom: 24px;
   border-bottom: 1px solid var(--dz-border);
 }
 .dz-mega-title strong {
@@ -287,7 +293,7 @@ bdi {
 .category-navigation-mega {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
+  gap: 30px;
 }
 .category-group-heading {
   display: flex;
@@ -388,7 +394,7 @@ bdi {
   width: min(360px, 90vw);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 20px;
+  padding: 24px clamp(16px, 5vw, 24px);
   background: var(--dz-surface);
   border-left: 1px solid var(--dz-border);
 }
@@ -396,8 +402,8 @@ bdi {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 16px;
+  margin-bottom: 26px;
 }
 .drawer-heading h2 {
   font-size: 20px;
@@ -1094,12 +1100,12 @@ bdi {
     display: block;
   }
   .dz-header-main {
-    gap: 18px;
+    gap: 24px;
     padding-inline: 24px;
   }
   .dz-header-nav {
     padding-inline: 24px;
-    gap: 22px;
+    gap: 26px;
   }
   .dz-hero h1 {
     font-size: 60px;
@@ -1128,8 +1134,9 @@ bdi {
     --dz-header: 182px;
   }
   .dz-header-main {
-    padding: 14px 18px 12px;
-    gap: 12px;
+    padding: 16px 14px 14px;
+    column-gap: 10px;
+    row-gap: 12px;
     flex-wrap: wrap;
   }
   .dz-logo {
@@ -1156,7 +1163,7 @@ bdi {
     order: 3;
     flex-basis: 100%;
     max-width: none;
-    margin-top: 4px;
+    margin-top: 0;
   }
   .dz-header-nav {
     padding-inline: 18px;
@@ -1519,4 +1526,29 @@ bdi {
   .dz-footer nav {
     gap: var(--dz-space-3) var(--dz-space-5);
   }
+}
+
+/* DZ-02: narrow phone navigation keeps every destination visible without horizontal scrolling. */
+.dz-mega .category-children, .ui-drawer .category-children { row-gap: 4px; }
+.ui-drawer .category-navigation { display: grid; gap: 8px; }
+@media (max-width: 520px) {
+  :root { --dz-header: 228px; }
+  html { scroll-padding-top: calc(var(--dz-header) + 12px); }
+  .dz-header-nav {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 2fr);
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px 12px;
+  }
+  .dz-header-nav > nav {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+  }
+  .dz-header-nav a { justify-content: center; text-align: center; min-height: 44px; line-height: 1.4; overflow-wrap: anywhere; }
+  .dz-header-nav > .dz-mobile-categories { min-width: 0; min-height: 48px; padding: 8px 4px; white-space: normal; }
+  .dz-header-nav > .dz-mobile-categories .ui-button-content { gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .dz-header-nav > nav a::after { bottom: 1px; }
 }
