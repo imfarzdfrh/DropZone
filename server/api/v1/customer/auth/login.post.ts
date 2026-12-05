@@ -2,7 +2,7 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import { useCommerceDb } from '../../../../utils/commerce-db'
 import {
   attachGuestCart, authNoStore, checkRateLimit, customerEmail, peerHash,
-  recordAttempt, requireAuthEnabled, requireCustomerOrigin, startCustomerSession,
+  recordAttempt, requireAuthEnabled, requireCustomerOrigin, setCustomerSessionCookie, startCustomerSession,
   verifyPassword,
 } from '../../../../utils/customer-auth'
 export default defineEventHandler(async (event) => {
@@ -32,13 +32,14 @@ export default defineEventHandler(async (event) => {
       return { rejected: true as const }
     }
     await attachGuestCart(event, tx, String(user.id))
-    await startCustomerSession(event, tx, String(user.id))
-    return { rejected: false as const, data: {
+    const token = await startCustomerSession(event, tx, String(user.id))
+    return { rejected: false as const, token, data: {
       id: String(user.id), email: String(user.email), full_name: String(user.full_name || ''),
       phone: String(user.phone || ''), bio: String(user.bio || ''),
       created_at: (user.created_at as Date).toISOString(), email_verified: Boolean(user.email_verified),
     } }
   })
   if (result.rejected) throw createError({ statusCode: 401, statusMessage: 'Invalid credentials' })
+  setCustomerSessionCookie(event, result.token)
   return { data: result.data }
 })

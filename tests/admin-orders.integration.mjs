@@ -1,6 +1,6 @@
 // Stage 8 — real Nitro API + disposable PostgreSQL, with no checkout/payment writes.
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
+import { createHash, scryptSync } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import postgres from 'postgres'
@@ -68,7 +68,7 @@ try {
   `
   const cookie = 'dz_admin_session=' + raw
   server = spawn(process.execPath, ['.output/server/index.mjs'], {
-    env: { ...process.env, DATABASE_URL: db, HOST: '127.0.0.1', PORT: '3160' },
+    env: { ...process.env, DATABASE_URL: db, HOST: '127.0.0.1', PORT: '3160', DROPZONE_ADMIN_ORIGIN: base },
     stdio: 'ignore',
   })
   let ready = false
@@ -137,6 +137,62 @@ try {
     SELECT COUNT(*)::integer AS count FROM commerce_orders WHERE customer_id = ${customer.id}
   `
   assert.equal(unchanged.count, 17, 'Admin reads must not create orders')
+
+  // Synthetic credential, disposable DB only. Rotation must leave other devices intact.
+  const testPassword='CI-only admin passphrase 482'
+  const salt='ab'.repeat(24)
+  const digest=scryptSync(testPassword,Buffer.from(salt,'hex'),64,{N:16384,r:8,p:1}).toString('hex')
+  await sql`UPDATE commerce_admins SET password_hash=${'scrypt$16384$8$1
+    WHERE token_hash = ${createHash('sha256').update(raw).digest('hex')}`
+  assert.equal((await request(listPath, cookie)).status, 401)
+  assert.equal((await request(detail, cookie)).status, 401)
+  console.log('PASS stage8: admin auth, pagination, status/search, snapshot detail, privacy, revoked session and no mutations.')
+} finally {
+  server?.kill('SIGTERM')
+  await sql.end({ timeout: 1 })
+}
++salt+'
+    WHERE token_hash = ${createHash('sha256').update(raw).digest('hex')}`
+  assert.equal((await request(listPath, cookie)).status, 401)
+  assert.equal((await request(detail, cookie)).status, 401)
+  console.log('PASS stage8: admin auth, pagination, status/search, snapshot detail, privacy, revoked session and no mutations.')
+} finally {
+  server?.kill('SIGTERM')
+  await sql.end({ timeout: 1 })
+}
++digest} WHERE id=${admin.id}`
+  const adminEmail='orders-stage8-admin@example.test'
+  const login=(password,session='',origin=base,site='same-origin')=>fetch(base+'/api/v1/admin/auth/login',{
+    method:'POST',headers:{Origin:origin,'Content-Type':'application/json','Sec-Fetch-Site':site,...(session?{Cookie:session}:{})},
+    body:JSON.stringify({email:adminEmail,password})
+  })
+  assert.equal((await login(testPassword,cookie,'https://evil.example')).status,403)
+  assert.equal((await login(testPassword,cookie,base,'cross-site')).status,403)
+  const independent=await login(testPassword)
+  assert.equal(independent.status,200)
+  const independentCookie=independent.headers.get('set-cookie').match(/dz_admin_session=[A-Za-z0-9_-]{43}/)[0]
+  const rotated=await login(testPassword,cookie)
+  assert.equal(rotated.status,200)
+  const header=rotated.headers.get('set-cookie')
+  assert.match(header,/HttpOnly/i)
+  assert.match(header,/SameSite=Strict/i)
+  assert.match(header,/Path=\/api\/v1\/admin/i)
+  const rotatedCookie=header.match(/dz_admin_session=[A-Za-z0-9_-]{43}/)[0]
+  assert.notEqual(rotatedCookie,cookie)
+  assert.equal((await request(listPath,cookie)).status,401)
+  assert.equal((await request(listPath,rotatedCookie)).status,200)
+  assert.equal((await request(listPath,independentCookie)).status,200)
+  const signout=await fetch(base+'/api/v1/admin/auth/logout',{method:'POST',headers:{Origin:base,Cookie:rotatedCookie}})
+  assert.equal(signout.status,200)
+  assert.equal((await request(listPath,rotatedCookie)).status,401)
+  assert.equal((await request(listPath,independentCookie)).status,200)
+  // Seed the last allowed failure, then exercise the limit under concurrency.
+  const peerHash=createHash('sha256').update('127.0.0.1').digest('hex')
+  await sql`INSERT INTO commerce_admin_login_attempts(email,ip_hash)
+    SELECT ${adminEmail},${peerHash} FROM generate_series(1,9)`
+  const limited=await Promise.all([login('wrong test password'),login('wrong test password'),login('wrong test password')])
+  assert.deepEqual(limited.map(response=>response.status).sort(),[401,429,429])
+  assert.equal((await sql`SELECT COUNT(*)::integer AS count FROM commerce_admin_login_attempts WHERE email=${adminEmail}`)[0].count,10)
 
   await sql`UPDATE commerce_admin_sessions SET revoked_at = now()
     WHERE token_hash = ${createHash('sha256').update(raw).digest('hex')}`
