@@ -99,6 +99,7 @@ onMounted(() => { void load() })
       </div>
       <div v-if="sandboxOrdersEnabled" class="dzadmin-spacer" />
       <AdminSandboxShippingQuote v-if="sandboxOrdersEnabled && order" :order-id="order.id" />
+      <AdminFulfillmentPlan :key="order.id" :order-id="order.id" />
       <p class="dzadmin-order-lock" role="note">
         هیچ دکمه‌ای برای تأیید پرداخت، تغییر وضعیت سفارش، رزرو موجودی یا ارسال کالا در این مرحله وجود ندارد.
         وضعیت ذخیره‌شده به‌تنهایی تأیید بانکی نیست.
