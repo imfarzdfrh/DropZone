@@ -156,7 +156,7 @@ useSeoMeta({
 </script>
 
 <template>
-  <AccountShell>
+  <AccountShell class="account-profile-page">
     <Card as="section" class="account-panel profile-edit-panel">
       <CardHeader class="account-section-heading">
         <div>

@@ -613,3 +613,14 @@
    .account-storefront .profile-edit-panel .account-field textarea,
   .account-storefront .profile-edit-panel .profile-form-footer button { transition: none; }
 }
+
+/* Profile: neutral white copy instead of the informational blue accent.
+   Keep the shared account shell's other routes and status colors unchanged. */
+.account-storefront.account-profile-page .account-heading > div > p,
+.account-storefront.account-profile-page .account-identity-copy span,
+.account-storefront.account-profile-page .account-sidebar-caption,
+.account-storefront.account-profile-page .account-sidebar-note p,
+.account-storefront.account-profile-page .profile-edit-panel .dz-dash-details dt,
+.account-storefront.account-profile-page .profile-edit-panel .profile-form-footer > span {
+  color: var(--color-white);
+}
