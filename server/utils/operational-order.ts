@@ -103,6 +103,16 @@ export async function createOperationalDraft(
     ORDER BY p.id FOR SHARE OF p
   `
   await tx`
+    SELECT c.id FROM commerce_categories c
+    WHERE c.id IN (
+      SELECT p.category_id FROM commerce_products p
+      JOIN commerce_product_variants v ON v.product_id=p.id
+      JOIN commerce_cart_items ci ON ci.variant_id=v.id
+      WHERE ci.cart_id=${String(cart.id)}::uuid
+    )
+    ORDER BY c.id FOR SHARE OF c
+  `
+  await tx`
     SELECT v.id FROM commerce_product_variants v
     WHERE v.product_id IN (
       SELECT v2.product_id FROM commerce_cart_items ci
