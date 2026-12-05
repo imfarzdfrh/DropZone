@@ -60,3 +60,17 @@
   --color-neutral-80: color-mix(in srgb, var(--color-muted) 80%, var(--color-border));
   --color-danger-hover: color-mix(in srgb, var(--color-danger) 50%, var(--color-black));
 }
+
+/* Fixed external brand identities: independent of the editable UI palette. */
+:root {
+  --brand-instagram-gradient: radial-gradient(circle at 25% 110%, #feda75 0%, #fa7e1e 29%, #d62976 58%, #962fbf 81%, #4f5bd5 100%);
+  --brand-instagram-glow: rgb(225 48 108 / 42%);
+  --brand-telegram-gradient: linear-gradient(135deg, #40b9ed, #168ac4);
+  --brand-telegram-glow: rgb(34 158 217 / 42%);
+  --brand-youtube-gradient: linear-gradient(135deg, #ff4444, #e60023);
+  --brand-youtube-glow: rgb(255 0 51 / 40%);
+  --brand-discord-gradient: linear-gradient(135deg, #7786ff, #5865f2);
+  --brand-discord-glow: rgb(88 101 242 / 43%);
+  --brand-twitch-gradient: linear-gradient(135deg, #ad70ff, #9146ff);
+  --brand-twitch-glow: rgb(145 70 255 / 43%);
+}

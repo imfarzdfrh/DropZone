@@ -39,7 +39,7 @@ test('theme inventory is a read-only machine-readable source audit', () => {
   assert.equal(report.cssFileCount, readdirSync(new URL('../app/assets/css/', import.meta.url)).filter(name => name.endsWith('.css')).length);
   assert.equal(report.cssFileCount, 16);
   assert.equal(report.globalFileCount, 9);
-  assert.equal(report.totalLiteralColorCandidates, 14);
+  assert.equal(report.totalLiteralColorCandidates, 32);
   assert.equal(report.files.filter(file => file.file !== 'theme.css').reduce((n, file) => n + file.literalColorCandidateCount, 0), 0);
   assert.ok(report.files.some(file => file.file === 'theme.css' && file.global));
   assert.ok(Array.isArray(report.rootTokensInMultipleFiles));

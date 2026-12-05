@@ -232,28 +232,28 @@ const socialLinks = [
 }
 
 .dz-social-link--instagram {
-  --dz-social-brand: radial-gradient(circle at 25% 110%, var(--color-primary-tint-75) 0%, var(--color-primary-shade-90) 29%, var(--color-danger-shade-45) 58%, var(--color-primary-shade-45) 81%, var(--color-info-shade-45) 100%);
-  --dz-social-glow: color-mix(in srgb, var(--color-danger-shade-45) 42%, transparent);
+  --dz-social-brand: var(--brand-instagram-gradient);
+  --dz-social-glow: var(--brand-instagram-glow);
 }
 
 .dz-social-link--telegram {
-  --dz-social-brand: linear-gradient(135deg, var(--color-info-shade-90), var(--color-info-shade-60));
-  --dz-social-glow: color-mix(in srgb, var(--color-info-shade-75) 42%, transparent);
+  --dz-social-brand: var(--brand-telegram-gradient);
+  --dz-social-glow: var(--brand-telegram-glow);
 }
 
 .dz-social-link--youtube {
-  --dz-social-brand: linear-gradient(135deg, var(--color-danger-shade-60), var(--color-danger-shade-30));
-  --dz-social-glow: color-mix(in srgb, var(--color-danger-shade-30) 40%, transparent);
+  --dz-social-brand: var(--brand-youtube-gradient);
+  --dz-social-glow: var(--brand-youtube-glow);
 }
 
 .dz-social-link--discord {
-  --dz-social-brand: linear-gradient(135deg, var(--color-info-shade-75), var(--color-info-shade-60));
-  --dz-social-glow: color-mix(in srgb, var(--color-info-shade-60) 43%, transparent);
+  --dz-social-brand: var(--brand-discord-gradient);
+  --dz-social-glow: var(--brand-discord-glow);
 }
 
 .dz-social-link--twitch {
-  --dz-social-brand: linear-gradient(135deg, var(--color-primary-shade-75), var(--color-primary-shade-60));
-  --dz-social-glow: color-mix(in srgb, var(--color-primary-shade-60) 43%, transparent);
+  --dz-social-brand: var(--brand-twitch-gradient);
+  --dz-social-glow: var(--brand-twitch-glow);
 }
 
 /* Unconfigured profiles are non-clickable spans, but keep the original

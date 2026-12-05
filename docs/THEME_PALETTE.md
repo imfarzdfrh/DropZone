@@ -1,6 +1,6 @@
 # DropZone color system
 
-Edit `app/assets/css/theme.css` to change the application palette. The 14 literal base colors are the only editable color values for the UI, including black and white. Tailwind semantic utilities (`bg-primary`, `text-foreground`, `border-border`, `text-danger`, etc.) use the same palette as legacy CSS (`var(--color-primary)`).
+Edit `app/assets/css/theme.css` to change the application palette. The 14 literal base colors are the editable UI palette, including black and white. Fixed external social brand gradients and glows are defined separately in the same file under `--brand-*` and must not be derived from the primary accent. Tailwind semantic utilities (`bg-primary`, `text-foreground`, `border-border`, `text-danger`, etc.) use the same palette as legacy CSS (`var(--color-primary)`).
 
 Use a semantic token for new UI. Use `color-mix(in srgb, var(--color-primary) 20%, transparent)` for translucency, and the centrally derived `*-shade-*` / `*-tint-*` tokens for tonal variants. Do not introduce local HEX/RGB colors. Do not change product photo assets or brand artwork simply to change the UI theme.
 

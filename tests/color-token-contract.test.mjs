@@ -71,3 +71,18 @@ test('text and action colors retain accessible normal-text contrast', () => {
       'Insufficient contrast for ' + foreground + ' on ' + background);
   }
 });
+
+test('social hover colors use independent brand tokens from the central theme', () => {
+  const footer = read('app/components/SiteFooter.vue');
+  const gradients = new Set();
+  for (const brand of ['instagram', 'telegram', 'youtube', 'discord', 'twitch']) {
+    const gradient = theme.match(new RegExp('--brand-' + brand + '-gradient:\\s*([^;]+);'));
+    const glow = theme.match(new RegExp('--brand-' + brand + '-glow:\\s*([^;]+);'));
+    assert.ok(gradient && glow, brand + ' must have centralized brand colors');
+    assert.doesNotMatch(gradient[1] + glow[1], /var\(--color-primary/);
+    gradients.add(gradient[1]);
+    assert.match(footer, new RegExp('\\.dz-social-link--' + brand + '\\s*\\{\\s*--dz-social-brand: var\\(--brand-' + brand + '-gradient\\);\\s*--dz-social-glow: var\\(--brand-' + brand + '-glow\\);'));
+  }
+  assert.equal(gradients.size, 5);
+  assert.match(footer, /\.dz-social-link:hover::before,\s*\.dz-social-link:focus-visible::before\s*\{[^}]*opacity:\s*1/);
+});
