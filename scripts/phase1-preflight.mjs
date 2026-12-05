@@ -1,6 +1,7 @@
 // Usage: node --env-file=.env scripts/phase1-preflight.mjs
 // This audit uses SELECT statements only. It never runs migrations or changes inventory.
 import postgres from 'postgres'
+import { isAccountMailConfigured } from '../server/utils/account-mail-config.ts'
 import { assessPhase1Schema, assessPhase1Catalog } from './phase1-checks.mjs'
 
 const databaseUrl = process.env.DATABASE_URL
@@ -35,9 +36,7 @@ if (!databaseUrl) {
     }
     const authEnabled = process.env.NUXT_PUBLIC_CUSTOMER_AUTH_ENABLED === 'true' &&
       process.env.NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED === 'true'
-    const accountOrigin = process.env.DROPZONE_ACCOUNT_ORIGIN || ''
-    const mailConfigured = Boolean(process.env.DROPZONE_RESEND_API_KEY &&
-      process.env.DROPZONE_MAIL_FROM && /^https:\/\/[^/]+$/.test(accountOrigin))
+    const mailConfigured = isAccountMailConfigured(process.env)
     const readyForUat = schema.ready && Boolean(catalog?.has_candidates) && authEnabled
     const blockers = [
       ...(!schema.ready ? ['Database schema incomplete: inspect missing tables/columns before applying reviewed migrations'] : []),
@@ -54,6 +53,7 @@ if (!databaseUrl) {
       customer_auth_enabled: authEnabled,
       account_email_transport_configured: mailConfigured,
       ready_for_phase1_uat: readyForUat,
+      ready_for_email_uat: readyForUat && mailConfigured,
       ready_for_public_sales: false,
       blockers,
     }, null, 2))
