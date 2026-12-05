@@ -7,6 +7,7 @@ export function useCommerceCart() {
   const initialized = useState('dropzone-commerce-cart-initialized', () => false)
   const error = useState('dropzone-commerce-cart-error', () => '')
   const revision = useState<number>('dropzone-commerce-cart-revision', () => 0)
+  const identityChanging = useState('dropzone-customer-identity-changing', () => false)
   const enabled = api.enabled
   const count = computed(() => cart.value?.data.count ?? 0)
 
@@ -36,12 +37,21 @@ export function useCommerceCart() {
     busy.value = true
   }
 
+  async function waitForIdle() {
+    await acquire()
+    busy.value = false
+  }
+
   async function readCart(initialOnly: boolean) {
-    if (!enabled) return null
+    if (!enabled || identityChanging.value) return null
     await acquire()
     // Several components can mount before the first read finishes. Recheck
     // under the lock so queued initial reads reuse that successful snapshot.
     // Explicit refreshes (checkout, retry, identity changes) never skip.
+    if (identityChanging.value) {
+      busy.value = false
+      return null
+    }
     if (initialOnly && initialized.value) {
       busy.value = false
       return cart.value
@@ -74,9 +84,10 @@ export function useCommerceCart() {
 
   async function mutate(url: string, method: 'POST' | 'PUT', body: Record<string, unknown>) {
     if (!enabled) throw new Error('The live commerce cart is not enabled.')
+    if (identityChanging.value) throw new Error('Your cart session changed. Please try again.')
     const intentRevision = revision.value
     await acquire()
-    if (intentRevision !== revision.value) {
+    if (identityChanging.value || intentRevision !== revision.value) {
       busy.value = false
       throw new Error('Your cart session changed. Please try again.')
     }
@@ -130,5 +141,5 @@ export function useCommerceCart() {
     return mutate('/api/v1/cart/items/' + encodeURIComponent(variantId), 'PUT', { quantity })
   }
   onMounted(() => { if (enabled && !initialized.value) void readCart(true) })
-  return { cart, count, busy, error, refresh, invalidate, add, setQuantity, initialized }
+  return { cart, count, busy, error, refresh, invalidate, waitForIdle, add, setQuantity, initialized }
 }
