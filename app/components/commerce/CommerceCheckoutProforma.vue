@@ -191,7 +191,9 @@ function reason(value: string) {
 </template>
 
 <style scoped>
-.dz-proforma{display:grid;gap:17px;padding:clamp(18px,2.7vw,28px);border-radius:18px;border:1px solid var(--color-info-shade-60);background:linear-gradient(130deg,var(--color-raised),var(--color-surface));color:var(--color-foreground)}
+.dz-proforma{display:grid;gap:17px;padding:clamp(18px,2.7vw,28px);border-radius:18px;border:1px solid var(--dz-panel-border);background:var(--dz-panel-background);color:var(--color-foreground);
+  box-shadow: var(--dz-panel-shadow);
+}
 .dz-proforma-head{display:flex;align-items:start;justify-content:space-between;flex-wrap:wrap;gap:16px}
 .dz-proforma-head>div{flex:1 1 300px}
 .dz-proforma-head h3{font-size:21px;font-weight:800;margin:7px 0 12px}

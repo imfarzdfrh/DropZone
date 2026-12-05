@@ -10,8 +10,9 @@
 .auth-result-card {
   width: min(100%, 460px);
   @apply p-[32px] rounded-[16px];
-  background: var(--color-surface);
-  border: 1px solid color-mix(in srgb, var(--color-white) 16.86%, transparent);
+  background: var(--dz-panel-background);
+  border: 1px solid var(--dz-panel-border);
+  box-shadow: var(--dz-panel-shadow);
 }
 h1 {
   @apply font-extrabold text-[26px];

@@ -298,7 +298,9 @@ useSeoMeta({
 .dz-sandbox-confirmation-shell { max-width:1260px; margin:auto; padding:30px clamp(16px,3.2vw,44px) 100px; }
 .dz-sandbox-confirmation-breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:10px; color:var(--color-info-shade-90); font-size:12px; margin-bottom:28px; }
 .dz-sandbox-confirmation-breadcrumb a:hover { color:var(--color-info-tint-50); }
-.dz-sandbox-confirmation-hero { position:relative; display:grid; justify-items:center; text-align:center; overflow:hidden; padding:clamp(25px,4vw,48px); border:1px solid var(--color-info-shade-60); border-radius:22px; background:radial-gradient(circle at 50% 0%,color-mix(in srgb, var(--color-success-shade-75) 20%, transparent),transparent 55%),linear-gradient(135deg,var(--color-raised),var(--color-primary-foreground) 65%,var(--color-surface)); }
+.dz-sandbox-confirmation-hero { position:relative; display:grid; justify-items:center; text-align:center; overflow:hidden; padding:clamp(25px,4vw,48px); border:1px solid var(--dz-panel-border); border-radius:22px; background:radial-gradient(circle at 50% 0%,color-mix(in srgb, var(--color-success-shade-75) 20%, transparent),transparent 55%),linear-gradient(135deg,var(--color-raised),var(--color-primary-foreground) 65%,var(--color-surface));
+  box-shadow: var(--dz-panel-shadow);
+}
 .dz-sandbox-confirmation-hero.cancelled { border-color:var(--color-danger-shade-45); background:radial-gradient(circle at 50% 0%,color-mix(in srgb, var(--color-danger-shade-60) 20%, transparent),transparent 55%),linear-gradient(135deg,var(--color-surface),var(--color-surface)); }
 .dz-sandbox-confirmation-hero.paid { border-color:var(--color-info-shade-60); }
 .dz-sandbox-confirmation-icon { display:grid; place-items:center; width:68px; height:68px; margin-bottom:17px; border:1px solid var(--color-info-shade-90); border-radius:22px; color:var(--color-info-tint-75); background:color-mix(in srgb, var(--color-info-shade-45) 20%, transparent); }
@@ -310,7 +312,9 @@ useSeoMeta({
 .dz-sandbox-confirmation-number strong { color:var(--color-success-tint-75); font-size:23px; letter-spacing:.06em; }
 .dz-sandbox-confirmation-badge { display:inline-flex; align-items:center; gap:7px; padding:8px 12px; border:1px solid var(--color-info-shade-75); border-radius:999px; color:var(--color-success-tint-75); background:color-mix(in srgb, var(--color-success-shade-45) 20%, transparent); font-size:10px; font-weight:850; }
 .dz-sandbox-confirmation-layout { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr); gap:18px; margin-top:20px; align-items:start; }
-.dz-sandbox-confirmation-card { min-width:0; padding:clamp(17px,2.5vw,26px); border:1px solid var(--color-info-shade-30); border-radius:17px; background:linear-gradient(145deg,var(--color-surface),var(--color-primary-foreground)); }
+.dz-sandbox-confirmation-card { min-width:0; padding:clamp(17px,2.5vw,26px); border:1px solid var(--dz-panel-border); border-radius:17px; background:var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
+}
 .dz-sandbox-confirmation-card h2 { margin:0 0 17px; font-size:18px; font-weight:850; }
 .dz-sandbox-confirmation-item { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:13px 0; border-bottom:1px solid var(--color-info-shade-30); }
 .dz-sandbox-confirmation-item div { display:grid; gap:6px; min-width:0; }

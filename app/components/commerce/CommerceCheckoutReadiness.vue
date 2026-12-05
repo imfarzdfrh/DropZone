@@ -162,7 +162,9 @@ function reasonLabel(reason: string) {
 </template>
 
 <style scoped>
-.dz-preflight{display:grid;gap:16px;padding:20px;border:1px solid var(--color-info-shade-45);border-radius:17px;background:linear-gradient(120deg,var(--color-raised),var(--color-surface));color:var(--color-foreground)}
+.dz-preflight{display:grid;gap:16px;padding:20px;border:1px solid var(--dz-panel-border);border-radius:17px;background:var(--dz-panel-background);color:var(--color-foreground);
+  box-shadow: var(--dz-panel-shadow);
+}
 .dz-preflight-head{display:flex;align-items:start;justify-content:space-between;flex-wrap:wrap;gap:14px}
 .dz-preflight-head>div{flex:1 1 340px}
 .dz-preflight-kicker{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--color-info-tint-50)}
@@ -173,7 +175,9 @@ function reasonLabel(reason: string) {
 .dz-preflight-checks span{border:1px solid var(--color-primary-shade-60);border-radius:11px;background:color-mix(in srgb, var(--color-primary-shade-45) 9.41%, transparent);padding:10px;color:var(--color-primary-tint-50);font-size:12px;line-height:1.7}
 .dz-preflight-checks span.ok{color:var(--color-success-tint-75);border-color:var(--color-info-shade-60);background:color-mix(in srgb, var(--color-info-shade-60) 13.33%, transparent)}
 .dz-preflight-items{display:grid;gap:9px}
-.dz-preflight-item{padding:12px 14px;border-radius:11px;background:var(--color-surface);border:1px solid var(--color-info-shade-30)}
+.dz-preflight-item{padding:12px 14px;border-radius:11px;background:var(--dz-panel-background);border:1px solid var(--dz-panel-border);
+  box-shadow: var(--dz-panel-shadow);
+}
 .dz-preflight-item strong{font-size:13px;line-height:1.5;color:var(--color-white)}
 .dz-preflight-item ul{padding-inline-start:20px;color:var(--color-primary-tint-50);font-size:12px;line-height:1.9;margin:7px 0 0}
 .dz-preflight a{color:var(--color-info-tint-75);text-decoration:underline;text-underline-offset:3px}

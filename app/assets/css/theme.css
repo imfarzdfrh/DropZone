@@ -74,3 +74,17 @@
   --brand-twitch-gradient: linear-gradient(135deg, #ad70ff, #9146ff);
   --brand-twitch-glow: rgb(145 70 255 / 43%);
 }
+
+/* Shared glass surfaces. No per-card backdrop blur: inexpensive on long grids. */
+:root {
+  --dz-panel-fill: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  --dz-panel-background: linear-gradient(145deg,
+    color-mix(in srgb, var(--color-raised) 86%, transparent),
+    var(--dz-panel-fill) 56%,
+    color-mix(in srgb, var(--color-background) 94%, transparent));
+  --dz-panel-border: color-mix(in srgb, var(--color-border) 82%, var(--color-foreground));
+  --dz-panel-shadow: 0 5px 16px color-mix(in srgb, var(--color-black) 17%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-white) 4%, transparent);
+  --dz-panel-hover-shadow: 0 8px 22px color-mix(in srgb, var(--color-black) 24%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-white) 6%, transparent);
+}

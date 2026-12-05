@@ -200,7 +200,9 @@ const money = (amount: string) => formatToman(amount, fa.value ? 'fa' : 'en')
 </template>
 
 <style scoped>
-.dz-shipping-review{display:grid;gap:15px;background:linear-gradient(130deg,var(--color-raised),var(--color-surface));border:1px solid var(--color-info-shade-45);border-radius:18px;padding:clamp(18px,2.8vw,28px);color:var(--color-foreground)}
+.dz-shipping-review{display:grid;gap:15px;background:var(--dz-panel-background);border:1px solid var(--dz-panel-border);border-radius:18px;padding:clamp(18px,2.8vw,28px);color:var(--color-foreground);
+  box-shadow: var(--dz-panel-shadow);
+}
 .dz-shipping-top{display:flex;align-items:start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .dz-shipping-top h3{font-size:19px;font-weight:800;margin:7px 0}
 .dz-shipping-tag{font-size:11px;color:var(--color-info-tint-50);letter-spacing:.05em;font-weight:800}

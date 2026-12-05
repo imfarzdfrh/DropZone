@@ -226,10 +226,10 @@ bdi {
   width: 240px;
   display: grid;
   padding: 12px;
-  background: var(--dz-surface);
-  border: 1px solid var(--dz-border);
+  background: var(--dz-panel-background);
+  border: 1px solid var(--dz-panel-border);
   border-radius: 10px;
-  box-shadow: 0 20px 40px color-mix(in srgb, var(--color-black) 40%, transparent);
+  box-shadow: var(--dz-panel-shadow);
 }
 .dz-profile-menu a {
   padding: 11px;
@@ -246,10 +246,10 @@ bdi {
   right: 24px;
   max-height: calc(100dvh - 155px);
   overflow-y: auto;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--dz-panel-background);
+  border: 1px solid var(--dz-panel-border);
   border-radius: 0 0 12px 12px;
-  box-shadow: 0 32px 70px color-mix(in srgb, var(--color-black) 60%, transparent);
+  box-shadow: var(--dz-panel-shadow);
   padding: 24px 28px;
 }
 .dz-mega-title {
@@ -412,10 +412,11 @@ bdi {
   overflow-y: auto;
   scrollbar-width: thin;
   overscroll-behavior: contain;
-  background: var(--color-primary-foreground);
-  border: 1px solid var(--dz-border);
+  background: var(--dz-panel-background);
+  border: 1px solid var(--dz-panel-border);
   border-radius: var(--dz-radius);
   padding: 22px 14px 16px;
+  box-shadow: var(--dz-panel-shadow);
 }
 .store-sidebar > h2 {
   font-size: 19px;
@@ -566,12 +567,13 @@ bdi {
   gap: 10px;
   padding: 18px 14px;
   min-height: 80px;
-  border: 1px solid var(--dz-border);
+  border: 1px solid var(--dz-panel-border);
   border-radius: 8px;
-  background: var(--color-surface);
+  background: var(--dz-panel-background);
   transition:
     background 0.2s,
     border-color 0.2s;
+  box-shadow: var(--dz-panel-shadow);
 }
 .dz-category-tiles > a:hover {
   background: var(--color-raised);
@@ -604,10 +606,10 @@ bdi {
   height: 100%;
   overflow: hidden;
   min-width: 0;
-  border: 1px solid var(--dz-border);
+  border: 1px solid var(--dz-panel-border);
   border-radius: 10px;
-  background: var(--color-surface);
-  box-shadow: none;
+  background: var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
   animation: none;
 }
 .catalog-product-visual {
@@ -839,7 +841,7 @@ bdi {
   gap: 14px;
   padding: 16px;
   margin-bottom: 20px;
-  box-shadow: none;
+  box-shadow: var(--dz-panel-shadow);
   border-radius: 8px;
 }
 .dz-filters > div {

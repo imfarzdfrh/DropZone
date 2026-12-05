@@ -43,7 +43,7 @@ async function send() {
 @reference "tailwindcss";
 
 .auth-action-page { @apply min-h-screen grid place-items-center py-[30px] px-[16px]; background:radial-gradient(ellipse at 20% 10%,color-mix(in srgb, var(--color-primary-shade-15) 33.33%, transparent),transparent 55%),var(--color-background); color:var(--color-foreground) }
-.auth-action-card { width:min(100%,440px); padding:clamp(24px,5vw,38px); border:1px solid color-mix(in srgb, var(--color-white) 16.86%, transparent); border-radius:20px; background:color-mix(in srgb, var(--color-primary-foreground) 90.98%, transparent); box-shadow:0 22px 65px color-mix(in srgb, var(--color-black) 40%, transparent) }
+.auth-action-card { width:min(100%,440px); padding:clamp(24px,5vw,38px); border:1px solid var(--dz-panel-border); border-radius:20px; background:var(--dz-panel-background); box-shadow:var(--dz-panel-shadow)}
 .auth-action-card h1 { font-size:clamp(23px,3vw,30px); @apply font-extrabold m-[22px_0_12px]; }
 .auth-action-card p { color:var(--color-muted); line-height:1.8; margin:12px 0 }
 .auth-action-back { color:var(--color-primary-tint-25) }

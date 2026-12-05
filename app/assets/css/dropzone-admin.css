@@ -13,7 +13,9 @@
 .dzadmin-nav a.router-link-active { background:linear-gradient(90deg,color-mix(in srgb, var(--color-primary-tint-25) 12.55%, transparent),color-mix(in srgb, var(--color-primary-tint-25) 3.92%, transparent));color:var(--color-primary-tint-75);border:1px solid color-mix(in srgb, var(--color-primary-tint-25) 18.82%, transparent); }
 .dzadmin-nav-icon {width:23px;display:grid;place-items:center;font-size:18px;}
 .dzadmin-sidebar-bottom {margin-top:auto;display:grid;gap:10px;}
-.dzadmin-profile {border-radius:13px; border:1px solid var(--da-border); padding:12px;background:color-mix(in srgb, var(--color-white) 1.96%, transparent);}
+.dzadmin-profile {border-radius:13px; border:1px solid var(--dz-panel-border); padding:12px;background:var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
+}
 .dzadmin-profile strong {display:block;font-size:13px;}
 .dzadmin-profile small {font-size:11px;color:var(--da-muted);overflow-wrap:anywhere;}
 .dzadmin-main {min-width:0;flex:1;padding:31px clamp(16px,3.4vw,52px) 90px; max-width:1650px;margin:0 auto;}
@@ -24,11 +26,13 @@
 .dzadmin-heading {margin:0 0 8px;font-size:clamp(25px,3vw,39px);font-weight:900;letter-spacing:-.6px;}
 .dzadmin-description {color:var(--da-muted);font-size:14px;line-height:1.9;margin:0;max-width:800px;}
 .dzadmin-section-head {display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:24px;}
-.dzadmin-card {background:linear-gradient(135deg,color-mix(in srgb, var(--color-primary-foreground) 92.55%, transparent),color-mix(in srgb, var(--color-background) 91.37%, transparent));border:1px solid var(--da-border);border-radius:19px;padding:24px;box-shadow:0 20px 60px color-mix(in srgb, var(--color-black) 9.41%, transparent);}
+.dzadmin-card {background:var(--dz-panel-background);border:1px solid var(--dz-panel-border);border-radius:19px;padding:24px;box-shadow:var(--dz-panel-shadow);}
 .dzadmin-card h2 {margin:0 0 18px;font-size:17px;font-weight:850;}
 .dzadmin-card p {line-height:1.75;}
 .dzadmin-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
-.dzadmin-stat {padding:22px;border-radius:18px;border:1px solid var(--da-border);background:linear-gradient(145deg,color-mix(in srgb, var(--color-surface) 81.18%, transparent),color-mix(in srgb, var(--color-background) 80%, transparent));min-width:0;}
+.dzadmin-stat {padding:22px;border-radius:18px;border:1px solid var(--dz-panel-border);background:var(--dz-panel-background);min-width:0;
+  box-shadow: var(--dz-panel-shadow);
+}
 .dzadmin-stat .dzadmin-stat-value {font-size:clamp(25px,3vw,38px);font-weight:900;color:var(--color-white);direction:ltr;text-align:right;margin:12px 0 4px;}
 .dzadmin-stat span {font-size:13px;color:var(--color-muted);}
 .dzadmin-stat small {font-size:11px;color:var(--color-info-shade-75);}
@@ -71,7 +75,7 @@
 .dzadmin-divider {height:1px;background:var(--da-border);border:0;margin:22px 0;}
 .dzadmin-empty {padding:42px 12px;text-align:center;color:var(--da-muted);line-height:2;}
 .dzadmin-login {min-height:100vh;display:grid;place-items:center;direction:rtl;padding:20px;background:radial-gradient(circle at 50% 10%,color-mix(in srgb, var(--color-primary-shade-60) 17.65%, transparent) 0,transparent 38%),radial-gradient(circle at 3% 95%,color-mix(in srgb, var(--color-info-shade-15) 29.02%, transparent) 0,transparent 40%),var(--color-background);}
-.dzadmin-login-panel {width:min(100%,480px);background:linear-gradient(145deg,var(--color-surface),var(--color-background));border:1px solid var(--color-border);border-radius:28px;padding:clamp(23px,5vw,44px);box-shadow:0 40px 110px color-mix(in srgb, var(--color-black) 53.33%, transparent);}
+.dzadmin-login-panel {width:min(100%,480px);background:var(--dz-panel-background);border:1px solid var(--dz-panel-border);border-radius:28px;padding:clamp(23px,5vw,44px);box-shadow:var(--dz-panel-shadow);}
 .dzadmin-login-panel .dzadmin-logo {margin-bottom:35px;}
 .dzadmin-login-panel h1 {font-size:26px;margin:0 0 10px;}
 .dzadmin-login-panel p {font-size:13px;color:var(--color-neutral-80);line-height:1.9;margin:0 0 25px;}
@@ -105,7 +109,9 @@
 .dzadmin-media-file {position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;cursor:pointer;}
 .dzadmin-media-file:disabled {cursor:not-allowed;}
 .dzadmin-gallery-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(174px,1fr));gap:13px;}
-.dzadmin-gallery-item {padding:10px;min-width:0;border:1px solid var(--color-info-shade-30);background:var(--color-primary-foreground);border-radius:15px;display:flex;flex-direction:column;gap:9px;}
+.dzadmin-gallery-item {padding:10px;min-width:0;border:1px solid var(--dz-panel-border);background:var(--dz-panel-background);border-radius:15px;display:flex;flex-direction:column;gap:9px;
+  box-shadow: var(--dz-panel-shadow);
+}
 .dzadmin-gallery-preview {position:relative;min-height:152px;aspect-ratio:4/3;border-radius:10px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb, var(--color-info-shade-30) 60%, transparent),var(--color-surface));display:grid;place-items:center;overflow:hidden;}
 .dzadmin-gallery-preview img {width:100%;height:100%;object-fit:contain;padding:10px;}
 .dzadmin-gallery-cover {position:absolute;bottom:7px;right:7px;padding:5px 8px;border:1px solid color-mix(in srgb, var(--color-primary-tint-25) 37.65%, transparent);border-radius:8px;background:color-mix(in srgb, var(--color-raised) 92.16%, transparent);color:var(--color-primary-tint-75);font-size:10px;font-weight:800;}
@@ -114,7 +120,9 @@
 .dzadmin-media-link {font-size:11px;color:var(--color-primary-tint-75);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;}
 .dzadmin-gallery-link {display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 .dzadmin-gallery-link input {flex:1 1 260px;min-width:0;min-height:44px;background:var(--color-background);border:1px solid var(--color-info-shade-30);border-radius:12px;color:var(--da-text);padding:10px 12px;}
-.dzadmin-suggested-photo {display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;padding:15px;background:var(--color-surface);border:1px solid var(--color-info-shade-30);border-radius:16px;}
+.dzadmin-suggested-photo {display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;padding:15px;background:var(--dz-panel-background);border:1px solid var(--dz-panel-border);border-radius:16px;
+  box-shadow: var(--dz-panel-shadow);
+}
 .dzadmin-suggested-photo strong {font-size:13px;}
 .dzadmin-suggested-photo p {margin:5px 0 10px;}
 .dzadmin-suggested-photo-preview {width:110px;aspect-ratio:1;border-radius:12px;background:var(--color-background);display:grid;place-items:center;overflow:hidden;font-size:11px;color:var(--da-muted);text-align:center;}

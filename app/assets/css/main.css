@@ -1554,7 +1554,7 @@ button {
   gap: 40px;
   padding: 45px 9%;
   color: var(--color-background);
-  background: var(--accent);
+  background: var(--dz-panel-background);
 }
 .promise-band .eyebrow {
   color: var(--color-border);
@@ -1892,8 +1892,9 @@ button {
 }
 .order-summary {
   padding: 21px;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border: 1px solid var(--dz-panel-border);
+  background: var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
 }
 .order-summary h2 {
   margin: 15px 0 20px;
@@ -3142,9 +3143,9 @@ button {
   z-index: 30;
   width: 246px;
   padding: 10px;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  box-shadow: 0 20px 42px color-mix(in srgb, var(--color-black) 42%, transparent);
+  border: 1px solid var(--dz-panel-border);
+  background: var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
 }
 .profile-dropdown-heading {
   display: flex;
@@ -3240,8 +3241,9 @@ button {
 }
 .account-sidebar,
 .account-panel {
-  border: 1px solid var(--color-border);
-  background: var(--color-background);
+  border: 1px solid var(--dz-panel-border);
+  background: var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
 }
 .account-sidebar {
   padding: 16px 12px;
@@ -3389,8 +3391,9 @@ button {
   flex-direction: column;
   align-items: flex-start;
   padding: 17px;
-  border: 1px solid var(--color-border);
-  background: var(--color-background);
+  border: 1px solid var(--dz-panel-border);
+  background: var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
 }
 .account-stat > span {
   color: var(--color-muted);
@@ -3470,8 +3473,9 @@ button {
   gap: 15px;
   margin: 0 0 23px;
   padding: 16px;
-  border: 1px solid var(--color-border);
-  background: var(--color-background);
+  border: 1px solid var(--dz-panel-border);
+  background: var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
 }
 .profile-avatar-preview {
   width: 82px;
@@ -3691,8 +3695,9 @@ button {
   justify-content: space-between;
   gap: 20px;
   padding: 16px;
-  border: 1px solid var(--color-border);
-  background: var(--color-background);
+  border: 1px solid var(--dz-panel-border);
+  background: var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
 }
 .payment-placeholder > div:first-child {
   max-width: 340px;
@@ -4133,9 +4138,10 @@ textarea:focus-visible {
   display: grid;
   place-items: center;
   min-height: 440px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--dz-panel-border);
   overflow: hidden;
-  background: linear-gradient(140deg, var(--color-raised), var(--color-background) 75%);
+  background: var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
 }
 .tactical-art::before {
   inset: 0;

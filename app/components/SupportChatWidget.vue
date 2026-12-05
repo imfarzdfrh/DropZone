@@ -390,11 +390,11 @@ watch(
   width: min(375px, calc(100vw - 32px));
   max-height: min(620px, calc(100dvh - 116px));
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-info) 30%, transparent);
+  border: 1px solid var(--dz-panel-border);
   border-radius: 19px;
   color: var(--color-foreground);
-  background: var(--color-surface);
-  box-shadow: 0 22px 60px color-mix(in srgb, var(--color-black) 51%, transparent), 0 0 25px color-mix(in srgb, var(--color-info-shade-90) 9%, transparent);
+  background: var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
   text-align: start;
 }
 .dz-chat-header {

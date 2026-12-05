@@ -136,7 +136,9 @@ useSeoMeta({
 
 <style scoped>
 .dz-orders-v2 { display: grid; gap: 20px; }
-.dz-orders-v2-hero { min-height: 230px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(22px, 3.4vw, 36px); overflow: hidden; background: radial-gradient(ellipse at 88% 20%, color-mix(in srgb, var(--color-primary-shade-90) 16.86%, transparent), transparent 50%), linear-gradient(130deg, var(--color-info-shade-15), var(--color-primary-foreground)); border-color: var(--color-primary-shade-45); }
+.dz-orders-v2-hero { min-height: 230px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(22px, 3.4vw, 36px); overflow: hidden; background: radial-gradient(ellipse at 88% 20%, color-mix(in srgb, var(--color-primary-shade-90) 16.86%, transparent), transparent 50%), linear-gradient(130deg, var(--color-info-shade-15), var(--color-primary-foreground)); border-color: var(--dz-panel-border);
+  box-shadow: var(--dz-panel-shadow);
+}
 .dz-orders-v2-hero h2 { font-size: clamp(27px, 3vw, 39px); margin: 14px 0 10px; font-weight: 850; }
 .dz-orders-v2-hero p { color: var(--color-muted); font-size: 14px; line-height: 1.8; max-width: 580px; margin: 0; }
 .dz-orders-v2-label { display: inline-flex; align-items: center; gap: 7px; margin-top: 22px; color: var(--color-primary-tint-75); border: 1px solid color-mix(in srgb, var(--color-primary-shade-90) 38.82%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--color-primary-shade-90) 14.12%, transparent); padding: 7px 12px; font-size: 11px; font-weight: 800; }
@@ -156,7 +158,9 @@ useSeoMeta({
 .dz-orders-v2-process { padding: 27px; }
 .dz-orders-v2-process h3 { font-size: 20px; font-weight: 850; margin: 8px 0 0; }
 .dz-orders-v2-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
-.dz-orders-v2-steps > div { padding: 18px; border: 1px solid var(--color-info-shade-30); border-radius: 12px; background: var(--color-primary-foreground); }
+.dz-orders-v2-steps > div { padding: 18px; border: 1px solid var(--dz-panel-border); border-radius: 12px; background: var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
+}
 .dz-orders-v2-steps > div > span { color: var(--color-primary-tint-50); }
 .dz-orders-v2-steps strong { display: block; font-size: 13px; margin: 11px 0 5px; }
 .dz-orders-v2-steps p { margin: 0; color: var(--color-info-shade-90); font-size: 12px; line-height: 1.8; }

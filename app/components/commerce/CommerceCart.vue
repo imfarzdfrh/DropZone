@@ -177,9 +177,9 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-hero {
   display: grid; grid-template-columns: minmax(0,1.5fr) minmax(220px,.7fr); gap: 20px;
   position: relative; isolation: isolate; overflow: hidden; min-height: 330px;
-  padding: clamp(24px,3vw,40px); border: 1px solid var(--color-info-shade-60); border-radius: 24px;
+  padding: clamp(24px,3vw,40px); border: 1px solid var(--dz-panel-border); border-radius: 24px;
   background: linear-gradient(122deg, var(--color-raised), var(--color-info-shade-15) 65%, var(--color-background));
-  box-shadow: 0 16px 50px color-mix(in srgb, var(--color-black) 40%, transparent), inset 0 1px color-mix(in srgb, var(--color-info-tint-75) 14.12%, transparent);
+  box-shadow: var(--dz-panel-shadow);
 }
 .dzcx .dzcx-hero::after { content:''; position:absolute; inset:-100px 35% -180px -110px; z-index:-1; background:radial-gradient(ellipse, color-mix(in srgb, var(--color-info-tint-25) 16.47%, transparent),transparent 65%); pointer-events:none; }
 .dzcx .dzcx-hero-main { display:grid; align-content:center; gap:12px; min-width:0; z-index:1; }
@@ -187,7 +187,7 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-hero h1 { font-size:clamp(26px,2.5vw,36px); line-height:1.35; margin:0; }
 .dzcx .dzcx-hero h1 span { color:var(--color-info-tint-50); }
 .dzcx .dzcx-hero-desc { color:var(--color-muted); font-size:14px; margin:0; }
-.dzcx .dzcx-wallet { max-width:760px; display:grid; gap:10px; padding:22px; border:1px solid color-mix(in srgb, var(--color-info) 54.12%, transparent); border-radius:20px; background:linear-gradient(110deg,var(--color-surface),color-mix(in srgb, var(--color-info-shade-30) 73.33%, transparent)); box-shadow:0 0 22px color-mix(in srgb, var(--color-info) 10.59%, transparent); }
+.dzcx .dzcx-wallet { max-width:760px; display:grid; gap:10px; padding:22px; border:1px solid var(--dz-panel-border); border-radius:20px; background:var(--dz-panel-background); box-shadow:var(--dz-panel-shadow); }
 .dzcx .dzcx-wallet-caption { display:flex; gap:8px; align-items:center; color:var(--color-foreground); font-size:14px; }
 .dzcx .dzcx-wallet-caption .store-icon { color:var(--color-info-tint-75); }
 .dzcx .dzcx-wallet-amount strong { color:var(--color-white); font:800 clamp(30px,3.6vw,49px)/1.2 system-ui,sans-serif; text-shadow:0 0 20px color-mix(in srgb, var(--color-info-tint-50) 44.71%, transparent); }
@@ -223,7 +223,7 @@ async function quantity(variantId: string, next: number) {
   filter: drop-shadow(0 16px 21px color-mix(in srgb, var(--color-black) 25%, transparent));
 }
 .dzcx .dzcx-layout { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(290px,.85fr); direction:ltr; gap:20px; margin-top:22px; align-items:start; }
-.dzcx .dzcx-items,.dzcx .dzcx-summary { min-width:0; border:1px solid var(--color-info-shade-30); border-radius:17px; padding:clamp(16px,2vw,24px); background:linear-gradient(145deg,var(--color-surface),var(--color-background)); box-shadow:0 10px 35px color-mix(in srgb, var(--color-black) 20%, transparent); }
+.dzcx .dzcx-items,.dzcx .dzcx-summary { min-width:0; border:1px solid var(--dz-panel-border); border-radius:17px; padding:clamp(16px,2vw,24px); background:var(--dz-panel-background); box-shadow:var(--dz-panel-shadow); }
 .dzcx .dzcx-section-title { display:flex; gap:16px; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:20px; }
 .dzcx .dzcx-title-group { display:flex; align-items:center; gap:12px; }
 .dzcx .dzcx-icon { display:grid; place-items:center; flex:0 0 auto; width:43px; height:43px; color:var(--color-info-tint-25); border:1px solid var(--color-info-shade-60); border-radius:11px; background:var(--color-info-shade-15); }
@@ -292,7 +292,9 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-total span { color:var(--color-foreground); font-size:13px; }
 .dzcx .dzcx-total strong { font-size:clamp(20px,2.1vw,27px); color:var(--color-info-tint-50); text-shadow:0 0 17px color-mix(in srgb, var(--color-info-tint-75) 26.67%, transparent); }
 .dzcx .dz-live-checkout-note { color:var(--color-muted); font-size:12px; line-height:1.7; margin:0; }
-.dzcx .dzcx-trust { display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--color-info-shade-45); border-radius:11px; background:var(--color-raised); color:var(--color-info-tint-25); }
+.dzcx .dzcx-trust { display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--dz-panel-border); border-radius:11px; background:var(--dz-panel-background); color:var(--color-info-tint-25);
+  box-shadow: var(--dz-panel-shadow);
+}
 .dzcx .dzcx-trust strong { display:block; color:var(--color-foreground); font-size:12px; }
 .dzcx .dzcx-trust small { display:block; color:var(--color-info); margin-top:4px; font-size:11px; }
 .dzcx .dzcx-perks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
@@ -302,12 +304,16 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-empty .store-icon { color:var(--color-info-tint-50); }
 .dzcx .dzcx-empty h3 { margin:0; font-size:21px; }
 .dzcx .dzcx-empty p { margin:0; font-size:13px; color:var(--color-muted); }
-.dzcx .dzcx-recommend { margin-top:22px; padding:15px; border:1px solid var(--color-info-shade-30); border-radius:13px; background:var(--color-surface); }
+.dzcx .dzcx-recommend { margin-top:22px; padding:15px; border:1px solid var(--dz-panel-border); border-radius:13px; background:var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
+}
 .dzcx .dzcx-recommend-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
 .dzcx .dzcx-recommend-heading h3 { font-size:15px; margin:0; }
 .dzcx .dzcx-recommend-heading a { color:var(--color-info-tint-50); font-size:12px; display:inline-flex; gap:5px; align-items:center; }
 .dzcx .dzcx-rec-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
-.dzcx .dzcx-rec { display:flex; align-items:center; gap:7px; min-width:0; border:1px solid var(--color-info-shade-30); border-radius:10px; padding:8px; background:var(--color-primary-foreground); }
+.dzcx .dzcx-rec { display:flex; align-items:center; gap:7px; min-width:0; border:1px solid var(--dz-panel-border); border-radius:10px; padding:8px; background:var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
+}
 .dzcx .dzcx-rec-image { flex:0 0 auto; width:55px; }
 .dzcx .dzcx-rec-image img { width:55px; height:60px; object-fit:contain; }
 .dzcx .dzcx-rec-desc { display:grid; gap:6px; min-width:0; flex:1; }

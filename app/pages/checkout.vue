@@ -146,7 +146,7 @@ useSeoMeta({
 .dz-checkout-heading h1 { font-size:clamp(30px,4vw,52px); line-height:1.2; margin:14px 0 12px; }
 .dz-checkout-heading p,.dz-checkout-form p,.dz-checkout-shipping { color:var(--color-muted); line-height:1.8; }
 .dz-checkout-layout { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(300px,.8fr); align-items:start; gap:24px; }
-.dz-checkout-panel,.dz-checkout-notice { background:linear-gradient(145deg,var(--color-surface),var(--color-primary-foreground)); border:1px solid var(--color-info-shade-30); border-radius:18px; padding:clamp(18px,2.8vw,32px); box-shadow:0 14px 55px color-mix(in srgb, var(--color-background) 26.67%, transparent); }
+.dz-checkout-panel,.dz-checkout-notice { background:var(--dz-panel-background); border:1px solid var(--dz-panel-border); border-radius:18px; padding:clamp(18px,2.8vw,32px); box-shadow:var(--dz-panel-shadow); }
 .dz-checkout-panel h2,.dz-checkout-notice h2 { font-size:21px; margin:12px 0; font-weight:780; }
 .dz-checkout-progress { display:flex; flex-wrap:wrap; gap:10px; padding-bottom:23px; margin-bottom:24px; border-bottom:1px solid var(--color-border); }
 .dz-checkout-progress span { font-size:12px; color:var(--color-info-shade-90); padding:8px 12px; border:1px solid var(--color-info-shade-30); border-radius:999px; }

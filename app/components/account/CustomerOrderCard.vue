@@ -66,7 +66,9 @@ const statusText = (value: string) => customerOrderStatusText(value, locale.valu
 </template>
 
 <style scoped>
-.dz-orders-v2-order { padding: clamp(14px, 2vw, 22px); border-radius: 14px; border: 1px solid var(--color-info-shade-30); background: var(--color-surface); }
+.dz-orders-v2-order { padding: clamp(14px, 2vw, 22px); border-radius: 14px; border: 1px solid var(--dz-panel-border); background: var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
+}
 .dz-orders-v2-order-head, .dz-orders-v2-order-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 .dz-orders-v2-order-heading { display: grid; gap: 6px; }
 .dz-orders-v2-order-heading strong { font-size: 16px; }

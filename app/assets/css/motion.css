@@ -172,7 +172,7 @@
 .ui-drawer[open] .drawer-panel { animation: dz-drawer-in 300ms var(--dz-ease-out) both; }
 .ui-drawer[open]::backdrop { animation: dz-backdrop-in 220ms ease-out both; }
 .store-sidebar { transition: border-color 250ms ease, box-shadow 250ms ease; }
-.store-sidebar:hover { border-color: color-mix(in srgb, var(--color-primary) 24.31%, transparent); box-shadow: 0 8px 28px color-mix(in srgb, var(--color-black) 20%, transparent); }
+.store-sidebar:hover { border-color: color-mix(in srgb, var(--color-primary) 24.31%, transparent); box-shadow: var(--dz-panel-hover-shadow); }
 
 /* Tactile components. Keep focus indicators and button hit targets intact. */
 .storefront .ui-button:not(:disabled) { transition: transform 200ms var(--dz-ease-out), border-color 200ms, box-shadow 200ms, background-color 200ms, color 200ms; }
@@ -191,7 +191,7 @@
   transform: translateX(-120%); transition: transform 520ms ease;
 }
 .dz-category-tiles > a:hover::before { transform: translateX(120%); }
-.dz-category-tiles > a:hover { transform: translate3d(0, -4px, 0); box-shadow: 0 13px 28px color-mix(in srgb, var(--color-black) 33.33%, transparent), 0 0 18px color-mix(in srgb, var(--color-primary) 8.63%, transparent); }
+.dz-category-tiles > a:hover { transform: translate3d(0, -4px, 0); box-shadow: var(--dz-panel-hover-shadow); }
 .dz-category-tiles > a > svg:first-child { transition: transform 220ms var(--dz-ease-pop), filter 220ms; }
 .dz-category-tiles > a:hover > svg:first-child { transform: rotate(-9deg) scale(1.14); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--color-primary) 38.43%, transparent)); }
 .dz-category-tiles > a > svg:last-child { transition: transform 220ms ease; }
@@ -209,7 +209,7 @@
 .catalog-product:hover::after { opacity: 1; }
 .catalog-product:hover {
   transform: translate3d(0, -5px, 0);
-  border-color: color-mix(in srgb, var(--color-primary) 43.92%, transparent); box-shadow: 0 18px 42px color-mix(in srgb, var(--color-black) 46.67%, transparent), 0 0 18px color-mix(in srgb, var(--color-primary) 7.06%, transparent);
+  border-color: color-mix(in srgb, var(--color-primary) 43.92%, transparent); box-shadow: var(--dz-panel-hover-shadow);
 }
 .catalog-product-visual > img { transition: transform 440ms var(--dz-ease-out), filter 440ms; }
 .catalog-product:hover .catalog-product-visual > img {

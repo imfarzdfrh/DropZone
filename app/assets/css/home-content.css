@@ -6,13 +6,13 @@
   margin-block: 42px 48px;
   padding: 27px 26px 22px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-primary-shade-60) 46.67%, transparent);
+  border: 1px solid var(--dz-panel-border);
   border-radius: 14px;
   background:
     radial-gradient(ellipse 57% 45% at 88% 0%, color-mix(in srgb, var(--color-primary-shade-75) 15.29%, transparent), transparent 100%),
     radial-gradient(ellipse 65% 67% at 0% 99%, color-mix(in srgb, var(--color-primary) 6.67%, transparent), transparent 100%),
     linear-gradient(136deg, var(--color-surface) 0%, var(--color-surface) 40%, var(--color-surface) 100%);
-  box-shadow: 0 17px 54px color-mix(in srgb, var(--color-black) 33.33%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-primary-tint-50) 12.55%, transparent);
+  box-shadow: var(--dz-panel-shadow);
 }
 .dz-hot-deals-aura {
   position: absolute;
@@ -60,13 +60,13 @@
 .dz-hot-deals-demo-note svg { color: var(--color-primary-tint-25); }
 .dz-hot-deals-grid { gap: 13px; }
 .dz-hot-deals-grid .catalog-product {
-  border-color: var(--color-danger-shade-45);
-  background: var(--color-surface);
-  box-shadow: 0 5px 19px color-mix(in srgb, var(--color-black) 20%, transparent);
+  border-color: var(--dz-panel-border);
+  background: var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
 }
 .dz-hot-deals-grid .catalog-product:hover {
   border-color: var(--color-primary-shade-90);
-  box-shadow: 0 6px 25px color-mix(in srgb, var(--color-primary-shade-90) 12.94%, transparent);
+  box-shadow: var(--dz-panel-hover-shadow);
 }
 .dz-hot-deals-grid .catalog-product-visual {
   background: radial-gradient(ellipse at 44% 42%, var(--color-primary-shade-30), var(--color-raised) 56%, var(--color-surface) 100%);
@@ -153,7 +153,8 @@ html[lang='fa'] .dz-store .dz-hot-deals-header h2 { font-family: var(--dz-font-p
 /* Real PostgreSQL deal cards reuse Hot Deals artwork; amounts are always Toman. */
 .dz-live-hot-deals .dz-live-deals-grid { margin-top: 22px; gap: 14px; }
 .dz-live-hot-deals .dz-live-deal-card {
-  border-color: var(--color-danger-shade-45); background: linear-gradient(135deg,var(--color-raised),var(--color-surface));
+  border-color: var(--dz-panel-border); background: var(--dz-panel-background);
+  box-shadow: var(--dz-panel-shadow);
 }
 .dz-live-hot-deals .dz-live-deal-card:hover { border-color: var(--color-primary-tint-25); }
 .dz-live-deal-card .dz-live-card-image {
@@ -235,10 +236,11 @@ html[lang='fa'] .dz-store .dz-hot-deals-header h2 { font-family: var(--dz-font-p
   gap: 16px;
   min-height: 110px;
   padding: 25px;
-  border: 1px solid var(--color-info-shade-45);
+  border: 1px solid var(--dz-panel-border);
   border-radius: 22px;
-  background: var(--color-primary-foreground);
+  background: var(--dz-panel-background);
   color: var(--color-foreground);
+  box-shadow: var(--dz-panel-shadow);
 }
 
 .dz-spotlight-frame {
@@ -246,16 +248,14 @@ html[lang='fa'] .dz-store .dz-hot-deals-header h2 { font-family: var(--dz-font-p
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-info) 26%, transparent);
+  border: 1px solid var(--dz-panel-border);
   border-radius: 30px;
   background:
     radial-gradient(ellipse 45% 85% at 78% 36%, color-mix(in srgb, var(--dz-spotlight-accent) 21%, transparent), transparent 80%),
     radial-gradient(ellipse 40% 70% at 0% 100%, color-mix(in srgb, var(--color-primary) 9%, transparent), transparent 82%),
     linear-gradient(115deg, var(--color-primary-foreground) 0%, var(--color-background) 48%, var(--color-surface) 100%);
   box-shadow:
-    0 30px 75px color-mix(in srgb, var(--color-black) 22%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--color-white) 3%, transparent) inset,
-    0 0 65px color-mix(in srgb, var(--dz-spotlight-accent) 6%, transparent);
+    var(--dz-panel-shadow);
 }
 .dz-spotlight-frame::after {
   position: absolute;

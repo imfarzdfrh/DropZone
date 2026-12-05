@@ -7,3 +7,7 @@ Use a semantic token for new UI. Use `color-mix(in srgb, var(--color-primary) 20
 The palette is imported by `main.css`, before the legacy storefront styles. The `--dz-*` aliases in `store.css` point to the same semantic values. The Setup Builder model accents use palette references rather than separate color literals.
 
 Run `npm test` and `npm run audit:theme` after changing the palette. Browser review is needed for contrast, gradients, status colors, and responsive layouts. The current palette is dark; a light palette is not implemented by this migration.
+
+## Shared glass surfaces
+
+The `--dz-panel-*` values in `theme.css` control the translucent gradient, neutral border, subtle inset highlight and shadows for shared `Card.vue` and legacy storefront, account, checkout, builder and admin panels. Keep layout, radius, state-specific colors and artwork independent. Do not apply a separate backdrop blur to every product tile; preserve existing intentional overlays and media treatments.
