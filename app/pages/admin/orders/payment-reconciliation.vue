@@ -4,6 +4,8 @@ import { adminToman, adminOrderDate } from '~/utils/adminOrders'
 definePageMeta({layout:false,middleware:['commerce-admin']})
 useHead({title:'تطبیق پرداخت آزمایشی | DROPZONE',meta:[{name:'robots',content:'noindex,nofollow'}]})
 const api=useCommerceApi()
+const sandboxLinkEnabled=ref(false)
+const config=useRuntimeConfig().public
 interface Totals {
   operational_orders:string;intents:string;prepared:string;expired:string;cancelled_without_result:string
   simulated_success:string;simulated_failure:string;inconsistent_orders:string;simulated_success_amount_toman:string
@@ -48,7 +50,10 @@ async function load(){
   }catch{error.value=true}
   finally{loading.value=false}
 }
-onMounted(()=>{void load()})
+onMounted(()=>{
+  sandboxLinkEnabled.value=String(config.sandboxCheckoutEnabled)==='true'&&['localhost','127.0.0.1','[::1]'].includes(window.location.hostname)
+  void load()
+})
 </script>
 <template>
   <AdminShell>
@@ -104,7 +109,8 @@ onMounted(()=>{void load()})
           <table class="dzadmin-table min-w-[850px]">
             <thead><tr><th scope="col">سفارش</th><th scope="col">وضعیت سفارش</th><th scope="col">نتیجه آزمایشی</th><th scope="col">مبلغ سفارش / درخواست / نتیجه</th><th scope="col">بازگشت آزمایشی / باقی‌مانده</th><th scope="col">بررسی</th></tr></thead>
             <tbody><tr v-for="row in rows" :key="row.order_id">
-              <td><NuxtLink :to="'/admin/orders/'+row.order_id">#{{ row.order_number }}</NuxtLink></td>
+              <td><NuxtLink :to="'/admin/orders/'+row.order_id">#{{ row.order_number }}</NuxtLink>
+                <NuxtLink v-if="sandboxLinkEnabled&&row.outcome==='simulated_success'&&row.order_status==='cancelled'&&!row.issues.length" class="block underline mt-2" :to="'/admin/orders/simulated-refunds/'+row.order_id">بازگشت آزمایشی</NuxtLink></td>
               <td>{{ row.order_status==='cancelled'?'لغوشده':row.order_status==='pending_payment'?'در انتظار پرداخت':'غیرمنتظره' }}</td>
               <td>{{ states[row.simulation_status]||'نامشخص' }}</td>
               <td class="whitespace-nowrap"><div>{{ adminToman(row.order_total_toman) }}</div><div>{{ row.intent_amount_toman?adminToman(row.intent_amount_toman):'—' }}</div><div>{{ row.result_amount_toman?adminToman(row.result_amount_toman):'—' }}</div></td>
