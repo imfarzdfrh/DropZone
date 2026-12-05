@@ -190,6 +190,16 @@ try {
   `
   assert.equal(afterHold.stock_on_hand,2)
   assert.equal(afterHold.stock_reserved,2)
+  const healthPath='/api/v1/admin/orders/reservation-health'
+  assert.equal((await request(healthPath)).status,401)
+  const healthResponse=await request(healthPath,{cookie:'dz_admin_session='+adminToken})
+  assert.equal(healthResponse.status,200,await healthResponse.clone().text())
+  assert.match(healthResponse.headers.get('cache-control')||'',/no-store/)
+  const health=(await healthResponse.json()).data
+  assert.equal(health.pending_orders,1)
+  assert.equal(health.held_units,'2')
+  assert.equal(health.payment_enabled,false)
+
   const afterApproval=await request(approvalPath,{cookie:'dz_admin_session='+adminToken})
   assert.equal((await afterApproval.json()).data.status,'approved',
     'A temporary reservation must not revoke a seller approval')
@@ -215,6 +225,12 @@ try {
     `
     assert.fail('Foundation must reject all payment inserts')
   }catch(err){assert.match(String(err.message),/payments are disabled/)}
+  // A mismatched reservation must not release stock or close the order.
+  await sql`UPDATE commerce_operational_order_holds SET quantity=1 WHERE order_id=${draft.id}`
+  assert.equal((await cancel(oneToken,draft.id)).status,409)
+  assert.equal((await sql`SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}`)[0].stock_reserved,2)
+  assert.equal((await sql`SELECT status FROM commerce_orders WHERE id=${draft.id}`)[0].status,'pending_payment')
+  await sql`UPDATE commerce_operational_order_holds SET quantity=2 WHERE order_id=${draft.id}`
   assert.equal((await cancel(oneToken,draft.id)).status,200)
   assert.equal((await (await cancel(oneToken,draft.id)).json()).data.replayed,true)
   assert.equal((await sql`
@@ -265,9 +281,14 @@ try {
   const sweepPath='/api/v1/internal/orders/sweep-expired'
   assert.equal((await request(sweepPath,{method:'POST'})).status,403)
   assert.equal((await request(sweepPath,{method:'POST',token:'a'.repeat(40)})).status,403)
-  const sweep=await request(sweepPath,{method:'POST',token:cronSecret})
-  assert.equal(sweep.status,200,await sweep.clone().text())
-  assert.ok((await sweep.json()).data.expired_orders>=1)
+  const sweeps=await Promise.all([
+    request(sweepPath,{method:'POST',token:cronSecret}),
+    request(sweepPath,{method:'POST',token:cronSecret}),
+  ])
+  for(const sweep of sweeps) assert.equal(sweep.status,200,await sweep.clone().text())
+  const sweepResults=await Promise.all(sweeps.map(response=>response.json()))
+  assert.equal(sweepResults.reduce((sum,result)=>sum+result.data.expired_orders,0),1,
+    'Concurrent maintenance calls may release one expired order only once')
   assert.equal((await sql`
     SELECT status FROM commerce_orders WHERE id=${expiryDraft.id}
   `)[0].status,'cancelled')

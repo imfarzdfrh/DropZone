@@ -153,6 +153,10 @@ export async function createOperationalDraft(
   if (subtotal > 900000000000000000n || subtotal.toString() !== expected)
     throw createError({ statusCode: 409, statusMessage: 'Cart prices changed; review again' })
 
+  // Use one database clock value after validation and lock acquisition.
+  const [deadline] = await tx`SELECT clock_timestamp()::text AS created_at`
+  if (!deadline) throw createError({ statusCode: 503, statusMessage: 'Reservation clock unavailable' })
+  const holdCreatedAt = String(deadline.created_at)
   const [order] = await tx`
     INSERT INTO commerce_orders
       (customer_id,status,subtotal_toman,shipping_toman,discount_toman,total_toman)
@@ -176,9 +180,9 @@ export async function createOperationalDraft(
         ${line.title},${line.quantity},${line.unit}::bigint,${line.total}::bigint)
     `
     await tx`
-      INSERT INTO commerce_operational_order_holds (order_id,variant_id,quantity,expires_at)
+      INSERT INTO commerce_operational_order_holds (order_id,variant_id,quantity,created_at,expires_at)
       VALUES (${String(order.id)}::uuid,${line.id}::uuid,${line.quantity},
-        now()+interval '15 minutes')
+        ${holdCreatedAt}::timestamptz,${holdCreatedAt}::timestamptz+interval '15 minutes')
     `
   }
   await tx`
@@ -215,6 +219,13 @@ export async function cancelOperationalDraft(tx: Tx, customerId: string, orderId
 }
 
 async function releaseOperationalHolds(tx: Tx, orderId: string) {
+  // The caller holds the order row lock. Payment is forbidden by migration
+  // 011; any unexpected payment record requires manual reconciliation.
+  const [payment] = await tx`
+    SELECT EXISTS (SELECT 1 FROM commerce_payments WHERE order_id=${orderId}::uuid) AS present
+  `
+  if (!payment || payment.present)
+    throw createError({ statusCode: 409, statusMessage: 'Order requires payment reconciliation' })
   const holds = await tx`
     SELECT h.variant_id::text AS variant_id,h.quantity
     FROM commerce_operational_order_holds h
@@ -224,6 +235,15 @@ async function releaseOperationalHolds(tx: Tx, orderId: string) {
   `
   if (!holds.length)
     throw createError({ statusCode: 409, statusMessage: 'Pending order has no active reservation' })
+  const items = await tx`
+    SELECT variant_id::text AS variant_id,quantity
+    FROM commerce_order_items WHERE order_id=${orderId}::uuid
+    ORDER BY variant_id FOR SHARE
+  `
+  const quantities = new Map(items.map(item => [String(item.variant_id), Number(item.quantity)] as const))
+  if (items.length !== holds.length ||
+      holds.some(hold => quantities.get(String(hold.variant_id)) !== Number(hold.quantity)))
+    throw createError({ statusCode: 409, statusMessage: 'Order and reservation quantities do not match' })
   for (const hold of holds) {
     const [released] = await tx`
       UPDATE commerce_product_variants
@@ -234,15 +254,20 @@ async function releaseOperationalHolds(tx: Tx, orderId: string) {
     `
     if (!released) throw createError({ statusCode: 409, statusMessage: 'Reservation mismatch: no partial release' })
   }
-  await tx`
+  const released = await tx`
     UPDATE commerce_operational_order_holds
-    SET state='released',settled_at=now()
+    SET state='released',settled_at=clock_timestamp()
     WHERE order_id=${orderId}::uuid AND state='held'
+    RETURNING variant_id
   `
-  await tx`
-    UPDATE commerce_orders SET status='cancelled',updated_at=now()
+  if (released.length !== holds.length)
+    throw createError({ statusCode: 409, statusMessage: 'Reservation release conflict' })
+  const [closed] = await tx`
+    UPDATE commerce_orders SET status='cancelled',updated_at=clock_timestamp()
     WHERE id=${orderId}::uuid AND status='pending_payment'
+    RETURNING id
   `
+  if (!closed) throw createError({ statusCode: 409, statusMessage: 'Order changed during release' })
 }
 
 /**
@@ -256,23 +281,25 @@ export async function sweepExpiredOperationalDrafts(sql: Sql, limit = 50) {
     SELECT DISTINCT h.order_id::text AS id
     FROM commerce_operational_order_holds h
     JOIN commerce_orders o ON o.id=h.order_id
-    WHERE o.status='pending_payment' AND h.state='held' AND h.expires_at<=now()
+    JOIN commerce_operational_order_requests r ON r.order_id=o.id
+    WHERE o.status='pending_payment' AND h.state='held' AND h.expires_at<=clock_timestamp()
     ORDER BY id LIMIT ${limit}
   `
   let cancelled = 0
   for (const candidate of candidates) {
     const completed = await sql.begin(async tx => {
       const [order] = await tx`
-        SELECT id FROM commerce_orders
-        WHERE id=${String(candidate.id)}::uuid AND status='pending_payment'
-        FOR UPDATE
+        SELECT o.id FROM commerce_orders o
+        JOIN commerce_operational_order_requests r ON r.order_id=o.id
+        WHERE o.id=${String(candidate.id)}::uuid AND o.status='pending_payment'
+        FOR UPDATE OF o
       `
       if (!order) return false
       const [expired] = await tx`
         SELECT COUNT(*)::integer AS count
         FROM commerce_operational_order_holds
         WHERE order_id=${String(candidate.id)}::uuid AND state='held'
-          AND expires_at<=now()
+          AND expires_at<=clock_timestamp()
       `
       if (!Number(expired?.count)) return false
       await releaseOperationalHolds(tx, String(candidate.id))
