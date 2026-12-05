@@ -1,5 +1,6 @@
-import { createError, getRequestIP, getRequestURL, type H3Event } from 'h3'
+import { createError, getRequestHeaders, getRequestIP, getRequestURL, type H3Event } from 'h3'
 import type postgres from 'postgres'
+import { hasProxyIndicators } from './api-response-policy'
 
 type Tx = postgres.TransactionSql
 const KEY = /^[A-Za-z0-9_-]{16,72}$/
@@ -29,6 +30,7 @@ export function requireOrderSandbox(event: H3Event) {
   const hostname = getRequestURL(event).hostname
   if (process.env.DROPZONE_SANDBOX_ORDERS_ENABLED !== 'true' ||
       !['/dropzone_ci', '/dropzone_sandbox'].includes(dbName) ||
+      hasProxyIndicators(getRequestHeaders(event)) ||
       !loopback || !['localhost', '127.0.0.1', '[::1]'].includes(hostname)) {
     throw createError({ statusCode: 404, statusMessage: 'Route unavailable' })
   }
