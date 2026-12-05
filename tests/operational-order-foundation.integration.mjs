@@ -374,11 +374,21 @@ try {
   const inconsistentPreview=(await (await readDelivery()).json()).data
   assert.equal(inconsistentPreview.status,'unavailable')
   assert.deepEqual(inconsistentPreview.items,[])
+  const inconsistentRehearsal=(await (await request(rehearsalPath,{cookie:adminCookie})).json()).data
+  assert.equal(inconsistentRehearsal.eligible,false)
+
 
   assert.equal((await cancel(oneToken,draft.id)).status,409)
   assert.equal((await sql`SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}`)[0].stock_reserved,2)
   assert.equal((await sql`SELECT status FROM commerce_orders WHERE id=${draft.id}`)[0].status,'pending_payment')
   await sql`UPDATE commerce_operational_order_holds SET quantity=2 WHERE order_id=${draft.id}`
+  await sql`UPDATE commerce_product_variants SET stock_reserved=1 WHERE id=${variant.id}`
+  const missingStockPreview=(await (await readDelivery()).json()).data
+  assert.equal(missingStockPreview.status,'unavailable')
+  assert.deepEqual(missingStockPreview.items,[])
+  await sql`UPDATE commerce_product_variants SET stock_reserved=2 WHERE id=${variant.id}`
+  assert.equal((await (await readDelivery()).json()).data.status,'preview_ready')
+
   assert.equal((await cancel(oneToken,draft.id)).status,200)
   assert.equal((await (await cancel(oneToken,draft.id)).json()).data.replayed,true)
   const cancellationEvents=await sql`SELECT event_type FROM commerce_operational_order_events WHERE order_id=${draft.id} ORDER BY id`
@@ -822,6 +832,12 @@ try {
   const expiryReq=await order(winner.token,'480000',freshKey)
   assert.equal(expiryReq.status,200,await expiryReq.clone().text())
   const expiryDraft=(await expiryReq.json()).data
+  const beforeExpiry=await request('/api/v1/sandbox/operational-drafts/'+expiryDraft.id+'/payment-intent',{
+    method:'POST',cookie:cookie(winner.token),body:{request_key:'op_before_expiry_intent_ci',expected_total_toman:'480000'}
+  })
+  assert.equal(beforeExpiry.status,200,await beforeExpiry.clone().text())
+  const expiringIntent=(await beforeExpiry.json()).data
+
   await sql`
     UPDATE commerce_operational_order_holds
     SET created_at=now()-interval '20 minutes',
@@ -831,6 +847,10 @@ try {
   assert.equal((await request('/api/v1/sandbox/operational-drafts/'+expiryDraft.id+'/payment-intent',{
     method:'POST',cookie:cookie(winner.token),body:{request_key:'op_expired_payment_intent_ci',expected_total_toman:'480000'}
   })).status,409)
+  const lateResultPath='/api/v1/sandbox/operational-drafts/'+expiryDraft.id+'/payment-simulation'
+  const lateResultBody={intent_id:expiringIntent.id,event_key:'op_lifecycle_late_result_ci',expected_total_toman:'480000',outcome:'simulated_success'}
+  assert.equal((await request(lateResultPath,{method:'POST',cookie:cookie(winner.token),body:lateResultBody})).status,409)
+  assert.equal((await sql`SELECT COUNT(*)::integer AS count FROM commerce_operational_payment_simulations WHERE intent_id=${expiringIntent.id}`)[0].count,0)
   const sweepPath='/api/v1/internal/orders/sweep-expired'
   assert.equal((await request(sweepPath,{method:'POST'})).status,403)
   assert.equal((await request(sweepPath,{method:'POST',token:'a'.repeat(40)})).status,403)
@@ -848,6 +868,7 @@ try {
   assert.equal((await sql`
     SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}
   `)[0].stock_reserved,0)
+  assert.equal((await request(lateResultPath,{method:'POST',cookie:cookie(winner.token),body:lateResultBody})).status,409)
   const sweptAgain=await request(sweepPath,{method:'POST',token:cronSecret})
   assert.equal(sweptAgain.status,200)
   assert.equal((await sweptAgain.json()).data.expired_orders,0)
