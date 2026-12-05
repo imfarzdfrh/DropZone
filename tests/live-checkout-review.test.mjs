@@ -78,7 +78,7 @@ test('cart requests serialize and a failed revalidation never renders stale cart
   assert.ok(view.includes('cart.initialized.value && !!cart.cart.value'))
   assert.match(cart, /function invalidate\(\)/)
   assert.match(cart, /const intentRevision = revision\.value/)
-  assert.match(cart, /if \(intentRevision !== revision\.value\)/)
+  assert.match(cart, /if \(identityChanging\.value \|\| intentRevision !== revision\.value\)/)
   const account = read('app/composables/useAccount.ts')
   assert.match(account, /cart\.invalidate\(\)/)
 })
