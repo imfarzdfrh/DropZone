@@ -10,13 +10,19 @@ export async function paymentReconciliationReport(tx: postgres.TransactionSql) {
         i.created_at AS intent_created_at,i.expires_at AS intent_expires_at,
         s.id::text AS result_id,s.outcome,s.amount_toman::text AS result_amount_toman,
         s.created_at AS result_created_at,s.simulated_reference::text AS simulated_reference,
+        COALESCE(f.refunded,0)::text AS simulated_refunded_toman,
+        COALESCE(f.refund_count,0)::text AS refund_count,
+        CASE WHEN s.outcome='simulated_success' THEN (s.amount_toman-COALESCE(f.refunded,0))::text ELSE NULL END AS simulated_remaining_toman,
         ARRAY_REMOVE(ARRAY[
           CASE WHEN o.customer_id IS DISTINCT FROM r.customer_id THEN 'owner_mismatch' END,
           CASE WHEN o.status NOT IN ('pending_payment','cancelled') THEN 'unexpected_order_status' END,
           CASE WHEN EXISTS (SELECT 1 FROM commerce_payments p WHERE p.order_id=o.id) THEN 'unexpected_payment_record' END,
           CASE WHEN i.id IS NOT NULL AND i.amount_toman<>o.total_toman THEN 'intent_amount_mismatch' END,
           CASE WHEN s.id IS NOT NULL AND s.amount_toman<>i.amount_toman THEN 'result_amount_mismatch' END,
-          CASE WHEN s.id IS NOT NULL AND (s.created_at<i.created_at OR s.created_at>=i.expires_at) THEN 'result_outside_intent_window' END
+          CASE WHEN s.id IS NOT NULL AND (s.created_at<i.created_at OR s.created_at>=i.expires_at) THEN 'result_outside_intent_window' END,
+          CASE WHEN COALESCE(f.refund_count,0)>0 AND
+            (s.outcome<>'simulated_success' OR o.status<>'cancelled' OR f.refunded>s.amount_toman OR f.refund_count>50 OR f.first_refund<s.created_at)
+            THEN 'refund_ledger_mismatch' END
         ],NULL)::text[] AS issues,
         CASE WHEN i.id IS NULL THEN 'no_intent'
           WHEN s.id IS NOT NULL THEN s.outcome
@@ -27,6 +33,10 @@ export async function paymentReconciliationReport(tx: postgres.TransactionSql) {
       JOIN commerce_orders o ON o.id=r.order_id
       LEFT JOIN commerce_operational_payment_intents i ON i.order_id=o.id
       LEFT JOIN commerce_operational_payment_simulations s ON s.intent_id=i.id
+      LEFT JOIN LATERAL (
+        SELECT SUM(amount_toman) AS refunded,COUNT(*) AS refund_count,MIN(created_at) AS first_refund
+        FROM commerce_operational_payment_refunds WHERE simulation_id=s.id
+      ) f ON true
     ), totals AS (
       SELECT COUNT(*)::text AS operational_orders,
         COUNT(*) FILTER (WHERE intent_id IS NOT NULL)::text AS intents,
@@ -36,7 +46,9 @@ export async function paymentReconciliationReport(tx: postgres.TransactionSql) {
         COUNT(*) FILTER (WHERE outcome='simulated_success')::text AS simulated_success,
         COUNT(*) FILTER (WHERE outcome='simulated_failure')::text AS simulated_failure,
         COUNT(*) FILTER (WHERE cardinality(issues)>0)::text AS inconsistent_orders,
-        COALESCE(SUM(result_amount_toman::numeric) FILTER (WHERE outcome='simulated_success' AND cardinality(issues)=0),0)::text AS simulated_success_amount_toman
+        COALESCE(SUM(result_amount_toman::numeric) FILTER (WHERE outcome='simulated_success' AND cardinality(issues)=0),0)::text AS simulated_success_amount_toman,
+        COALESCE(SUM(simulated_refunded_toman::numeric),0)::text AS simulated_refunded_amount_toman,
+        COALESCE(SUM(refund_count::numeric),0)::text AS simulated_refund_count
       FROM records
     ), sample AS (
       SELECT * FROM records WHERE intent_id IS NOT NULL OR cardinality(issues)>0
