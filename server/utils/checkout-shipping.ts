@@ -187,11 +187,23 @@ export async function requestManualShipping(
   return {id:String(created!.id),replayed:false,payment_enabled:false as const}
 }
 
+/** Only the newest request is actionable; older destinations remain history. */
+export async function requireLatestShippingRequest(sql: Sql, customerId: string, requestId: string) {
+  const [latest] = await sql`
+    SELECT id::text AS id, created_at > clock_timestamp()-interval '24 hours' AS fresh
+    FROM commerce_checkout_shipping_requests
+    WHERE customer_id=${customerId}::uuid ORDER BY created_at DESC,id DESC LIMIT 1
+  `
+  if (!latest || latest.id !== requestId || !latest.fresh)
+    throw createError({ statusCode:409,statusMessage:'Shipping request was replaced or expired; request a new quote' })
+}
+
 export async function findCustomerShipping(tx: Sql,customerId:string) {
   const [request]=await tx`
     SELECT id::text AS id,cart_id::text AS cart_id,cart_fingerprint,
       subtotal_toman::text AS subtotal_toman,province,city,
-      created_at::text AS created_at
+      created_at::text AS created_at,
+      created_at > clock_timestamp()-interval '24 hours' AS fresh
     FROM commerce_checkout_shipping_requests
     WHERE customer_id=${customerId}::uuid ORDER BY created_at DESC,id DESC LIMIT 1
   `
@@ -200,7 +212,7 @@ export async function findCustomerShipping(tx: Sql,customerId:string) {
   let reason='cart_changed_or_unapproved'
   try {
     const current=await currentShippingCart(tx,customerId)
-    valid=current.cart_id===String(request.cart_id) &&
+    valid=Boolean(request.fresh) && current.cart_id===String(request.cart_id) &&
       current.fingerprint===request.cart_fingerprint &&
       current.subtotal_toman===String(request.subtotal_toman)
     if (valid) reason=''
@@ -228,6 +240,7 @@ export async function issueManualShippingQuote(
   if (!preview) throw createError({ statusCode:404,statusMessage:'Shipping request not found' })
   await tx`SELECT id FROM commerce_customers WHERE id=${String(preview.customer_id)}::uuid FOR UPDATE`
   await tx`SELECT id FROM commerce_cart_sessions WHERE customer_id=${String(preview.customer_id)}::uuid FOR SHARE`
+  await requireLatestShippingRequest(tx,String(preview.customer_id),requestId)
   const current=await currentShippingCart(tx,String(preview.customer_id))
   const [request]=await tx`
     SELECT cart_id::text AS cart_id,cart_fingerprint,subtotal_toman::text AS subtotal,
@@ -272,6 +285,7 @@ export async function acceptManualShippingQuote(
     WHERE id=${requestId}::uuid AND customer_id=${customerId}::uuid
   `
   if(!owned) throw createError({ statusCode:404,statusMessage:'Shipping request not found' })
+  await requireLatestShippingRequest(tx,customerId,requestId)
   await tx`SELECT id FROM commerce_cart_sessions WHERE customer_id=${customerId}::uuid FOR SHARE`
   const current=await currentShippingCart(tx,customerId)
   const [request]=await tx`
