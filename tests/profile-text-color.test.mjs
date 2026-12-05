@@ -14,3 +14,12 @@ test('profile neutral copy uses the central white token without changing other a
     assert.ok(rule[1].includes('.account-storefront.account-profile-page ' + selector));
   }
 });
+
+test('profile background excludes the warm ambient glow at both page levels', () => {
+  const css = read('app/assets/css/account-dashboard.css');
+  assert.match(css, /\.account-storefront\.account-profile-page\s*\{\s*background:\s*var\(--color-background\);/);
+  const rule = css.match(/\.account-storefront\.account-profile-page \.account-page\s*\{([^}]+)\}/);
+  assert.ok(rule);
+  assert.doesNotMatch(rule[1], /--color-primary/);
+  assert.match(rule[1], /--color-info-shade-75/);
+});

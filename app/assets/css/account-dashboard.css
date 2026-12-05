@@ -624,3 +624,12 @@
 .account-storefront.account-profile-page .profile-edit-panel .profile-form-footer > span {
   color: var(--color-white);
 }
+
+/* Profile: remove warm ambient background lighting without changing accents. */
+.account-storefront.account-profile-page {
+  background: var(--color-background);
+}
+.account-storefront.account-profile-page .account-page {
+  background: radial-gradient(ellipse at 12% 24%,
+    color-mix(in srgb, var(--color-info-shade-75) 4.71%, transparent), transparent 38%);
+}
