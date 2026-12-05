@@ -215,6 +215,12 @@ try {
     `
     assert.fail('Foundation must reject all payment inserts')
   }catch(err){assert.match(String(err.message),/payments are disabled/)}
+  // A mismatched reservation must not release stock or close the order.
+  await sql`UPDATE commerce_operational_order_holds SET quantity=1 WHERE order_id=${draft.id}`
+  assert.equal((await cancel(oneToken,draft.id)).status,409)
+  assert.equal((await sql`SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}`)[0].stock_reserved,2)
+  assert.equal((await sql`SELECT status FROM commerce_orders WHERE id=${draft.id}`)[0].status,'pending_payment')
+  await sql`UPDATE commerce_operational_order_holds SET quantity=2 WHERE order_id=${draft.id}`
   assert.equal((await cancel(oneToken,draft.id)).status,200)
   assert.equal((await (await cancel(oneToken,draft.id)).json()).data.replayed,true)
   assert.equal((await sql`
@@ -265,9 +271,14 @@ try {
   const sweepPath='/api/v1/internal/orders/sweep-expired'
   assert.equal((await request(sweepPath,{method:'POST'})).status,403)
   assert.equal((await request(sweepPath,{method:'POST',token:'a'.repeat(40)})).status,403)
-  const sweep=await request(sweepPath,{method:'POST',token:cronSecret})
-  assert.equal(sweep.status,200,await sweep.clone().text())
-  assert.ok((await sweep.json()).data.expired_orders>=1)
+  const sweeps=await Promise.all([
+    request(sweepPath,{method:'POST',token:cronSecret}),
+    request(sweepPath,{method:'POST',token:cronSecret}),
+  ])
+  for(const sweep of sweeps) assert.equal(sweep.status,200,await sweep.clone().text())
+  const sweepResults=await Promise.all(sweeps.map(response=>response.json()))
+  assert.equal(sweepResults.reduce((sum,result)=>sum+result.data.expired_orders,0),1,
+    'Concurrent maintenance calls may release one expired order only once')
   assert.equal((await sql`
     SELECT status FROM commerce_orders WHERE id=${expiryDraft.id}
   `)[0].status,'cancelled')
