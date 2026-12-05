@@ -40,6 +40,7 @@ export async function verifyOperationalShipping(tx: postgres.TransactionSql, cus
     FROM commerce_checkout_shipping_quotes
     WHERE id=${intent.quote_id}::uuid AND request_id=${intent.request_id}::uuid
       AND status='accepted' AND source_confirmed AND accepted_at IS NOT NULL
+      AND accepted_at<expires_at AND accepted_at<=clock_timestamp()
       AND expires_at>clock_timestamp()
     FOR UPDATE
   `
