@@ -8,6 +8,8 @@ const image = ref<HTMLImageElement | null>(null)
 const unavailable = ref(false)
 
 function recover() {
+  // Ignore a second notification for an earlier source before Vue patches the DOM.
+  if (image.value?.getAttribute('src') !== source.value) return
   if (source.value === primary) source.value = fallback
   else unavailable.value = true
 }
