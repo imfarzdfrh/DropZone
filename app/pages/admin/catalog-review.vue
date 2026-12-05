@@ -15,6 +15,7 @@ interface CatalogRow {
   image_url: string | null
   category_slug: string
   category_name: string
+  category_active?: boolean
   brand_name: string | null
   missing_photo: boolean
   missing_specs: boolean
@@ -55,7 +56,7 @@ const filters: { value: Issue; label: string }[] = [
   { value: 'missing_specs', label: 'بدون مشخصات فنی' },
   { value: 'no_priced_stock', label: 'بدون SKU دارای قیمت و موجودی' },
   { value: 'curated_seed', label: 'کاتالوگ اولیه نیازمند تأیید' },
-  { value: 'inactive', label: 'پیش‌نویس یا آرشیو' },
+  { value: 'inactive', label: 'محصول یا دسته غیرفعال' },
 ]
 
 const stats = computed(() => [
@@ -115,6 +116,7 @@ function reasons(row: CatalogRow): string[] {
   if (!row.has_priced_stock) issues.push('قیمت مثبت و موجودی آزاد در یک مدل ثبت نشده')
   if (row.curated_seed) issues.push('قیمت و موجودی اولیه نیازمند تأیید واقعی')
   if (row.status !== 'active') issues.push('محصول منتشر نشده')
+  if (row.category_active === false) issues.push('دسته‌بندی غیرفعال است')
   return issues
 }
 onMounted(() => { void load() })
@@ -183,7 +185,7 @@ onMounted(() => { void load() })
               <h3>{{ item.title_fa }}</h3>
               <small dir="ltr">{{ item.slug }}</small>
             </div>
-            <span class="dz-review-status">{{ item.status === 'active' ? 'فعال در کاتالوگ' : 'غیرفعال' }}</span>
+            <span class="dz-review-status">{{ item.status === 'active' && item.category_active !== false ? 'فعال در کاتالوگ' : 'غیرفعال' }}</span>
           </div>
           <div class="dz-review-item-body">
             <p v-if="!reasons(item).length">اطلاعات پایه ثبت شده؛ همچنان نیازمند تأیید دستی برای فروش واقعی است.</p>

@@ -27,13 +27,13 @@ export default defineEventHandler(async (event) => {
         SELECT
           p.id::text AS id, p.slug, p.title_fa, p.title_en, p.kind, p.status,
           p.image_url, p.updated_at::text AS updated_at,
-          c.slug AS category_slug, c.name_fa AS category_name,
+          c.slug AS category_slug, c.name_fa AS category_name, c.is_active AS category_active,
           b.name AS brand_name,
           NULLIF(TRIM(COALESCE(p.image_url, '')), '') IS NULL AS missing_photo,
           p.specifications IS NULL OR p.specifications = '{}'::jsonb AS missing_specs,
           COUNT(v.id)::integer AS variant_count,
           COUNT(v.id) FILTER (WHERE v.is_active)::integer AS active_variant_count,
-          COALESCE(BOOL_OR(v.is_active AND v.price_toman > 0
+          COALESCE(BOOL_OR(v.is_active AND COALESCE(v.sale_price_toman, v.price_toman) > 0
             AND v.stock_on_hand > v.stock_reserved), false) AS has_priced_stock,
           COALESCE(BOOL_OR(v.sku LIKE 'DZ-CAT-%'), false) AS curated_seed
         FROM commerce_products p
@@ -54,18 +54,18 @@ export default defineEventHandler(async (event) => {
             OR (${issue} = 'missing_specs' AND missing_specs)
             OR (${issue} = 'no_priced_stock' AND NOT has_priced_stock)
             OR (${issue} = 'curated_seed' AND curated_seed)
-            OR (${issue} = 'inactive' AND status <> 'active')
+            OR (${issue} = 'inactive' AND (status <> 'active' OR NOT category_active))
           )
       )
       SELECT
         (SELECT COUNT(*)::integer FROM catalog) AS total_products,
-        (SELECT COUNT(*)::integer FROM catalog WHERE status = 'active') AS active_products,
+        (SELECT COUNT(*)::integer FROM catalog WHERE status = 'active' AND category_active) AS active_products,
         (SELECT COUNT(*)::integer FROM catalog WHERE missing_photo) AS missing_photo_count,
         (SELECT COUNT(*)::integer FROM catalog WHERE missing_specs) AS missing_specs_count,
         (SELECT COUNT(*)::integer FROM catalog WHERE NOT has_priced_stock) AS no_priced_stock_count,
         (SELECT COUNT(*)::integer FROM catalog WHERE curated_seed) AS curated_seed_count,
         (SELECT COUNT(*)::integer FROM catalog
-          WHERE status = 'active' AND NOT missing_photo AND has_priced_stock
+          WHERE status = 'active' AND category_active AND NOT missing_photo AND has_priced_stock
           ) AS visual_catalog_candidates,
         (SELECT COUNT(*)::integer FROM filtered) AS filtered_total,
         (SELECT COALESCE(jsonb_agg(ordered), '[]'::jsonb) FROM (
