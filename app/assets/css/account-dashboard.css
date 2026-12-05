@@ -211,8 +211,8 @@
   isolation: isolate;
   border-color: var(--dz-panel-border);
   background:
-    radial-gradient(ellipse at 88% 28%, color-mix(in srgb, var(--color-primary) 22.35%, transparent), transparent 48%),
-    linear-gradient(116deg, var(--color-info-shade-15) 0%, var(--color-raised) 60%, var(--color-raised) 100%);
+    radial-gradient(ellipse at 88% 28%, color-mix(in srgb, var(--color-info) 10%, transparent), transparent 58%),
+    linear-gradient(116deg, var(--color-info-shade-15) 0%, var(--color-raised) 60%, var(--color-surface) 100%);
   box-shadow: var(--dz-panel-shadow);
 }
 .dz-dash-welcome::after {
