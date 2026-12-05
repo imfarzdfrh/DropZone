@@ -596,7 +596,7 @@ html[dir='rtl'] .dz-service-strip > div {
 }
 
 
-/* DropZone category PNGs contain full product compositions (16:9).
+/* DropZone category artwork contains full product compositions.
    Keep each image fully visible instead of using cover/cropping. */
 .dz-store .dz-home-category-art img[src^='/images/home/categories/'] {
   width: calc(100% - 22px);

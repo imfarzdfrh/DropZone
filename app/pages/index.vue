@@ -69,12 +69,12 @@ const heroShortcutHref = (item: (typeof heroShortcuts)[number]) => {
 
 const categoryArtwork: Record<string, string> = {
   consoles: '/images/catalog/console.svg',
-  accounts: '/images/home/categories/steam-badge.png',
-  digital: '/images/home/categories/playstation-plus.png',
-  games: '/images/home/categories/game-covers.png',
-  computers: '/images/home/categories/rgb-gaming-pc.png',
-  monitors: '/images/home/categories/curved-gaming-monitor.png',
-  peripherals: '/images/home/categories/gaming-headset.png',
+  accounts: '/images/home/categories/steam-badge.webp',
+  digital: '/images/home/categories/playstation-plus.webp',
+  games: '/images/home/categories/game-covers.webp',
+  computers: '/images/home/categories/rgb-gaming-pc.webp',
+  monitors: '/images/home/categories/curved-gaming-monitor.webp',
+  peripherals: '/images/home/categories/gaming-headset.webp',
 };
 
 const homeCategoryOrder = commerceEnabled

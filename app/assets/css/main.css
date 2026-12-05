@@ -4410,7 +4410,7 @@ textarea:focus-visible {
   inset: 0;
   z-index: -2;
 
-  background-image: url('/images/auth/gaming-bg.jpg');
+  background-image: url('/images/auth/gaming-bg.webp');
   background-size: cover;
   background-position: center 35%;
   background-repeat: no-repeat;

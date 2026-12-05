@@ -112,10 +112,10 @@ function beginCheckout() {
         <div class="dzc-hero-art" aria-hidden="true">
           <img
             class="dzc-hero-image"
-            src="/images/cart/cart-showcase.png"
+            src="/images/cart/cart-showcase.webp"
             alt=""
-            width="1254"
-            height="1254"
+            width="960"
+            height="960"
             decoding="async"
             fetchpriority="low"
           >

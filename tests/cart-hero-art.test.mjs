@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const imagePath = new URL('../public/images/cart/cart-showcase.png', import.meta.url);
+const imagePath = new URL('../public/images/cart/cart-showcase.webp', import.meta.url);
 
 test('cart hero image exists and both modes use it without promotional text', () => {
   assert.ok(existsSync(imagePath), 'Committed gaming cart image should exist');
@@ -12,7 +12,7 @@ test('cart hero image exists and both modes use it without promotional text', ()
   const live = read('app/components/commerce/CommerceCart.vue');
 
   for (const [view, contents] of [['demo', demo], ['live', live]]) {
-    assert.match(contents, /src="\/images\/cart\/cart-showcase\.png"/, `${view} cart image`);
+    assert.match(contents, /src="\/images\/cart\/cart-showcase\.webp"/, `${view} cart image`);
     assert.doesNotMatch(contents, /PLAY<br>MORE<br>PAY LESS|بیشتر بازی کن<br>هوشمندانه‌تر خرید کن/);
   }
 
