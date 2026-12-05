@@ -135,7 +135,7 @@ useSeoMeta({
 </template>
 
 <style scoped>
-.dz-orders-v2 { display: grid; gap: 20px; }
+.dz-orders-v2 { display: grid; gap: 28px; }
 .dz-orders-v2-hero { min-height: 230px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(22px, 3.4vw, 36px); overflow: hidden; background: radial-gradient(ellipse at 88% 20%, color-mix(in srgb, var(--color-primary-shade-90) 16.86%, transparent), transparent 50%), linear-gradient(130deg, var(--color-info-shade-15), var(--color-primary-foreground)); border-color: var(--dz-panel-border);
   box-shadow: var(--dz-panel-shadow);
 }
@@ -144,7 +144,7 @@ useSeoMeta({
 .dz-orders-v2-label { display: inline-flex; align-items: center; gap: 7px; margin-top: 22px; color: var(--color-primary-tint-75); border: 1px solid color-mix(in srgb, var(--color-primary-shade-90) 38.82%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--color-primary-shade-90) 14.12%, transparent); padding: 7px 12px; font-size: 11px; font-weight: 800; }
 .dz-orders-v2-visual { display: grid; justify-items: center; gap: 15px; flex: 0 0 175px; transform: rotate(-9deg); color: var(--color-primary-tint-50); padding: 30px 10px; border: 1px solid color-mix(in srgb, var(--color-primary-shade-75) 35.29%, transparent); background: color-mix(in srgb, var(--color-primary) 6.67%, transparent); border-radius: 16px; }
 .dz-orders-v2-visual span { color: var(--color-muted); font: 800 11px ui-monospace, monospace; letter-spacing: .13em; }
-.dz-orders-v2-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.dz-orders-v2-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .dz-orders-v2-stats article { display: flex; gap: 16px; align-items: center; min-height: 105px; padding: 22px; }
 .dz-orders-v2-stats svg { color: var(--color-primary-tint-50); flex-shrink: 0; }
 .dz-orders-v2-stats article div { display: grid; gap: 6px; }
@@ -169,7 +169,7 @@ useSeoMeta({
   .dz-orders-v2-steps { grid-template-columns: 1fr; }
 }
 @media(max-width: 500px) {
-  .dz-orders-v2-stats { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .dz-orders-v2-stats { grid-template-columns: 1fr 1fr; gap: 14px; }
   .dz-orders-v2-stats article { padding: 15px; min-height: 88px; }
   .dz-orders-v2-stats article:last-child { grid-column: 1 / -1; }
   .dz-orders-v2-empty { padding: 28px 16px; }
@@ -179,7 +179,7 @@ useSeoMeta({
 
 .dz-orders-v2-history { padding: clamp(16px, 2.8vw, 27px); }
 .dz-orders-v2-history h3 { font-size: 20px; margin: 6px 0 0; }
-.dz-orders-v2-list { display: grid; gap: 12px; margin-top: 20px; }
+.dz-orders-v2-list { display: grid; gap: 20px; margin-top: 26px; }
 .dz-orders-v2-pagination { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 22px; }
 .dz-orders-v2-pagination button:disabled { opacity: .45; cursor: not-allowed; }
 .dz-orders-v2-retry { margin-top: 18px; border: 0; cursor: pointer; }

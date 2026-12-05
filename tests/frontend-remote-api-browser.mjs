@@ -203,6 +203,7 @@ try {
   await page.goto(origin + '/cart');
   await page.getByRole('heading', { name: 'Mock Headset' }).waitFor();
   assert.equal(cartQuantity, 1);
+  assert.ok(await page.locator('.dzcx-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 20);
   await page.waitForFunction(() => {
     const img = document.querySelector('.dzcx-hero-image');
     return img?.complete && img.naturalWidth > 0 && img.currentSrc.endsWith('/cart-showcase.webp');
@@ -222,6 +223,7 @@ try {
   await page.goto(origin + '/products/mock-headset');
   await page.getByRole('heading', { name: 'Mock Headset', exact: true }).waitFor();
   await page.locator('.dz-live-variants').waitFor();
+  assert.ok(await page.locator('.dz-live-detail').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 28);
   // Prices may change after visiting /cart: checkout MUST refetch before displaying
   // the subtotal, rather than trusting a cached client cart.
   const previousReads = seen.filter((entry) => entry.path === '/api/v1/cart' && entry.method === 'GET').length;
@@ -229,6 +231,7 @@ try {
   await page.goto(origin + '/checkout');
   await page.getByRole('heading', { name: 'Review your live cart' }).waitFor();
   await page.locator('.dz-live-preview-item').first().waitFor();
+  assert.ok(await page.locator('.dz-live-preview-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24);
   assert.match(await page.locator('.dz-live-preview-item').first().innerText(), /Mock Headset/);
   await page.waitForFunction(() => document.querySelector('.dz-live-preview-sum')?.textContent?.includes('1,100,000'));
   assert.ok(seen.filter((entry) => entry.path === '/api/v1/cart' && entry.method === 'GET').length > previousReads,

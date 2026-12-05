@@ -66,20 +66,20 @@ const statusText = (value: string) => customerOrderStatusText(value, locale.valu
 </template>
 
 <style scoped>
-.dz-orders-v2-order { padding: clamp(14px, 2vw, 22px); border-radius: 14px; border: 1px solid var(--dz-panel-border); background: var(--dz-panel-background);
+.dz-orders-v2-order { padding: clamp(17px, 2.4vw, 26px); border-radius: 14px; border: 1px solid var(--dz-panel-border); background: var(--dz-panel-background);
   box-shadow: var(--dz-panel-shadow);
 }
 .dz-orders-v2-order-head, .dz-orders-v2-order-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 .dz-orders-v2-order-heading { display: grid; gap: 6px; }
 .dz-orders-v2-order-heading strong { font-size: 16px; }
 .dz-orders-v2-order-heading time { color: var(--color-info); font-size: 12px; }
-.dz-orders-v2-order-bottom { margin-top: 17px; }
+.dz-orders-v2-order-bottom { margin-top: 22px; }
 .dz-orders-v2-order-bottom > span { color: var(--color-info); font-size: 13px; }
 .dz-orders-v2-order-bottom b { color: var(--color-primary-tint-75); font-weight: 750; }
 .dz-orders-v2-status { border: 1px solid var(--color-primary-shade-45); background: color-mix(in srgb, var(--color-primary-shade-45) 18.82%, transparent); border-radius: 999px; color: var(--color-primary-tint-75); padding: 7px 12px; font-size: 12px; font-weight: 750; }
 .dz-orders-v2-status[data-status="delivered"], .dz-orders-v2-status[data-status="paid"] { color: var(--color-success-tint-75); border-color: var(--color-info-shade-60); background: color-mix(in srgb, var(--color-info-shade-30) 22.75%, transparent); }
 .dz-orders-v2-status[data-status="cancelled"], .dz-orders-v2-status[data-status="refunded"] { color: var(--color-danger-tint-50); border-color: var(--color-danger-shade-45); background: color-mix(in srgb, var(--color-danger-shade-30) 20%, transparent); }
-.dz-orders-v2-detail { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--color-info-shade-30); display: grid; gap: 12px; }
+.dz-orders-v2-detail { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--color-info-shade-30); display: grid; gap: 16px; }
 .dz-orders-v2-payment-note { margin: 0 0 3px; font-size: 13px; color: var(--color-primary-tint-75); }
 .dz-orders-v2-line, .dz-orders-v2-total-line { display: flex; justify-content: space-between; gap: 15px; align-items: center; }
 .dz-orders-v2-line > div { display: grid; gap: 5px; min-width: 0; }

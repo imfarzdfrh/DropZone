@@ -69,6 +69,7 @@ try {
       await page.goto(base + path);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
         `Horizontal overflow at ${lang} ${path}`);
+      await page.locator('.dz-header-login-button svg').waitFor({ state: 'visible' });
     }
   }
 

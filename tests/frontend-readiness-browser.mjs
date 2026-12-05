@@ -56,6 +56,20 @@ try {
 
   // Real clicks on the existing demo catalog persist through navigation/reload.
   await page.goto(base + '/shop?category=peripherals&subcategory=headsets');
+  // Guests must see the login icon, not just an empty accessible link.
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const signIn = page.locator('.dz-header-login-button');
+    await signIn.locator('svg').waitFor({ state: 'visible' });
+    assert.ok(await signIn.locator('svg').evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return r.width >= 16 && r.height >= 16 && r.left >= 0 && r.right <= innerWidth;
+    }), 'Guest login icon must remain visible and inside the viewport');
+    assert.equal(await signIn.getAttribute('href'), '/login');
+    if (width === 320) {
+      await page.screenshot({ path: `${shotsDir}/en-320-guest-header.png` });
+    }
+  }
   const add = page.getByRole('button', { name: /Add Pulse Wireless Headset to cart/i });
   await add.click();
   await page.goto(base + '/cart');
@@ -78,6 +92,7 @@ try {
 
   // Demo account settings are usable and persist without a backend.
   await page.goto(base + '/login');
+  assert.ok(await page.locator('.auth-form').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 20);
   await page.locator('#email').fill('player@example.com');
   await page.locator('#password').fill('demo-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -136,6 +151,64 @@ try {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `fa ${width} ${path}`);
+      if (path === '/') {
+        const header = page.locator('.dz-header');
+        const fit = await header.evaluate(el => {
+          const selectors = '.dz-logo, .dz-search, .dz-header-actions-refined, .dz-header-nav > nav a, .dz-mobile-categories, .dz-desktop-categories';
+          return [...el.querySelectorAll(selectors)].filter(node => node.getClientRects().length).every(node => {
+            const rect = node.getBoundingClientRect();
+            return rect.width > 0 && rect.left >= -1 && rect.right <= innerWidth + 1;
+          });
+        });
+        assert.ok(fit, 'Every visible header control must fit the viewport');
+        assert.equal(await header.locator('.dz-header-nav > nav a').count(), 4);
+        const actionsGap = await header.locator('.dz-header-actions-refined').evaluate(el => parseFloat(getComputedStyle(el).columnGap));
+        assert.ok(actionsGap >= (width <= 370 ? 7 : width <= 760 ? 9 : 14), 'Header action spacing');
+        if (width === 320 || width === 390) {
+          await header.locator('.dz-mobile-categories').click();
+          const drawer = page.locator('.ui-drawer[open]');
+          await drawer.waitFor();
+          assert.ok(await drawer.locator('.category-navigation a').count() > 0);
+          await page.keyboard.press('Escape');
+          await drawer.waitFor({ state: 'hidden' });
+          await header.locator('.dz-language-trigger').click();
+          const menu = header.locator('.dz-language-menu');
+          await menu.waitFor();
+          assert.ok(await menu.evaluate(el => {
+            const r = el.getBoundingClientRect();
+            return r.left >= -1 && r.right <= innerWidth + 1;
+          }), 'Language menu must fit narrow phones');
+          await page.keyboard.press('Escape');
+          await menu.waitFor({ state: 'hidden' });
+        }
+      }
+      if (path === '/setup-builder') {
+        assert.ok(await page.locator('.studio-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= (width <= 790 ? 24 : width < 1100 ? 20 : 18), 'Builder panel gap');
+      }
+      if (path.startsWith('/account')) {
+        assert.ok(await page.locator('.account-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
+          'Account panels need separation');
+      }
+      if (path === '/account/settings') {
+        assert.ok(await page.locator('.dz-preferences').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 22,
+          'Settings cards need separation');
+      }
+      if (path === '/cart') {
+        assert.ok(await page.locator('.dzc-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
+          'Cart panels need breathing room');
+      }
+      if (path === '/checkout' && await page.locator('.dz-checkout-layout').count()) {
+        assert.ok(await page.locator('.dz-checkout-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
+          'Checkout panels need breathing room');
+      }
+      if (path === '/') {
+        const spacing = await page.locator('.dz-home-category-tiles').evaluate(el => ({
+          grid: parseFloat(getComputedStyle(el).columnGap),
+          section: parseFloat(getComputedStyle(el.closest('.dz-home-categories-section')).marginBlockStart),
+        }));
+        assert.ok(spacing.grid >= (width <= 760 ? 16 : 18), 'Category cards need breathing room');
+        assert.ok(spacing.section >= (width <= 760 ? 44 : width <= 1199 ? 52 : 60), 'Home category section needs separation');
+      }
       // Capture narrow-screen CSS baseline for later human visual comparison.
       if ([320, 370].includes(width) &&
           ['/', '/shop', '/cart', '/setup-builder'].includes(path)) {
@@ -169,6 +242,64 @@ try {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `en ${width} ${path}`);
+      if (path === '/') {
+        const header = page.locator('.dz-header');
+        const fit = await header.evaluate(el => {
+          const selectors = '.dz-logo, .dz-search, .dz-header-actions-refined, .dz-header-nav > nav a, .dz-mobile-categories, .dz-desktop-categories';
+          return [...el.querySelectorAll(selectors)].filter(node => node.getClientRects().length).every(node => {
+            const rect = node.getBoundingClientRect();
+            return rect.width > 0 && rect.left >= -1 && rect.right <= innerWidth + 1;
+          });
+        });
+        assert.ok(fit, 'Every visible header control must fit the viewport');
+        assert.equal(await header.locator('.dz-header-nav > nav a').count(), 4);
+        const actionsGap = await header.locator('.dz-header-actions-refined').evaluate(el => parseFloat(getComputedStyle(el).columnGap));
+        assert.ok(actionsGap >= (width <= 370 ? 7 : width <= 760 ? 9 : 14), 'Header action spacing');
+        if (width === 320 || width === 390) {
+          await header.locator('.dz-mobile-categories').click();
+          const drawer = page.locator('.ui-drawer[open]');
+          await drawer.waitFor();
+          assert.ok(await drawer.locator('.category-navigation a').count() > 0);
+          await page.keyboard.press('Escape');
+          await drawer.waitFor({ state: 'hidden' });
+          await header.locator('.dz-language-trigger').click();
+          const menu = header.locator('.dz-language-menu');
+          await menu.waitFor();
+          assert.ok(await menu.evaluate(el => {
+            const r = el.getBoundingClientRect();
+            return r.left >= -1 && r.right <= innerWidth + 1;
+          }), 'Language menu must fit narrow phones');
+          await page.keyboard.press('Escape');
+          await menu.waitFor({ state: 'hidden' });
+        }
+      }
+      if (path === '/setup-builder') {
+        assert.ok(await page.locator('.studio-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= (width <= 790 ? 24 : width < 1100 ? 20 : 18), 'Builder panel gap');
+      }
+      if (path.startsWith('/account')) {
+        assert.ok(await page.locator('.account-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
+          'Account panels need separation');
+      }
+      if (path === '/account/settings') {
+        assert.ok(await page.locator('.dz-preferences').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 22,
+          'Settings cards need separation');
+      }
+      if (path === '/cart') {
+        assert.ok(await page.locator('.dzc-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
+          'Cart panels need breathing room');
+      }
+      if (path === '/checkout' && await page.locator('.dz-checkout-layout').count()) {
+        assert.ok(await page.locator('.dz-checkout-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
+          'Checkout panels need breathing room');
+      }
+      if (path === '/') {
+        const spacing = await page.locator('.dz-home-category-tiles').evaluate(el => ({
+          grid: parseFloat(getComputedStyle(el).columnGap),
+          section: parseFloat(getComputedStyle(el.closest('.dz-home-categories-section')).marginBlockStart),
+        }));
+        assert.ok(spacing.grid >= (width <= 760 ? 16 : 18), 'Category cards need breathing room');
+        assert.ok(spacing.section >= (width <= 760 ? 44 : width <= 1199 ? 52 : 60), 'Home category section needs separation');
+      }
       if ([320, 370].includes(width) &&
           ['/', '/shop', '/cart', '/setup-builder'].includes(path)) {
         const slug = path === '/' ? 'home' : path.slice(1);
@@ -186,6 +317,8 @@ try {
   // Only an explicit user's email app can send a support request.
   await page.goto(base + '/support');
   await checkNoOverflow(page, 'en 390 support');
+  assert.ok(await page.locator('.support-form').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 20);
+  assert.ok(await page.locator('.support-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 26);
   await page.getByLabel('Your name').fill('Test Player');
   await page.getByLabel('Email address').fill('support-test@example.com');
   await page.getByLabel('What can we help with?').selectOption('account');

@@ -221,7 +221,7 @@ async function logout() {
 <style scoped>
 /* Compact utility controls: no wallet noise, large language tabs or cart label. */
 .dz-header .dz-header-actions-refined {
-  gap: 9px;
+  gap: 14px;
   flex-shrink: 0;
 }
 
@@ -317,7 +317,7 @@ async function logout() {
 .dz-header .dz-profile-compact > .store-icon { color: var(--color-info-shade-90); }
 
 @media (max-width: 760px) {
-  .dz-header .dz-header-actions-refined { gap: 6px; }
+  .dz-header .dz-header-actions-refined { gap: 9px; }
   .dz-header .dz-profile-compact .dz-account-summary { display: none; }
   .dz-header .dz-profile .dz-profile-compact.ui-button {
     padding: 4px;
@@ -325,6 +325,16 @@ async function logout() {
     min-width: 42px;
     justify-content: center;
   }
+}
+
+@media (max-width: 370px) {
+  /* Keep the logo and three controls on the same row at 320px. */
+  .dz-header .dz-header-main { padding-inline: 12px; column-gap: 8px; }
+  .dz-header .dz-header-actions-refined { gap: 7px; }
+  .dz-header .dz-logo { font-size: 16px; gap: 4px; }
+  .dz-header .dz-logo-mark { width: 24px; height: 28px; }
+  .dz-header :deep(.dz-language-trigger) { min-width: 60px; padding-inline: 6px; gap: 4px; }
+  .dz-header :deep(.dz-language-trigger .store-icon:last-child) { width: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
