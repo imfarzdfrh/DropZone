@@ -87,13 +87,15 @@ html[dir='rtl'] .dz-category-tiles > a:hover > svg:last-child { transform: trans
   html[dir='rtl'] .dz-hero-hud { left: 12px; }
   .dz-auth-locale { inset-block-start: 16px; inset-inline-end: 18px; }
   html[lang='fa'] .dz-hero h1 { font-size: clamp(36px, 9vw, 48px); }
-  .dz-header-main { padding-inline: 10px; gap: 6px; }
-  .dz-header-actions { gap: 1px; }
   .dz-logo { font-size: 17px; gap: 5px; }
   .dz-logo-mark { width: 25px; height: 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html[dir='rtl'] .ui-drawer[open] .drawer-panel { animation: none !important; }
+}
+
+@media (max-width: 520px) {
+  html[dir='rtl'] .dz-header-nav > .dz-mobile-categories { padding-inline: 4px; }
 }
 
 /* ===== Persian typography ===== */

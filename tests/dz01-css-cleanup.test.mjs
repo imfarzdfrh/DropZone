@@ -6,7 +6,10 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 
 test('catalog content inherits the final shared gap on mobile', () => {
   const css = read('app/assets/css/store.css');
-  assert.equal([...css.matchAll(/\.catalog-product-content\s*\{\s*gap:\s*var\(--dz-space-2\);\s*\}/g)].length, 1);
+  assert.equal([...css.matchAll(/\.catalog-product-content\s*\{\s*gap:\s*var\(--dz-layout-card-gap,\s*12px\);\s*\}/g)].length, 1);
+  assert.doesNotMatch(css, /\.catalog-product-content\s*\{\s*gap:\s*var\(--dz-space-2\)/);
+  assert.match(css, /--dz-layout-card-gap:\s*12px;/);
+  assert.match(css, /@media \(max-width: 760px\)\s*\{\s*\.dz-store\s*\{[^}]*--dz-layout-card-gap:\s*10px;/);
 });
 
 test('setup responsive labels share declarations without expanding media ranges', () => {

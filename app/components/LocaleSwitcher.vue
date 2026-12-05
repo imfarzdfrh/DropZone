@@ -118,9 +118,9 @@ watch(() => route.fullPath, closeMenu);
 
 .dz-language-menu {
   @apply absolute z-[80];
-  top: calc(100% + 9px);
+  top: calc(100% + 12px);
   inset-inline-end: 0;
-  @apply w-[162px] grid gap-[4px] p-[6px];
+  @apply w-[162px] grid gap-[6px] p-[8px];
   color: var(--color-foreground);
   background: var(--color-surface);
   border: 1px solid color-mix(in srgb, var(--color-info-shade-90) 28%, transparent);
@@ -130,8 +130,8 @@ watch(() => route.fullPath, closeMenu);
 
 .dz-language-choice {
   @apply flex items-center justify-between w-full;
-  min-height: 40px;
-  padding: 9px 11px;
+  min-height: 44px;
+  padding: 11px 12px;
   color: var(--color-muted);
   background: transparent;
   border: 0;

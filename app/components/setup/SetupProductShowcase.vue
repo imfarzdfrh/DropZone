@@ -9,8 +9,6 @@ const props = defineProps<{
   liveCommerceEnabled?: boolean;
   accent: string;
   canNavigate?: boolean;
-  modelIndex?: number;
-  modelCount?: number;
 }>();
 const emit = defineEmits<{ previous: []; next: [] }>();
 
@@ -47,16 +45,6 @@ const summary = computed(() => props.part
     :style="{ '--focused-accent': accent, '--focused-model-accent': part?.accent ?? accent }"
     :aria-label="L('Selected product preview', 'پیش‌نمایش محصول انتخاب‌شده')"
   >
-    <div class="focused-product-header">
-      <div class="focused-product-category">
-        <span class="focused-product-category-led" aria-hidden="true" />
-        <span>{{ L('PRODUCT INSPECTOR', 'بررسی محصول') }}</span>
-        <span class="focused-product-header-separator">/</span>
-        <strong>{{ category }}</strong>
-        <span v-if="modelCount" class="focused-product-count">{{ L(`Model ${modelIndex || '—'} of ${modelCount}`, `مدل ${modelIndex || '—'} از ${modelCount}`) }}</span>
-      </div>
-    </div>
-
     <div class="focused-product-content">
         <div class="focused-product-details">
           <div class="focused-product-heading">

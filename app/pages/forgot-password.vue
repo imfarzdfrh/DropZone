@@ -47,6 +47,6 @@ async function send() {
 .auth-action-card h1 { font-size:clamp(23px,3vw,30px); @apply font-extrabold m-[22px_0_12px]; }
 .auth-action-card p { color:var(--color-muted); line-height:1.8; margin:12px 0 }
 .auth-action-back { color:var(--color-primary-tint-25) }
-.auth-action-card form { @apply grid gap-[12px] mt-[22px]; }
+.auth-action-card form { @apply grid gap-[18px] mt-[28px]; }
 .auth-action-card input { @apply w-full text-white; background:var(--color-background); border:1px solid var(--color-info-shade-45); border-radius:10px; padding:13px; direction:ltr }
 </style>

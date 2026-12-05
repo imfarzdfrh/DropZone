@@ -21,7 +21,7 @@ test('common actions delegate to Button while preserving their event and route c
     ['app/components/AddToCartMotionButton.vue', /<Button[\s\S]*?:feedback="pending \|\| phase !== 'idle'"/],
     ['app/pages/cart.vue', /<Button[\s\S]*?class="dzc-checkout" block/],
     ['app/pages/setup-builder.vue', /<Button[^>]*class="studio-save-btn"/],
-    ['app/components/setup/SetupSummaryHeading.vue', /<Button[^>]*class="studio-clear-accept"[^>]*variant="danger"/],
+    ['app/components/setup/SetupCompatibilityReport.vue', /<Button[^>]*variant="outline"[^>]*@click="emit\('fix'/],
     ['app/pages/admin/login.vue', /<Button[^>]*variant="primary"[^>]*type="submit"/],
     ['app/pages/forgot-password.vue', /<Button[^>]*type="submit"/],
     ['app/pages/reset-password.vue', /<Button[^>]*type="submit"/],
