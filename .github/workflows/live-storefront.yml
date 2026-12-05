@@ -13,6 +13,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'tests/**'
+      - 'scripts/**'
       - '.github/workflows/live-storefront.yml'
 
 permissions:
