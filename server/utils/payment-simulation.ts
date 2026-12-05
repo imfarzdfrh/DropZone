@@ -53,12 +53,13 @@ export async function recordSimulationResult(tx:postgres.TransactionSql,customer
   if (verified.id!==input.intentId || verified.status!=='prepared')
     throw createError({statusCode:409,statusMessage:'Simulation intent is no longer active'})
   const [result]=await tx`
-    INSERT INTO commerce_operational_payment_simulations (intent_id,event_key,outcome,amount_toman)
-    SELECT i.id,${input.eventKey},${input.outcome},i.amount_toman
-    FROM commerce_operational_payment_intents i
-    WHERE i.id=${input.intentId}::uuid AND i.expires_at>clock_timestamp()
+    WITH instant AS MATERIALIZED (SELECT clock_timestamp() AS recorded_at)
+    INSERT INTO commerce_operational_payment_simulations (intent_id,event_key,outcome,amount_toman,created_at)
+    SELECT i.id,${input.eventKey},${input.outcome},i.amount_toman,t.recorded_at
+    FROM commerce_operational_payment_intents i CROSS JOIN instant t
+    WHERE i.id=${input.intentId}::uuid AND i.created_at<=t.recorded_at AND i.expires_at>t.recorded_at
       AND NOT EXISTS (SELECT 1 FROM commerce_operational_order_holds h
-        WHERE h.order_id=i.order_id AND (h.state<>'held' OR h.expires_at<=clock_timestamp()))
+        WHERE h.order_id=i.order_id AND (h.state<>'held' OR h.expires_at<=t.recorded_at))
     RETURNING id::text AS id,simulated_reference::text AS simulated_reference,created_at::text AS created_at
   `
   if (!result) throw createError({statusCode:409,statusMessage:'Simulation intent expired'})
