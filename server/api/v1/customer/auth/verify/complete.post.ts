@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
     const [owner] = await tx`SELECT customer_id::text AS customer_id
       FROM commerce_customer_action_tokens
       WHERE purpose = 'verify' AND token_hash = ${hashedToken(token)}
-        AND consumed_at IS NULL AND expires_at > now()`
+        AND consumed_at IS NULL AND expires_at > clock_timestamp()`
     if (!owner) return false
     const [customer] = await tx`SELECT id FROM commerce_customers
       WHERE id = ${String(owner.customer_id)}::uuid FOR UPDATE`
@@ -22,10 +22,10 @@ export default defineEventHandler(async (event) => {
     if (!credential) return false
     // Revalidate the link after locking; concurrent issuance may have replaced it.
     const [t] = await tx`
-      UPDATE commerce_customer_action_tokens SET consumed_at = now()
+      UPDATE commerce_customer_action_tokens SET consumed_at = clock_timestamp()
       WHERE purpose = 'verify' AND token_hash = ${hashedToken(token)}
         AND customer_id = ${String(owner.customer_id)}::uuid
-        AND consumed_at IS NULL AND expires_at > now()
+        AND consumed_at IS NULL AND expires_at > clock_timestamp()
       RETURNING customer_id::text AS customer_id
     `
     if (!t) return false
