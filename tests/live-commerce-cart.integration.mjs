@@ -252,6 +252,16 @@ try {
   assert.equal(cart.subtotal_toman, '33000000')
   assert.equal(cart.items[0].unit_price_toman, '11000000')
 
+  // A zero effective price must keep the line visible but unavailable.
+  await sql`UPDATE commerce_product_variants SET sale_price_toman = 0 WHERE id = ${variant.id}`
+  const unpricedCart = (await (await request('/api/v1/cart', { cookie })).json()).data
+  assert.equal(unpricedCart.count, 3)
+  assert.equal(unpricedCart.items[0].is_available, false)
+  assert.equal(unpricedCart.has_inventory_issues, true)
+  assert.equal(unpricedCart.can_checkout, false)
+  await sql`UPDATE commerce_product_variants SET sale_price_toman = 11000000 WHERE id = ${variant.id}`
+
+
   // Inventory changes do not silently hide cart lines and cannot be purchased.
   await sql`
     UPDATE commerce_product_variants SET stock_on_hand = 1
