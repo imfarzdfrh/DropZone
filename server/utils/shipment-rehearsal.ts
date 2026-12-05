@@ -61,7 +61,7 @@ export async function shipmentRehearsalState(tx:Tx,id:string){
     parcels.reduce((sum,p)=>sum+Number(p.weight_grams),0)===Number(shipment.total_weight_grams))
   const next=eligible&&shipment&&consistent?nextShipmentStep(events.map(e=>String(e.step))):null
   return {order_id:id,order_status:state.order_status,has_physical:!!physical,eligible,
-    can_create:eligible&&!shipment,shipment:shipment?{...shipment,tracking_reference:'TEST-SHIP-'+String(shipment.id)}:null,
+    can_create:eligible&&!shipment,shipment:shipment?{id:String(shipment.id),parcel_count:Number(shipment.parcel_count),total_weight_grams:Number(shipment.total_weight_grams),created_at:String(shipment.created_at),tracking_reference:'TEST-SHIP-'+String(shipment.id)}:null,
     parcels,events,consistent,next_step:next==='dispatch_test'&&!handoff?null:next,...boundary}
 }
 export async function createShipmentRehearsal(tx:Tx,adminId:string,id:string,input:ReturnType<typeof shipmentRehearsalInput>){
