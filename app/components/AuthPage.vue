@@ -78,7 +78,7 @@ async function handleSubmit(event: SubmitEvent) {
         <span class="auth-kicker auth-form-kicker">{{
           isLogin ? t('GOOD TO SEE YOU AGAIN') : t('JOIN THE DROP')
         }}</span>
-        <h1 class="py-3">{{ isLogin ? t('Welcome back.') : t('Create your account') }}</h1>
+        <h1 class="py-3">{{ isLogin ? t('Welcome back.') : t('Create your account.') }}</h1>
         <p v-if="!isLogin || !account.isReal" class="auth-status" role="note">
           {{ account.isReal
             ? (t('Customer sessions are secured. Verify your email from your account; purchases are not available yet.'))
@@ -87,8 +87,8 @@ async function handleSubmit(event: SubmitEvent) {
         <p class="auth-intro">
           {{
             isLogin
-              ? t('Your loadout is waiting. Sign in to pick up where you left off')
-              : t('Keep your games, gear and saved picks in one place. It only takes a minute')
+              ? t('Your loadout is waiting. Sign in to pick up where you left off.')
+              : t('Keep your games, gear and saved picks in one place. It only takes a minute.')
           }}
         </p>
 
