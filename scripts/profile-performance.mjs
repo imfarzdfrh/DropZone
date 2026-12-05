@@ -143,6 +143,8 @@ try {
                 cssRequests: resources.filter((x) => /\.css(?:\?|$)/.test(x.name)).length,
                 jsTransferBytesReported: resources.filter((x) => /\.m?js(?:\?|$)/.test(x.name)).reduce((sum, x) => sum + x.transferSize, 0),
                 cssTransferBytesReported: resources.filter((x) => /\.css(?:\?|$)/.test(x.name)).reduce((sum, x) => sum + x.transferSize, 0),
+                imageTransferBytesReported: resources.filter((x) => x.initiatorType === 'img' || /\.(?:png|jpe?g|webp|avif|gif|svg|ico)(?:[?#]|$)/i.test(x.name)).reduce((sum, x) => sum + x.transferSize, 0),
+                fontTransferBytesReported: resources.filter((x) => /\.(?:woff2?|ttf|otf)(?:[?#]|$)/i.test(x.name)).reduce((sum, x) => sum + x.transferSize, 0),
                 pageHeight: document.documentElement.scrollHeight,
                 pageWidth: document.documentElement.scrollWidth,
                 viewportWidth: window.innerWidth,

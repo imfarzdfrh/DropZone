@@ -39,6 +39,8 @@ for (const result of after.results) {
     `  transferSize reported: ${print(old.transferBytesReported / 1024, ' KB')} → ${print(result.transferBytesReported / 1024, ' KB')}\n` +
     `  CSS transfer (reported): ${print(old.cssTransferBytesReported / 1024, ' KB')} → ${print(result.cssTransferBytesReported / 1024, ' KB')}\n` +
     `  JS transfer (reported): ${print(old.jsTransferBytesReported / 1024, ' KB')} → ${print(result.jsTransferBytesReported / 1024, ' KB')}\n` +
+    `  Image transfer (reported): ${print(old.imageTransferBytesReported / 1024, ' KB')} → ${print(result.imageTransferBytesReported / 1024, ' KB')}\n` +
+    `  Font transfer (reported): ${print(old.fontTransferBytesReported / 1024, ' KB')} → ${print(result.fontTransferBytesReported / 1024, ' KB')}\n` +
     `  LCP: ${print(old.lcpMs, 'ms')} → ${print(result.lcpMs, 'ms')}\n` +
     `  CLS: ${print(old.cls)} → ${print(result.cls)}`,
   );
