@@ -234,7 +234,22 @@ try{
   const newReq=await newRequest('shipping_test_request_key_2')
   assert.equal(newReq.status,200,await newReq.clone().text())
   const newId=(await newReq.json()).data.id
-  const expiredRes=await send(ar+'/requests/'+newId+'/quote',{
+  // A new destination request replaces earlier requests for this customer.
+  const destinationRequest=await send(cr+'/requests',{
+    method:'POST',cookie,body:{request_key:'shipping_test_destination_key_3',province:'Alborz',city:'Karaj'}
+  })
+  assert.equal(destinationRequest.status,200,await destinationRequest.clone().text())
+  const destinationId=(await destinationRequest.json()).data.id
+  assert.equal((await send(ar+'/requests/'+newId+'/package-summary',{cookie:adminCookie})).status,409)
+  assert.equal((await send(ar+'/requests/'+newId+'/quote',{
+    method:'POST',cookie:adminCookie,body:quoteBody
+  })).status,409)
+  const destinationCurrent=(await (await send(cr+'/current',{cookie})).json()).data
+  assert.equal(destinationCurrent.id,destinationId)
+  assert.equal(destinationCurrent.city,'Karaj')
+  assert.equal(destinationCurrent.quote_accepted,false)
+
+  const expiredRes=await send(ar+'/requests/'+destinationId+'/quote',{
     method:'POST',cookie:adminCookie,body:{...quoteBody,source_reference:'CI-SHIP-REF-EXPIRED'}
   })
   assert.equal(expiredRes.status,200,await expiredRes.clone().text())
@@ -243,7 +258,7 @@ try{
     SET created_at=now()-interval '20 minutes',
       expires_at=now()-interval '1 minute'
     WHERE id=${expiring.id}::uuid`
-  assert.equal((await send(cr+'/requests/'+newId+'/accept',{
+  assert.equal((await send(cr+'/requests/'+destinationId+'/accept',{
     method:'POST',cookie,body:{quote_id:expiring.id,expected_fee_toman:'25000'}
   })).status,409,'Expired shipping offers must not be accepted')
   const expiredEstimate=(await (await send(proforma,{cookie})).json()).data

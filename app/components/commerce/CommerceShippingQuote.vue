@@ -40,6 +40,10 @@ const message = ref('')
 const error = ref('')
 let generation = 0
 let requestKey = ''
+let requestDestination = ''
+const destination = computed(() => JSON.stringify([province.value.trim(), city.value.trim()]))
+const matchesDestination = computed(() => !!request.value &&
+  request.value.province === province.value.trim() && request.value.city === city.value.trim())
 
 const cartRevision = computed(() => JSON.stringify({
   customer: account.user.value?.id || null,
@@ -50,6 +54,12 @@ watch(cartRevision, () => {
   generation++
   request.value = null
   requestKey = ''
+  requestDestination = ''
+  busy.value = false
+  error.value = ''
+  message.value = ''
+  province.value = ''
+  city.value = ''
   if (import.meta.client && realCustomer.value && hasPhysical.value) void refresh()
 })
 onMounted(() => { if (realCustomer.value && hasPhysical.value) void refresh() })
@@ -70,8 +80,10 @@ async function refresh() {
       }
     }
   } catch {
-    if (active === generation) error.value =
-      L('Shipping quote service is unavailable.', 'سرویس استعلام ارسال در دسترس نیست.')
+    if (active === generation) {
+      request.value = null
+      error.value = L('Shipping quote service is unavailable.', 'سرویس استعلام ارسال در دسترس نیست.')
+    }
   } finally { if (active === generation) busy.value = false }
 }
 async function createRequest() {
@@ -80,17 +92,26 @@ async function createRequest() {
   busy.value = true
   error.value = ''
   message.value = ''
-  if (!requestKey) requestKey = crypto.randomUUID().replaceAll('-', '')
+  const active = ++generation
+  if (!requestKey || requestDestination !== destination.value) {
+    requestKey = crypto.randomUUID().replaceAll('-', '')
+    requestDestination = destination.value
+  }
   try {
     await api.fetch(api.endpoint('/api/v1/customer/shipping/requests'), {
       method: 'POST',
       body: { request_key: requestKey, province: province.value.trim(), city: city.value.trim() },
     })
+    if (active !== generation) return
+    requestKey = ''
+    requestDestination = ''
+    request.value = null
     message.value = L('Request submitted for manual review. No order was placed.',
       'درخواست برای استعلام دستی ثبت شد؛ هیچ سفارشی ایجاد نشده.')
     busy.value = false
     await refresh()
   } catch (err: unknown) {
+    if (active !== generation) return
     const e = err as { data?: { statusMessage?: string } }
     error.value = e.data?.statusMessage ||
       L('The request could not be saved. Check seller approvals and cart stock.',
@@ -100,22 +121,26 @@ async function createRequest() {
 }
 async function accept() {
   const quote = request.value?.quote
-  if (!request.value?.valid || !quote || quote.expired ||
+  if (!matchesDestination.value || !request.value?.valid || !quote || quote.expired ||
       quote.status !== 'offered' || busy.value) return
   if (!window.confirm(L('Accept this exact indicative shipping fee? No payment is made.',
     'این مبلغ دقیق ارسال را برای بررسی تأیید می‌کنی؟ هیچ پرداختی انجام نمی‌شود.'))) return
   busy.value = true
   error.value = ''
+  message.value = ''
+  const active = ++generation
   try {
     await api.fetch(api.endpoint('/api/v1/customer/shipping/requests/' + request.value.id + '/accept'), {
       method: 'POST',
       body: { quote_id: quote.id, expected_fee_toman: quote.fee_toman },
     })
+    if (active !== generation) return
     message.value = L('Shipping offer accepted for review, not a purchase.',
       'پیشنهاد ارسال برای بازبینی تأیید شد؛ خریدی ثبت نشده.')
     busy.value = false
     await refresh()
   } catch (err: unknown) {
+    if (active !== generation) return
     const e = err as { data?: { statusMessage?: string } }
     error.value = e.data?.statusMessage ||
       L('The quote changed or expired. Refresh and review.', 'پیشنهاد تغییر کرده یا منقضی شده؛ دوباره بررسی کن.')
@@ -166,7 +191,9 @@ const money = (amount: string) => formatToman(amount, fa.value ? 'fa' : 'en')
       <p v-if="error" role="alert" class="dz-shipping-error">{{ error }}</p>
       <p v-if="message" role="status" class="dz-shipping-success">{{ message }}</p>
       <div v-if="request" class="dz-shipping-status">
-        <p v-if="!request.valid" class="dz-shipping-error">
+        <p>{{ L('Quote destination', 'مقصد استعلام') }}: <strong>{{ request.province }} / {{ request.city }}</strong></p>
+        <p v-if="!matchesDestination" class="dz-shipping-error">{{ L('Destination changed. Request a new quote for this destination.', 'مقصد تغییر کرده؛ برای مقصد جدید استعلام بگیر.') }}</p>
+        <p v-else-if="!request.valid" class="dz-shipping-error">
           {{ L('Your cart or product approvals changed. Send a new quote request.',
             'سبد یا تأیید محصول تغییر کرده؛ برای این سبد درخواست جدید بفرست.') }}
         </p>

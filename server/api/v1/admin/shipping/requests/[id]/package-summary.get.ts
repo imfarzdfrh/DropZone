@@ -1,7 +1,7 @@
 import { createError, defineEventHandler, getRouterParam, setHeader } from 'h3'
 import { requireAdmin } from '../../../../../../utils/admin-guard'
 import { useCommerceDb } from '../../../../../../utils/commerce-db'
-import { currentShippingCart, requireShippingQuotesEnabled, shippingUuid } from '../../../../../../utils/checkout-shipping'
+import { currentShippingCart, requireLatestShippingRequest, requireShippingQuotesEnabled, shippingUuid } from '../../../../../../utils/checkout-shipping'
 
 export default defineEventHandler(async event => {
   setHeader(event, 'Cache-Control', 'private, no-store')
@@ -20,6 +20,7 @@ export default defineEventHandler(async event => {
     `
     if (!request) throw createError({ statusCode: 404, statusMessage: 'Shipping request not found' })
     if (!request.fresh) throw createError({ statusCode: 409, statusMessage: 'Shipping request expired' })
+    await requireLatestShippingRequest(tx, String(request.customer_id), id)
     const current = await currentShippingCart(tx, String(request.customer_id))
     if (current.cart_id !== request.cart_id || current.fingerprint !== request.cart_fingerprint ||
         current.subtotal_toman !== request.subtotal_toman)
