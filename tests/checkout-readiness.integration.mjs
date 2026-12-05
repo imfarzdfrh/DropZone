@@ -138,6 +138,39 @@ try {
     WHERE customer_id = ${customer.id}
   `
   const reviewPath = '/api/v1/admin/product-approvals/' + product.id
+  // Catalog review must agree with effective checkout prices and public visibility.
+  const queuePath = '/api/v1/admin/catalog-review?q=preflight-ci-product'
+  assert.equal((await request(queuePath)).status, 401)
+  const readQueue = async (path = queuePath) => {
+    const response = await request(path, { cookie: adminCookie })
+    assert.equal(response.status, 200)
+    assert.match(response.headers.get('cache-control') || '', /no-store/)
+    return response.json()
+  }
+  const queueBefore = await readQueue()
+  assert.equal(queueBefore.data.length, 1)
+  assert.equal(queueBefore.data[0].has_priced_stock, true)
+  assert.equal(queueBefore.data[0].category_active, true)
+  await sql`UPDATE commerce_product_variants SET sale_price_toman = 0 WHERE id = ${variant.id}`
+  const zeroPriceQueue = await readQueue()
+  assert.equal(zeroPriceQueue.data[0].has_priced_stock, false)
+  assert.equal(zeroPriceQueue.summary.visual_catalog_candidates,
+    queueBefore.summary.visual_catalog_candidates - 1)
+  const zeroPriceReview = await request(reviewPath, { cookie: adminCookie })
+  assert.equal(zeroPriceReview.status, 200)
+  const zeroPriceSnapshot = (await zeroPriceReview.json()).data
+  assert.equal(zeroPriceSnapshot.ready_for_review, false)
+  assert.equal(zeroPriceSnapshot.checks.priced_and_available_variant, false)
+  await sql`UPDATE commerce_product_variants SET sale_price_toman = 450000 WHERE id = ${variant.id}`
+  await sql`UPDATE commerce_categories SET is_active = false WHERE id = ${category.id}`
+  const hiddenQueue = await readQueue(queuePath + '&issue=inactive')
+  assert.equal(hiddenQueue.data.length, 1)
+  assert.equal(hiddenQueue.data[0].category_active, false)
+  assert.equal(hiddenQueue.summary.visual_catalog_candidates,
+    queueBefore.summary.visual_catalog_candidates - 1)
+  assert.equal(hiddenQueue.summary.active_products, queueBefore.summary.active_products - 1)
+  await sql`UPDATE commerce_categories SET is_active = true WHERE id = ${category.id}`
+  assert.equal((await readQueue(queuePath + '&issue=inactive')).data.length, 0)
   const adminReview = await request(reviewPath, { cookie: adminCookie })
   assert.equal(adminReview.status, 200)
   const readyFingerprint = (await adminReview.json()).data.fingerprint
