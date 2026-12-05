@@ -50,7 +50,7 @@ try {
     '004_live_carts','005_customer_auth','006_customer_recovery',
     '007_customer_profile','009_product_approval_audit',
     '011_operational_order_foundation','012_checkout_shipping_quotes','013_shipping_package_profiles',
-    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents','017_operational_payment_simulations','018_operational_payment_refunds','019_order_item_fulfillment_kind'
+    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents','017_operational_payment_simulations','018_operational_payment_refunds','019_order_item_fulfillment_kind','020_fulfillment_rehearsal_events'
   ]) await sql.unsafe(readFileSync('server/db/migrations/'+name+'.sql','utf8'))
 
   const [category]=await sql`
@@ -287,6 +287,33 @@ try {
   assert.equal((await sql`SELECT COUNT(*)::integer AS count FROM commerce_payments WHERE order_id=${draft.id}`)[0].count,0)
   assert.equal((await sql`SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}`)[0].stock_reserved,2)
   await assert.rejects(sql`UPDATE commerce_operational_payment_simulations SET outcome='simulated_failure' WHERE intent_id=${simulationBody.intent_id}`,/result is immutable/)
+  const rehearsalPath='/api/v1/admin/orders/'+draft.id+'/fulfillment-rehearsal'
+  const rehearsalBody={kind:'digital',step:'reviewed',request_key:'op_rehearsal_review_ci'}
+  const rehearse=(body=rehearsalBody)=>request(rehearsalPath,{method:'POST',cookie:'dz_admin_session='+adminToken,body})
+  assert.equal((await request(rehearsalPath)).status,401)
+  const beforeRehearsal=await request(rehearsalPath,{cookie:'dz_admin_session='+adminToken})
+  assert.equal(beforeRehearsal.status,200,await beforeRehearsal.clone().text())
+  assert.equal((await beforeRehearsal.json()).data.eligible,true)
+  assert.equal((await rehearse({...rehearsalBody,step:'handoff_rehearsed'})).status,409)
+  assert.equal((await rehearse({...rehearsalBody,kind:'physical'})).status,409)
+  const reviewAttempts=await Promise.all([rehearse(),rehearse()])
+  for(const response of reviewAttempts)assert.equal(response.status,200,await response.clone().text())
+  const reviews=await Promise.all(reviewAttempts.map(response=>response.json()))
+  assert.equal(reviews[0].data.event_id,reviews[1].data.event_id)
+  assert.deepEqual(reviews.map(result=>result.data.replayed).sort(),[false,true])
+  assert.equal((await rehearse({...rehearsalBody,step:'prepared'})).status,409)
+  for(const step of ['prepared','handoff_rehearsed']){
+    const response=await rehearse({kind:'digital',step,request_key:'op_rehearsal_'+step+'_ci'})
+    assert.equal(response.status,200,await response.clone().text())
+  }
+  const rehearsed=(await (await request(rehearsalPath,{cookie:'dz_admin_session='+adminToken})).json()).data
+  assert.deepEqual(rehearsed.groups[0].events.map(event=>event.step),['reviewed','prepared','handoff_rehearsed'])
+  assert.equal(rehearsed.groups[0].next_step,null)
+  assert.equal(rehearsed.live_fulfillment_enabled,false)
+  assert.equal(rehearsed.payment_verified,false)
+  assert.equal((await sql`SELECT status FROM commerce_orders WHERE id=${draft.id}`)[0].status,'pending_payment')
+  assert.equal((await sql`SELECT COUNT(*)::integer AS count FROM commerce_shipments WHERE order_id=${draft.id}`)[0].count,0)
+  assert.equal((await sql`SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}`)[0].stock_reserved,2)
   // A mismatched reservation must not release stock or close the order.
   await sql`UPDATE commerce_operational_order_holds SET quantity=1 WHERE order_id=${draft.id}`
   assert.equal((await cancel(oneToken,draft.id)).status,409)
@@ -297,6 +324,10 @@ try {
   assert.equal((await (await cancel(oneToken,draft.id)).json()).data.replayed,true)
   const cancellationEvents=await sql`SELECT event_type FROM commerce_operational_order_events WHERE order_id=${draft.id} ORDER BY id`
   assert.deepEqual(cancellationEvents.map(e=>e.event_type),['reserved','customer_cancelled'])
+  const cancelledRehearsal=(await (await request(rehearsalPath,{cookie:'dz_admin_session='+adminToken})).json()).data
+  assert.equal(cancelledRehearsal.eligible,false)
+  assert.equal(cancelledRehearsal.groups[0].events.length,3)
+
   const cancelledIntent=await prepare()
   assert.equal(cancelledIntent.status,200,await cancelledIntent.clone().text())
   assert.equal((await cancelledIntent.json()).data.status,'cancelled')
