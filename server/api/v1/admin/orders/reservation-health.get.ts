@@ -27,7 +27,7 @@ export default defineEventHandler(async event => {
         expired_orders: Number(counts?.expired_orders || 0),
         inconsistent_orders: Number(counts?.inconsistent_orders || 0),
         sweeper_configured: process.env.DROPZONE_INTERNAL_SWEEPER_ENABLED === 'true' &&
-          (process.env.DROPZONE_INTERNAL_SWEEPER_SECRET || '').length >= 32,
+          /^[\x21-\x7e]{32,512}$/.test(process.env.DROPZONE_INTERNAL_SWEEPER_SECRET || ''),
         public_checkout_enabled: false as const,
         payment_enabled: false as const,
       },
