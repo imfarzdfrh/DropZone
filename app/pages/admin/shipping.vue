@@ -22,6 +22,26 @@ interface RequestRow {
 }
 const rows=ref<RequestRow[]>([])
 const selected=ref<RequestRow|null>(null)
+interface PackageSummary {
+  physical_units:number
+  measured_weight_grams:number
+  fragile_units:number
+  lines:Array<{
+    variant_id:string; sku:string; quantity:number; weight_grams:number
+    length_mm:number; width_mm:number; height_mm:number; fragile:boolean; revision:number
+  }>
+}
+const packageSummary=ref<PackageSummary|null>(null)
+const summaryLoading=ref(false)
+const summaryReady=ref(false)
+let summaryVersion=0
+function clearSummary(){
+  summaryVersion++
+  packageSummary.value=null
+  summaryReady.value=false
+  summaryLoading.value=false
+}
+const weightKg=(grams:number)=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:3}).format(grams/1000)
 const page=ref(1)
 const total=ref(0)
 const loading=ref(false)
@@ -38,14 +58,16 @@ const valid=computed(()=>form.carrier_name.trim().length>=2 &&
   BigInt(form.fee_toman || '0')<=20000000n && form.source_confirmed)
 const money=(amount:string)=>formatToman(amount,'fa')
 async function load() {
+  if(loading.value)return
   loading.value=true
+  selected.value=null
+  clearSummary()
   error.value=''
   try {
     const response=await api.fetch<{data:RequestRow[],pagination:{total:number}}>(
       api.endpoint('/api/v1/admin/shipping/requests'),{query:{page:page.value,limit:20}})
     rows.value=response.data
     total.value=response.pagination.total
-    if(selected.value) selected.value=rows.value.find(r=>r.id===selected.value?.id)||null
   } catch (err:unknown) {
     rows.value=[]
     const details=err as {data?:{statusMessage?:string}}
@@ -53,7 +75,9 @@ async function load() {
       'بارگذاری درخواست‌های ارسال ممکن نشد. فعال‌بودن سرویس و Migration 012 را بررسی کن.'
   } finally {loading.value=false}
 }
-function choose(row:RequestRow) {
+async function choose(row:RequestRow) {
+  if(saving.value||loading.value)return
+  clearSummary()
   selected.value=row
   notice.value=''
   error.value=''
@@ -62,9 +86,23 @@ function choose(row:RequestRow) {
   form.source_reference=''
   form.fee_toman=''
   form.source_confirmed=false
+  const version=summaryVersion
+  summaryLoading.value=true
+  try {
+    const result=await api.fetch<{data:{request_id:string,package_summary:PackageSummary|null}}>(
+      api.endpoint('/api/v1/admin/shipping/requests/'+row.id+'/package-summary'))
+    if(version!==summaryVersion||result.data.request_id!==row.id)return
+    packageSummary.value=result.data.package_summary
+    summaryReady.value=true
+  } catch {
+    if(version===summaryVersion)
+      error.value='اطلاعات فعلی مرسوله قابل تأیید نیست. در صورت تغییر سبد یا انقضا، درخواست جدید لازم است.'
+  } finally {
+    if(version===summaryVersion)summaryLoading.value=false
+  }
 }
 async function quote() {
-  if(!selected.value||!valid.value||saving.value||selected.value.quote_status==='accepted')return
+  if(!selected.value||!summaryReady.value||summaryLoading.value||!valid.value||saving.value||selected.value.quote_status==='accepted')return
   if(!window.confirm('آیا مبلغ را از یک منبع واقعی بیرونی استعلام کرده‌ای؟ صرفاً برای پیش‌نمایش ثبت می‌شود و دریافت وجه غیرفعال است.'))return
   saving.value=true
   error.value=''
@@ -97,7 +135,7 @@ onMounted(()=>{void load()})
         <h1 class="dzadmin-heading">استعلام هزینه ارسال</h1>
         <p class="dzadmin-description">ثبت مبلغ استعلام‌شده برای سبد دارای کالای فیزیکی؛ بدون اتصال خودکار شرکت حمل و بدون دریافت پول.</p>
       </div>
-      <button class="dzadmin-button secondary" type="button" :disabled="loading" @click="load">تازه‌سازی</button>
+      <button class="dzadmin-button secondary" type="button" :disabled="loading||saving" @click="load">تازه‌سازی</button>
     </header>
     <section class="dz-ship-admin-warning">
       این بخش هنوز استعلام مستقیم از شرکت حمل‌ونقل ندارد. فقط بعد از گرفتن نرخ قابل‌پیگیری از منبع بیرونی، نام شرکت، خدمت و شماره مرجع را وارد کن.
@@ -120,30 +158,47 @@ onMounted(()=>{void load()})
             <small>{{ new Date(row.created_at).toLocaleString('fa-IR') }}</small>
           </div>
           <div class="dz-ship-admin-side">
-            <span v-if="row.quote_status==='accepted'">تأییدشده توسط مشتری</span>
-            <span v-else-if="row.quote_status==='offered' && row.quote_expired">استعلام منقضی</span>
+            <span v-if="row.quote_expired">استعلام منقضی</span>
+            <span v-else-if="row.quote_status==='accepted'">تأییدشده توسط مشتری</span>
             <span v-else-if="row.quote_status==='offered'">در انتظار تأیید مشتری</span>
             <span v-else>بدون استعلام</span>
             <strong v-if="row.fee_toman">{{ money(row.fee_toman) }} تومان</strong>
-            <button type="button" class="dzadmin-button secondary" @click="choose(row)">بررسی درخواست</button>
+            <button type="button" class="dzadmin-button secondary" :disabled="saving||loading" @click="choose(row)">بررسی درخواست</button>
           </div>
         </article>
       </div>
       <div class="dzadmin-actions dz-ship-pages">
         <button
-          type="button" class="dzadmin-button ghost" :disabled="page<=1||loading"
+          type="button" class="dzadmin-button ghost" :disabled="page<=1||loading||saving"
           @click="page--;load()">صفحه قبل</button>
         <span>صفحه {{ page }} · مجموع {{ total }} درخواست</span>
         <button
-          type="button" class="dzadmin-button ghost" :disabled="loading||page*20>=total"
+          type="button" class="dzadmin-button ghost" :disabled="loading||saving||page*20>=total"
           @click="page++;load()">صفحه بعد</button>
       </div>
     </section>
     <section v-if="selected" class="dzadmin-card dz-ship-admin-form">
       <h2>ثبت نرخ برای {{ selected.province }} / {{ selected.city }}</h2>
       <p class="dzadmin-note">مدیر باید نرخ واقعی و قابل استناد را بررسی کند. این عدد در سفارش بانکی یا موجودی اعمال نمی‌شود.</p>
+      <p v-if="summaryLoading" role="status">در حال بررسی مشخصات مرسوله…</p>
+      <section v-else-if="packageSummary" class="dz-ship-package-summary">
+        <h3>مشخصات اندازه‌گیری‌شده برای استعلام</h3>
+        <div class="dz-ship-package-metrics">
+          <span>تعداد واحد فیزیکی: <strong>{{ packageSummary.physical_units }}</strong></span>
+          <span>مجموع وزن بسته‌بندی تکی: <strong>{{ weightKg(packageSummary.measured_weight_grams) }} کیلوگرم</strong></span>
+          <span>واحد شکستنی: <strong>{{ packageSummary.fragile_units }}</strong></span>
+        </div>
+        <div v-for="line in packageSummary.lines" :key="line.variant_id" class="dz-ship-package-line">
+          <strong dir="ltr">{{ line.sku }}</strong>
+          <span>{{ line.quantity }} عدد · هر واحد {{ weightKg(line.weight_grams) }} کیلوگرم</span>
+          <span dir="ltr">{{ line.length_mm }} × {{ line.width_mm }} × {{ line.height_mm }} mm</span>
+          <small v-if="line.fragile">شکستنی</small>
+        </div>
+        <p class="dzadmin-note">تعداد کارتن نهایی، وزن تجمیعی و وزن حجمی باید طبق بسته‌بندی واقعی و قواعد شرکت حمل تعیین شود. این اطلاعات نرخ ارسال نیست.</p>
+      </section>
+      <p v-else-if="summaryReady" class="dzadmin-note">کنترل مشخصات بسته‌بندی فعال نیست؛ برای استعلام، اطلاعات واقعی مرسوله را جداگانه بررسی کن.</p>
       <p v-if="selected.quote_status==='accepted'" class="dzadmin-note">مشتری این پیشنهاد را پذیرفته؛ امکان جایگزینی آن وجود ندارد. در صورت تغییر سبد، درخواست جدید لازم است.</p>
-      <form v-else class="dz-ship-form" @submit.prevent="quote">
+      <form v-else-if="summaryReady" class="dz-ship-form" @submit.prevent="quote">
         <label>شرکت حمل
           <input v-model.trim="form.carrier_name" maxlength="100" required placeholder="نام شرکت حمل‌ونقل">
         </label>
@@ -160,7 +215,7 @@ onMounted(()=>{void load()})
           <input v-model="form.source_confirmed" type="checkbox">
           تأیید می‌کنم مبلغ را از منبع حمل‌ونقل بررسی کرده‌ام و تخمینی تصادفی نیست.
         </label>
-        <button class="dzadmin-button primary" type="submit" :disabled="!valid||saving">
+        <button class="dzadmin-button primary" type="submit" :disabled="!summaryReady||!valid||saving||summaryLoading">
           {{ saving ? 'در حال ثبت…' : 'ثبت پیشنهاد ارسال ۱۵ دقیقه‌ای' }}
         </button>
       </form>
@@ -186,5 +241,8 @@ onMounted(()=>{void load()})
 .dz-ship-consent{display:flex!important;flex-direction:row;align-items:start;grid-column:1/-1;line-height:1.8}
 .dz-ship-consent input{accent-color:#87dec9}
 .dz-ship-form .dzadmin-button{justify-self:start}
+.dz-ship-package-summary{display:grid;gap:12px;padding:16px;border:1px solid #416979;border-radius:12px}
+.dz-ship-package-metrics,.dz-ship-package-line{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.dz-ship-package-line{padding:10px 0;border-top:1px solid #3c526a;font-size:13px}
 @media(max-width:650px){.dz-ship-form{grid-template-columns:1fr}}
 </style>

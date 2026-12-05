@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { createError } from 'h3'
 import type postgres from 'postgres'
 import { catalogApprovalSnapshot, latestCatalogApproval } from './catalog-approval'
+import { summarizeShipment, type ShipmentPackageLine } from './shipment-summary'
 
 type Sql = postgres.Sql | postgres.TransactionSql
 type Tx = postgres.TransactionSql
@@ -42,6 +43,7 @@ export interface ShippingCartState {
   subtotal_toman: string
   physical_items: number
   items: number
+  package_summary: ReturnType<typeof summarizeShipment> | null
 }
 
 /** An advisory cart identity, NOT a final payable quote or inventory hold.
@@ -55,7 +57,7 @@ export async function currentShippingCart(sql: Sql, customerId: string): Promise
   `
   if (!cart) throw createError({ statusCode: 409, statusMessage: 'Cart is empty' })
   const lines = await sql`
-    SELECT ci.variant_id::text AS variant_id, ci.quantity,
+    SELECT ci.variant_id::text AS variant_id, ci.quantity, v.sku,
       p.id::text AS product_id, p.kind, p.status AS product_status,
       c.is_active AS category_active, v.is_active AS variant_active,
       v.price_toman::text AS regular_toman,
@@ -73,6 +75,7 @@ export async function currentShippingCart(sql: Sql, customerId: string): Promise
   let physical = 0
   let subtotal = 0n
   const revision: unknown[] = []
+  const packageLines: ShipmentPackageLine[] = []
   const reviewed = new Map<string, string>()
   const requirePackages = process.env.DROPZONE_SHIPPING_PACKAGE_PROFILES_ENABLED === 'true'
   // Load all package profiles in one query, and never query the optional
@@ -93,6 +96,12 @@ export async function currentShippingCart(sql: Sql, customerId: string): Promise
       const pack = packages.get(String(row.variant_id))
       if (!pack) throw createError({
         statusCode: 409, statusMessage: 'Verified package dimensions are missing for a physical SKU',
+      })
+      packageLines.push({
+        variant_id: String(row.variant_id), sku: String(row.sku), quantity: Number(row.quantity),
+        weight_grams: Number(pack.weight_grams), length_mm: Number(pack.length_mm),
+        width_mm: Number(pack.width_mm), height_mm: Number(pack.height_mm),
+        fragile: Boolean(pack.fragile), revision: Number(pack.revision),
       })
       // Dimensions and weight are included to expire a quote after any update.
       revision.push(['package', String(row.variant_id), Number(pack.weight_grams),
@@ -125,6 +134,7 @@ export async function currentShippingCart(sql: Sql, customerId: string): Promise
   return {
     cart_id:String(cart.id),fingerprint:createHash('sha256').update(JSON.stringify(revision)).digest('hex'),
     subtotal_toman:subtotal.toString(),physical_items:physical,items:lines.length,
+    package_summary: requirePackages ? summarizeShipment(packageLines) : null,
   }
 }
 
