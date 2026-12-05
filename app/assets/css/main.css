@@ -2470,7 +2470,7 @@ button {
 }
 .auth-intro {
   max-width: 350px;
-  margin: 10px 0 28px;
+  margin: 14px 0 36px;
   color: var(--color-muted);
   font-size: 12px;
   line-height: 1.7;
@@ -2478,12 +2478,12 @@ button {
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 17px;
+  gap: 24px;
 }
 .auth-field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 .auth-field > span:first-child {
   color: var(--color-foreground);
@@ -2569,7 +2569,7 @@ button {
 }
 .auth-submit { margin-top: 2px; }
 .auth-status {
-  margin: -6px 0 0;
+  margin: 4px 0 0;
   color: var(--color-primary-tint-25);
   font-size: 11px;
 }
@@ -2689,11 +2689,11 @@ button {
     font-size: 31px;
   }
   .auth-intro {
-    margin-bottom: 24px;
+    margin-bottom: 30px;
     font-size: 11px;
   }
   .auth-form {
-    gap: 15px;
+    gap: 20px;
   }
   .auth-safe-note {
     margin-top: 29px;

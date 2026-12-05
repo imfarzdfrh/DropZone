@@ -16,10 +16,10 @@
 }
 h1 {
   @apply font-extrabold text-[26px];
-  margin: 0 0 18px;
+  margin: 0 0 24px;
 }
 p {
   color: var(--color-muted);
   line-height: 1.8;
-  margin-bottom: 24px;
+  margin-bottom: 30px;
 }

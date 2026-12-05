@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   browser-visual:
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'work/performance-deep-audit-20261024' || startsWith(github.head_ref, 'refactor/css-') || github.head_ref == 'refactor/dz-01-technical-cleanup'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'work/performance-deep-audit-20261024' || startsWith(github.head_ref, 'refactor/css-') || github.head_ref == 'refactor/dz-01-technical-cleanup' || github.head_ref == 'refactor/dz-02-reconcile-main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
