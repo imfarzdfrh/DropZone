@@ -50,7 +50,7 @@ try {
     '004_live_carts','005_customer_auth','006_customer_recovery',
     '007_customer_profile','009_product_approval_audit',
     '011_operational_order_foundation','012_checkout_shipping_quotes','013_shipping_package_profiles',
-    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents','017_operational_payment_simulations','018_operational_payment_refunds','019_order_item_fulfillment_kind','020_fulfillment_rehearsal_events','021_digital_license_rehearsal','022_physical_shipment_rehearsal','023_physical_return_rehearsal'
+    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents','017_operational_payment_simulations','018_operational_payment_refunds','019_order_item_fulfillment_kind','020_fulfillment_rehearsal_events','021_digital_license_rehearsal','022_physical_shipment_rehearsal','023_physical_return_rehearsal','024_customer_rehearsal_notification_reads'
   ]) await sql.unsafe(readFileSync('server/db/migrations/'+name+'.sql','utf8'))
 
   const [category]=await sql`
@@ -757,6 +757,41 @@ try {
   assert.deepEqual(historicalReturn.request,returned.request)
   assert.equal(historicalReturn.can_request,false)
   assert.equal(historicalReturn.can_review,false)
+  const notificationsPath='/api/v1/sandbox/notifications'
+  const readNotifications=token=>request(notificationsPath,{cookie:cookie(token)})
+  const acknowledge=(key,token=oneToken,origin=base)=>request(notificationsPath,{method:'POST',cookie:cookie(token),body:{event_key:key},origin})
+  assert.equal((await request(notificationsPath)).status,401)
+  const notificationsResponse=await readNotifications(oneToken)
+  assert.equal(notificationsResponse.status,200,await notificationsResponse.clone().text())
+  assert.match(notificationsResponse.headers.get('cache-control')||'',/no-store/)
+  const notificationFeed=(await notificationsResponse.json()).data
+  assert.equal(notificationFeed.simulation_only,true)
+  assert.equal(notificationFeed.external_delivery_enabled,false)
+  assert.equal(notificationFeed.payment_verified,false)
+  assert.equal(notificationFeed.limit,50)
+  assert.ok(notificationFeed.notifications.length<=50)
+  assert.equal(notificationFeed.unread_recent,notificationFeed.notifications.length)
+  assert.equal(new Set(notificationFeed.notifications.map(item=>item.event_key)).size,notificationFeed.notifications.length)
+  const shipmentNotices=notificationFeed.notifications.filter(item=>item.order_id===shipmentDraft.id)
+  for(const kind of ['reserved','simulated_success','shipment_created_test','packed_test','dispatch_test','delivery_test','return_requested_test','approved_test','customer_cancelled'])
+    assert.ok(shipmentNotices.some(item=>item.kind===kind),'Missing notification '+kind)
+  assert.ok(notificationFeed.notifications.some(item=>item.order_id===draft.id&&item.kind==='digital_allocated_test'))
+  assert.ok(notificationFeed.notifications.some(item=>item.order_id===draft.id&&item.kind==='refund_recorded_test'))
+  const target=shipmentNotices.find(item=>item.kind==='approved_test')
+  const otherFeed=(await (await readNotifications(twoToken)).json()).data
+  assert.ok(!otherFeed.notifications.some(item=>item.order_id===shipmentDraft.id))
+  assert.equal((await acknowledge(target.event_key,twoToken)).status,404)
+  assert.equal((await acknowledge(target.event_key,oneToken,'https://evil.test')).status,403)
+  assert.equal((await acknowledge('invalid')).status,400)
+  const readAttempts=await Promise.all([acknowledge(target.event_key),acknowledge(target.event_key)])
+  for(const response of readAttempts)assert.equal(response.status,200,await response.clone().text())
+  const refreshedFeed=(await (await readNotifications(oneToken)).json()).data
+  assert.equal(refreshedFeed.unread_recent,notificationFeed.unread_recent-1)
+  assert.ok(refreshedFeed.notifications.find(item=>item.event_key===target.event_key).read_at)
+  assert.equal((await sql`SELECT COUNT(*)::integer AS count FROM commerce_rehearsal_notification_reads WHERE event_key=${target.event_key}`)[0].count,1)
+  for(const field of ['request_key','admin_id','shipping_address','phone','simulated_reference','amount_toman'])
+    assert.ok(!JSON.stringify(refreshedFeed).includes(field))
+
 
 
 
@@ -828,6 +863,9 @@ try {
 
   const expiryEvents=await sql`SELECT event_type FROM commerce_operational_order_events WHERE order_id=${expiryDraft.id} ORDER BY id`
   assert.deepEqual(expiryEvents.map(e=>e.event_type),['reserved','hold_expired'])
+  const expiryNotices=(await (await readNotifications(winner.token)).json()).data
+  assert.ok(expiryNotices.notifications.some(item=>item.order_id===expiryDraft.id&&item.kind==='hold_expired'))
+
   const historyPath='/api/v1/admin/orders/reservation-events'
   assert.equal((await request(historyPath)).status,401)
   const historyResponse=await request(historyPath,{cookie:'dz_admin_session='+adminToken})
