@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import postgres from 'postgres'
+import { sweeperConfig, runSweeper } from '../scripts/order-sweeper-runner.mjs'
 
 const connection=process.env.DROPZONE_TEST_DATABASE_URL
 if (!connection || new URL(connection).pathname!=='/dropzone_ci')
@@ -407,6 +408,16 @@ try {
   const sweptAgain=await request(sweepPath,{method:'POST',token:cronSecret})
   assert.equal(sweptAgain.status,200)
   assert.equal((await sweptAgain.json()).data.expired_orders,0)
+  // Exercise the real runner against the disposable local endpoint only.
+  const runnerReport=await runSweeper(sweeperConfig({
+    DROPZONE_SWEEPER_ORIGIN:base,DROPZONE_INTERNAL_SWEEPER_SECRET:cronSecret,
+    DROPZONE_SWEEPER_MAX_BATCHES:'1',
+  }))
+  assert.equal(runnerReport.batches,1)
+  assert.equal(runnerReport.expired_orders,0)
+  assert.equal(runnerReport.reconciliation_required,0)
+  assert.equal(runnerReport.outcome,'complete')
+
   const expiryEvents=await sql`SELECT event_type FROM commerce_operational_order_events WHERE order_id=${expiryDraft.id} ORDER BY id`
   assert.deepEqual(expiryEvents.map(e=>e.event_type),['reserved','hold_expired'])
   const historyPath='/api/v1/admin/orders/reservation-events'
