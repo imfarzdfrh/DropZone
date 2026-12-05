@@ -52,7 +52,10 @@ onMounted(() => { void load() })
         <h1 class="dzadmin-heading">سفارش‌های فروشگاه</h1>
         <p class="dzadmin-description">مشاهده سفارش‌های ثبت‌شده در دیتابیس، بدون تغییر وضعیت پرداخت یا موجودی.</p>
       </div>
-      <button type="button" class="dzadmin-button secondary" :disabled="loading" @click="load">به‌روزرسانی فهرست</button>
+      <div class="dzadmin-actions">
+        <NuxtLink class="dzadmin-button ghost" to="/admin/live-order-holds">سلامت رزروهای سفارش</NuxtLink>
+        <button type="button" class="dzadmin-button secondary" :disabled="loading" @click="load">به‌روزرسانی فهرست</button>
+      </div>
     </div>
 
     <section class="dzadmin-card">
