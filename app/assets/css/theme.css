@@ -82,9 +82,10 @@
     color-mix(in srgb, var(--color-raised) 86%, transparent),
     var(--dz-panel-fill) 56%,
     color-mix(in srgb, var(--color-background) 94%, transparent));
-  --dz-panel-border: color-mix(in srgb, var(--color-border) 82%, var(--color-foreground));
-  --dz-panel-shadow: 0 5px 16px color-mix(in srgb, var(--color-black) 17%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--color-white) 4%, transparent);
-  --dz-panel-hover-shadow: 0 8px 22px color-mix(in srgb, var(--color-black) 24%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--color-white) 6%, transparent);
+  /* Reserve the existing edge geometry without drawing a visible line. */
+  --dz-panel-border: transparent;
+  --dz-panel-shadow: 0 5px 16px color-mix(in srgb, var(--color-black) 18%, transparent),
+    0 0 18px color-mix(in srgb, var(--color-foreground) 3%, transparent);
+  --dz-panel-hover-shadow: 0 8px 22px color-mix(in srgb, var(--color-black) 23%, transparent),
+    0 0 22px color-mix(in srgb, var(--color-foreground) 5%, transparent);
 }

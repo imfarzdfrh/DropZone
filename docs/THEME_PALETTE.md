@@ -10,4 +10,6 @@ Run `npm test` and `npm run audit:theme` after changing the palette. Browser rev
 
 ## Shared glass surfaces
 
-The `--dz-panel-*` values in `theme.css` control the translucent gradient, neutral border, subtle inset highlight and shadows for shared `Card.vue` and legacy storefront, account, checkout, builder and admin panels. Keep layout, radius, state-specific colors and artwork independent. Do not apply a separate backdrop blur to every product tile; preserve existing intentional overlays and media treatments.
+The `--dz-panel-*` values in `theme.css` control the translucent gradient, transparent decorative edge and subtle ambient shadows for shared `Card.vue` and legacy storefront, account, checkout, builder and admin panels. Keep layout, radius, state-specific colors and artwork independent. Do not apply a separate backdrop blur to every product tile; preserve existing intentional overlays and media treatments.
+
+Decorative box edges now use `--dz-panel-border: transparent` to retain layout without a visible stroke. A small neutral ambient glow replaces the stroke. `ui-controls.css` also applies this policy to named legacy panels and controls, including scoped page styles. Editable fields and their wrappers keep the existing border/focus behavior. Selection and conflict indicators retain tinted backgrounds or glows, and forced-colors mode is excluded from the override.

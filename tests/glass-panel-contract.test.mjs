@@ -10,6 +10,7 @@ test('glass surfaces share palette-derived fill, edge and subtle shadows', () =>
   }
   assert.match(theme, /--dz-panel-background: linear-gradient/);
   assert.match(theme, /--dz-panel-fill: color-mix\(in srgb, var\(--color-surface\)/);
+  assert.match(theme, /--dz-panel-border: transparent;/);
   assert.match(theme, /--dz-panel-shadow: 0 5px 16px/);
   const card = read('app/components/ui/Card.vue');
   assert.match(card, /background: var\(--dz-panel-background\)/);
@@ -41,4 +42,20 @@ test('legacy and live panels consume the same surface tokens', () => {
       && match[2].includes('var(--dz-panel-border)')
       && match[2].includes('var(--dz-panel-shadow)')), path + ': ' + selector);
   }
+});
+
+test('decorative edges are invisible while field and focus borders stay independent', () => {
+  const css = read('app/assets/css/ui-controls.css');
+  const policy = css.slice(css.indexOf('/* Borderless surface policy.'));
+  assert.match(policy, /@media not all and \(forced-colors: active\)/);
+  assert.match(policy, /:not\(input, select, textarea, \[role='textbox'\], \[role='combobox'\]\)/);
+  assert.match(policy, /border-color: var\(--dz-panel-border\) !important/);
+  assert.match(policy, /box-shadow: var\(--dz-panel-shadow\) !important/);
+  assert.match(policy, /\.dz-social-link/);
+  assert.match(policy, /\.studio-product-tile\.selected/);
+  assert.match(css, /border: 1px solid Highlight !important/);
+  assert.match(read('app/utils/uiFieldClasses.ts'), /border border-border/);
+  const button = read('app/components/ui/Button.vue');
+  assert.match(button, /border border-transparent/);
+  assert.match(button, /focus-visible:ring-2/);
 });

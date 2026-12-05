@@ -32,20 +32,20 @@ const props = withDefaults(defineProps<Props>(), {
 
 const buttonClasses = computed(() => [
   'group/button ui-button relative isolate inline-flex items-center justify-center gap-2 overflow-hidden text-center cursor-pointer touch-manipulation',
-  'rounded-[var(--dz-radius)] border font-semibold whitespace-normal leading-[1.3] transition-all duration-300',
+  'rounded-[var(--dz-radius)] border border-transparent font-semibold whitespace-normal leading-[1.3] transition-all duration-300',
 
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
   'disabled:cursor-not-allowed',
   { 'disabled:opacity-50': !props.feedback },
 
   {
-    'border-primary bg-primary text-primary-foreground shadow-md shadow-primary/10':
+    'bg-primary text-primary-foreground shadow-md shadow-primary/10':
       props.variant === 'primary',
-    'border-border bg-surface text-foreground hover:border-primary/50':
+    'bg-surface text-foreground':
       props.variant === 'secondary',
-    'border-primary/60 bg-transparent text-primary-text hover:border-primary aria-pressed:bg-primary/15': props.variant === 'outline',
-    'border-transparent bg-transparent text-foreground hover:bg-surface/40': props.variant === 'ghost',
-    'border-danger/50 bg-danger/10 text-danger-tint-50 hover:border-danger-tint-25': props.variant === 'danger',
+    'bg-primary/10 text-primary-text aria-pressed:bg-primary/20': props.variant === 'outline',
+    'bg-transparent text-foreground hover:bg-surface/40': props.variant === 'ghost',
+    'bg-danger/10 text-danger-tint-50': props.variant === 'danger',
     'min-h-11 px-3 text-sm': props.size === 'sm',
     'min-h-12 px-4 text-base': props.size === 'md',
     'min-h-12 px-6 text-base': props.size === 'lg',
@@ -128,9 +128,13 @@ defineExpose({
 /* Native button/link resets are unlayered; keep these semantic visual tokens
    here so Tailwind's layered utilities cannot be overridden by those resets. */
 .ui-button {
+  border-color: var(--dz-panel-border);
   font-family: inherit;
   font-weight: 600;
   line-height: 1.3;
+}
+.ui-button:is([data-variant='secondary'], [data-variant='outline'], [data-variant='danger']):not(:focus-visible) {
+  box-shadow: var(--dz-panel-shadow);
 }
 .ui-button[data-size='sm'] { font-size: 0.875rem; }
 .ui-button[data-size='md'], .ui-button[data-size='lg'] { font-size: 1rem; }
