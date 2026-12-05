@@ -24,11 +24,13 @@ const form = reactive({
   weight_grams: 0,length_mm: 0,width_mm: 0,height_mm: 0,
   fragile: false,verification_reference:'',expected_revision:null as number|null,
 })
-const valid = computed(()=>form.weight_grams>=1&&form.weight_grams<=100000 &&
+const valid = computed(()=>[form.weight_grams,form.length_mm,form.width_mm,form.height_mm].every(Number.isSafeInteger) &&
+  form.weight_grams>=1&&form.weight_grams<=100000 &&
   form.length_mm>=10&&form.length_mm<=3000&&
   form.width_mm>=10&&form.width_mm<=3000&&
   form.height_mm>=10&&form.height_mm<=3000 &&
-  form.verification_reference.trim().length>=5)
+  form.verification_reference.trim().length>=5 &&
+  form.verification_reference.trim().length<=200)
 function select(row:RowData){
   chosen.value=row
   form.weight_grams=row.weight_grams??0
@@ -42,6 +44,7 @@ function select(row:RowData){
   success.value=''
 }
 async function load(){
+  if(loading.value)return false
   loading.value=true
   error.value=''
   try{
@@ -51,13 +54,18 @@ async function load(){
     if(chosen.value){
       const updated=rows.value.find(row=>row.variant_id===chosen.value?.variant_id)
       if(updated)select(updated)
+      else chosen.value=null
     }
+    return true
   }catch{
+    rows.value=[]
+    chosen.value=null
     error.value='ابعاد بسته‌بندی دریافت نشد؛ Migration 013 و فعال‌سازی مربوط به آن را بررسی کن.'
+    return false
   }finally{loading.value=false}
 }
 async function save(){
-  if(!chosen.value||!valid.value||busy.value)return
+  if(!chosen.value||!valid.value||busy.value||loading.value)return
   if(!window.confirm('وزن و ابعاد بسته را از روی بسته‌بندی واقعی بررسی کرده‌ای؟'))return
   busy.value=true
   error.value=''
@@ -68,7 +76,10 @@ async function save(){
       body:{variant_id:chosen.value.variant_id,...form,
         verification_reference:form.verification_reference.trim()},
     })
-    await load()
+    if(!await load()){
+      error.value='اطلاعات ذخیره شد اما دریافت نسخه جدید ناموفق بود. قبل از ویرایش دوباره تازه‌سازی کن.'
+      return
+    }
     success.value='اطلاعات بسته و سابقه بازبینی ثبت شد. پیشنهادهای ارسال قبلی ممکن است نامعتبر شوند.'
   }catch(err:unknown){
     const failure=err as {data?:{statusMessage?:string}}
@@ -90,10 +101,12 @@ onMounted(()=>{void load()})
     </div>
     <p v-if="error" class="dzadmin-notice" role="alert">{{ error }}</p>
     <p v-if="success" class="dzadmin-success" role="status">{{ success }}</p>
-    <p v-if="loading">در حال دریافت اطلاعات بسته‌بندی…</p>
+    <button v-if="!chosen" class="dzadmin-button secondary" type="button" :disabled="busy||loading" @click="load">تازه‌سازی مدل‌ها</button>
+    <p v-if="loading" role="status">در حال دریافت اطلاعات بسته‌بندی…</p>
     <div v-else class="dz-packages">
       <button v-for="row in rows" :key="row.variant_id" type="button"
         class="dz-package-model" :class="{chosen:chosen?.variant_id===row.variant_id}"
+         :disabled="busy||loading" :aria-pressed="chosen?.variant_id===row.variant_id"
         @click="select(row)">
         <strong>{{ row.sku }}</strong>
         <span>{{ row.title }}</span>
@@ -123,10 +136,10 @@ onMounted(()=>{void load()})
         </label>
       </div>
       <div class="dzadmin-actions">
-        <button class="dzadmin-button primary" type="submit" :disabled="busy||!valid">
+        <button class="dzadmin-button primary" type="submit" :disabled="busy||loading||!valid">
           {{ busy ? 'در حال ذخیره…' : 'ثبت وزن و ابعاد تأییدشده' }}
         </button>
-        <button class="dzadmin-button secondary" type="button" :disabled="busy" @click="load">تازه‌سازی</button>
+        <button class="dzadmin-button secondary" type="button" :disabled="busy||loading" @click="load">تازه‌سازی</button>
       </div>
     </form>
     <p class="dzadmin-note">
