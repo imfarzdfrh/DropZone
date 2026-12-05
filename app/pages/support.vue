@@ -104,7 +104,7 @@ function submitSupportRequest(event: Event) {
               required
             />
           </FormField>
-          <Button class="button-primary support-submit" type="submit" variant="primary" :disabled="!supportAvailable" block>
+          <Button class="support-submit" type="submit" variant="primary" :disabled="!supportAvailable" block>
             {{ locale === 'fa' ? 'آماده‌سازی ایمیل' : 'Prepare email draft' }} <StoreIcon name="arrow" :size="18" />
           </Button>
           <div v-if="emailDraft" class="support-status" role="status">
@@ -189,8 +189,7 @@ function submitSupportRequest(event: Event) {
 .dz-support-page .support-form textarea {min-height:116px;resize:vertical;}
 .dz-support-page .support-form :is(input,select,textarea):focus {border-color:#59dcd8!important;box-shadow:0 0 0 3px #59dcd820;outline:0;}
 .dz-support-page .support-form label {display:block;color:#dce7ed;margin-bottom:7px;font-size:13px;}
-.dz-support-page .support-submit {margin-top:5px;min-height:52px;border-radius:12px!important;background:linear-gradient(100deg,#f5be69,#ef9d45)!important;color:#17202a!important;font-weight:850;box-shadow:0 10px 23px #e89d322b;}
-.dz-support-page .support-submit:hover {filter:brightness(1.07);}
+.dz-support-page .support-submit { margin-top:5px; }
 .dz-support-page .support-status {border:1px solid #426a79;border-radius:10px;padding:12px;background:#123241;color:#b6f1e9;}
 .dz-support-page .faq-list {display:grid;gap:10px;margin-top:23px;}
 .dz-support-page .faq-list details {border:1px solid #324b5c;border-radius:12px;background:#101e2c;padding:0 17px;transition:border-color .2s ease;}

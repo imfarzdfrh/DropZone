@@ -96,11 +96,11 @@ function reasonLabel(reason: string) {
           'این بررسی مستقل سرور هیچ سفارشی ثبت نمی‌کند، موجودی رزرو نمی‌کند و پولی دریافت نمی‌کند.'
         ) }}</p>
       </div>
-      <button
+      <Button
         type="button" class="dz-preflight-refresh" :disabled="pending || !authenticated"
-        @click="runReview">
+        @click="runReview" variant="outline" size="sm">
         {{ pending ? l('Checking…', 'در حال بررسی…') : l('Check again', 'بررسی مجدد') }}
-      </button>
+      </Button>
     </div>
 
     <p v-if="!authenticated" class="dz-preflight-warn" role="status">
@@ -168,8 +168,6 @@ function reasonLabel(reason: string) {
 .dz-preflight-kicker{font-size:11px;font-weight:800;letter-spacing:.08em;color:#99e5da}
 .dz-preflight-head h3{margin:8px 0;font-size:19px;font-weight:800}
 .dz-preflight-head p,.dz-preflight-note{margin:0;color:#b6cbd1;font-size:12px;line-height:1.8}
-.dz-preflight-refresh{border-radius:10px;padding:10px 16px;border:1px solid #74c9bf;background:#183841;color:#c2fbf1;font-size:12px;font-weight:700;cursor:pointer}
-.dz-preflight-refresh:disabled{opacity:.5;cursor:default}
 .dz-preflight-warn,.dz-preflight-status{margin:0;padding:12px 14px;border-radius:11px;background:#9e77401c;border:1px solid #d6aa755c;color:#f6d5ac;font-size:12px;line-height:1.85}
 .dz-preflight-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .dz-preflight-checks span{border:1px solid #895f48;border-radius:11px;background:#92532518;padding:10px;color:#ebc2a8;font-size:12px;line-height:1.7}

@@ -33,7 +33,7 @@ async function send() {
       <form v-else @submit.prevent="send">
         <label for="recovery-email">{{ L('Email address', 'ایمیل') }}</label>
         <input id="recovery-email" v-model.trim="email" type="email" autocomplete="email" required maxlength="254">
-        <button type="submit" :disabled="pending">{{ pending ? L('Sending…', 'در حال ارسال…') : L('Request recovery link', 'دریافت لینک بازیابی') }}</button>
+        <Button type="submit" variant="primary" block :loading="pending">{{ pending ? L('Sending…', 'در حال ارسال…') : L('Request recovery link', 'دریافت لینک بازیابی') }}</Button>
       </form>
       <p v-if="status" role="alert">{{ status }}</p>
     </section>
@@ -49,6 +49,4 @@ async function send() {
 .auth-action-back { color:#ffb376 }
 .auth-action-card form { @apply grid gap-[12px] mt-[22px]; }
 .auth-action-card input { @apply w-full text-white; background:#0b1020; border:1px solid #536078; border-radius:10px; padding:13px; direction:ltr }
-.auth-action-card button { border:0; border-radius:10px; padding:13px; background:#f9a76f; color:#16121c; font-weight:800; cursor:pointer }
-.auth-action-card button:disabled { @apply opacity-60 cursor-not-allowed; }
 </style>

@@ -298,34 +298,6 @@ button {
   gap: 25px;
   margin-top: 27px;
 }
-.button-primary,
-.button-dark {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 22px;
-  padding: 0 17px;
-  color: var(--ink);
-  background: var(--accent);
-  font-size: 11px;
-  font-weight: 700;
-  transition:
-    background-size 0.32s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
-}
-.button-primary:hover {
-  transform: translateY(-2px);
-  background-color: var(--accent);
-  background-image: linear-gradient(105deg, var(--accent), #ffc15a);
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-.button-primary .ui-button-content > span,
-.button-dark .ui-button-content > span {
-  font-size: 16px;
-}
 .social-proof {
   display: flex;
   align-items: center;
@@ -879,10 +851,6 @@ button {
   mask-image: linear-gradient(90deg, transparent, black 32%, black 75%, transparent);
 }
 .banner-copy,
-.button-dark {
-  position: relative;
-  z-index: 1;
-}
 .banner-kicker {
   font-size: 9px;
   font-weight: 700;
@@ -892,15 +860,6 @@ button {
   margin-top: 12px;
   font-size: 34px;
   line-height: 1.06;
-}
-.button-dark {
-  min-height: 43px;
-  color: var(--paper);
-  background: var(--ink);
-}
-.button-dark:hover {
-  transform: translateY(-2px);
-  background: #39414b;
 }
 .banner-star {
   position: absolute;
@@ -1083,12 +1042,6 @@ button {
     gap: 15px;
     margin-top: 22px;
   }
-  .button-primary {
-    min-height: 42px;
-    gap: 12px;
-    padding-inline: 13px;
-    font-size: 10px;
-  }
   .social-proof {
     gap: 6px;
     font-size: 9px;
@@ -1247,11 +1200,6 @@ button {
   }
   .banner-copy h2 {
     font-size: 29px;
-  }
-  .button-dark {
-    min-height: 38px;
-    gap: 14px;
-    font-size: 10px;
   }
   .banner-star {
     top: 22px;
@@ -1999,23 +1947,6 @@ button {
 .summary-total strong {
   font-family: var(--font-display);
   font-size: 18px;
-}
-.checkout-button {
-  width: 100%;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 13px;
-  border: 0;
-  color: #111418;
-  background: var(--accent);
-  cursor: pointer;
-  font-size: 10px;
-  font-weight: 700;
-}
-.checkout-button .ui-button-content > span {
-  font-size: 16px;
 }
 .checkout-message {
   margin: 10px 0 0;
@@ -2839,11 +2770,6 @@ button {
   display: none;
 }
 
-.button-primary {
-  background-image: linear-gradient(105deg, var(--accent), #ffc15a);
-  background-repeat: no-repeat;
-  background-size: 0 100%;
-}
 
 .favorite-button,
 .add-button {

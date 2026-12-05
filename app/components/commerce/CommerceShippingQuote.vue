@@ -132,9 +132,9 @@ const money = (amount: string) => formatToman(amount, fa.value ? 'fa' : 'en')
         <span class="dz-shipping-tag">{{ L('MANUAL CARRIER QUOTE', 'استعلام دستی شرکت حمل') }}</span>
         <h3>{{ L('Check a delivery price', 'بررسی هزینه ارسال') }}</h3>
       </div>
-      <button v-if="realCustomer" type="button" class="dz-shipping-button secondary" :disabled="busy" @click="refresh">
+      <Button v-if="realCustomer" type="button" class="dz-shipping-button" variant="secondary" size="sm" :disabled="busy" @click="refresh">
         {{ L('Refresh', 'تازه‌سازی') }}
-      </button>
+      </Button>
     </div>
     <p class="dz-shipping-muted">{{ L(
       'Request a manual quote for your province and city. A store administrator must verify an external carrier price. This is not a delivery guarantee or checkout.',
@@ -156,12 +156,12 @@ const money = (amount: string) => formatToman(amount, fa.value ? 'fa' : 'en')
             v-model.trim="city" autocomplete="address-level2" maxlength="80" required
             :disabled="busy" :placeholder="L('City', 'مثلاً تهران')">
         </label>
-        <button
-          class="dz-shipping-button primary" type="submit"
+        <Button
+          class="dz-shipping-button" variant="primary" size="sm" type="submit"
           :disabled="busy || province.trim().length < 2 || city.trim().length < 2">
           {{ busy ? L('Checking…', 'در حال بررسی…') :
             L('Request manual quote', 'درخواست استعلام ارسال') }}
-        </button>
+        </Button>
       </form>
       <p v-if="error" role="alert" class="dz-shipping-error">{{ error }}</p>
       <p v-if="message" role="status" class="dz-shipping-success">{{ message }}</p>
@@ -188,11 +188,11 @@ const money = (amount: string) => formatToman(amount, fa.value ? 'fa' : 'en')
             {{ L('You accepted this amount for review; payment remains disabled.',
               'این مبلغ رو برای بررسی تأیید کردی؛ پرداخت همچنان غیرفعال است.') }}
           </p>
-          <button
+          <Button
             v-else-if="request.valid && request.quote.status === 'offered'"
-            type="button" class="dz-shipping-button primary" :disabled="busy" @click="accept">
+            type="button" class="dz-shipping-button" variant="primary" size="sm" :disabled="busy" @click="accept">
             {{ L('Accept indicative fee', 'تأیید مبلغ استعلامی') }}
-          </button>
+          </Button>
         </template>
       </div>
     </template>
@@ -209,10 +209,6 @@ const money = (amount: string) => formatToman(amount, fa.value ? 'fa' : 'en')
 .dz-shipping-fields label{display:grid;gap:8px;flex:1 1 150px;color:#d4e5e9;font-size:12px}
 .dz-shipping-fields input{min-width:0;width:100%;border:1px solid #507283;border-radius:10px;background:#101b2a;padding:12px;color:#f0fbfc}
 .dz-shipping-fields input:focus{outline:2px solid #86dece;outline-offset:1px}
-.dz-shipping-button{border-radius:11px;min-height:45px;padding:10px 15px;font-size:12px;font-weight:800;cursor:pointer}
-.dz-shipping-button.primary{background:#9be9d7;color:#10272c;border:0}
-.dz-shipping-button.secondary{background:transparent;color:#b8ecdf;border:1px solid #6ca79a}
-.dz-shipping-button:disabled{opacity:.45;cursor:not-allowed}
 .dz-shipping-status{border:1px solid #466b77;border-radius:12px;background:#12232e;padding:16px;display:grid;gap:8px;font-size:13px}
 .dz-shipping-status p{margin:0;line-height:1.8}
 .dz-shipping-error{color:#ffc2ab;font-size:12px;line-height:1.8}

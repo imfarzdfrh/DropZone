@@ -186,7 +186,7 @@ useSeoMeta({
         <StoreIcon name="shield" :size="30" />
         <h1>{{ L('Order confirmation unavailable', 'تأییدیه سفارش در دسترس نیست') }}</h1>
         <p>{{ errorMessage }}</p>
-        <NuxtLink class="dz-sandbox-confirmation-primary" to="/shop">{{ L('Back to shop', 'بازگشت به فروشگاه') }}</NuxtLink>
+        <Button class="dz-sandbox-confirmation-primary" to="/shop" variant="primary" size="sm">{{ L('Back to shop', 'بازگشت به فروشگاه') }}</Button>
       </section>
 
       <template v-else-if="order">
@@ -267,25 +267,25 @@ useSeoMeta({
 
         <div v-if="errorMessage" class="dz-sandbox-confirmation-error" role="alert">{{ errorMessage }}</div>
         <footer class="dz-sandbox-confirmation-actions">
-          <button
+          <Button
             v-if="pending && order.shipping_quote?.status === 'offered' &&
             !order.shipping_quote.expired && order.stock_hold_valid"
             class="dz-sandbox-confirmation-primary" type="button"
-            :disabled="accepting || cancelling" @click="acceptQuote">
+            :disabled="accepting || cancelling" @click="acceptQuote" variant="primary" size="sm">
             {{ accepting ? L('Accepting test quote…', 'در حال تأیید استعلام…') :
               L('Accept exact test shipping quote', 'تأیید مبلغ ارسال آزمایشی') }}
-          </button>
-          <button
+          </Button>
+          <Button
             v-if="pending" class="dz-sandbox-confirmation-secondary" type="button"
-            :disabled="accepting || cancelling || loading" @click="loadOrder">
+            :disabled="accepting || cancelling || loading" @click="loadOrder" variant="secondary" size="sm">
             {{ L('Refresh shipping quote', 'تازه‌سازی استعلام ارسال') }}
-          </button>
-          <button v-if="pending" class="dz-sandbox-confirmation-cancel" type="button" :disabled="cancelling" @click="cancelOrder">
+          </Button>
+          <Button v-if="pending" class="dz-sandbox-confirmation-cancel" type="button" :disabled="cancelling" @click="cancelOrder" variant="danger" size="sm">
             <StoreIcon :name="cancelling ? 'package' : 'close'" :size="18" />
             {{ cancelling ? L('Cancelling reservation…', 'در حال لغو رزرو…') : L('Cancel test order and release stock', 'لغو سفارش آزمایشی و آزادسازی موجودی') }}
-          </button>
-          <NuxtLink class="dz-sandbox-confirmation-primary" to="/shop">{{ L('Continue shopping', 'ادامه خرید') }}</NuxtLink>
-          <NuxtLink class="dz-sandbox-confirmation-secondary" to="/account/orders">{{ L('View order history', 'مشاهده تاریخچه سفارش‌ها') }}</NuxtLink>
+          </Button>
+          <Button class="dz-sandbox-confirmation-primary" to="/shop" variant="primary" size="sm">{{ L('Continue shopping', 'ادامه خرید') }}</Button>
+          <Button class="dz-sandbox-confirmation-secondary" to="/account/orders" variant="secondary" size="sm">{{ L('View order history', 'مشاهده تاریخچه سفارش‌ها') }}</Button>
         </footer>
       </template>
     </main>
@@ -329,11 +329,6 @@ useSeoMeta({
 .dz-sandbox-confirmation-payment strong { font-size:11px; }
 .dz-sandbox-confirmation-payment p { margin:5px 0 0; color:#c7b99e; font-size:10px; line-height:1.7; }
 .dz-sandbox-confirmation-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
-.dz-sandbox-confirmation-primary,.dz-sandbox-confirmation-secondary,.dz-sandbox-confirmation-cancel { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:11px 17px; border-radius:10px; font-size:12px; font-weight:850; }
-.dz-sandbox-confirmation-primary { color:#071b1b; background:linear-gradient(110deg,#6ce3c9,#b5f2d9); }
-.dz-sandbox-confirmation-secondary { border:1px solid #486173; color:#c6d7e4; background:#172635; }
-.dz-sandbox-confirmation-cancel { border:1px solid #9a5963; color:#ffc1c8; background:#6a293333; cursor:pointer; }
-.dz-sandbox-confirmation-cancel:disabled { opacity:.5; cursor:wait; }
 .dz-sandbox-confirmation-error { margin-top:16px; padding:12px; border:1px solid #94525b; border-radius:10px; color:#ffc1c8; background:#632b3333; font-size:12px; }
 .dz-sandbox-confirmation-state { display:grid; justify-items:center; gap:14px; max-width:680px; margin:60px auto; padding:34px; border:1px solid #344d5d; border-radius:18px; background:#152532; text-align:center; }
 .dz-sandbox-confirmation-state > svg { color:#8fe7d6; }

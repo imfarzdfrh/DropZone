@@ -119,9 +119,9 @@ function reason(value: string) {
           'قیمت‌ها از سرور بررسی می‌شوند؛ این سند فاکتور مالیاتی، تأیید خرید یا درخواست پرداخت نیست.',
         ) }}</p>
       </div>
-      <button
+      <Button
         class="dz-proforma-refresh" type="button" :disabled="busy || !signedIn"
-        @click="refresh">{{ busy ? L('Checking…', 'در حال بررسی…') : L('Refresh estimate', 'به‌روزرسانی پیش‌فاکتور') }}</button>
+        @click="refresh" variant="outline" size="sm">{{ busy ? L('Checking…', 'در حال بررسی…') : L('Refresh estimate', 'به‌روزرسانی پیش‌فاکتور') }}</Button>
     </div>
     <p v-if="!signedIn" class="dz-proforma-note">
       {{ L('Sign in for a private order estimate.', 'برای دیدن پیش‌فاکتور اختصاصی وارد حساب شو.') }}
@@ -183,9 +183,9 @@ function reason(value: string) {
           'موجودی رزرو نشده، مالیات و زمان تحویل تأیید نشده و قیمت‌ها ممکنه تغییر کنن. ثبت سفارش و پرداخت واقعی همچنان غیرفعاله.',
         ) }}
       </p>
-      <button type="button" class="dz-proforma-locked" disabled>
+      <Button type="button" class="dz-proforma-locked" disabled variant="primary" block>
         {{ L('Order and payment unavailable', 'ثبت سفارش و پرداخت غیرفعال') }}
-      </button>
+      </Button>
     </template>
   </section>
 </template>
@@ -197,8 +197,6 @@ function reason(value: string) {
 .dz-proforma-head h3{font-size:21px;font-weight:800;margin:7px 0 12px}
 .dz-proforma-head p,.dz-proforma-disclaimer{color:#a9c4cf;font-size:12px;line-height:1.9;margin:0}
 .dz-proforma-kicker{font-size:11px;font-weight:800;letter-spacing:.08em;color:#91e6d5}
-.dz-proforma-refresh{border:1px solid #75b8ad;border-radius:10px;background:transparent;color:#c1f4e8;padding:11px 14px;font-size:12px;font-weight:750;cursor:pointer}
-.dz-proforma-refresh:disabled{opacity:.5;cursor:default}
 .dz-proforma-lines{display:grid;gap:0}
 .dz-proforma-line{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #365363}
 .dz-proforma-line>div{display:grid;gap:6px}
@@ -215,6 +213,5 @@ function reason(value: string) {
 .dz-proforma-blockers ul{margin:8px 0 0;padding-inline-start:18px}
 .dz-proforma-note,.dz-proforma-success{color:#a3e5cb;font-size:12px;line-height:1.8;margin:0}
 .dz-proforma-error{color:#ffb2a5!important;font-size:12px}
-.dz-proforma-locked{border:0;border-radius:11px;padding:13px;background:#536773;color:#d6e2e7;font-weight:800;cursor:not-allowed;opacity:.72}
 @media(max-width:590px){.dz-proforma-line{flex-wrap:wrap}.dz-proforma-line b{margin-inline-start:auto}.dz-proforma-totals>div{flex-wrap:wrap}}
 </style>
