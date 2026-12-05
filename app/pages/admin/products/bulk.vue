@@ -175,7 +175,7 @@ onBeforeRouteLeave(() => {
           مدل‌های واقعی PostgreSQL را دسته‌ای بررسی کن؛ هر قیمت و موجودی به‌صورت مستقل و فقط بعد از تأیید تو ذخیره می‌شود.
         </p>
       </div>
-      <NuxtLink class="dzadmin-button ghost" to="/admin/products">بازگشت به محصولات</NuxtLink>
+      <Button class="dzadmin-button" variant="ghost" size="sm" to="/admin/products">بازگشت به محصولات</Button>
     </div>
 
     <section class="dzadmin-card dz-bulk">
@@ -189,8 +189,8 @@ onBeforeRouteLeave(() => {
           <input v-model="needsReview" type="checkbox" @change="applyFilters">
           فقط نیازمند بررسی
         </label>
-        <button class="dzadmin-button secondary" type="submit" :disabled="loading || saving">جستجو</button>
-        <button class="dzadmin-button ghost" type="button" :disabled="loading || saving" @click="refresh">↻ تازه‌سازی</button>
+        <Button class="dzadmin-button" variant="secondary" size="sm" type="submit" :disabled="loading || saving">جستجو</Button>
+        <Button class="dzadmin-button" variant="ghost" size="sm" type="button" :disabled="loading || saving" @click="refresh">↻ تازه‌سازی</Button>
       </form>
       <p class="dzadmin-note" aria-live="polite">
         {{ loading ? 'در حال دریافت...' : `نمایش ${visibleFrom} تا ${visibleTo} از ${total} مدل (SKU)` }}
@@ -246,15 +246,15 @@ onBeforeRouteLeave(() => {
       <div v-if="!loading && !rows.length" class="dzadmin-empty">مدلی با این فیلتر پیدا نشد.</div>
       <div class="dz-bulk-actions">
         <p class="dzadmin-note">{{ edited.length }} تغییر ذخیره‌نشده در این صفحه</p>
-        <button class="dzadmin-button ghost" type="button" :disabled="!edited.length || saving" @click="undoEdits">لغو تغییرات</button>
-        <button class="dzadmin-button primary" type="button" :disabled="!edited.length || saving || loading" @click="saveBatch">
+        <Button class="dzadmin-button" variant="ghost" size="sm" type="button" :disabled="!edited.length || saving" @click="undoEdits">لغو تغییرات</Button>
+        <Button class="dzadmin-button" variant="primary" size="sm" type="button" :disabled="!edited.length || saving || loading" @click="saveBatch">
           {{ saving ? 'در حال ثبت...' : `تأیید و ذخیره ${edited.length} مدل` }}
-        </button>
+        </Button>
       </div>
       <div class="dzadmin-actions dzadmin-pagination">
-        <button class="dzadmin-button ghost" type="button" :disabled="page <= 1 || loading || saving" @click="changePage(-1)">صفحه قبل</button>
+        <Button class="dzadmin-button" variant="ghost" size="sm" type="button" :disabled="page <= 1 || loading || saving" @click="changePage(-1)">صفحه قبل</Button>
         <span class="dzadmin-note">صفحه {{ page }} از {{ totalPages }}</span>
-        <button class="dzadmin-button ghost" type="button" :disabled="page >= totalPages || loading || saving" @click="changePage(1)">صفحه بعد</button>
+        <Button class="dzadmin-button" variant="ghost" size="sm" type="button" :disabled="page >= totalPages || loading || saving" @click="changePage(1)">صفحه بعد</Button>
       </div>
     </section>
   </AdminShell>

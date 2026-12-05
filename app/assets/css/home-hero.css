@@ -113,33 +113,6 @@
   gap: 12px;
   margin-top: 30px !important;
 }
-.dz-showcase-hero .dz-showcase-actions .ui-button {
-  min-height: 52px;
-  gap: 12px;
-  padding-inline: 23px;
-  border-radius: 13px;
-  font-size: 15px;
-  font-weight: 750;
-  transition:
-    transform 220ms ease,
-    border-color 220ms ease,
-    box-shadow 220ms ease;
-}
-.dz-showcase-hero .dz-showcase-actions .ui-button:first-child {
-  border-color: #ffa969;
-  color: #121624;
-  background: linear-gradient(135deg, #ffbd72, #ff874b);
-  box-shadow: 0 13px 31px rgb(255 125 70 / 20%);
-}
-.dz-showcase-hero .dz-showcase-actions .ui-button:last-child {
-  border-color: rgb(171 196 224 / 36%);
-  background: rgb(19 32 51 / 68%);
-  color: #f0f6ff;
-}
-.dz-showcase-hero .dz-showcase-actions .ui-button:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 29px rgb(78 205 246 / 17%);
-}
 .dz-showcase-browse {
   width: 100%;
   max-width: 650px;
@@ -539,12 +512,6 @@ html[dir='rtl'] .dz-showcase-art-tag {
     gap: 9px;
     margin-top: 23px !important;
   }
-  .dz-showcase-hero .dz-showcase-actions .ui-button {
-    min-height: 46px;
-    padding-inline: 14px;
-    font-size: 12px;
-    border-radius: 10px;
-  }
   .dz-showcase-chips {
     gap: 7px;
   }
@@ -841,11 +808,6 @@ html[lang='fa'] .dz-showcase-hero .dz-hero-copy h1 {
   margin-top: 24px !important;
 }
 
-.dz-showcase-hero .dz-showcase-actions .ui-button {
-  min-height: 48px;
-  padding-inline: 19px;
-  font-size: 13px;
-}
 
 .dz-showcase-browse {
   margin-top: 36px;

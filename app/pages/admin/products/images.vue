@@ -193,7 +193,7 @@ onBeforeRouteLeave(() => {
         <h1 class="dzadmin-heading">تکمیل تصاویر محصولات</h1>
         <p class="dzadmin-description">انتخاب عکس معتبر همان مدل یا بارگذاری گروهی عکس‌های نام‌گذاری‌شده؛ بدون حذف یا جایگزینی تصاویر قبلی.</p>
       </div>
-      <NuxtLink to="/admin/products" class="dzadmin-button ghost">بازگشت به محصولات</NuxtLink>
+      <Button to="/admin/products" class="dzadmin-button" variant="ghost" size="sm">بازگشت به محصولات</Button>
     </div>
     <section class="dzadmin-card dz-media-bulk">
       <div class="dz-media-bulk-summary">
@@ -209,15 +209,15 @@ onBeforeRouteLeave(() => {
       <form class="dzadmin-toolbar" @submit.prevent>
         <input v-model="search" type="search" class="dzadmin-search" placeholder="جستجوی محصول، برند یا slug..." aria-label="جستجوی محصول">
         <label class="dz-media-bulk-checkbox"><input v-model="onlyMissing" type="checkbox"> فقط بدون عکس</label>
-        <button class="dzadmin-button secondary" type="button" :disabled="saving || loading" @click="selectAllCurated">انتخاب تصاویر معتبر موجود</button>
-        <button class="dzadmin-button ghost" type="button" :disabled="saving || loading" @click="load">↻ بازخوانی</button>
+        <Button class="dzadmin-button" variant="secondary" size="sm" type="button" :disabled="saving || loading" @click="selectAllCurated">انتخاب تصاویر معتبر موجود</Button>
+        <Button class="dzadmin-button" variant="ghost" size="sm" type="button" :disabled="saving || loading" @click="load">↻ بازخوانی</Button>
       </form>
       <div class="dz-media-bulk-upload">
         <div>
           <strong>آپلود دسته‌جمعی از کامپیوتر</strong>
           <p class="dzadmin-note">مثلاً فایل <code>sony-playstation-5-pro.webp</code> به محصولی با همین آدرس متصل می‌شود. فقط یک عکس اصلی در هر مرحله؛ برای گالری چندعکسه از ویرایش تکی استفاده کن.</p>
         </div>
-        <button class="dzadmin-button secondary" type="button" :disabled="saving || loading" @click="fileInput?.click()">انتخاب فایل‌های تصویر</button>
+        <Button class="dzadmin-button" variant="secondary" size="sm" type="button" :disabled="saving || loading" @click="fileInput?.click()">انتخاب فایل‌های تصویر</Button>
         <input ref="fileInput" class="dz-media-bulk-hidden" type="file" multiple accept="image/jpeg,image/png,image/webp" @change="onFiles">
       </div>
       <p v-if="ignoredFiles.length" class="dzadmin-notice" role="alert">فایل‌های ردشده (نام نامعتبر، فایل تکراری، محصول دارای عکس یا حجم بیشتر از ۳ مگابایت): {{ ignoredFiles.slice(0, 12).join('، ') }}{{ ignoredFiles.length > 12 ? ' و ...' : '' }}</p>
@@ -244,15 +244,15 @@ onBeforeRouteLeave(() => {
               <a :href="licensed(p.slug)!.source" target="_blank" rel="noopener noreferrer">منبع و مشخصات مجوز</a>
             </template>
             <div class="dz-media-bulk-actions">
-              <button
+              <Button
                 v-if="!p.image_url && !selectedUrls[p.id] && !uploadedFiles[p.id] && licensed(p.slug)"
-                class="dzadmin-button secondary" type="button" :disabled="saving || !hasSuggestion(p)" @click="chooseSuggestion(p)">
+                class="dzadmin-button" variant="secondary" size="sm" type="button" :disabled="saving || !hasSuggestion(p)" @click="chooseSuggestion(p)">
                 {{ failedImages[p.id] ? 'پیش‌نمایش در دسترس نیست' : 'انتخاب عکس این مدل' }}
-              </button>
-              <button
+              </Button>
+              <Button
                 v-if="!p.image_url && (selectedUrls[p.id] || uploadedFiles[p.id])"
-                class="dzadmin-button ghost" type="button" :disabled="saving" @click="clearSelection(p.id)">لغو انتخاب</button>
-              <NuxtLink class="dzadmin-button ghost" :to="'/admin/products/' + p.id">ویرایش گالری</NuxtLink>
+                class="dzadmin-button" variant="ghost" size="sm" type="button" :disabled="saving" @click="clearSelection(p.id)">لغو انتخاب</Button>
+              <Button class="dzadmin-button" variant="ghost" size="sm" :to="'/admin/products/' + p.id">ویرایش گالری</Button>
             </div>
             <a
               v-if="!p.image_url" :href="'https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=' + encodeURIComponent(p.title_en || p.slug.replaceAll('-', ' '))"
@@ -263,10 +263,10 @@ onBeforeRouteLeave(() => {
       <div v-if="!loading && !shown.length" class="dzadmin-empty">محصولی با این فیلتر پیدا نشد.</div>
       <div class="dz-media-bulk-footer">
         <span>{{ selected.length }} محصول آماده ثبت است؛ حداکثر ۴۰ تصویر در هر مرحله.</span>
-        <button class="dzadmin-button ghost" type="button" :disabled="saving || !selected.length" @click="unselectAll">لغو همه</button>
-        <button class="dzadmin-button primary" type="button" :disabled="saving || loading || !selected.length || selected.length > 40" @click="submit">
+        <Button class="dzadmin-button" variant="ghost" size="sm" type="button" :disabled="saving || !selected.length" @click="unselectAll">لغو همه</Button>
+        <Button class="dzadmin-button" variant="primary" size="sm" type="button" :disabled="saving || loading || !selected.length || selected.length > 40" @click="submit">
           {{ saving ? 'در حال ارسال و ذخیره...' : 'تأیید و ذخیره ' + selected.length + ' تصویر' }}
-        </button>
+        </Button>
       </div>
     </section>
   </AdminShell>

@@ -31,7 +31,7 @@ function movePage(next: number) {
     <CommerceLoadingGrid v-if="status === 'pending' && !data" :count="8" />
     <div v-else-if="error" class="dz-live-empty" role="alert">
       <p>{{ fa ? 'دریافت پیشنهادهای تخفیف‌دار ممکن نیست.' : 'Could not retrieve discounted products.' }}</p>
-      <button type="button" class="dz-live-card-action" @click="refresh()">{{ fa ? 'تلاش دوباره' : 'Retry' }}</button>
+      <Button type="button" class="dz-live-card-action" @click="refresh()" variant="primary" size="sm">{{ fa ? 'تلاش دوباره' : 'Retry' }}</Button>
     </div>
     <template v-else>
       <div class="dz-live-count" role="status">
@@ -44,9 +44,9 @@ function movePage(next: number) {
         <p>{{ fa ? 'فعلاً محصول تخفیف‌دار فعالی موجود نیست.' : 'No eligible discounted products yet.' }}</p>
       </div>
       <nav v-if="data && data.pagination.totalPages > 1" class="dz-live-pagination" :aria-label="fa ? 'صفحه‌بندی تخفیف‌ها' : 'Deal pages'">
-        <button type="button" :disabled="page <= 1" @click="movePage(page - 1)">{{ fa ? 'قبلی' : 'Previous' }}</button>
+        <Button type="button" :disabled="page <= 1" @click="movePage(page - 1)" variant="outline" size="sm">{{ fa ? 'قبلی' : 'Previous' }}</Button>
         <span>{{ page }} / {{ data.pagination.totalPages }}</span>
-        <button type="button" :disabled="page >= data.pagination.totalPages" @click="movePage(page + 1)">{{ fa ? 'بعدی' : 'Next' }}</button>
+        <Button type="button" :disabled="page  variant="outline" size="sm">= data.pagination.totalPages" @click="movePage(page + 1)">{{ fa ? 'بعدی' : 'Next' }}</Button>
       </nav>
     </template>
   </section>

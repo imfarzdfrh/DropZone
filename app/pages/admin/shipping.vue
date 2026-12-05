@@ -97,7 +97,7 @@ onMounted(()=>{void load()})
         <h1 class="dzadmin-heading">استعلام هزینه ارسال</h1>
         <p class="dzadmin-description">ثبت مبلغ استعلام‌شده برای سبد دارای کالای فیزیکی؛ بدون اتصال خودکار شرکت حمل و بدون دریافت پول.</p>
       </div>
-      <button class="dzadmin-button secondary" type="button" :disabled="loading" @click="load">تازه‌سازی</button>
+      <Button class="dzadmin-button" variant="secondary" size="sm" type="button" :disabled="loading" @click="load">تازه‌سازی</Button>
     </header>
     <section class="dz-ship-admin-warning">
       این بخش هنوز استعلام مستقیم از شرکت حمل‌ونقل ندارد. فقط بعد از گرفتن نرخ قابل‌پیگیری از منبع بیرونی، نام شرکت، خدمت و شماره مرجع را وارد کن.
@@ -125,18 +125,18 @@ onMounted(()=>{void load()})
             <span v-else-if="row.quote_status==='offered'">در انتظار تأیید مشتری</span>
             <span v-else>بدون استعلام</span>
             <strong v-if="row.fee_toman">{{ money(row.fee_toman) }} تومان</strong>
-            <button type="button" class="dzadmin-button secondary" @click="choose(row)">بررسی درخواست</button>
+            <Button type="button" class="dzadmin-button" variant="secondary" size="sm" @click="choose(row)">بررسی درخواست</Button>
           </div>
         </article>
       </div>
       <div class="dzadmin-actions dz-ship-pages">
-        <button
-          type="button" class="dzadmin-button ghost" :disabled="page<=1||loading"
-          @click="page--;load()">صفحه قبل</button>
+        <Button
+          type="button" class="dzadmin-button" variant="ghost" size="sm" :disabled="page<=1||loading"
+          @click="page--;load()">صفحه قبل</Button>
         <span>صفحه {{ page }} · مجموع {{ total }} درخواست</span>
-        <button
-          type="button" class="dzadmin-button ghost" :disabled="loading||page*20>=total"
-          @click="page++;load()">صفحه بعد</button>
+        <Button
+          type="button" class="dzadmin-button" variant="ghost" size="sm" :disabled="loading||page*20>=total"
+          @click="page++;load()">صفحه بعد</Button>
       </div>
     </section>
     <section v-if="selected" class="dzadmin-card dz-ship-admin-form">
@@ -160,9 +160,9 @@ onMounted(()=>{void load()})
           <input v-model="form.source_confirmed" type="checkbox">
           تأیید می‌کنم مبلغ را از منبع حمل‌ونقل بررسی کرده‌ام و تخمینی تصادفی نیست.
         </label>
-        <button class="dzadmin-button primary" type="submit" :disabled="!valid||saving">
+        <Button class="dzadmin-button" variant="primary" size="sm" type="submit" :disabled="!valid||saving">
           {{ saving ? 'در حال ثبت…' : 'ثبت پیشنهاد ارسال ۱۵ دقیقه‌ای' }}
-        </button>
+        </Button>
       </form>
     </section>
   </AdminShell>

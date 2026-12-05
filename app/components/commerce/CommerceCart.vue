@@ -68,14 +68,14 @@ async function quantity(variantId: string, next: number) {
                   : L('Sign in to view your demo wallet. Wallet payments are unavailable.', 'برای مشاهده کیف پول نمایشی وارد شو؛ پرداخت با کیف پول غیرفعال است.') }}
             </p>
             <div class="dzcx-wallet-actions">
-              <NuxtLink class="dzcx-primary-link" :to="account.isReal ? (account.user.value ? '/account' : '/login') : account.user.value ? '/account/wallet' : '/login'">
+              <Button class="dzcx-primary-link" :to="account.isReal ? (account.user.value ? '/account' : '/login') : account.user.value ? '/account/wallet' : '/login'" variant="primary" size="sm">
                 <StoreIcon :name="account.isReal ? 'user' : account.user.value ? 'wallet' : 'user'" :size="18" />
                 {{ account.isReal ? (account.user.value ? L('Your account', 'حساب کاربری') : L('Sign in', 'ورود به حساب')) : account.user.value ? L('Demo wallet', 'کیف پول نمایشی') : L('Sign in', 'ورود به حساب') }}
-              </NuxtLink>
-              <NuxtLink class="dzcx-ghost-link" to="/shop">
+              </Button>
+              <Button class="dzcx-ghost-link" to="/shop" variant="outline" size="sm">
                 <StoreIcon name="cart" :size="18" />
                 {{ L('Continue shopping', 'ادامه خرید') }}
-              </NuxtLink>
+              </Button>
             </div>
           </div>
         </div>
@@ -86,7 +86,7 @@ async function quantity(variantId: string, next: number) {
 
       <div v-if="cart.error.value || note" class="dzcx-feedback dz-live-empty" role="alert">
         {{ note || cart.error.value }}
-        <button type="button" class="dz-live-reset" :disabled="cart.busy.value" @click="cart.refresh()">{{ L('Retry', 'تلاش دوباره') }}</button>
+        <Button type="button" class="dz-live-reset" :disabled="cart.busy.value" @click="cart.refresh()" variant="outline" size="sm">{{ L('Retry', 'تلاش دوباره') }}</Button>
       </div>
       <CommerceLoadingGrid v-if="!cart.initialized.value && !cart.error.value" :count="2" />
 
@@ -100,7 +100,7 @@ async function quantity(variantId: string, next: number) {
                 <p>{{ L('Live prices and available stock from the store.', 'قیمت‌ها و موجودی واقعی از دیتابیس فروشگاه دریافت می‌شوند.') }}</p>
               </div>
             </div>
-            <NuxtLink class="dzcx-continue" to="/shop">{{ L('Keep browsing', 'ادامه خرید') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
+            <Button class="dzcx-continue" to="/shop" variant="outline" size="sm">{{ L('Keep browsing', 'ادامه خرید') }} <StoreIcon name="arrow" :size="16" /></Button>
           </header>
 
           <template v-if="lines.length">
@@ -122,7 +122,7 @@ async function quantity(variantId: string, next: number) {
             <StoreIcon name="cart" :size="42" />
             <h3>{{ L('Your cart is empty', 'سبد خرید خالی است') }}</h3>
             <p>{{ L('Find your next upgrade in the shop.', 'از فروشگاه محصول موردعلاقه‌ات را انتخاب کن.') }}</p>
-            <NuxtLink class="dzcx-primary-link" to="/shop">{{ L('Browse products', 'مشاهده محصولات') }} <StoreIcon name="arrow" :size="18" /></NuxtLink>
+            <Button class="dzcx-primary-link" to="/shop" variant="primary" size="sm">{{ L('Browse products', 'مشاهده محصولات') }} <StoreIcon name="arrow" :size="18" /></Button>
           </div>
 
           <div v-if="suggestions.length" class="dzcx-recommend">
@@ -131,7 +131,7 @@ async function quantity(variantId: string, next: number) {
               <article v-for="product in suggestions" :key="product.id" class="dzcx-rec">
                 <NuxtLink :to="'/products/' + product.slug" class="dzcx-rec-image"><img :src="api.mediaUrl(product.image_url) || '/images/catalog/setup.svg'" :alt="title(product)" width="68" height="68" loading="lazy"></NuxtLink>
                 <div class="dzcx-rec-desc"><NuxtLink :to="'/products/' + product.slug">{{ title(product) }}</NuxtLink><small v-if="product.starting_price_toman"><bdi>{{ money(product.starting_price_toman) }}</bdi> {{ L('Toman', 'تومان') }}</small></div>
-                <NuxtLink class="dzcx-rec-view" :to="'/products/' + product.slug" :aria-label="L('View product', 'مشاهده محصول')"><StoreIcon name="arrow" :size="18" /></NuxtLink>
+                <Button class="dzcx-rec-view" :to="'/products/' + product.slug" :aria-label="L('View product', 'مشاهده محصول')" variant="outline" size="icon"><StoreIcon name="arrow" :size="18" /></Button>
               </article>
             </div>
           </div>
@@ -150,12 +150,12 @@ async function quantity(variantId: string, next: number) {
             {{ L('Some items are no longer available. Review quantities and stock.', 'موجودی بعضی محصولات کافی نیست؛ تعداد را بررسی کن.') }}
           </div>
           <div class="dzcx-total"><span>{{ L('Current cart total', 'مبلغ فعلی سبد') }}</span><strong><bdi>{{ money(cart.cart.value?.data.subtotal_toman || '0') }}</bdi> {{ L('Toman', 'تومان') }}</strong></div>
-          <NuxtLink
+          <Button
             v-if="lines.length" to="/checkout" class="dzcx-checkout dzcx-review-link"
-            :aria-label="L('Review live cart without payment', 'بازبینی سبد واقعی بدون پرداخت')">
+            :aria-label="L('Review live cart without payment', 'بازبینی سبد واقعی بدون پرداخت')" variant="primary" block>
             {{ L('Review cart details', 'بازبینی جزئیات سبد') }} <StoreIcon name="shield" :size="20" />
-          </NuxtLink>
-          <button v-else type="button" class="dzcx-checkout" disabled>{{ L('Cart is empty', 'سبد خرید خالی است') }}</button>
+          </Button>
+          <Button v-else type="button" class="dzcx-checkout" disabled variant="primary" block>{{ L('Cart is empty', 'سبد خرید خالی است') }}</Button>
           <p class="dz-live-checkout-note">{{ L('Review only. Checkout, payment and inventory reservation remain unavailable.', 'این مرحله فقط بازبینی است؛ ثبت سفارش، پرداخت و رزرو موجودی غیرفعال‌اند.') }}</p>
           <div class="dzcx-trust"><StoreIcon name="shield" :size="26" /><div><strong>{{ L('Order overview', 'نمای کلی سفارش') }}</strong><small>{{ L('No charge or inventory reservation takes place.', 'هیچ مبلغی کسر یا کالایی رزرو نمی‌شود.') }}</small></div></div>
           <div class="dzcx-perks">
@@ -193,12 +193,6 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-wallet-amount strong { color:#fff; font:800 clamp(30px,3.6vw,49px)/1.2 system-ui,sans-serif; text-shadow:0 0 20px #63effc72; }
 .dzcx .dzcx-wallet-disclaimer { margin:0; font-size:12px; color:#a4d1da; line-height:1.7; }
 .dzcx .dzcx-wallet-actions { display:flex; flex-wrap:wrap; gap:10px; }
-.dzcx .dzcx-primary-link,.dzcx .dzcx-ghost-link {
-  display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px 16px;
-  border:1px solid #4c7881; border-radius:11px; text-decoration:none; font-size:13px; font-weight:750;
-}
-.dzcx .dzcx-primary-link { background:linear-gradient(110deg,#23e1f1,#4ce8bb); border-color:transparent; color:#06212c; }
-.dzcx .dzcx-ghost-link { color:#defcff; background:#0c2534a6; }
 .dzcx .dzcx-hero-art {
   position: relative;
   display: grid;
@@ -236,7 +230,6 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-section-title h2,.dzcx .dzcx-summary h2 { margin:0; font-size:21px; }
 .dzcx .dzcx-section-title p { color:#9aafbd; font-size:12px; margin:3px 0 0; }
 .dzcx .dzcx-count { font-size:12px; border-radius:7px; padding:3px 7px; background:#2de4e1; color:#05242a; }
-.dzcx .dzcx-continue { display:inline-flex; align-items:center; gap:6px; border:1px solid #354f5c; padding:10px 12px; border-radius:9px; color:#d8f7f9; font-size:12px; }
 .dzcx .dzcx-tablehead { display:grid; grid-template-columns:minmax(0,1fr) 124px minmax(200px,.74fr) 40px; gap:24px; padding:12px; border:1px solid #294351; border-radius:9px; background:#1a2c3a; font-size:12px; color:#c4d2da; }
 .dzcx .dz-live-cart-items { display:grid; gap:0; }
 .dzcx .dz-live-cart-line.dzcx-line {
@@ -301,7 +294,6 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-total { display:grid; gap:9px; padding:18px 0; border-top:1px solid #345969; }
 .dzcx .dzcx-total span { color:#c2dae1; font-size:13px; }
 .dzcx .dzcx-total strong { font-size:clamp(20px,2.1vw,27px); color:#58e9e6; text-shadow:0 0 17px #52ffff44; }
-.dzcx .dzcx-checkout { display:flex; justify-content:center; align-items:center; gap:8px; width:100%; min-height:53px; border:0; border-radius:11px; background:linear-gradient(95deg,#24deef,#46eac5); color:#06262b; font-size:15px; font-weight:800; opacity:.55; cursor:not-allowed; }
 .dzcx .dz-live-checkout-note { color:#a7bfca; font-size:12px; line-height:1.7; margin:0; }
 .dzcx .dzcx-trust { display:flex; align-items:center; gap:10px; padding:12px; border:1px solid #226773; border-radius:11px; background:#0c303a; color:#64dcd4; }
 .dzcx .dzcx-trust strong { display:block; color:#defbf9; font-size:12px; }
@@ -324,11 +316,7 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-rec-desc { display:grid; gap:6px; min-width:0; flex:1; }
 .dzcx .dzcx-rec-desc a { font-size:12px; font-weight:750; overflow-wrap:anywhere; }
 .dzcx .dzcx-rec-desc small { font-size:10px; color:#a0d3db; }
-.dzcx .dzcx-rec-view { flex:0 0 auto; display:grid; place-items:center; width:30px; height:34px; color:#5de6e8; border:1px solid #27718a; border-radius:7px; }
-.dzcx .dzcx-review-link { opacity: 1; cursor: pointer; text-decoration: none; text-align: center; }
-.dzcx .dzcx-review-link:hover { filter: brightness(1.08); }
 .dzcx .dzcx-review-link:active { filter: brightness(.95); }
-.dzcx .dzcx-review-link:focus-visible { outline: 3px solid #78f5e6; outline-offset: 3px; }
 @media (max-width:1200px) {
   .dzcx .dzcx-layout { grid-template-columns:minmax(0,1fr) minmax(255px,.7fr); gap:13px; }
   .dzcx .dzcx-rec-grid { grid-template-columns:1fr; }

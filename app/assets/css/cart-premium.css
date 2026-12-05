@@ -51,10 +51,6 @@
 }
 .dzc-page .dzc-wallet-amount small { font-size: 14px; color: #a9d3df; }
 .dzc-page .dzc-wallet-actions { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; }
-.dzc-page .dzc-wallet-actions .ui-button { min-height: 47px; font-size: 13px; border-radius: 12px; }
-.dzc-page .dzc-topup.ui-button { background: linear-gradient(105deg, #1bd9f1, #42ebcb); border-color: transparent; color: #071620; font-weight: 850; }
-.dzc-page .dzc-use.ui-button { border-color: #44737b; color: #efffff; background: #0a1c2aad; }
-.dzc-page .dzc-use.ui-button[aria-pressed='true'] { border-color: var(--dzc-mint); color: var(--dzc-mint); background: #13453e; }
 .dzc-page .dzc-hero-art {
   position: relative;
   display: grid;
@@ -102,7 +98,6 @@
 .dzc-page .dzc-section-header h2, .dzc-page .dzc-summary h2 { margin: 0; font-size: clamp(19px, 1.6vw, 23px); color: #f2faff; }
 .dzc-page .dzc-section-header p { margin: 4px 0 0; font-size: 12px; color: #99b0bd; }
 .dzc-page .dzc-count { display: inline-grid; place-items: center; min-width: 25px; height: 25px; padding: 0 5px; border-radius: 8px; color: #061e25; background: var(--dzc-cyan); font-size: 12px; font-weight: 850; }
-.dzc-page .dzc-browse.ui-button { min-height: 42px; color: #d1e2ed; font-size: 12px; border-color: #334755; background: transparent; border-radius: 10px; }
 .dzc-page .dzc-tablehead, .dzc-page .dzc-line {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 114px minmax(140px, .7fr) 46px;
@@ -128,8 +123,6 @@
 .dzc-page .dzc-line-price { display: grid; min-width: 0; gap: 8px; justify-items: start; }
 .dzc-page .dzc-line-price strong { color: #f0f6ff; font-size: 17px; white-space: nowrap; }
 .dzc-page .dzc-line-price small { color: #a6b6c2; font-size: 11px; }
-.dzc-page .dzc-remove.ui-button { width: 42px; min-height: 42px; padding: 0; border-radius: 10px; border-color: #354859; color: #a7b5c2; background: #162533; }
-.dzc-page .dzc-remove.ui-button:hover { color: #ffa7a7; border-color: #a84d4d; }
 .dzc-page .dzc-recommendations { margin-top: 20px; padding: 15px; border: 1px solid #264252; border-radius: 13px; background: #0c2130; }
 .dzc-page .dzc-recommend-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .dzc-page .dzc-recommend-head h3 { font-size: 15px; color: #f0fafb; margin: 0; }
@@ -140,7 +133,6 @@
 .dzc-page .dzc-rec-info { min-width: 0; display: grid; gap: 5px; flex: 1; }
 .dzc-page .dzc-rec-info a { color: #eaf7fc; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
 .dzc-page .dzc-rec-info small { color: #bde8f3; font-size: 11px; font-weight: 700; }
-.dzc-page .dzc-rec-add.ui-button { width: 38px; min-width: 38px; min-height: 38px; padding: 0; color: var(--dzc-cyan); border-color: #24718a; background: #0b2b3c; border-radius: 9px; }
 .dzc-page .dzc-summary { padding: clamp(18px, 2vw, 24px); position: sticky; top: 16px; }
 .dzc-page .dzc-summary-title { display: flex; align-items: center; gap: 12px; margin-bottom: 19px; }
 .dzc-page .dzc-summary .summary-row, .dzc-page .dzc-summary .dzc-sum-row {
@@ -159,15 +151,12 @@
 .dzc-page .dzc-wallet-label input:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .dzc-page .dzc-wallet-note { margin: 9px 0 6px; font-size: 11px; line-height: 1.6; color: #8ca7b4; }
 .dzc-page .dzc-wallet-sub { color: var(--dzc-mint) !important; }
-.dzc-page .dzc-wallet-login.ui-button { margin: 14px 0; border-color: #32545c; background: #142b34; color: #dceff1; font-size: 12px; border-radius: 10px; }
 .dzc-page .dzc-summary .dzc-summary-total.summary-total {
   margin-top: 16px; padding: 19px 0; border-top: 1px solid #375965;
   display: flex; gap: 10px; align-items: center; justify-content: space-between;
   color: #e8fcfc; font-size: 14px;
 }
 .dzc-page .dzc-summary-total strong { font-size: clamp(22px, 2.2vw, 31px); color: var(--dzc-cyan); text-shadow: 0 0 16px #19ffff45; }
-.dzc-page .dzc-checkout.ui-button { width: 100%; min-height: 53px; border: 0; border-radius: 12px; background: linear-gradient(100deg, #25e3f4, #40edc5); color: #06191e; font-size: 16px; font-weight: 850; }
-.dzc-page .dzc-checkout.ui-button:disabled { opacity: .55; }
 .dzc-page .dzc-checkout .ui-button-content { justify-content: center; }
 .dzc-page .dzc-preview-note { margin: 13px 0; color: #9cb6c4; font-size: 12px; line-height: 1.6; }
 .dzc-page .dzc-checkout-message { padding: 10px; color: #ffd69c; border: 1px solid #815d3270; border-radius: 9px; background: #7f52201a; font-size: 13px; }
@@ -182,7 +171,6 @@
 .dzc-page .dzc-empty .store-icon { color: var(--dzc-cyan); }
 .dzc-page .dzc-empty h3 { margin: 0; font-size: 21px; }
 .dzc-page .dzc-empty p { margin: 0 0 4px; color: #a8bdc9; font-size: 14px; }
-.dzc-page .dzc-empty .ui-button { border-radius: 11px; }
 .dzc-page .dzc-hero .ui-button:hover, .dzc-page .dzc-checkout:hover { filter: brightness(1.07); }
 @media (max-width: 1180px) {
   .dzc-page .dzc-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, .7fr); }
@@ -247,3 +235,6 @@
 @media (prefers-reduced-motion: reduce) {
   .dzc-page *, .dzc-page *::before, .dzc-page *::after { animation: none !important; transition: none !important; }
 }
+/* Shared buttons retain only cart-specific placement. */
+.dzc-page .dzc-wallet-login { margin: 14px 0; }
+.dzc-page .dzc-checkout { width: 100%; }

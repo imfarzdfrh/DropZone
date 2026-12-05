@@ -163,7 +163,7 @@ useSeoMeta({
       <div>
         <strong>{{ L('Sign in to continue', 'برای ادامه وارد حساب کاربری شو') }}</strong>
         <p>{{ L('Sandbox orders are available only to an authenticated customer account.', 'ثبت سفارش آزمایشی فقط برای حساب کاربری واردشده امکان‌پذیر است.') }}</p>
-        <NuxtLink class="dz-checkout-flow-link" to="/login?redirect=%2Fcheckout">{{ L('Sign in', 'ورود به حساب') }}</NuxtLink>
+        <Button class="dz-checkout-flow-link" to="/login?redirect=%2Fcheckout" variant="outline" size="sm">{{ L('Sign in', 'ورود به حساب') }}</Button>
       </div>
     </div>
 
@@ -172,7 +172,7 @@ useSeoMeta({
       <div>
         <strong>{{ L('The latest cart could not be verified', 'آخرین وضعیت سبد خرید تأیید نشد') }}</strong>
         <p>{{ L('Do not use cached prices or stock information. Try again before continuing.', 'به قیمت و موجودی ذخیره‌شده اعتماد نکن. قبل از ادامه دوباره تلاش کن.') }}</p>
-        <button type="button" class="dz-checkout-flow-link" :disabled="cart.busy.value" @click="refreshCart">{{ L('Refresh cart', 'تازه‌سازی سبد') }}</button>
+        <Button type="button" class="dz-checkout-flow-link" :disabled="cart.busy.value" @click="refreshCart" variant="outline" size="sm">{{ L('Refresh cart', 'تازه‌سازی سبد') }}</Button>
       </div>
     </div>
 
@@ -181,7 +181,7 @@ useSeoMeta({
       <div>
         <strong>{{ L('Your cart is empty', 'سبد خرید خالی است') }}</strong>
         <p>{{ L('Add a product before starting checkout.', 'برای شروع تسویه‌حساب ابتدا محصولی به سبد اضافه کن.') }}</p>
-        <NuxtLink class="dz-checkout-flow-link" to="/shop">{{ L('Browse products', 'مشاهده فروشگاه') }}</NuxtLink>
+        <Button class="dz-checkout-flow-link" to="/shop" variant="outline" size="sm">{{ L('Browse products', 'مشاهده فروشگاه') }}</Button>
       </div>
     </div>
 
@@ -256,11 +256,11 @@ useSeoMeta({
 
         <div v-if="errorMessage" class="dz-checkout-flow-error-box" role="alert">{{ errorMessage }}</div>
         <div v-if="attempted && hasStockProblems" class="dz-checkout-flow-error-box" role="alert">{{ L('One or more products are no longer available in the selected quantity. Return to the cart and update it.', 'موجودی یک یا چند محصول برای تعداد انتخابی کافی نیست. به سبد خرید برگرد و آن را اصلاح کن.') }}</div>
-        <button class="dz-checkout-flow-submit" type="submit" :disabled="!canSubmit">
+        <Button class="dz-checkout-flow-submit" type="submit" :disabled="!canSubmit" variant="primary" block>
           <StoreIcon v-if="!submitting" name="shield" :size="19" />
           <StoreIcon v-else name="package" :size="19" />
           {{ submitting ? L('Creating test order…', 'در حال ثبت سفارش آزمایشی…') : L('Create sandbox order', 'ثبت سفارش آزمایشی') }}
-        </button>
+        </Button>
         <p class="dz-checkout-flow-disclaimer">{{ L('No card details are requested. No real payment, shipment or customer charge will occur.', 'اطلاعات کارت بانکی دریافت نمی‌شود و هیچ پرداخت، ارسال یا برداشت وجه واقعی انجام نخواهد شد.') }}</p>
       </form>
 
@@ -287,7 +287,7 @@ useSeoMeta({
             <StoreIcon name="package" :size="19" />
             <span>{{ L('Stock is reserved only after the sandbox order is created.', 'موجودی فقط پس از ثبت سفارش آزمایشی رزرو می‌شود.') }}</span>
           </div>
-          <NuxtLink class="dz-checkout-flow-edit" to="/cart"><StoreIcon name="left" :size="16" /> {{ L('Edit cart', 'ویرایش سبد خرید') }}</NuxtLink>
+          <Button class="dz-checkout-flow-edit" to="/cart" variant="ghost" size="sm"><StoreIcon name="left" :size="16" /> {{ L('Edit cart', 'ویرایش سبد خرید') }}</Button>
         </section>
       </aside>
     </div>
@@ -329,9 +329,6 @@ useSeoMeta({
 .dz-checkout-flow-method-copy small { color:#9cb0c0; font-size:11px; line-height:1.65; }
 .dz-checkout-flow-method-tag { flex:none; color:#8ee3d4; font-size:10px; font-weight:800; }
 .dz-checkout-flow-method.disabled .dz-checkout-flow-method-tag { color:#9aa6b1; }
-.dz-checkout-flow-submit { display:flex; align-items:center; justify-content:center; gap:10px; min-height:54px; padding:13px 20px; border:1px solid #72e3d0; border-radius:13px; color:#071a1b; background:linear-gradient(110deg,#64e2ca,#b1f2d7); box-shadow:0 9px 30px #4bd7c522; font-size:14px; font-weight:900; cursor:pointer; transition:transform .18s,box-shadow .18s,opacity .18s; }
-.dz-checkout-flow-submit:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 13px 34px #4bd7c544; }
-.dz-checkout-flow-submit:disabled { opacity:.4; cursor:not-allowed; box-shadow:none; }
 .dz-checkout-flow-disclaimer { margin:-8px 0 0; text-align:center; }
 .dz-checkout-flow-error { margin:15px 0 0; color:#ffb1b8; font-size:12px; line-height:1.8; }
 .dz-checkout-flow-error-box { padding:13px 15px; border:1px solid #9a4d59; border-radius:11px; color:#ffc0c7; background:#62263033; font-size:12px; line-height:1.8; }
@@ -354,13 +351,12 @@ useSeoMeta({
 .dz-checkout-flow-totals .grand strong { color:#9feada; max-width:55%; }
 .dz-checkout-flow-stock { display:flex; align-items:flex-start; gap:9px; margin-top:19px; padding:12px; border:1px solid #376a65; border-radius:11px; color:#9ed8cf; background:#15443e26; font-size:10px; line-height:1.7; }
 .dz-checkout-flow-stock svg { flex:none; }
-.dz-checkout-flow-edit { display:inline-flex; align-items:center; gap:8px; margin-top:17px; color:#8ee8d7; font-size:12px; font-weight:800; }
+.dz-checkout-flow-edit { margin-top:17px; }
 .dz-checkout-flow-notice { display:flex; align-items:flex-start; gap:14px; max-width:760px; color:#9cebdd; }
 .dz-checkout-flow-notice > svg { flex:none; }
 .dz-checkout-flow-notice strong { color:#f1f8ff; font-size:14px; }
 .dz-checkout-flow-notice p { margin:6px 0 0; color:#a9bfcc; font-size:12px; line-height:1.8; }
-.dz-checkout-flow-link { display:inline-flex; margin-top:12px; padding:8px 12px; border:1px solid #4b8e8b; border-radius:9px; color:#9aeadb; background:#163d3b; font-size:12px; font-weight:800; }
-.dz-checkout-flow-link:disabled { opacity:.5; cursor:not-allowed; }
+.dz-checkout-flow-link { margin-top:12px; }
 @media (max-width:900px) { .dz-checkout-flow-layout { grid-template-columns:1fr; }.dz-checkout-flow-summary { position:static; }.dz-checkout-flow-summary { order:-1; } }
 @media (max-width:560px) { .dz-checkout-flow-hero { flex-direction:column; }.dz-checkout-flow-fields { grid-template-columns:1fr; }.dz-checkout-flow-fields .wide { grid-column:auto; }.dz-checkout-flow-method { align-items:flex-start; flex-wrap:wrap; }.dz-checkout-flow-method-tag { margin-inline-start:auto; }.dz-checkout-flow-submit { width:100%; }.dz-checkout-flow-item { flex-wrap:wrap; }.dz-checkout-flow-item b { margin-inline-start:auto; } }
 </style>

@@ -152,19 +152,19 @@ function removeCustom(index: number) {
             @input="updateCustom(item.index, 'value', ($event.target as HTMLInputElement).value)"
           >
         </div>
-        <button
+        <Button
           type="button"
-          class="dzadmin-button ghost"
+          class="dzadmin-button" variant="ghost" size="sm"
           :aria-label="'حذف ویژگی ' + (item.index + 1)"
           @click="removeCustom(item.index)"
-        >حذف</button>
+        >حذف</Button>
       </div>
-      <button
+      <Button
         type="button"
-        class="dzadmin-button secondary"
+        class="dzadmin-button" variant="secondary" size="sm"
         :disabled="modelValue.length >= 35"
         @click="addCustom"
-      >＋ افزودن ویژگی دلخواه</button>
+      >＋ افزودن ویژگی دلخواه</Button>
     </div>
   </section>
 </template>

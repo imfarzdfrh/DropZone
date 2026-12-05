@@ -81,11 +81,11 @@ onMounted(() => {
       <div>
         <strong>{{ L('Your latest cart could not be verified', 'آخرین وضعیت سبد خرید تأیید نشد') }}</strong>
         <p>{{ L('Do not rely on previous prices or availability. Please reload the cart.', 'به قیمت یا موجودی قبلی اعتماد نکن؛ سبد خرید را دوباره دریافت کن.') }}</p>
-        <button
+        <Button
           type="button" :disabled="cart.busy.value" class="dz-live-preview-link"
-          @click="checkLatestCart">
+          @click="checkLatestCart" variant="outline" size="sm">
           {{ L('Try again', 'تلاش دوباره') }}
-        </button>
+        </Button>
       </div>
     </div>
 
@@ -94,7 +94,7 @@ onMounted(() => {
       <div>
         <strong>{{ L('Your cart is empty', 'سبد خریدت خالی است') }}</strong>
         <p>{{ L('Choose products before reviewing your order.', 'برای بازبینی سفارش، ابتدا محصولی انتخاب کن.') }}</p>
-        <NuxtLink class="dz-live-preview-link" to="/shop">{{ L('Browse products', 'مشاهده فروشگاه') }}</NuxtLink>
+        <Button class="dz-live-preview-link" to="/shop" variant="outline" size="sm">{{ L('Browse products', 'مشاهده فروشگاه') }}</Button>
       </div>
     </div>
 
@@ -128,9 +128,9 @@ onMounted(() => {
           {{ L('One or more selections need attention. Fix their quantities in your cart.',
             'یک یا چند محصول نیاز به اصلاح دارند؛ تعدادشان را در سبد خرید بررسی کن.') }}
         </div>
-        <NuxtLink to="/cart" class="dz-live-preview-secondary">
+        <Button to="/cart" class="dz-live-preview-secondary" variant="secondary">
           <StoreIcon name="cart" :size="18" /> {{ L('Edit cart / quantities', 'ویرایش سبد و تعداد محصولات') }}
-        </NuxtLink>
+        </Button>
       </section>
 
       <aside class="dz-live-preview-panel dz-live-preview-totals" :aria-label="L('Price overview', 'خلاصه مبلغ')">
@@ -159,13 +159,13 @@ onMounted(() => {
               'این مرحله فقط بازبینی است؛ اطلاعات کارت بانکی دریافت نمی‌شود و خرید تأییدشده‌ای نیست.') }}</p>
           </div>
         </div>
-        <button type="button" class="dz-live-preview-disabled" disabled>
+        <Button type="button" class="dz-live-preview-disabled" disabled variant="primary" block>
           <StoreIcon name="shield" :size="19" />
           {{ L('Payment unavailable', 'پرداخت فعلاً در دسترس نیست') }}
-        </button>
-        <NuxtLink class="dz-live-preview-continue" to="/shop">
+        </Button>
+        <Button class="dz-live-preview-continue" to="/shop" variant="ghost" block>
           {{ L('Continue shopping', 'ادامه خرید') }}
-        </NuxtLink>
+        </Button>
       </aside>
     </div>
   </section>
@@ -193,7 +193,6 @@ onMounted(() => {
 .dz-live-preview-line-price { white-space: nowrap; font-size: 13px; }
 .dz-live-preview-line-price span { font-size: 11px; font-weight: 400; }
 .dz-live-preview-stock-warning { display: flex; gap: 9px; align-items: center; padding: 13px; background: #6b442d3a; border: 1px solid #a47953; border-radius: 12px; color: #ffd1a6; font-size: 12px; line-height: 1.8; }
-.dz-live-preview-secondary, .dz-live-preview-link { display: inline-flex; justify-content: center; align-items: center; gap: 9px; min-height: 44px; border: 1px solid #478a8e; border-radius: 10px; padding: 9px 15px; color: #dcffff; font-weight: 750; font-size: 13px; }
 .dz-live-preview-secondary { margin-top: 20px; }
 .dz-live-preview-row { display: flex; justify-content: space-between; gap: 15px; align-items: baseline; font-size: 13px; padding: 11px 0; color: #b0cbd3; }
 .dz-live-preview-row strong { font-size: 13px; color: #f2feff; }
@@ -204,8 +203,7 @@ onMounted(() => {
 .dz-live-preview-lock > svg, .dz-live-preview-notice > svg { flex: 0 0 auto; color: #ffd29e; }
 .dz-live-preview-lock strong, .dz-live-preview-notice strong { display: block; font-size: 13px; }
 .dz-live-preview-lock p { margin: 7px 0 0; color: #e1c9aa; font-size: 12px; line-height: 1.75; }
-.dz-live-preview-disabled { min-height: 48px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #56717d; border-radius: 11px; background: #263d48; color: #a8bec4; font-weight: 750; cursor: not-allowed; }
-.dz-live-preview-continue { display: block; margin-top: 16px; text-align: center; font-size: 13px; color: #c1d6df; }
+.dz-live-preview-continue { margin-top:16px; }
 .dz-live-preview-link:focus-visible,
 .dz-live-preview-secondary:focus-visible,
 .dz-live-preview-continue:focus-visible,
@@ -213,7 +211,6 @@ onMounted(() => {
   outline: 3px solid #74f3e5;
   outline-offset: 3px;
 }
-.dz-live-preview-link:disabled { opacity: .6; cursor: not-allowed; }
 .dz-live-preview-line-price { overflow-wrap: anywhere; }
 @media(max-width: 370px) {
  .dz-live-preview-thumb { width: 65px; height: 65px; flex-basis: 65px; }

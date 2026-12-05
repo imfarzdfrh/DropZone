@@ -15,13 +15,6 @@
   min-width: 0; width: 100%; min-height: 46px; color: var(--dz-text);
   background: var(--dz-bg); border: 1px solid var(--dz-border); border-radius: 9px; padding: 10px 12px;
 }
-.dz-live-search-row button, .dz-live-reset, .dz-live-pagination button {
-  min-height: 46px; padding: 9px 17px; border: 1px solid var(--dz-border);
-  border-radius: 9px; color: var(--dz-text); background: var(--dz-raised); cursor: pointer;
-}
-.dz-live-search-row button { color: #191a1e; background: var(--dz-accent); font-weight: 700; border-color: var(--dz-accent); }
-.dz-live-reset:hover, .dz-live-pagination button:not(:disabled):hover { border-color: var(--dz-accent); }
-.dz-live-pagination button:disabled { opacity: .45; cursor: not-allowed; }
 .dz-live-count { display: flex; gap: 16px; align-items: center; justify-content: space-between; color: var(--dz-muted); margin-bottom: 15px; }
 .dz-live-count strong { color: var(--dz-text); }
 .dz-live-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
@@ -47,12 +40,6 @@
 .dz-live-price small { font-size: 12px; color: var(--dz-muted); }
 .dz-live-stock { font-size: 12px; color: #9ee4b7; }
 .dz-live-stock.out { color: #ffa7a7; }
-.dz-live-card-action {
-  display: inline-flex; justify-content: center; align-items: center; gap: 8px; text-align: center;
-  min-height: 44px; padding: 10px 16px; background: #efac49; color: #191a1e; font-weight: 750;
-  border: 0; border-radius: 8px; cursor: pointer; text-decoration: none;
-}
-.dz-live-card-action:hover { background: #ffd28a; color: #191a1e; }
 .dz-live-empty { border: 1px dashed var(--dz-border); border-radius: 14px; background: var(--dz-surface); padding: 34px; margin: 18px 0; }
 .dz-live-empty h2 { margin: 0 0 10px; }
 .dz-live-hint { color: #ffcf83; }

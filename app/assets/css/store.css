@@ -35,18 +35,6 @@ body {
   flex-shrink: 0;
   vertical-align: middle;
 }
-.ui-button {
-  min-height: 44px;
-  font-size: 15px;
-  border-radius: var(--dz-radius, 10px);
-  line-height: 1.3;
-}
-.ui-button-content {
-  gap: 10px;
-}
-.ui-button:hover {
-  transform: none;
-}
 input:not([type='checkbox']):not([type='file']),
 select,
 textarea {

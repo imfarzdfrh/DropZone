@@ -73,7 +73,7 @@ function clearFilters() {
         <label for="live-search">{{ fa ? 'جستجوی محصول' : 'Search products' }}</label>
         <div class="dz-live-search-row">
           <input id="live-search" v-model="searchText" type="search" :placeholder="fa ? 'نام محصول...' : 'Product name...'" maxlength="100">
-          <button type="submit">{{ fa ? 'جستجو' : 'Search' }}</button>
+          <Button type="submit" variant="primary">{{ fa ? 'جستجو' : 'Search' }}</Button>
         </div>
       </form>
       <div class="dz-live-field">
@@ -90,7 +90,7 @@ function clearFilters() {
           <option v-for="item in brands" :key="item.slug" :value="item.slug">{{ item.name }}</option>
         </select>
       </div>
-      <button class="dz-live-reset" type="button" @click="clearFilters">{{ fa ? 'پاک کردن فیلترها' : 'Clear filters' }}</button>
+      <Button class="dz-live-reset" type="button" @click="clearFilters" variant="outline" size="sm">{{ fa ? 'پاک کردن فیلترها' : 'Clear filters' }}</Button>
     </div>
     <p v-if="categoriesError || brandsError" class="dz-live-hint" role="status">
       {{ fa ? 'برخی فیلترها در دسترس نیستند.' : 'Some filters are unavailable.' }}
@@ -99,7 +99,7 @@ function clearFilters() {
     <div v-else-if="error" class="dz-live-empty" role="alert">
       <h2>{{ fa ? 'دریافت محصولات ناموفق بود' : 'Could not load the catalog' }}</h2>
       <p>{{ fa ? 'دریافت محصولات امکان‌پذیر نیست. لطفاً دوباره تلاش کنید.' : 'The product list is temporarily unavailable. Please try again.' }}</p>
-      <button type="button" class="dz-live-card-action" @click="refresh()">{{ fa ? 'تلاش دوباره' : 'Try again' }}</button>
+      <Button type="button" class="dz-live-card-action" @click="refresh()" variant="primary" size="sm">{{ fa ? 'تلاش دوباره' : 'Try again' }}</Button>
     </div>
     <template v-else>
       <div class="dz-live-count" role="status">
@@ -112,12 +112,12 @@ function clearFilters() {
       <div v-else-if="status !== 'pending'" class="dz-live-empty">
         <h2>{{ fa ? 'محصولی پیدا نشد' : 'No products found' }}</h2>
         <p>{{ fa ? 'برای نمایش محصول، آن را از پنل مدیریت در حالت فعال قرار بده یا فیلترها را تغییر بده.' : 'Publish an active product in admin or try different filters.' }}</p>
-        <button type="button" class="dz-live-card-action" @click="clearFilters">{{ fa ? 'همه محصولات' : 'All products' }}</button>
+        <Button type="button" class="dz-live-card-action" @click="clearFilters" variant="primary" size="sm">{{ fa ? 'همه محصولات' : 'All products' }}</Button>
       </div>
       <nav v-if="data && data.pagination.totalPages > 1" class="dz-live-pagination" :aria-label="fa ? 'صفحه‌بندی محصولات' : 'Product pages'">
-        <button type="button" :disabled="page <= 1" @click="movePage(page - 1)">{{ fa ? 'قبلی' : 'Previous' }}</button>
+        <Button type="button" :disabled="page <= 1" @click="movePage(page - 1)" variant="outline" size="sm">{{ fa ? 'قبلی' : 'Previous' }}</Button>
         <span>{{ page }} / {{ data.pagination.totalPages }}</span>
-        <button type="button" :disabled="page >= data.pagination.totalPages" @click="movePage(page + 1)">{{ fa ? 'بعدی' : 'Next' }}</button>
+        <Button type="button" :disabled="page  variant="outline" size="sm">= data.pagination.totalPages" @click="movePage(page + 1)">{{ fa ? 'بعدی' : 'Next' }}</Button>
       </nav>
     </template>
     <p class="dz-live-checkout-note">{{ fa ? 'ثبت سفارش و پرداخت آنلاین هنوز فعال نشده است.' : 'Checkout and online payment are not enabled yet.' }}</p>

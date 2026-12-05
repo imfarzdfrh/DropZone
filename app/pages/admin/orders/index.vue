@@ -52,7 +52,7 @@ onMounted(() => { void load() })
         <h1 class="dzadmin-heading">سفارش‌های فروشگاه</h1>
         <p class="dzadmin-description">مشاهده سفارش‌های ثبت‌شده در دیتابیس، بدون تغییر وضعیت پرداخت یا موجودی.</p>
       </div>
-      <button type="button" class="dzadmin-button secondary" :disabled="loading" @click="load">به‌روزرسانی فهرست</button>
+      <Button type="button" class="dzadmin-button" variant="secondary" size="sm" :disabled="loading" @click="load">به‌روزرسانی فهرست</Button>
     </div>
 
     <section class="dzadmin-card">
@@ -69,7 +69,7 @@ onMounted(() => { void load() })
           <option value="">همه وضعیت‌ها</option>
           <option v-for="(label, value) in adminOrderLabels" :key="value" :value="value">{{ label }}</option>
         </select>
-        <button class="dzadmin-button secondary" type="submit" :disabled="loading">اعمال فیلتر</button>
+        <Button class="dzadmin-button" variant="secondary" size="sm" type="submit" :disabled="loading">اعمال فیلتر</Button>
       </form>
 
       <p class="dzadmin-note" aria-live="polite">
@@ -77,7 +77,7 @@ onMounted(() => { void load() })
       </p>
       <p v-if="error" class="dzadmin-notice" role="alert">
         {{ error }}
-        <button type="button" class="dzadmin-button ghost" @click="load">تلاش دوباره</button>
+        <Button type="button" class="dzadmin-button" variant="ghost" size="sm" @click="load">تلاش دوباره</Button>
       </p>
 
       <div v-if="!error" class="dzadmin-table-wrap" :aria-busy="loading">
@@ -111,9 +111,9 @@ onMounted(() => { void load() })
         </p>
       </div>
       <nav v-if="!error && pagination.totalPages > 1" class="dzadmin-actions dzadmin-order-pages" aria-label="صفحه‌های سفارش">
-        <button type="button" class="dzadmin-button ghost" :disabled="loading || page <= 1" @click="move(-1)">صفحه قبل</button>
+        <Button type="button" class="dzadmin-button" variant="ghost" size="sm" :disabled="loading || page <= 1" @click="move(-1)">صفحه قبل</Button>
         <span class="dzadmin-note">صفحه {{ page.toLocaleString('fa-IR') }} از {{ pagination.totalPages.toLocaleString('fa-IR') }}</span>
-        <button type="button" class="dzadmin-button ghost" :disabled="loading || page >= pagination.totalPages" @click="move(1)">صفحه بعد</button>
+        <Button type="button" class="dzadmin-button" variant="ghost" size="sm" :disabled="loading || page >= pagination.totalPages" @click="move(1)">صفحه بعد</Button>
       </nav>
     </section>
   </AdminShell>

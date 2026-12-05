@@ -15,6 +15,8 @@ interface Props {
   disabled?: boolean;
   block?: boolean;
   type?: ButtonType;
+  /** Keep action feedback visible while a composite button is disabled. */
+  feedback?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -25,21 +27,23 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   block: false,
   type: 'button',
+  feedback: false,
 });
 
 const buttonClasses = computed(() => [
-  'group/button ui-button relative isolate inline-flex items-center justify-center gap-2 overflow-hidden',
+  'group/button ui-button relative isolate inline-flex items-center justify-center gap-2 overflow-hidden text-center cursor-pointer',
   'rounded-[var(--dz-radius)] border font-semibold whitespace-nowrap leading-[1.3] transition-all duration-300',
 
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-  'disabled:pointer-events-none disabled:opacity-50',
+  'disabled:cursor-not-allowed',
+  { 'disabled:opacity-50': !props.feedback },
 
   {
     'border-primary bg-primary text-primary-foreground shadow-md shadow-primary/10':
       props.variant === 'primary',
     'border-border bg-surface text-foreground hover:border-primary/50':
       props.variant === 'secondary',
-    'border-border bg-transparent text-foreground hover:border-primary/60': props.variant === 'outline',
+    'border-primary/60 bg-transparent text-primary hover:border-primary': props.variant === 'outline',
     'border-transparent bg-transparent text-foreground hover:bg-surface/40': props.variant === 'ghost',
     'border-red-500/50 bg-red-500/10 text-red-300 hover:border-red-400': props.variant === 'danger',
     'min-h-11 px-3 text-sm': props.size === 'sm',
@@ -97,8 +101,8 @@ defineExpose({
     <!-- Liquid -->
     <span
       :class="[
-        'ui-button-liquid pointer-events-none absolute inset-y-0 left-0 z-0 w-full origin-left scale-x-0',
-        'transition-transform duration-300 ease-out group-hover/button:scale-x-100',
+        'ui-button-liquid pointer-events-none absolute inset-y-0 left-0 z-0 w-full origin-left rtl:origin-right scale-x-0',
+        'transition-transform duration-300 ease-out group-hover/button:scale-x-100 group-disabled/button:scale-x-0',
         liquidClasses,
       ]"
       aria-hidden="true"
@@ -120,10 +124,10 @@ defineExpose({
 <style scoped>
 .ui-button-content {
   width: 100%;
+  min-width: 0;
   justify-content: inherit;
   gap: inherit;
   font-size: inherit;
-  color: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {

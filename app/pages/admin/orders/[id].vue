@@ -34,13 +34,13 @@ onMounted(() => { void load() })
         <h1 class="dzadmin-heading">جزئیات سفارش <bdi v-if="order">#{{ order.order_number }}</bdi></h1>
         <p class="dzadmin-description">اقلام و مبالغ ذخیره‌شده هنگام ثبت سفارش؛ فقط جهت بررسی مدیر.</p>
       </div>
-      <NuxtLink class="dzadmin-button secondary" to="/admin/orders">بازگشت به سفارش‌ها</NuxtLink>
+      <Button class="dzadmin-button" variant="secondary" size="sm" to="/admin/orders">بازگشت به سفارش‌ها</Button>
     </div>
 
     <p v-if="loading" class="dzadmin-card" role="status">در حال بارگذاری جزئیات سفارش…</p>
     <div v-else-if="error" class="dzadmin-card">
       <p class="dzadmin-notice" role="alert">{{ error }}</p>
-      <button type="button" class="dzadmin-button secondary" @click="load">تلاش دوباره</button>
+      <Button type="button" class="dzadmin-button" variant="secondary" size="sm" @click="load">تلاش دوباره</Button>
     </div>
     <template v-else-if="order">
       <section class="dzadmin-card dzadmin-order-meta" aria-label="وضعیت و اطلاعات سفارش">

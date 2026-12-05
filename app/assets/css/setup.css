@@ -16,7 +16,6 @@
 .studio-toolbar h1 em { font-style: normal; color: #d187ff; text-shadow: 0 0 33px #ac4bf75e; }
 .studio-toolbar p { margin: 0; color: #9ea4bc; font-size: 14px; line-height: 1.75; }
 .studio-toolbar-actions { display: flex; align-items: center; flex: none; gap: 11px; }
-.studio-toolbar-actions .ui-button { border: 1px solid #323c54; background: #171b2b; border-radius: 9px; }
 .studio-live-tag { display: inline-flex; align-items: center; gap: 8px; font: 700 11px ui-monospace, monospace; letter-spacing: .08em; color: #84d8c9; white-space: nowrap; }
 .studio-live-tag > span, .studio-profile-status i, .studio-stage-mode-led { width: 7px; height: 7px; display: inline-block; flex: none; border-radius: 50%; background: #69debe; box-shadow: 0 0 12px #52d5ba; }
 
@@ -127,12 +126,6 @@
 .studio-grand-total > span { color: #c0b9d6; font-size: 12px; }
 .studio-grand-total strong { color: #e0a4ff; font-size: 25px; font-weight: 850; text-shadow: 0 0 17px #bb52e52d; direction: ltr; }
 .studio-inspector-actions { display: flex; gap: 7px; margin-top: 15px; }
-.studio-inspector-actions button { min-height: 48px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px; font-size: 12px; font-weight: 760; }
-.studio-save-btn { flex: 1; color: #190a20; border: 1px solid #e8aeff; background: linear-gradient(103deg,#ef8cff,#a65af5); box-shadow: 0 8px 24px #a343ed47, inset 0 1px 0 #fff7; transition: transform .18s, box-shadow .18s; }
-.studio-save-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px #9c39e25e; }
-.studio-share-btn { border: 1px solid #48405f; background: #211f37; color: #d1c2e1; }
-.studio-add-cart { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 44px; margin-top: 9px; border: 1px solid #61447d; border-radius: 10px; color: #e8cafa; background: #2c2340; font-size: 12px; font-weight: 740; }
-.studio-add-cart:not(:disabled):hover { background: #423058; }
 .studio-summary-note { font-size: 11px; line-height: 1.65; color: #999bb8; margin: 10px 0 0; }
 .studio-message { font-size: 12px; line-height: 1.5; color: #d0f2d0; margin: 10px 0; border: 1px solid #367f6270; border-radius: 8px; padding: 9px; background: #3d9b6114; }
 .studio-cart-link { display: inline-block; margin-top: 13px; font-size: 12px; font-weight: 750; color: #cd99f9; }
@@ -177,7 +170,6 @@
   .studio-shell { width: calc(100% - 16px); }
   .studio-toolbar h1 { font-size: 27px; }
   .studio-toolbar p { font-size: 13px; }
-  .studio-toolbar-actions .ui-button { min-height: 44px; }
   .studio-stage-top { padding-inline: 11px; min-height: 47px; }
   .studio-stage-breadcrumb { font-size: 9px; }
   .studio-stage-bottom { padding: 12px 10px; gap: 8px; }
@@ -726,8 +718,6 @@ html[dir='rtl'] .studio-brand-option, html[dir='rtl'] .studio-brand-empty { dire
   }
   .studio-page .studio-grand-total strong { font-size: 25px; }
   .studio-page .studio-inspector-actions { display: flex; margin-top: 15px; gap: 7px; }
-  .studio-page .studio-inspector-actions button { min-height: 44px; font-size: 12px; }
-  .studio-page .studio-add-cart { margin-top: 9px; min-height: 44px; font-size: 12px; }
   .studio-page .studio-summary-note { display: block; font-size: 10px; margin: 9px 0 0; }
   .studio-page .studio-system-report {
     display: block;
@@ -1422,26 +1412,7 @@ html[dir='rtl'] .studio-brand-option, html[dir='rtl'] .studio-brand-empty { dire
 .studio-page .studio-grand-total > span { color: #909bb0; font-size: 11px; }
 .studio-page .studio-grand-total small { display: block; margin-top: 4px; color: #8991a4; font-size: 9px; }
 .studio-page .studio-grand-total strong { color: #f1f5f9; font-size: 24px; }
-.studio-page .studio-add-cart {
-  width: 100%;
-  min-height: 40px;
-  padding: 8px 9px;
-  margin: 0 0 8px;
-  border-radius: 10px;
-  background: linear-gradient(90deg, #8b5cf6, #a855f7);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 750;
-}
-.studio-page .studio-add-cart:disabled { opacity: .5; cursor: not-allowed; }
 .studio-page .studio-inspector-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; margin: 0; }
-.studio-page .studio-inspector-actions button {
-  min-height: 34px;
-  border-radius: 9px;
-  background: #161e30;
-  border: 1px solid #293248;
-  font-size: 10px;
-}
 .studio-page .studio-summary-note { margin: 8px 0 0; text-align: center; color: #8994aa; font-size: 9px; }
 .studio-page .studio-message {
   position: relative;
@@ -1501,15 +1472,6 @@ html[dir='rtl'] .studio-brand-option, html[dir='rtl'] .studio-brand-empty { dire
   .studio-page .studio-progress-track span { transition: none; }
 }
 
-.studio-page .studio-reset-btn {
-  border: 1px solid #303a54;
-  border-radius: 7px;
-  background: #181c2d;
-  color: #b7a4d7;
-  padding: 4px 8px;
-  font-size: 10px;
-}
-.studio-page .studio-reset-btn:hover { background: #342448; color: #f2e4ff; }
 @media (min-width: 791px) and (max-width: 1099px) {
   .studio-page .focused-product-stage { height: min(68vw, 550px); min-height: 470px; }
   .studio-page .focused-product-visual { inset-block: 14px 196px; }
@@ -1542,32 +1504,6 @@ html[dir='rtl'] .studio-brand-option, html[dir='rtl'] .studio-brand-empty { dire
 .studio-page .studio-power-estimate bdi { color: #d9befb; font-weight: 800; }
 
 /* UI polish: clear buttons, minimal product footer, no ugly brand strip scrollbar. */
-.studio-page .studio-inspector-actions .studio-save-btn {
-  color: #f4eaff;
-  background: #34264f;
-  border: 1px solid #8656bf;
-  box-shadow: none;
-  opacity: 1;
-  font-weight: 750;
-}
-.studio-page .studio-inspector-actions .studio-save-btn:hover {
-  color: #fff;
-  background: #503577;
-  border-color: #bd8dff;
-  transform: none;
-  box-shadow: 0 0 15px #8545b52b;
-}
-.studio-page .studio-inspector-actions .studio-share-btn {
-  color: #e4dcf3;
-  background: #192135;
-  border: 1px solid #394661;
-  box-shadow: none;
-}
-.studio-page .studio-inspector-actions .studio-share-btn:hover {
-  color: #fff;
-  background: #29304b;
-  border-color: #8d6aba;
-}
 .studio-page .studio-inspector-actions button:focus-visible,
 .studio-page .studio-reset-btn:focus-visible {
   outline: 2px solid #d2aaff;
@@ -2000,3 +1936,8 @@ html[dir='rtl'] .studio-page .studio-brand-option {
 @media (prefers-reduced-motion: reduce) {
   .studio-page .studio-brand-option { transition: none !important; }
 }
+
+/* Button layout only; appearance belongs to Button.vue. */
+.studio-add-cart { width: 100%; margin-block: 0 8px; }
+.studio-save-btn { flex: 1; }
+.studio-page .studio-inspector-actions .ui-button { min-width: 0; white-space: normal; }

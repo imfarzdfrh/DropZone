@@ -194,7 +194,7 @@ async function addVariant() {
         <h1 class="dzadmin-heading">ویرایش محصول</h1>
         <p class="dzadmin-description">اطلاعات محصول، قیمت، تخفیف و موجودی هر SKU رو مستقل از هم ویرایش کن.</p>
       </div>
-      <NuxtLink class="dzadmin-button ghost" to="/admin/products">بازگشت به محصولات</NuxtLink>
+      <Button class="dzadmin-button" variant="ghost" size="sm" to="/admin/products">بازگشت به محصولات</Button>
     </div>
     <div v-if="error" class="dzadmin-notice" role="alert">{{ error }}</div>
     <div v-if="success" class="dzadmin-success" role="status">{{ success }}</div>
@@ -219,7 +219,7 @@ async function addVariant() {
               :category-name="categoryName"
             />
           </div>
-          <button class="dzadmin-button primary" type="submit" :disabled="loading || uploadingImages">{{ uploadingImages ? 'آپلود تصاویر در حال انجام است...' : loading ? 'در حال ذخیره...' : 'ذخیره اطلاعات و تصاویر محصول' }}</button>
+          <Button class="dzadmin-button" variant="primary" size="sm" type="submit" :disabled="loading || uploadingImages">{{ uploadingImages ? 'آپلود تصاویر در حال انجام است...' : loading ? 'در حال ذخیره...' : 'ذخیره اطلاعات و تصاویر محصول' }}</Button>
         </form>
       </section>
       <div class="dzadmin-spacer" />
@@ -255,15 +255,15 @@ async function addVariant() {
               <label><input v-model="approvalForm.fulfillment_confirmed" type="checkbox" :disabled="approvalBusy"> روش تحویل/ارسال کالا و امکان تأمین را بررسی کردم</label>
             </div>
             <div class="dzadmin-actions dz-approval-actions">
-              <button
-                type="button" class="dzadmin-button primary"
+              <Button
+                type="button" class="dzadmin-button" variant="primary" size="sm"
                 :disabled="approvalBusy || loading || !approval.ready_for_review || approval.status === 'approved' || !approvalForm.supplier_name || !approvalForm.supplier_reference || approvalForm.review_note.length < 10 || !approvalForm.price_stock_confirmed || !approvalForm.image_rights_confirmed || !approvalForm.specifications_confirmed || !approvalForm.fulfillment_confirmed"
-                @click="submitApproval('approve')">تأیید اطلاعات این نسخه</button>
-              <button
-                type="button" class="dzadmin-button ghost"
+                @click="submitApproval('approve')">تأیید اطلاعات این نسخه</Button>
+              <Button
+                type="button" class="dzadmin-button" variant="ghost" size="sm"
                 :disabled="approvalBusy || !['approved', 'stale'].includes(approval.status) || approvalForm.review_note.length < 10"
-                @click="submitApproval('revoke')">لغو تأیید (با ثبت دلیل)</button>
-              <button type="button" class="dzadmin-button secondary" :disabled="approvalBusy" @click="loadApproval">بازخوانی وضعیت</button>
+                @click="submitApproval('revoke')">لغو تأیید (با ثبت دلیل)</Button>
+              <Button type="button" class="dzadmin-button" variant="secondary" size="sm" :disabled="approvalBusy" @click="loadApproval">بازخوانی وضعیت</Button>
             </div>
           </div>
         </template>
@@ -272,7 +272,7 @@ async function addVariant() {
       <section class="dzadmin-card">
         <div class="dzadmin-section-head">
           <h2 style="margin:0">مدل‌ها، قیمت و موجودی</h2>
-          <button class="dzadmin-button secondary" type="button" @click="adding = !adding">{{ adding ? 'بستن فرم' : '＋ افزودن مدل (SKU)' }}</button>
+          <Button class="dzadmin-button" variant="secondary" size="sm" type="button" @click="adding = !adding">{{ adding ? 'بستن فرم' : '＋ افزودن مدل (SKU)' }}</Button>
         </div>
         <form v-if="adding" class="dzadmin-form-grid" style="margin-bottom:26px" @submit.prevent="addVariant">
           <div class="dzadmin-field"><label for="new-sku">SKU جدید</label><input id="new-sku" v-model="newVariant.sku" dir="ltr" required placeholder="DZ-...-002"></div>
@@ -281,7 +281,7 @@ async function addVariant() {
           <div class="dzadmin-field"><label for="new-discount-percent">تخفیف درصدی (اختیاری)</label><input id="new-discount-percent" type="number" min="1" max="99" step="1" placeholder="8" @change="applyPercent(newVariant, $event)"><small class="dzadmin-note">قیمت تخفیف خودکار بر حسب تومان محاسبه می‌شود.</small></div>
           <div class="dzadmin-field"><label for="new-sale">قیمت تخفیف (تومان)</label><input id="new-sale" v-model="newVariant.sale_price_toman" dir="ltr" inputmode="numeric" pattern="[0-9]*"></div>
           <div class="dzadmin-field"><label for="new-stock">موجودی</label><input id="new-stock" v-model.number="newVariant.stock_on_hand" type="number" min="0" required></div>
-          <div class="dzadmin-field"><label/><button class="dzadmin-button primary" type="submit" :disabled="loading">ثبت مدل جدید</button></div>
+          <div class="dzadmin-field"><label/><Button class="dzadmin-button" variant="primary" size="sm" type="submit" :disabled="loading">ثبت مدل جدید</Button></div>
         </form>
         <div v-for="variant in product.variants" :key="variant.id" style="padding:22px 0;border-top:1px solid #2b3645">
           <form class="dzadmin-form-grid" @submit.prevent="saveVariant(variant)">
@@ -292,7 +292,7 @@ async function addVariant() {
             <div class="dzadmin-field"><label :for="`sale-${variant.id}`">قیمت تخفیف (تومان)</label><input :id="`sale-${variant.id}`" v-model="variant.sale_price_toman" dir="ltr" inputmode="numeric" pattern="[0-9]*"><small v-if="percentFromPrice(variant.price_toman, variant.sale_price_toman) !== null" class="dzadmin-note">تخفیف: {{ percentFromPrice(variant.price_toman, variant.sale_price_toman) }}٪ — در صورت موجودی و فعال بودن، در Hot Deals نمایش داده می‌شود.</small></div>
             <div class="dzadmin-field"><label :for="`stock-${variant.id}`">موجودی کل (رزروشده: {{ variant.stock_reserved }})</label><input :id="`stock-${variant.id}`" v-model.number="variant.stock_on_hand" type="number" min="0" required></div>
             <div class="dzadmin-field"><label :for="`active-${variant.id}`">وضعیت مدل</label><select :id="`active-${variant.id}`" v-model="variant.is_active"><option :value="true">فعال</option><option :value="false">غیرفعال</option></select></div>
-            <div class="dzadmin-field wide"><button class="dzadmin-button primary" type="submit" :disabled="loading">ذخیره تغییرات این مدل</button></div>
+            <div class="dzadmin-field wide"><Button class="dzadmin-button" variant="primary" size="sm" type="submit" :disabled="loading">ذخیره تغییرات این مدل</Button></div>
           </form>
         </div>
       </section>

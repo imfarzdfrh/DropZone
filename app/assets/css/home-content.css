@@ -44,17 +44,6 @@
   font-weight: 900;
 }
 .dz-hot-deals-header h2 > span { font-size: .8em; }
-.dz-hot-deals-view-all.ui-button {
-  display: inline-flex;
-  gap: 9px;
-  flex: none;
-  min-height: 46px;
-  padding: 10px 15px;
-  background: #ffab6220;
-  border: 1px solid #ed9b64a2;
-  color: #ffe2c8;
-}
-.dz-hot-deals-view-all.ui-button:hover { background: #ed9b6438; }
 .dz-hot-deals-demo-note {
   display: inline-flex;
   align-items: center;
@@ -394,41 +383,6 @@ html[lang='fa'] .dz-store .dz-hot-deals-header h2 { font-family: var(--dz-font-p
   flex-wrap: wrap;
   margin-top: 30px;
 }
-.dz-spotlight-primary,
-.dz-spotlight-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 11px;
-  min-height: 48px;
-  padding: 11px 21px;
-  border-radius: 13px;
-  font-size: 14px;
-  font-weight: 800;
-  text-decoration: none;
-  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
-}
-.dz-spotlight-primary {
-  border: 1px solid #ffc790;
-  background: linear-gradient(120deg, #ffbc77, #f18e49);
-  color: #231709;
-  box-shadow: 0 7px 26px rgb(245 148 76 / 18%), inset 0 1px rgb(255 255 255 / 35%);
-}
-.dz-spotlight-primary:hover {
-  background: linear-gradient(120deg, #ffd39e, #ffa45b);
-  box-shadow: 0 9px 28px rgb(245 148 76 / 26%);
-  transform: translateY(-1px);
-}
-.dz-spotlight-secondary {
-  border: 1px solid rgb(187 222 255 / 24%);
-  background: rgb(255 255 255 / 4%);
-  color: #eff6ff;
-}
-.dz-spotlight-secondary:hover {
-  border-color: rgb(var(--dz-spotlight-rgb) / 55%);
-  background: rgb(var(--dz-spotlight-rgb) / 9%);
-  transform: translateY(-1px);
-}
 
 .dz-spotlight-stage {
   position: relative;
@@ -673,7 +627,7 @@ html[lang='fa'] .dz-store .dz-hot-deals-header h2 { font-family: var(--dz-font-p
   .dz-spotlight-price-line { margin-top: 18px; gap: 10px; }
   .dz-spotlight-price strong { font-size: 23px; }
   .dz-spotlight-actions { width: 100%; gap: 9px; }
-  .dz-spotlight-primary, .dz-spotlight-secondary { padding: 10px 14px; font-size: 12px; flex: 1 1 auto; }
+  .dz-spotlight-primary, .dz-spotlight-secondary { flex: 1 1 auto; }
   .dz-spotlight-bottom { padding: 10px 12px; gap: 10px; }
   .dz-spotlight-menu-item { flex: 0 0 105px; min-width: 105px; min-height: 54px; padding: 6px; }
   .dz-spotlight-menu-image { flex-basis: 34px; width: 34px; height: 34px; }

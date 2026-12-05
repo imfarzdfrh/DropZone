@@ -58,7 +58,7 @@ onMounted(async () => {
         <h1 class="dzadmin-heading">داشبورد مدیریت</h1>
         <p class="dzadmin-description">از اینجا وضعیت کاتالوگ واقعی DROPZONE رو ببین و فروشگاهت رو مدیریت کن.</p>
       </div>
-      <NuxtLink class="dzadmin-button primary" to="/admin/products/new">＋ افزودن محصول</NuxtLink>
+      <Button class="dzadmin-button" variant="primary" size="sm" to="/admin/products/new">＋ افزودن محصول</Button>
     </div>
     <div v-if="error" class="dzadmin-notice" role="alert">{{ error }}</div>
     <div class="dzadmin-grid">
@@ -107,7 +107,7 @@ onMounted(async () => {
           <p class="dzadmin-kicker">CATALOG PREVIEW</p>
           <h2 style="margin:0">آخرین محصولات ثبت‌شده</h2>
         </div>
-        <NuxtLink class="dzadmin-button secondary" to="/admin/products">مشاهده و ویرایش همه محصولات</NuxtLink>
+        <Button class="dzadmin-button" variant="secondary" size="sm" to="/admin/products">مشاهده و ویرایش همه محصولات</Button>
       </div>
       <p v-if="productsError" class="dzadmin-notice" role="alert">{{ productsError }}</p>
       <div v-if="recentProducts.length" class="dzadmin-table-wrap">
@@ -126,7 +126,7 @@ onMounted(async () => {
               </td>
               <td><span class="dzadmin-badge" :class="p.status">{{ p.status === 'active' ? 'فعال' : p.status === 'draft' ? 'پیش‌نویس' : 'آرشیو' }}</span></td>
               <td>{{ p.available_units ? p.available_units + ' عدد' : 'ناموجود' }}</td>
-              <td><NuxtLink class="dzadmin-button secondary" :to="'/admin/products/' + p.id">ویرایش / عکس</NuxtLink></td>
+              <td><Button class="dzadmin-button" variant="secondary" size="sm" :to="'/admin/products/' + p.id">ویرایش / عکس</Button></td>
             </tr>
           </tbody>
         </table>
@@ -141,12 +141,12 @@ onMounted(async () => {
         <p class="dzadmin-description">اول برند و دسته‌بندی رو بساز، سپس محصول و موجودی رو تعریف کن.</p>
         <div class="dzadmin-spacer" />
         <div class="dzadmin-actions">
-          <NuxtLink class="dzadmin-button primary" to="/admin/products/new">محصول جدید</NuxtLink>
-          <NuxtLink class="dzadmin-button secondary" to="/admin/products">مدیریت محصولات</NuxtLink>
-          <NuxtLink class="dzadmin-button secondary" to="/admin/catalog-review">بازبینی نقص‌های کاتالوگ</NuxtLink>
-          <NuxtLink class="dzadmin-button secondary" to="/admin/orders">مشاهده سفارش‌ها (فقط خواندنی)</NuxtLink>
-          <NuxtLink v-if="shippingQuotesEnabled" class="dzadmin-button secondary" to="/admin/shipping">استعلام هزینه ارسال</NuxtLink>
-          <NuxtLink class="dzadmin-button secondary" to="/admin/catalog">برندها و دسته‌ها</NuxtLink>
+          <Button class="dzadmin-button" variant="primary" size="sm" to="/admin/products/new">محصول جدید</Button>
+          <Button class="dzadmin-button" variant="secondary" size="sm" to="/admin/products">مدیریت محصولات</Button>
+          <Button class="dzadmin-button" variant="secondary" size="sm" to="/admin/catalog-review">بازبینی نقص‌های کاتالوگ</Button>
+          <Button class="dzadmin-button" variant="secondary" size="sm" to="/admin/orders">مشاهده سفارش‌ها (فقط خواندنی)</Button>
+          <Button v-if="shippingQuotesEnabled" class="dzadmin-button" variant="secondary" size="sm" to="/admin/shipping">استعلام هزینه ارسال</Button>
+          <Button class="dzadmin-button" variant="secondary" size="sm" to="/admin/catalog">برندها و دسته‌ها</Button>
         </div>
       </section>
       <section class="dzadmin-card">

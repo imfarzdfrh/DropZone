@@ -352,8 +352,6 @@
 .account-storefront .profile-avatar-editor strong,
 .account-storefront .profile-form-footer button { font-size: 13px; }
 .account-storefront .profile-form-footer > span { font-size: 12px; }
-.account-storefront .account-small-button,
-.account-storefront .account-text-button { font-size: 12px; border-radius: 10px; }
 .account-storefront .account-form-message { font-size: 13px; }
 .account-storefront .wallet-card { background: linear-gradient(120deg, #40342c, #182739 63%); border-color: #b47b4d; }
 .account-storefront .wallet-card .wallet-amount { color: #f4f7fc; }
@@ -531,8 +529,6 @@
 }
 .account-storefront .profile-edit-panel .profile-account-identity p { margin-bottom: 0; }
 .account-storefront .profile-edit-panel .avatar-edit-actions { flex-wrap: wrap; gap: 12px; }
-.account-storefront .profile-edit-panel .account-small-button,
-.account-storefront .profile-edit-panel .account-text-button { min-height: 42px; padding: 8px 15px; }
 .account-storefront .profile-edit-panel .profile-form-grid { gap: 26px 24px; }
 .account-storefront .profile-edit-panel .account-field { gap: 12px; color: #dae5f2; font-size: 13px; font-weight: 700; }
 .account-storefront .profile-edit-panel .account-field input,
@@ -587,41 +583,9 @@
   border-top: 1px solid #35465b;
 }
 .account-storefront .profile-edit-panel .profile-form-footer > span { font-size: 13px; line-height: 1.8; color: #a9bdd2; }
-.account-storefront .profile-edit-panel .profile-form-footer button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 50px;
-  padding: 12px 24px;
-  border: 1px solid #ffd09a;
-  border-radius: 12px;
-  background: linear-gradient(115deg, #ffc477, #f5a64c);
-  color: #182333;
-  font-size: 14px;
-  font-weight: 800;
-  text-shadow: none;
-  box-shadow: 0 8px 24px #d8803433, inset 0 1px #ffffff55;
-  transition: background .2s, box-shadow .2s, transform .2s;
-}
 .account-storefront .profile-edit-panel .profile-form-footer button svg {
   color: currentColor;
   stroke: currentColor;
-}
-.account-storefront .profile-edit-panel .profile-form-footer button:not(:disabled):hover {
-  background: linear-gradient(115deg, #ffd398, #ffb65b);
-  color: #101b29;
-  box-shadow: 0 10px 28px #ee98534d;
-  transform: translateY(-1px);
-}
-.account-storefront .profile-edit-panel .profile-form-footer button:focus-visible {
-  outline: 3px solid #8bc5ff;
-  outline-offset: 3px;
-}
-.account-storefront .profile-edit-panel .profile-form-footer button:disabled {
-  opacity: .7;
-  cursor: wait;
-  transform: none;
 }
 @media (max-width: 760px) {
   .account-storefront .profile-edit-panel { padding: 24px 20px; }

@@ -129,8 +129,8 @@ onMounted(() => { void load() })
         <p class="dzadmin-description">کمبود عکس، مشخصات، قیمت و موجودی را مستقیماً از دیتابیس شناسایی کن. این صفحه فقط گزارش می‌گیرد و هیچ داده‌ای را تغییر نمی‌دهد.</p>
       </div>
       <div class="dzadmin-actions">
-        <NuxtLink class="dzadmin-button ghost" to="/admin/products">همه محصولات</NuxtLink>
-        <button class="dzadmin-button secondary" type="button" :disabled="loading" @click="load">↻ تازه‌سازی</button>
+        <Button class="dzadmin-button" variant="ghost" size="sm" to="/admin/products">همه محصولات</Button>
+        <Button class="dzadmin-button" variant="secondary" size="sm" type="button" :disabled="loading" @click="load">↻ تازه‌سازی</Button>
       </div>
     </header>
 
@@ -157,8 +157,8 @@ onMounted(() => { void load() })
           <h2 style="margin:0">تکمیل مرحله‌ای اطلاعات</h2>
         </div>
         <div class="dzadmin-actions">
-          <NuxtLink class="dzadmin-button secondary" to="/admin/products/images">عکس‌های محصولات</NuxtLink>
-          <NuxtLink class="dzadmin-button secondary" to="/admin/products/bulk">قیمت و موجودی SKUها</NuxtLink>
+          <Button class="dzadmin-button" variant="secondary" size="sm" to="/admin/products/images">عکس‌های محصولات</Button>
+          <Button class="dzadmin-button" variant="secondary" size="sm" to="/admin/products/bulk">قیمت و موجودی SKUها</Button>
         </div>
       </div>
       <p class="dzadmin-note">
@@ -170,7 +170,7 @@ onMounted(() => { void load() })
         <select :value="filter" :disabled="loading" aria-label="فیلتر نقص" @change="changeFilter(($event.target as HTMLSelectElement).value as Issue)">
           <option v-for="choice in filters" :key="choice.value" :value="choice.value">{{ choice.label }}</option>
         </select>
-        <button class="dzadmin-button primary" type="submit" :disabled="loading">جستجو</button>
+        <Button class="dzadmin-button" variant="primary" size="sm" type="submit" :disabled="loading">جستجو</Button>
       </form>
       <p v-if="error" class="dzadmin-notice" role="alert">{{ error }}</p>
       <p class="dzadmin-note" role="status" aria-live="polite">{{ loading ? 'در حال بررسی...' : rangeLabel }}</p>
@@ -191,15 +191,15 @@ onMounted(() => { void load() })
               <li v-for="reason in reasons(item)" :key="reason">{{ reason }}</li>
             </ul>
             <p class="dzadmin-note">SKU: {{ item.active_variant_count }} فعال از {{ item.variant_count }} مدل</p>
-            <NuxtLink class="dzadmin-button secondary" :to="'/admin/products/' + item.id">ویرایش و تکمیل محصول</NuxtLink>
+            <Button class="dzadmin-button" variant="secondary" size="sm" :to="'/admin/products/' + item.id">ویرایش و تکمیل محصول</Button>
           </div>
         </article>
       </div>
       <p v-if="!loading && !rows.length && !error" class="dzadmin-empty">محصولی در این فیلتر پیدا نشد.</p>
       <div class="dzadmin-actions dz-review-pages">
-        <button class="dzadmin-button ghost" type="button" :disabled="loading || page <= 1" @click="go(-1)">صفحه قبل</button>
+        <Button class="dzadmin-button" variant="ghost" size="sm" type="button" :disabled="loading || page <= 1" @click="go(-1)">صفحه قبل</Button>
         <span class="dzadmin-note">صفحه {{ page }} از {{ totalPages }}</span>
-        <button class="dzadmin-button ghost" type="button" :disabled="loading || page >= totalPages" @click="go(1)">صفحه بعد</button>
+        <Button class="dzadmin-button" variant="ghost" size="sm" type="button" :disabled="loading || page >= totalPages" @click="go(1)">صفحه بعد</Button>
       </div>
     </section>
   </AdminShell>

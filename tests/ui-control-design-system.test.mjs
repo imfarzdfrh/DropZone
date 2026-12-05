@@ -8,7 +8,7 @@ test('shared controls use one radius token across Tailwind and legacy CSS', () =
   const store = read('app/assets/css/store.css');
   const polish = read('app/assets/css/ui-controls.css');
   assert.match(store, /--dz-radius:\s*10px/);
-  assert.match(store, /\.ui-button\s*\{[^}]*border-radius:\s*var\(--dz-radius, 10px\)/s);
+  assert.match(read('app/components/ui/Button.vue'), /rounded-\[var\(--dz-radius\)\]/);
   assert.match(polish, /--dz-control-radius:\s*var\(--dz-radius, 10px\)/);
   for (const name of ['Button', 'Card']) {
     assert.match(read('app/components/ui/' + name + '.vue'),

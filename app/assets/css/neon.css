@@ -315,28 +315,11 @@
 .storefront .catalog-product-price > bdi {
   text-shadow: 0 0 20px rgb(91 245 229 / 7%);
 }
-.storefront .catalog-product-content > .ui-button:hover,
-.storefront .catalog-product-content > .ui-button:focus-visible {
-  border-color: rgb(91 245 229 / 68%);
-  box-shadow: 0 0 18px rgb(91 245 229 / 12%);
-}
 .storefront .catalog-save[aria-pressed='true'] {
   color: #ff425e;
 }
 
 /* CTA and promotional areas: retain warm prices/discounts for meaning. */
-.storefront .dz-hero-actions > .ui-button:first-child,
-.storefront .ui-button.bg-primary {
-  background: linear-gradient(115deg, #f5b350, #ef9c46);
-  border-color: #ffd18a;
-  box-shadow: 0 5px 26px rgb(239 172 73 / 14%);
-}
-.storefront .dz-hero-actions > .ui-button:first-child:hover,
-.storefront .ui-button.bg-primary:hover {
-  box-shadow:
-    0 9px 28px rgb(239 172 73 / 20%),
-    0 0 23px rgb(91 245 229 / 13%);
-}
 .storefront .dz-digital-banner {
   border-color: rgb(171 140 255 / 46%);
   background:

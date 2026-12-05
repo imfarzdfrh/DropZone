@@ -98,7 +98,7 @@ function beginCheckout() {
                 <StoreIcon :name="account.user.value ? 'wallet' : 'user'" :size="18" />
                 {{ account.user.value ? L('Top up wallet', 'افزایش موجودی') : t('Sign in') }}
               </Button>
-              <Button v-if="account.user.value" class="dzc-use" variant="outline" :disabled="cart.subtotal.value === 0 || walletBalance === 0" :aria-pressed="useWalletFunds" @click="toggleWallet">
+              <Button v-if="account.user.value" class="dzc-use" :variant="useWalletFunds ? 'primary' : 'outline'" :disabled="cart.subtotal.value === 0 || walletBalance === 0" :aria-pressed="useWalletFunds" @click="toggleWallet">
                 <StoreIcon name="check" :size="18" />
                 {{ useWalletFunds ? L('Wallet enabled', 'کیف پول فعال شد') : t('Use wallet funds') }}
               </Button>
@@ -180,7 +180,7 @@ function beginCheckout() {
               </div>
               <Button
                 class="dzc-remove"
-                variant="outline"
+                variant="danger"
                 size="icon"
                 :aria-label="t('Remove')"
                 :title="t('Remove') + ' ' + t(line.name)"
@@ -264,7 +264,7 @@ function beginCheckout() {
           </div>
           <Button
             variant="primary"
-            class="dzc-checkout checkout-button"
+            class="dzc-checkout" block
             size="lg"
             :disabled="cart.count.value === 0"
             @click="beginCheckout"

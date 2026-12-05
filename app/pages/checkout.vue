@@ -104,7 +104,7 @@ useSeoMeta({
             </template>
             <div v-else class="dz-checkout-digital">{{ L('These items are digital and do not need a delivery address.', 'این محصولات دیجیتالی هستند و نیازی به نشانی ارسال ندارند.') }}</div>
             <p v-if="attempted && !detailsValid" class="dz-checkout-error" role="alert">{{ L('Please complete the required fields before reviewing.', 'لطفاً اطلاعات ضروری رو تکمیل کن.') }}</p>
-            <button class="dz-checkout-primary" type="submit">{{ L('Review order', 'بازبینی سفارش') }}</button>
+            <Button class="dz-checkout-primary" type="submit" variant="primary" block>{{ L('Review order', 'بازبینی سفارش') }}</Button>
           </form>
           <div v-else class="dz-checkout-review">
             <h2>{{ L('Review your details', 'مشخصات رو بررسی کن') }}</h2>
@@ -114,9 +114,9 @@ useSeoMeta({
               <div v-if="needsDelivery"><dt>{{ L('City', 'شهر') }}</dt><dd>{{ contact.city }}</dd></div>
               <div v-if="needsDelivery"><dt>{{ L('Address', 'آدرس') }}</dt><dd>{{ contact.address }}</dd></div>
             </dl>
-            <button class="dz-checkout-secondary" type="button" @click="step = 'details'">{{ L('Edit details', 'ویرایش مشخصات') }}</button>
+            <Button class="dz-checkout-secondary" type="button" @click="step = 'details'" variant="secondary" block>{{ L('Edit details', 'ویرایش مشخصات') }}</Button>
             <div class="dz-checkout-digital">{{ L('Ordering and payment are currently unavailable.', 'ثبت سفارش و پرداخت فعلاً در دسترس نیست.') }}</div>
-            <button class="dz-checkout-primary" type="button" disabled>{{ L('Pay securely — coming soon', 'پرداخت امن — به‌زودی') }}</button>
+            <Button class="dz-checkout-primary" type="button" disabled variant="primary" block>{{ L('Pay securely — coming soon', 'پرداخت امن — به‌زودی') }}</Button>
           </div>
         </section>
         <aside class="dz-checkout-panel dz-checkout-summary">
@@ -128,7 +128,7 @@ useSeoMeta({
           </div>
           <div class="dz-checkout-total"><span>{{ L('Items subtotal', 'جمع محصولات') }}</span><strong dir="ltr">{{ money(cart.subtotal.value) }}</strong></div>
           <p class="dz-checkout-shipping">{{ L('Shipping, taxes and final totals will be calculated when ordering becomes available.', 'هزینه ارسال، مالیات و مبلغ نهایی پس از فعال شدن ثبت سفارش محاسبه می‌شود.') }}</p>
-          <NuxtLink class="dz-checkout-back" to="/cart">{{ L('Edit cart', 'ویرایش سبد') }}</NuxtLink>
+          <Button class="dz-checkout-back" to="/cart" variant="ghost" size="sm">{{ L('Edit cart', 'ویرایش سبد') }}</Button>
         </aside>
       </div>
     </main>
@@ -157,10 +157,9 @@ useSeoMeta({
 .dz-checkout-fields .wide { grid-column:1/-1; }
 .dz-checkout-fields input,.dz-checkout-fields textarea { width:100%; min-width:0; border:1px solid #435469; border-radius:10px; background:#0e1722; color:#fff; padding:13px 14px; outline:none; font:inherit; }
 .dz-checkout-fields input:focus,.dz-checkout-fields textarea:focus { border-color:#ff9d55; box-shadow:0 0 0 3px #ff9d551a; }
-.dz-checkout-primary,.dz-checkout-secondary,.dz-checkout-notice a { display:inline-flex; justify-content:center; align-items:center; min-height:46px; border-radius:9px; padding:11px 22px; font-weight:800; cursor:pointer; }
-.dz-checkout-primary,.dz-checkout-notice a { background:linear-gradient(120deg,#fa8b35,#ffc17c); color:#191411; border:0; }
-.dz-checkout-primary:disabled { opacity:.45; cursor:not-allowed; }
-.dz-checkout-secondary { border:1px solid #68798b; background:transparent; color:#f7f7fb; margin:15px 0; }
+.dz-checkout-notice a { display:inline-flex; justify-content:center; align-items:center; min-height:46px; border-radius:9px; padding:11px 22px; font-weight:800; cursor:pointer; }
+.dz-checkout-notice a { background:linear-gradient(120deg,#fa8b35,#ffc17c); color:#191411; border:0; }
+.dz-checkout-secondary { margin:15px 0; }
 .dz-checkout-error { color:#ffb6b6!important; }
 .dz-checkout-digital { background:#122e36; border:1px solid #315966; color:#b1dfe6; padding:15px; border-radius:10px; line-height:1.8; margin:22px 0; }
 .dz-checkout-line { display:flex; align-items:center; gap:12px; padding:15px 0; border-bottom:1px solid #354251; }
@@ -170,7 +169,7 @@ useSeoMeta({
 .dz-checkout-line small { font-size:12px; color:#9dafc3; }
 .dz-checkout-line b { white-space:nowrap; font-size:13px; }
 .dz-checkout-total { display:flex; justify-content:space-between; gap:12px; font-size:18px; font-weight:800; margin:24px 0; }
-.dz-checkout-back { display:inline-block; margin-top:14px; color:#ffc08a; }
+.dz-checkout-back { margin-top:14px; }
 .dz-checkout-review dl { margin:26px 0; display:grid; gap:16px; }
 .dz-checkout-review dl div { display:grid; grid-template-columns:120px minmax(0,1fr); gap:12px; border-bottom:1px solid #374556; padding-bottom:12px; }
 .dz-checkout-review dt { color:#9eafc0; }.dz-checkout-review dd { margin:0; overflow-wrap:anywhere; }

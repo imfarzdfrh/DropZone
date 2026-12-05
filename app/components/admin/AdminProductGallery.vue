@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const uploadInput = ref<HTMLInputElement | null>(null);
+
 import { MAX_PRODUCT_IMAGES } from '~/utils/productMediaClient'
 import { curatedPhoto } from '~/utils/curatedProductImages'
 
@@ -123,10 +125,8 @@ function onDrop(event: DragEvent) {
       <span class="dzadmin-media-drop-icon" aria-hidden="true">＋</span>
       <strong>{{ busy ? 'در حال آپلود تصاویر...' : 'آپلود عکس از کامپیوتر' }}</strong>
       <span>فایل را انتخاب کن یا اینجا بکش و رها کن</span>
-      <label class="dzadmin-button secondary">
-        {{ busy ? 'در حال ارسال...' : 'انتخاب فایل عکس' }}
-        <input class="dzadmin-media-file" type="file" accept="image/jpeg,image/png,image/webp" multiple :disabled="locked" aria-label="انتخاب تصاویر محصول" @change="onFileChange">
-      </label>
+      <Button class="dzadmin-button" variant="secondary" size="sm" :disabled="locked" @click="uploadInput?.click()">{{ busy ? 'در حال ارسال...' : 'انتخاب فایل عکس' }}</Button>
+      <input ref="uploadInput" hidden type="file" accept="image/jpeg,image/png,image/webp" multiple :disabled="locked" aria-label="انتخاب تصاویر محصول" @change="onFileChange">
       <small>JPG / PNG / WebP · حداکثر ۳ مگابایت برای هر عکس</small>
     </div>
 
@@ -139,7 +139,7 @@ function onDrop(event: DragEvent) {
         <strong>عکس واقعی پیشنهادی برای این مدل</strong>
         <p class="dzadmin-note">منبع: {{ suggested!.author }} / {{ suggested!.provider }}. قبل از استفاده تجاری مجوز را بررسی کن.</p>
         <div class="dzadmin-actions">
-          <button type="button" class="dzadmin-button secondary" :disabled="locked || atLimit" @click="addSuggested">استفاده به‌عنوان عکس اصلی</button>
+          <Button type="button" class="dzadmin-button" variant="secondary" size="sm" :disabled="locked || atLimit" @click="addSuggested">استفاده به‌عنوان عکس اصلی</Button>
           <a class="dzadmin-media-link" :href="suggested!.source" target="_blank" rel="noopener noreferrer">مشاهده منبع تصویر</a>
         </div>
       </div>
@@ -153,10 +153,10 @@ function onDrop(event: DragEvent) {
           <span v-if="i === 0" class="dzadmin-gallery-cover">تصویر اصلی</span>
         </div>
         <div class="dzadmin-gallery-actions">
-          <button v-if="i !== 0" type="button" class="dzadmin-button secondary" :disabled="locked" @click="setCover(i)">انتخاب اصلی</button>
-          <button type="button" class="dzadmin-button ghost" :disabled="locked || i === 0" :aria-label="'انتقال عکس ' + (i + 1) + ' به جلو'" @click="move(i, -1)">↑</button>
-          <button type="button" class="dzadmin-button ghost" :disabled="locked || i === modelValue.length - 1" :aria-label="'انتقال عکس ' + (i + 1) + ' به عقب'" @click="move(i, 1)">↓</button>
-          <button type="button" class="dzadmin-button ghost" :disabled="locked" :aria-label="'حذف عکس ' + (i + 1) + ' از گالری'" @click="remove(i)">×</button>
+          <Button v-if="i !== 0" type="button" class="dzadmin-button" variant="secondary" size="sm" :disabled="locked" @click="setCover(i)">انتخاب اصلی</Button>
+          <Button type="button" class="dzadmin-button" variant="ghost" size="sm" :disabled="locked || i === 0" :aria-label="'انتقال عکس ' + (i + 1) + ' به جلو'" @click="move(i, -1)">↑</Button>
+          <Button type="button" class="dzadmin-button" variant="ghost" size="sm" :disabled="locked || i === modelValue.length - 1" :aria-label="'انتقال عکس ' + (i + 1) + ' به عقب'" @click="move(i, 1)">↓</Button>
+          <Button type="button" class="dzadmin-button" variant="ghost" size="sm" :disabled="locked" :aria-label="'حذف عکس ' + (i + 1) + ' از گالری'" @click="remove(i)">×</Button>
         </div>
         <a v-if="sourceOf(url)" class="dzadmin-media-link" :href="sourceOf(url)!.source" target="_blank" rel="noopener noreferrer">
           منبع: {{ sourceOf(url)!.author }} ({{ sourceOf(url)!.license }})
@@ -167,7 +167,7 @@ function onDrop(event: DragEvent) {
 
     <div v-if="!atLimit" class="dzadmin-gallery-link">
       <input v-model="urlInput" type="url" dir="ltr" placeholder="https://example.com/product.webp" :disabled="locked" aria-label="لینک مستقیم عکس" @keydown.enter.prevent="addUrl">
-      <button class="dzadmin-button ghost" type="button" :disabled="locked || !urlInput.trim()" @click="addUrl">افزودن لینک عکس</button>
+      <Button class="dzadmin-button" variant="ghost" size="sm" type="button" :disabled="locked || !urlInput.trim()" @click="addUrl">افزودن لینک عکس</Button>
     </div>
     <p class="dzadmin-note">پس از آپلود، تغییر ترتیب یا انتخاب عکس اصلی، حتماً دکمه «ذخیره اطلاعات محصول» را بزن تا عکس‌ها به این محصول متصل شوند.</p>
     <p v-if="error" class="dzadmin-notice" role="alert">{{ error }}</p>

@@ -183,13 +183,13 @@ function onTouchEnd(event: TouchEvent) {
           </div>
 
           <div class="dz-spotlight-actions">
-            <NuxtLink :to="activeSlide.href" class="dz-spotlight-primary">
+            <Button :to="activeSlide.href" class="dz-spotlight-primary" variant="primary" size="lg">
               {{ fa ? 'مشاهده محصول' : 'Explore product' }}
               <ArrowUpRight :size="19" aria-hidden="true" />
-            </NuxtLink>
-            <NuxtLink to="/shop" class="dz-spotlight-secondary">
+            </Button>
+            <Button to="/shop" class="dz-spotlight-secondary" variant="secondary" size="lg">
               {{ fa ? 'همه محصولات' : 'Browse all' }}
-            </NuxtLink>
+            </Button>
           </div>
         </div>
 
