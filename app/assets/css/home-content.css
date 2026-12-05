@@ -240,15 +240,6 @@ html[lang='fa'] .dz-store .dz-hot-deals-header h2 { font-family: var(--dz-font-p
   background: #101c2c;
   color: #d3e3f5;
 }
-.dz-spotlight-message button {
-  min-height: 44px;
-  border: 1px solid #68cdeb77;
-  border-radius: 12px;
-  padding: 8px 20px;
-  color: #e2f9ff;
-  background: #153449;
-  cursor: pointer;
-}
 
 .dz-spotlight-frame {
   --dz-spotlight-rgb: 92 220 255;
@@ -558,24 +549,6 @@ html[lang='fa'] .dz-store .dz-hot-deals-header h2 { font-family: var(--dz-font-p
   gap: 9px;
   direction: ltr;
 }
-.dz-spotlight-arrows button {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 1px solid rgb(208 232 255 / 24%);
-  border-radius: 14px;
-  background: rgb(255 255 255 / 5%);
-  color: #eff7ff;
-  cursor: pointer;
-  transition: color .2s ease, border-color .2s ease, background .2s ease;
-}
-.dz-spotlight-arrows button:not(:disabled):hover {
-  border-color: rgb(var(--dz-spotlight-rgb) / 65%);
-  background: rgb(var(--dz-spotlight-rgb) / 15%);
-  color: rgb(var(--dz-spotlight-rgb));
-}
-.dz-spotlight-arrows button:disabled { opacity: .35; cursor: not-allowed; }
 
 @keyframes dz-spotlight-reveal {
   from { opacity: .65; transform: translateY(8px); }
@@ -634,7 +607,6 @@ html[lang='fa'] .dz-store .dz-hot-deals-header h2 { font-family: var(--dz-font-p
   .dz-spotlight-menu-image img { width: 32px; height: 32px; }
   .dz-spotlight-menu-name { font-size: 10px; }
   .dz-spotlight-arrows { gap: 5px; }
-  .dz-spotlight-arrows button { width: 44px; height: 44px; border-radius: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dz-spotlight-main { animation: none; }
@@ -642,7 +614,6 @@ html[lang='fa'] .dz-store .dz-hot-deals-header h2 { font-family: var(--dz-font-p
   .dz-spotlight-primary,
   .dz-spotlight-secondary,
   .dz-spotlight-menu-item,
-  .dz-spotlight-arrows button { transition: none; }
   .dz-spotlight-image-link:hover img,
   .dz-spotlight-primary:hover,
   .dz-spotlight-secondary:hover { transform: none; }

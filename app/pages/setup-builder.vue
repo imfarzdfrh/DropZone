@@ -363,7 +363,7 @@ async function addAvailable() {
               <div v-if="!visibleCandidates.length" class="studio-brand-empty" role="status">
                 <strong>{{ liveCommerceEnabled ? L('No verified-catalogue model available', 'مدل ثبت‌شده در کاتالوگ یافت نشد') : L('No models found for this brand', 'هنوز مدلی از این برند پیدا نشده') }}</strong>
                 <p>{{ L('There are no matching products in this category. Your current selection has been saved.', 'در حال حاضر محصولی از این برند موجود نیست. انتخاب قبلی شما حفظ می‌شود.') }}</p>
-                <button type="button" @click="setBrand(activeSlot, 'all')">{{ L('Show all brands', 'نمایش همه برندها') }}</button>
+                <Button type="button" variant="outline" size="sm" @click="setBrand(activeSlot, 'all')">{{ L('Show all brands', 'نمایش همه برندها') }}</Button>
               </div>
             </div>
           </div>

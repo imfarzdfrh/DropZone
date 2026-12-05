@@ -144,7 +144,7 @@ function onTouchEnd(event: TouchEvent) {
 
     <div v-if="commerceEnabled && error" class="dz-spotlight-message" role="alert">
       <span>{{ fa ? 'دریافت محصولات ویترین ممکن نشد.' : 'Could not load spotlight products.' }}</span>
-      <button type="button" @click="emit('refresh')">{{ fa ? 'تلاش دوباره' : 'Retry' }}</button>
+      <Button type="button" variant="outline" size="sm" @click="emit('refresh')">{{ fa ? 'تلاش دوباره' : 'Retry' }}</Button>
     </div>
     <div v-else-if="commerceEnabled && status === 'pending' && !slides.length" class="dz-spotlight-message" role="status">
       {{ fa ? 'در حال دریافت محصولات…' : 'Loading featured products…' }}
@@ -232,18 +232,18 @@ function onTouchEnd(event: TouchEvent) {
           </button>
         </div>
         <div class="dz-spotlight-arrows">
-          <button
+          <Button
             type="button"
             :disabled="slides.length < 2"
             :aria-label="fa ? 'محصول قبلی' : 'Previous product'"
             @click="navigate(activeIndex - 1)"
-          ><ChevronLeft :size="23" aria-hidden="true" /></button>
-          <button
+           variant="outline" size="icon"><ChevronLeft :size="23" aria-hidden="true" /></Button>
+          <Button
             type="button"
             :disabled="slides.length < 2"
             :aria-label="fa ? 'محصول بعدی' : 'Next product'"
             @click="navigate(activeIndex + 1)"
-          ><ChevronRight :size="23" aria-hidden="true" /></button>
+           variant="outline" size="icon"><ChevronRight :size="23" aria-hidden="true" /></Button>
         </div>
       </div>
     </div>

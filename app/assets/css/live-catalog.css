@@ -146,9 +146,6 @@
 .dz-live-cart-line-body p { margin: 0; }
 .dz-live-cart-line-body small { margin-inline: 10px; opacity: .7; }
 .dz-live-cart-quantity { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
-.dz-live-cart-quantity button { min-width: 44px; min-height: 44px; border: 1px solid var(--dz-border); border-radius: 8px; background: var(--dz-raised); color: var(--dz-text); cursor: pointer; }
-.dz-live-cart-quantity button:disabled { opacity: .4; cursor: not-allowed; }
-.dz-live-cart-quantity .dz-live-cart-remove { border-color: #914f53; color: #ffb0b0; padding-inline: 12px; }
 .dz-live-cart-pricing { display: grid; align-content: center; text-align: end; gap: 8px; }
 .dz-live-cart-pricing del, .dz-live-cart-pricing small { color: var(--dz-muted); font-size: 13px; }
 .dz-live-cart-pricing strong { color: #ffce89; font-size: 20px; white-space: nowrap; }
