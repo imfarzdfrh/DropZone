@@ -30,8 +30,18 @@ export interface CarrierRateOffer {
  * currency, destination, expiry and actual parcel assumptions before use.
  * An adapter result is never itself an approved customer quote.
  */
+export interface CarrierRateCandidate extends CarrierRateOffer {
+  request_id: string
+  cart_fingerprint: string
+  destination: CarrierRateRequest['destination']
+  provider_code: string
+  amount_unit: 'toman'
+  currency: 'IRT'
+  expires_at: string
+}
+
 export interface CarrierRateProvider {
-  quote(request: CarrierRateRequest, signal: AbortSignal): Promise<readonly CarrierRateOffer[]>
+  quote(request: CarrierRateRequest, signal: AbortSignal): Promise<readonly CarrierRateCandidate[]>
 }
 
 export function validCarrierText(value: unknown, min: number, max: number): value is string {
