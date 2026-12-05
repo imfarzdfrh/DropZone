@@ -175,14 +175,10 @@ async function handleSubmit(event: SubmitEvent) {
             {{ isLogin ? t('Create an account') : t('Sign in') }}
           </NuxtLink>
         </p>
-        <div class="auth-safe-note">
-          <span>✳</span> {{ t('YOUR ACCOUNT. YOUR LOADOUT. YOUR CALL.') }}
-        </div>
       </div>
 
       <footer class="auth-footer">
-        <span>© {{ new Date().getFullYear() }} DROPZONE</span
-        ><span>{{ t('PLAY ON YOUR TERMS.') }}</span>
+        <span>© {{ new Date().getFullYear() }} DROPZONE</span>
       </footer>
     </section>
   </main>
