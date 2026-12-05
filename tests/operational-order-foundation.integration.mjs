@@ -50,7 +50,7 @@ try {
     '004_live_carts','005_customer_auth','006_customer_recovery',
     '007_customer_profile','009_product_approval_audit',
     '011_operational_order_foundation','012_checkout_shipping_quotes','013_shipping_package_profiles',
-    '014_operational_order_events','015_operational_order_shipping'
+    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents'
   ]) await sql.unsafe(readFileSync('server/db/migrations/'+name+'.sql','utf8'))
 
   const [category]=await sql`
@@ -233,6 +233,31 @@ try {
     `
     assert.fail('Foundation must reject all payment inserts')
   }catch(err){assert.match(String(err.message),/payments are disabled/)}
+  const intentPath='/api/v1/sandbox/operational-drafts/'+draft.id+'/payment-intent'
+  const intentBody={request_key:'op_simulation_payment_key_ci',expected_total_toman:'480000'}
+  const prepare=(body=intentBody,token=oneToken,origin=base)=>request(intentPath,{method:'POST',cookie:cookie(token),body,origin})
+  assert.equal((await request(intentPath,{method:'POST',body:intentBody})).status,401)
+  assert.equal((await prepare(intentBody,twoToken)).status,404)
+  assert.equal((await prepare(intentBody,oneToken,'https://evil.test')).status,403)
+  for(const amount of ['0','480000.0','0480000',480000,'1e6'])
+    assert.equal((await prepare({...intentBody,expected_total_toman:amount})).status,400)
+  assert.equal((await prepare({...intentBody,expected_total_toman:'480001'})).status,409)
+  assert.equal((await prepare({...intentBody,provider:'external'})).status,400)
+  const prepared=await Promise.all([prepare(),prepare()])
+  for(const response of prepared)assert.equal(response.status,200,await response.clone().text())
+  const intents=await Promise.all(prepared.map(response=>response.json()))
+  assert.equal(intents[0].data.id,intents[1].data.id)
+  assert.deepEqual(intents.map(result=>result.data.replayed).sort(),[false,true])
+  assert.equal(intents[0].data.amount_toman,'480000')
+  assert.equal(intents[0].data.payment_verified,false)
+  assert.equal(intents[0].data.payment_enabled,false)
+  assert.equal((await prepare({...intentBody,request_key:'op_another_simulation_key_ci'})).status,409)
+  const [savedIntent]=await sql`SELECT id,amount_toman::text AS amount FROM commerce_operational_payment_intents WHERE order_id=${draft.id}`
+  assert.equal(savedIntent.amount,'480000')
+  await assert.rejects(sql`UPDATE commerce_operational_payment_intents SET amount_toman=1 WHERE id=${savedIntent.id}`,/intent is immutable/)
+  assert.equal((await sql`SELECT status FROM commerce_orders WHERE id=${draft.id}`)[0].status,'pending_payment')
+  assert.equal((await sql`SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}`)[0].stock_reserved,2)
+  assert.equal((await sql`SELECT COUNT(*)::integer AS count FROM commerce_payments WHERE order_id=${draft.id}`)[0].count,0)
   // A mismatched reservation must not release stock or close the order.
   await sql`UPDATE commerce_operational_order_holds SET quantity=1 WHERE order_id=${draft.id}`
   assert.equal((await cancel(oneToken,draft.id)).status,409)
@@ -243,6 +268,10 @@ try {
   assert.equal((await (await cancel(oneToken,draft.id)).json()).data.replayed,true)
   const cancellationEvents=await sql`SELECT event_type FROM commerce_operational_order_events WHERE order_id=${draft.id} ORDER BY id`
   assert.deepEqual(cancellationEvents.map(e=>e.event_type),['reserved','customer_cancelled'])
+  const cancelledIntent=await prepare()
+  assert.equal(cancelledIntent.status,200,await cancelledIntent.clone().text())
+  assert.equal((await cancelledIntent.json()).data.status,'cancelled')
+
 
   assert.equal((await sql`
     SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}
@@ -308,6 +337,14 @@ try {
   const physicalDraft=(await physicalDraftResponse.json()).data
   assert.equal(physicalDraft.shipping_toman,'25000')
   assert.equal(physicalDraft.total_toman,'125000')
+  const physicalPaymentPath='/api/v1/sandbox/operational-drafts/'+physicalDraft.id+'/payment-intent'
+  const physicalPaymentBody={request_key:'op_physical_payment_intent_ci',expected_total_toman:'125000'}
+  assert.equal((await request(physicalPaymentPath,{method:'POST',cookie:cookie(oneToken),
+    body:{...physicalPaymentBody,expected_total_toman:'100000'}})).status,409)
+  const physicalPayment=await request(physicalPaymentPath,{method:'POST',cookie:cookie(oneToken),body:physicalPaymentBody})
+  assert.equal(physicalPayment.status,200,await physicalPayment.clone().text())
+  assert.equal((await physicalPayment.json()).data.amount_toman,'125000')
+
   assert.equal(physicalDraft.payment_enabled,false)
   const draftListPath='/api/v1/sandbox/operational-drafts'
   const detailPath=draftListPath+'/'+physicalDraft.id
@@ -388,6 +425,9 @@ try {
       expires_at=now()-interval '1 minute'
     WHERE order_id=${expiryDraft.id}
   `
+  assert.equal((await request('/api/v1/sandbox/operational-drafts/'+expiryDraft.id+'/payment-intent',{
+    method:'POST',cookie:cookie(winner.token),body:{request_key:'op_expired_payment_intent_ci',expected_total_toman:'480000'}
+  })).status,409)
   const sweepPath='/api/v1/internal/orders/sweep-expired'
   assert.equal((await request(sweepPath,{method:'POST'})).status,403)
   assert.equal((await request(sweepPath,{method:'POST',token:'a'.repeat(40)})).status,403)
