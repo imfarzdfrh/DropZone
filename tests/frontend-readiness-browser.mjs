@@ -56,6 +56,20 @@ try {
 
   // Real clicks on the existing demo catalog persist through navigation/reload.
   await page.goto(base + '/shop?category=peripherals&subcategory=headsets');
+  // Guests must see the login icon, not just an empty accessible link.
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const signIn = page.locator('.dz-header-login-button');
+    await signIn.locator('svg').waitFor({ state: 'visible' });
+    assert.ok(await signIn.locator('svg').evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return r.width >= 16 && r.height >= 16 && r.left >= 0 && r.right <= innerWidth;
+    }), 'Guest login icon must remain visible and inside the viewport');
+    assert.equal(await signIn.getAttribute('href'), '/login');
+    if (width === 320) {
+      await page.screenshot({ path: `${shotsDir}/en-320-guest-header.png` });
+    }
+  }
   const add = page.getByRole('button', { name: /Add Pulse Wireless Headset to cart/i });
   await add.click();
   await page.goto(base + '/cart');

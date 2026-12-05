@@ -1155,7 +1155,8 @@ bdi {
   .dz-header-actions > .ui-button {
     padding: 7px;
   }
-  .dz-signin span,
+  /* Only hide legacy text labels, not the shared Button content wrapper. */
+  .dz-signin .sr-only,
   .dz-cart-label {
     display: none;
   }
