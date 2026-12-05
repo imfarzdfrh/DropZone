@@ -306,6 +306,15 @@ try {
     const response=await rehearse({kind:'digital',step,request_key:'op_rehearsal_'+step+'_ci'})
     assert.equal(response.status,200,await response.clone().text())
   }
+  const digitalDeliveryPath='/api/v1/sandbox/operational-drafts/'+draft.id+'/digital-delivery'
+  const readDelivery=()=>request(digitalDeliveryPath,{cookie:cookie(oneToken)})
+  assert.equal((await request(digitalDeliveryPath)).status,401)
+  assert.equal((await request(digitalDeliveryPath,{cookie:cookie(twoToken)})).status,404)
+  const waitingDelivery=await readDelivery()
+  assert.equal(waitingDelivery.status,200,await waitingDelivery.clone().text())
+  const waitingPreview=(await waitingDelivery.json()).data
+  assert.equal(waitingPreview.status,'waiting')
+  assert.deepEqual(waitingPreview.items,[])
   const inventoryPath='/api/v1/admin/products/'+variant.id+'/synthetic-licenses'
   const allocationPath='/api/v1/admin/orders/'+draft.id+'/synthetic-licenses'
   const adminCookie='dz_admin_session='+adminToken
@@ -329,6 +338,22 @@ try {
   assert.equal(allocated[0].data.allocation.id,allocated[1].data.allocation.id)
   assert.deepEqual(allocated.map(result=>result.data.replayed).sort(),[false,true])
   assert.equal(allocated[0].data.lines[0].assigned,2)
+  const deliveryResponse=await readDelivery()
+  assert.equal(deliveryResponse.status,200,await deliveryResponse.clone().text())
+  assert.match(deliveryResponse.headers.get('cache-control')||'',/no-store/)
+  const preview=(await deliveryResponse.json()).data
+  assert.equal(preview.status,'preview_ready')
+  assert.equal(preview.simulation_only,true)
+  assert.equal(preview.payment_verified,false)
+  assert.equal(preview.real_license_delivery_enabled,false)
+  assert.equal(preview.items.length,1)
+  assert.equal(preview.items[0].references.length,2)
+  assert.equal(new Set(preview.items[0].references).size,2)
+  assert.ok(preview.items[0].references.every(reference=>/^TEST-[a-f0-9-]{36}$/.test(reference)))
+  assert.deepEqual((await (await readDelivery()).json()).data,preview)
+  assert.ok(!JSON.stringify(preview).includes('request_key'))
+  assert.ok(!JSON.stringify(preview).includes('admin_id'))
+
   assert.equal(allocated[0].data.real_license_delivery_enabled,false)
   assert.equal((await allocate('op_synthetic_other_key_ci')).status,409)
   const inventory=(await (await request(inventoryPath,{cookie:adminCookie})).json()).data
@@ -346,6 +371,10 @@ try {
   assert.equal((await sql`SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}`)[0].stock_reserved,2)
   // A mismatched reservation must not release stock or close the order.
   await sql`UPDATE commerce_operational_order_holds SET quantity=1 WHERE order_id=${draft.id}`
+  const inconsistentPreview=(await (await readDelivery()).json()).data
+  assert.equal(inconsistentPreview.status,'unavailable')
+  assert.deepEqual(inconsistentPreview.items,[])
+
   assert.equal((await cancel(oneToken,draft.id)).status,409)
   assert.equal((await sql`SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}`)[0].stock_reserved,2)
   assert.equal((await sql`SELECT status FROM commerce_orders WHERE id=${draft.id}`)[0].status,'pending_payment')
@@ -360,6 +389,10 @@ try {
   const cancelledAllocation=(await (await request(allocationPath,{cookie:adminCookie})).json()).data
   assert.equal(cancelledAllocation.eligible,false)
   assert.equal(cancelledAllocation.lines[0].assigned,2)
+  const revokedPreview=(await (await readDelivery()).json()).data
+  assert.equal(revokedPreview.status,'unavailable')
+  assert.deepEqual(revokedPreview.items,[])
+
 
 
   const cancelledIntent=await prepare()
