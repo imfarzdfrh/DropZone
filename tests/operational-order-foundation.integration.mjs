@@ -387,6 +387,27 @@ try {
   const failedData=(await failedSimulation.json()).data
   assert.equal(failedData.outcome,'simulated_failure')
   assert.equal(failedData.payment_verified,false)
+  const reconciliationPath='/api/v1/admin/orders/payment-reconciliation'
+  assert.equal((await request(reconciliationPath)).status,401)
+  const reportResponse=await request(reconciliationPath,{cookie:'dz_admin_session='+adminToken})
+  assert.equal(reportResponse.status,200,await reportResponse.clone().text())
+  assert.match(reportResponse.headers.get('cache-control')||'',/no-store/)
+  const report=(await reportResponse.json()).data
+  assert.equal(report.simulation_only,true)
+  assert.equal(report.payment_enabled,false)
+  assert.equal(report.payment_verified,false)
+  assert.equal(report.totals.simulated_success,'1')
+  assert.equal(report.totals.simulated_failure,'1')
+  assert.equal(report.totals.simulated_success_amount_toman,'480000')
+  assert.equal(report.totals.inconsistent_orders,'0')
+  assert.ok(report.rows.length<=50)
+  const historicalSuccess=report.rows.find(row=>row.order_id===draft.id)
+  assert.equal(historicalSuccess.order_status,'cancelled')
+  assert.equal(historicalSuccess.simulation_status,'simulated_success')
+  assert.deepEqual(historicalSuccess.issues,[])
+  assert.equal(report.rows.find(row=>row.order_id===physicalDraft.id).result_amount_toman,'125000')
+  assert.ok(report.rows.every(row=>!('request_key' in row)&&!('event_key' in row)&&!('customer_email' in row)))
+
   assert.equal((await sql`SELECT status FROM commerce_orders WHERE id=${physicalDraft.id}`)[0].status,'pending_payment')
 
   assert.equal(physicalDraft.payment_enabled,false)
