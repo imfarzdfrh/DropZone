@@ -74,6 +74,25 @@ try {
 
   await page.goto(base + '/login');
   assert.equal(await page.getByRole('group', { name: 'Language / زبان' }).count(), 1);
+  // Password visibility must not reset typed or browser-populated values.
+  for (const route of ['/login', '/signup']) {
+    await page.goto(base + route);
+    const field = page.locator('#password');
+    const toggle = page.locator('.auth-password-toggle');
+    const sample = 'Test-only-password-123!';
+    await field.fill(sample);
+    for (const type of ['text', 'password', 'text', 'password']) {
+      await toggle.click();
+      assert.equal(await field.getAttribute('type'), type);
+      assert.equal(await field.inputValue(), sample);
+    }
+    // Simulate a password manager setting the DOM value without an input event.
+    await field.evaluate(el => { el.value = 'Autofill-test-only-456!'; });
+    await toggle.click();
+    assert.equal(await field.inputValue(), 'Autofill-test-only-456!');
+    await toggle.click();
+    assert.equal(await field.inputValue(), 'Autofill-test-only-456!');
+  }
   assert.deepEqual(runtimeErrors, []);
   console.log('PASS: fa/en switch, RTL, translated catalog search, cookie persistence, cart, mobile and auth switch');
 } finally {

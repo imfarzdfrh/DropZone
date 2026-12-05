@@ -6,9 +6,19 @@ const props = defineProps<{
 
 const isLogin = computed(() => props.mode === 'login');
 const showPassword = ref(false);
+const passwordValue = ref('');
 const statusMessage = ref('');
 const submitting = ref(false);
 const account = useAccount();
+
+function togglePassword(event: MouseEvent) {
+  // Read the live value before changing type, including browser autofill
+  // that may not have dispatched an input event yet.
+  const button = event.currentTarget as HTMLButtonElement;
+  const field = button.form?.elements.namedItem('password');
+  if (field instanceof HTMLInputElement) passwordValue.value = field.value;
+  showPassword.value = !showPassword.value;
+}
 
 async function handleSubmit(event: SubmitEvent) {
   const form = event.currentTarget as HTMLFormElement;
@@ -125,6 +135,7 @@ async function handleSubmit(event: SubmitEvent) {
             <span class="auth-password-wrap">
               <Input
                 id="password"
+                v-model="passwordValue"
                 :type="showPassword ? 'text' : 'password'"
                 name="password"
                 :autocomplete="isLogin ? 'current-password' : 'new-password'"
@@ -138,7 +149,7 @@ async function handleSubmit(event: SubmitEvent) {
                 class="auth-password-toggle"
                 type="button"
                 :aria-label="showPassword ? t('Hide password') : t('Show password')"
-                @click="showPassword = !showPassword"
+                @click="togglePassword"
               >
                 <StoreIcon :name="showPassword ? 'eye-off' : 'eye'" :size="20" />
               </Button>
