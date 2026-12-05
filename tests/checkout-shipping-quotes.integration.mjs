@@ -140,6 +140,20 @@ try{
   const made=await newRequest()
   assert.equal(made.status,200,await made.clone().text())
   const id=(await made.json()).data.id
+  const packageSummaryPath=ar+'/requests/'+id+'/package-summary'
+  assert.equal((await send(packageSummaryPath)).status,401)
+  const packageSummaryResponse=await send(packageSummaryPath,{cookie:adminCookie})
+  assert.equal(packageSummaryResponse.status,200,await packageSummaryResponse.clone().text())
+  assert.match(packageSummaryResponse.headers.get('cache-control')||'',/no-store/)
+  const shipment=(await packageSummaryResponse.json()).data.package_summary
+  assert.equal(shipment.physical_units,2)
+  assert.equal(shipment.measured_weight_grams,3200)
+  assert.equal(shipment.fragile_units,2)
+  assert.equal(shipment.lines[0].sku,'DZ-SHIP-QUOTE-CI')
+  assert.equal(shipment.lines[0].revision,1)
+  assert.equal(shipment.final_parcel_count,null)
+  assert.equal(shipment.carrier_fee_toman,null)
+
   assert.equal((await (await newRequest()).json()).data.replayed,true)
   const quoteBody={carrier_name:'CI Carrier',service_name:'Standard delivery',
     source_reference:'CI-SHIP-REF-001',fee_toman:'25000',source_confirmed:true}
@@ -199,6 +213,8 @@ try{
   })
   assert.equal(revised.status,200,await revised.clone().text())
   assert.equal((await revised.json()).data.revision,2)
+  assert.equal((await send(packageSummaryPath,{cookie:adminCookie})).status,409,
+    'Old quote requests must not display new package data as if it were the original shipment')
   const packageStale=(await (await send(cr+'/current',{cookie})).json()).data
   assert.equal(packageStale.valid,false)
   assert.equal(packageStale.quote_accepted,false)
