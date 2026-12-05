@@ -368,6 +368,8 @@ async function addAvailable() {
             </div>
           </div>
           <div class="studio-library-footer">
+            <span>{{ L('Model changes update the preview', 'تغییر مدل همگام با پیش‌نمایش') }}</span>
+            <kbd>← / →</kbd>
             <Button type="button" class="studio-reset-btn" @click="reset" variant="ghost" size="sm">{{ L('Restore default setup', 'بازیابی ستاپ اولیه') }}</Button>
           </div>
         </aside>
