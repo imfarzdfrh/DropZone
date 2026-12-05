@@ -30,6 +30,7 @@ async function load(){
   const active=++generation
   order.value=null
   remaining.value=0
+  deadline=0
   error.value=''
   loading.value=false
   if(!localEnabled.value||!signedIn.value||!id.value)return
@@ -80,7 +81,7 @@ async function cancel(){
         <p v-if="loading" role="status">در حال بررسی وضعیت سفارش…</p>
         <p v-if="error" role="alert" class="text-primary-tint-50">{{ error }}</p>
         <Button type="button" variant="secondary" :disabled="loading" @click="load">تازه‌سازی وضعیت</Button>
-        <section v-if="order" class="rounded-xl p-5 grid gap-4 dz-glass-card">
+        <section v-if="order" class="rounded-xl dz-glass-card p-5 grid gap-4">
           <h2 class="text-xl font-bold">سفارش #{{ order.order_number }}</h2>
           <p v-if="order.status==='cancelled'">رزرو لغو شده است.</p>
           <template v-else-if="order.status==='pending_payment'">
@@ -94,6 +95,7 @@ async function cancel(){
           <p>جمع کالا: {{ money(order.subtotal_toman) }}</p>
           <p v-if="order.shipping">ارسال استعلامی به {{ order.shipping.province }} / {{ order.shipping.city }} · {{ order.shipping.carrier_name }} / {{ order.shipping.service_name }} · {{ money(order.shipping_toman) }}</p>
           <strong class="text-xl">جمع آزمایشی: {{ money(order.total_toman) }}</strong>
+          <OperationalPaymentSimulation :key="order.id" :order-id="order.id" :total="order.total_toman" :active="order.status==='pending_payment' && order.hold_valid && remaining>0" />
           <Button v-if="order.status==='pending_payment'" type="button" :disabled="loading" variant="danger" @click="cancel">لغو رزرو آزمایشی</Button>
         </section>
       </template>

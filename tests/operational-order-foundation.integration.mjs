@@ -50,7 +50,7 @@ try {
     '004_live_carts','005_customer_auth','006_customer_recovery',
     '007_customer_profile','009_product_approval_audit',
     '011_operational_order_foundation','012_checkout_shipping_quotes','013_shipping_package_profiles',
-    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents','017_operational_payment_simulations'
+    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents','017_operational_payment_simulations','018_operational_payment_refunds'
   ]) await sql.unsafe(readFileSync('server/db/migrations/'+name+'.sql','utf8'))
 
   const [category]=await sql`
@@ -400,6 +400,42 @@ try {
   assert.equal(report.totals.simulated_failure,'1')
   assert.equal(report.totals.simulated_success_amount_toman,'480000')
   assert.equal(report.totals.inconsistent_orders,'0')
+  const refundPath='/api/v1/admin/orders/'+draft.id+'/simulated-refunds'
+  const refundBody={simulation_id:results[0].data.id,request_key:'op_refund_partial_ci',amount_toman:'120000',expected_remaining_toman:'480000'}
+  const refund=(body=refundBody,origin=base)=>request(refundPath,{method:'POST',cookie:'dz_admin_session='+adminToken,body,origin})
+  assert.equal((await request(refundPath)).status,401)
+  assert.equal((await refund(refundBody,'https://evil.test')).status,403)
+  assert.equal((await refund({...refundBody,amount_toman:'480001'})).status,409)
+  const attempts=await Promise.all([refund(),refund()])
+  for(const response of attempts)assert.equal(response.status,200,await response.clone().text())
+  const partial=await Promise.all(attempts.map(response=>response.json()))
+  assert.equal(partial[0].data.id,partial[1].data.id)
+  assert.deepEqual(partial.map(entry=>entry.data.replayed).sort(),[false,true])
+  assert.equal(partial[0].data.simulated_remaining_toman,'360000')
+  assert.equal((await refund({...refundBody,amount_toman:'120001'})).status,409)
+  const fullBody={...refundBody,request_key:'op_refund_remaining_ci',amount_toman:'360000',expected_remaining_toman:'360000'}
+  const competing=await Promise.all([refund(fullBody),refund({...fullBody,request_key:'op_refund_competing_ci'})])
+  assert.deepEqual(competing.map(response=>response.status).sort(),[200,409])
+  const ledgerResponse=await request(refundPath,{cookie:'dz_admin_session='+adminToken})
+  assert.equal(ledgerResponse.status,200,await ledgerResponse.clone().text())
+  const ledger=(await ledgerResponse.json()).data
+  assert.equal(ledger.simulated_refunded_toman,'480000')
+  assert.equal(ledger.simulated_remaining_toman,'0')
+  assert.equal(ledger.can_simulate_refund,false)
+  assert.equal(ledger.refunds.length,2)
+  assert.equal(ledger.payment_verified,false)
+  assert.equal((await refund({...refundBody,request_key:'op_refund_extra_ci',amount_toman:'1',expected_remaining_toman:'1'})).status,409)
+  const failedRefund=await request('/api/v1/admin/orders/'+physicalDraft.id+'/simulated-refunds',{
+    method:'POST',cookie:'dz_admin_session='+adminToken,body:{...refundBody,simulation_id:failedData.id}
+  })
+  assert.equal(failedRefund.status,409)
+  const afterRefund=(await (await request(reconciliationPath,{cookie:'dz_admin_session='+adminToken})).json()).data
+  assert.equal(afterRefund.totals.simulated_refunded_amount_toman,'480000')
+  assert.equal(afterRefund.totals.simulated_refund_count,'2')
+  assert.equal(afterRefund.totals.inconsistent_orders,'0')
+  assert.equal(afterRefund.totals.simulated_success_amount_toman,'480000')
+  assert.equal((await sql`SELECT status FROM commerce_orders WHERE id=${draft.id}`)[0].status,'cancelled')
+
   assert.ok(report.rows.length<=50)
   const historicalSuccess=report.rows.find(row=>row.order_id===draft.id)
   assert.equal(historicalSuccess.order_status,'cancelled')
