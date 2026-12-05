@@ -50,7 +50,7 @@ try {
     '004_live_carts','005_customer_auth','006_customer_recovery',
     '007_customer_profile','009_product_approval_audit',
     '011_operational_order_foundation','012_checkout_shipping_quotes','013_shipping_package_profiles',
-    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents'
+    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents','017_operational_payment_simulations'
   ]) await sql.unsafe(readFileSync('server/db/migrations/'+name+'.sql','utf8'))
 
   const [category]=await sql`
@@ -258,6 +258,35 @@ try {
   assert.equal((await sql`SELECT status FROM commerce_orders WHERE id=${draft.id}`)[0].status,'pending_payment')
   assert.equal((await sql`SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}`)[0].stock_reserved,2)
   assert.equal((await sql`SELECT COUNT(*)::integer AS count FROM commerce_payments WHERE order_id=${draft.id}`)[0].count,0)
+  const simulationPath='/api/v1/sandbox/operational-drafts/'+draft.id+'/payment-simulation'
+  const simulationBody={intent_id:intents[0].data.id,event_key:'op_simulation_result_ci',expected_total_toman:'480000',outcome:'simulated_success'}
+  const simulate=(body=simulationBody,token=oneToken,origin=base)=>request(simulationPath,{method:'POST',cookie:cookie(token),body,origin})
+  assert.equal((await request(simulationPath)).status,401)
+  assert.equal((await request(simulationPath,{cookie:cookie(twoToken)})).status,404)
+  assert.equal((await simulate(simulationBody,twoToken)).status,404)
+  assert.equal((await simulate(simulationBody,oneToken,'https://evil.test')).status,403)
+  assert.equal((await simulate({...simulationBody,expected_total_toman:'480001'})).status,409)
+  assert.equal((await simulate({...simulationBody,outcome:'paid'})).status,400)
+  const simulated=await Promise.all([simulate(),simulate()])
+  for(const response of simulated)assert.equal(response.status,200,await response.clone().text())
+  const results=await Promise.all(simulated.map(response=>response.json()))
+  assert.equal(results[0].data.id,results[1].data.id)
+  assert.deepEqual(results.map(result=>result.data.replayed).sort(),[false,true])
+  assert.equal(results[0].data.outcome,'simulated_success')
+  assert.equal(results[0].data.payment_verified,false)
+  assert.equal(results[0].data.payment_enabled,false)
+  assert.equal((await simulate({...simulationBody,outcome:'simulated_failure'})).status,409)
+  assert.equal((await simulate({...simulationBody,event_key:'op_simulation_other_event_ci'})).status,409)
+  const recovered=await request(simulationPath,{cookie:cookie(oneToken)})
+  assert.equal(recovered.status,200,await recovered.clone().text())
+  assert.match(recovered.headers.get('cache-control')||'',/no-store/)
+  const recoveredData=(await recovered.json()).data
+  assert.equal(recoveredData.result.id,results[0].data.id)
+  assert.equal(recoveredData.order_status,'pending_payment')
+  assert.equal(recoveredData.payment_verified,false)
+  assert.equal((await sql`SELECT COUNT(*)::integer AS count FROM commerce_payments WHERE order_id=${draft.id}`)[0].count,0)
+  assert.equal((await sql`SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}`)[0].stock_reserved,2)
+  await assert.rejects(sql`UPDATE commerce_operational_payment_simulations SET outcome='simulated_failure' WHERE intent_id=${simulationBody.intent_id}`,/result is immutable/)
   // A mismatched reservation must not release stock or close the order.
   await sql`UPDATE commerce_operational_order_holds SET quantity=1 WHERE order_id=${draft.id}`
   assert.equal((await cancel(oneToken,draft.id)).status,409)
@@ -271,6 +300,12 @@ try {
   const cancelledIntent=await prepare()
   assert.equal(cancelledIntent.status,200,await cancelledIntent.clone().text())
   assert.equal((await cancelledIntent.json()).data.status,'cancelled')
+  const historical=await request(simulationPath,{cookie:cookie(oneToken)})
+  const historyData=(await historical.json()).data
+  assert.equal(historyData.order_status,'cancelled')
+  assert.equal(historyData.result.outcome,'simulated_success')
+  assert.equal(historyData.payment_verified,false)
+
 
 
   assert.equal((await sql`
@@ -343,7 +378,16 @@ try {
     body:{...physicalPaymentBody,expected_total_toman:'100000'}})).status,409)
   const physicalPayment=await request(physicalPaymentPath,{method:'POST',cookie:cookie(oneToken),body:physicalPaymentBody})
   assert.equal(physicalPayment.status,200,await physicalPayment.clone().text())
-  assert.equal((await physicalPayment.json()).data.amount_toman,'125000')
+  const physicalIntent=(await physicalPayment.json()).data
+  assert.equal(physicalIntent.amount_toman,'125000')
+  const physicalSimulationPath='/api/v1/sandbox/operational-drafts/'+physicalDraft.id+'/payment-simulation'
+  const failureBody={intent_id:physicalIntent.id,event_key:'op_physical_failure_event_ci',expected_total_toman:'125000',outcome:'simulated_failure'}
+  const failedSimulation=await request(physicalSimulationPath,{method:'POST',cookie:cookie(oneToken),body:failureBody})
+  assert.equal(failedSimulation.status,200,await failedSimulation.clone().text())
+  const failedData=(await failedSimulation.json()).data
+  assert.equal(failedData.outcome,'simulated_failure')
+  assert.equal(failedData.payment_verified,false)
+  assert.equal((await sql`SELECT status FROM commerce_orders WHERE id=${physicalDraft.id}`)[0].status,'pending_payment')
 
   assert.equal(physicalDraft.payment_enabled,false)
   const draftListPath='/api/v1/sandbox/operational-drafts'
