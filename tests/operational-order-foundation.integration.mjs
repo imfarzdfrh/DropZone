@@ -628,6 +628,19 @@ try {
   const shipmentDraft=(await shipmentDraftResponse.json()).data
   const shipmentBase='/api/v1/admin/orders/'+shipmentDraft.id
   const shipmentPath=shipmentBase+'/shipment-rehearsal'
+  const trackingPath='/api/v1/sandbox/operational-drafts/'+shipmentDraft.id+'/shipment-tracking'
+  const readTracking=()=>request(trackingPath,{cookie:cookie(oneToken)})
+  assert.equal((await request(trackingPath)).status,401)
+  assert.equal((await request(trackingPath,{cookie:cookie(twoToken)})).status,404)
+  const waitingTracking=await readTracking()
+  assert.equal(waitingTracking.status,200,await waitingTracking.clone().text())
+  const waitingData=(await waitingTracking.json()).data
+  assert.equal(waitingData.status,'waiting')
+  assert.equal(waitingData.history,null)
+  const digitalTracking=(await (await request('/api/v1/sandbox/operational-drafts/'+draft.id+'/shipment-tracking',{cookie:cookie(oneToken)})).json()).data
+  assert.equal(digitalTracking.status,'not_applicable')
+  assert.equal(digitalTracking.history,null)
+
   const parcelBody={request_key:'op_shipment_create_ci',parcels:[{weight_grams:1200,length_mm:250,width_mm:200,height_mm:150},{weight_grams:100,length_mm:100,width_mm:100,height_mm:100}]}
   const createParcel=(body=parcelBody,origin=base)=>request(shipmentPath,{method:'POST',cookie:adminCookie,body,origin})
   const shipmentStep=(step,key)=>request(shipmentBase+'/shipment-rehearsal-event',{method:'POST',cookie:adminCookie,body:{step,request_key:key}})
@@ -655,6 +668,9 @@ try {
   assert.equal((await createParcel({...parcelBody,parcels:[parcelBody.parcels[0]]})).status,409)
   assert.equal((await shipmentStep('delivery_test','op_shipment_skip_ci')).status,409)
   assert.equal((await shipmentStep('packed_test','op_shipment_pack_ci')).status,200)
+  const packedTracking=(await (await readTracking()).json()).data
+  assert.deepEqual(packedTracking.history.events.map(event=>event.step),['packed_test'])
+
   assert.equal((await shipmentStep('dispatch_test','op_shipment_dispatch_ci')).status,409)
   const handoff=await request(shipmentBase+'/fulfillment-rehearsal',{method:'POST',cookie:adminCookie,body:{kind:'physical',step:'handoff_rehearsed',request_key:'op_shipment_handoff_ci'}})
   assert.equal(handoff.status,200,await handoff.clone().text())
@@ -665,12 +681,34 @@ try {
   assert.deepEqual(shipmentState.events.map(event=>event.step),['packed_test','dispatch_test','delivery_test'])
   assert.equal(shipmentState.real_shipping_enabled,false)
   assert.equal(shipmentState.next_step,null)
+  const trackingResponse=await readTracking()
+  assert.equal(trackingResponse.status,200,await trackingResponse.clone().text())
+  assert.match(trackingResponse.headers.get('cache-control')||'',/no-store/)
+  const tracking=(await trackingResponse.json()).data
+  assert.equal(tracking.status,'tracking_preview')
+  assert.equal(tracking.order_status,'pending_payment')
+  assert.equal(tracking.simulation_only,true)
+  assert.equal(tracking.real_shipping_enabled,false)
+  assert.equal(tracking.payment_verified,false)
+  assert.equal(tracking.history.parcel_count,2)
+  assert.equal(tracking.history.tracking_reference,shipmentState.shipment.tracking_reference)
+  assert.deepEqual(tracking.history.events.map(event=>event.step),['packed_test','dispatch_test','delivery_test'])
+  assert.deepEqual(tracking.destination,{province:'Tehran',city:'Tehran'})
+  for(const key of ['admin_id','request_key','shipping_address','phone','weight_grams'])
+    assert.ok(!JSON.stringify(tracking).includes(key))
+
   assert.equal((await sql`SELECT COUNT(*)::integer AS count FROM commerce_shipments WHERE order_id=${shipmentDraft.id}`)[0].count,0)
   assert.equal((await sql`SELECT status FROM commerce_orders WHERE id=${shipmentDraft.id}`)[0].status,'pending_payment')
   assert.equal((await cancel(oneToken,shipmentDraft.id)).status,200)
   const cancelledShipment=(await (await request(shipmentPath,{cookie:adminCookie})).json()).data
   assert.equal(cancelledShipment.eligible,false)
   assert.equal(cancelledShipment.events.length,3)
+  const historicalTracking=(await (await readTracking()).json()).data
+  assert.equal(historicalTracking.status,'cancelled')
+  assert.equal(historicalTracking.order_status,'cancelled')
+  assert.deepEqual(historicalTracking.history,tracking.history)
+  assert.equal(historicalTracking.real_shipping_enabled,false)
+
 
   // Concurrent customers try to reserve the same 2 units.
   for(const c of [first,second]){
