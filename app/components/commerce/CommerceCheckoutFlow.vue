@@ -2,15 +2,7 @@
 import { formatToman } from '~/utils/commerce'
 import type { CommerceCartLine } from '~/types/commerce'
 
-interface DeliveryAddress {
-  recipient_name: string
-  phone: string
-  province: string
-  city: string
-  address: string
-  postal_code: string
-  delivery_note: string
-}
+import { normalizeDeliveryAddress, validDeliveryAddress, type DeliveryAddress } from '~/utils/checkoutAddress'
 
 const { locale } = useLocale()
 const fa = computed(() => locale.value === 'fa')
@@ -79,32 +71,9 @@ onMounted(() => {
 })
 onBeforeUnmount(() => stopReadyWatch?.())
 
-const normalizedDigits = (value: string) => value.replace(/[۰-۹٠-٩]/g, digit => {
-  const faDigits = '۰۱۲۳۴۵۶۷۸۹'
-  const arDigits = '٠١٢٣٤٥٦٧٨٩'
-  const index = faDigits.indexOf(digit)
-  return String(index >= 0 ? index : arDigits.indexOf(digit))
-})
-const normalizedPhone = computed(() => normalizedDigits(address.phone).replace(/[()\s-]/g, ''))
-const normalizedPostal = computed(() => normalizedDigits(address.postal_code).replace(/[\s-]/g, ''))
-const addressValid = computed(() =>
-  address.recipient_name.trim().length >= 2 &&
-  /^\+?[0-9]{8,16}$/.test(normalizedPhone.value) &&
-  address.province.trim().length >= 2 &&
-  address.city.trim().length >= 2 &&
-  address.address.trim().length >= 8 &&
-  (!normalizedPostal.value || /^[0-9]{5,12}$/.test(normalizedPostal.value)),
-)
-
-const shippingAddress = computed(() => needsDelivery.value ? {
-  recipient_name: address.recipient_name.trim(),
-  phone: normalizedPhone.value,
-  province: address.province.trim(),
-  city: address.city.trim(),
-  address: address.address.trim(),
-  postal_code: normalizedPostal.value || null,
-  delivery_note: address.delivery_note.trim() || null,
-} : null)
+const normalizedAddress = computed(() => normalizeDeliveryAddress(address))
+const addressValid = computed(() => validDeliveryAddress(normalizedAddress.value))
+const shippingAddress = computed(() => needsDelivery.value ? normalizedAddress.value : null)
 
 // Keep the same idempotency key if the network fails after the server has
 // created the order. A changed cart, stock snapshot or address starts a new intent.

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { products as skins } from '~/data/catalog';
 import type { CommerceProductDetailResponse } from '~/types/commerce';
+import { cheapestAvailableVariant } from '~/utils/commerce';
 const { t, locale } = useLocale();
 const { favorites, toggleFavorite } = useWishlist();
 const { addToCart } = useCart();
@@ -14,11 +15,9 @@ async function addCommerceFavorite(slug: string) {
   const detail = await api.fetch<CommerceProductDetailResponse>(
     api.endpoint('/api/v1/products/') + encodeURIComponent(slug),
   );
-  const available = detail.data.variants.filter((variant) => variant.available_units > 0);
-  if (!available.length) throw new Error('Product is out of stock');
-  const priceOf = (variant: typeof available[number]) => BigInt(variant.sale_price_toman || variant.price_toman);
-  available.sort((a, b) => priceOf(a) < priceOf(b) ? -1 : priceOf(a) > priceOf(b) ? 1 : 0);
-  await commerceCart.add(available[0]!.id);
+  const variant = cheapestAvailableVariant(detail.data.variants);
+  if (!variant) throw new Error('Product is out of stock');
+  await commerceCart.add(variant.id);
 }
 useSeoMeta({ title: () => t('Wishlist | Dropzone'), description: () => t('Your saved Dropzone items.') });
 </script>

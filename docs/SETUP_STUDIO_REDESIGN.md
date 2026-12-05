@@ -1,5 +1,7 @@
 # DropZone — purple gaming studio redesign
 
+> Historical design record. The inline SVG scene and its hotspots were superseded by `SetupProductShowcase.vue`; DZ-01.5 removes the unused implementation and its dedicated styles. The original implementation remains in Git history. This document describes the earlier design, not the current runtime.
+
 The existing setup configurator is visually redesigned to match the supplied
 three-column dark/purple reference, while keeping real selections and basic
 hardware compatibility checks operational.

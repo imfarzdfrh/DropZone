@@ -17,8 +17,8 @@ export interface CatalogFilters {
 }
 export function filterProducts(products: Product[], filters: CatalogFilters): Product[] {
   const search = (filters.search || '').trim().toLowerCase();
+  const legacy = ['Rifles', 'Knives', 'Pistols', 'Gloves'].includes(filters.category || '');
   const result = products.filter((product) => {
-    const legacy = ['Rifles', 'Knives', 'Pistols', 'Gloves'].includes(filters.category || '');
     return (
       (!filters.category ||
         (legacy

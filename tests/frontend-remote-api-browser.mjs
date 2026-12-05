@@ -170,15 +170,28 @@ try {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
+  // Ignore health probes. Both home sections must consume one SSR response,
+  // and hydration must not issue another product-list request.
+  const beforeHome = seen.length;
   await page.goto(origin + '/');
   await page.locator('.dz-spotlight-frame').waitFor();
+  await page.locator('.dz-live-home .dz-live-card').first().waitFor();
+  await page.waitForLoadState('networkidle');
+  const homeReads = seen.slice(beforeHome).filter(x =>
+    x.method === 'GET' && x.path === '/api/v1/products' &&
+    new URLSearchParams(x.query).get('limit') === '8');
+  assert.equal(homeReads.length, 1, 'Spotlight and latest products must share one request');
   assert.match(await page.locator('.dz-spotlight-frame').innerText(), /Mock Headset/);
   assert.equal(await page.locator('.dz-spotlight-frame img').last().getAttribute('src'), remote + '/api/v1/product-media/mock-headset.svg');
+  const beforeShop = seen.length;
   await page.goto(origin + '/shop');
   await page.getByRole('heading', { name: 'Shop gaming gear' }).waitFor();
   const card = page.locator('.dz-live-card').first();
   await card.waitFor();
   assert.match(await card.innerText(), /Mock Headset/);
+  await page.waitForLoadState('networkidle');
+  assert.equal(seen.slice(beforeShop).filter(x => x.method === 'GET' && x.path === '/api/v1/cart').length,
+    1, 'Header and product cards must not duplicate a successful initial cart read');
   assert.match(await card.locator('img').getAttribute('src'), /^http:\/\/127\.0\.0\.1:3148\/api\/v1\/product-media\//);
 
   await page.locator('#live-brand').selectOption('mockbrand');
@@ -190,6 +203,18 @@ try {
   await page.goto(origin + '/cart');
   await page.getByRole('heading', { name: 'Mock Headset' }).waitFor();
   assert.equal(cartQuantity, 1);
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.dzcx-hero-image');
+    return img?.complete && img.naturalWidth > 0 && img.currentSrc.endsWith('/cart-showcase.webp');
+  });
+  const blockedArtwork = '**/images/cart/cart-showcase.webp';
+  await page.route(blockedArtwork, route => route.fulfill({ status: 404, body: '' }));
+  await page.reload();
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.dzcx-hero-image');
+    return img?.complete && img.naturalWidth > 0 && img.currentSrc.endsWith('/cart-showcase.png');
+  });
+  await page.unroute(blockedArtwork);
   const reviewLink = page.getByRole('link', { name: /Review live cart without payment/i });
   await reviewLink.waitFor();
   assert.equal(await reviewLink.getAttribute('href'), '/checkout');

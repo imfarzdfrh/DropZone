@@ -1,0 +1,24 @@
+/* Shared recovery/verification layout; imported as scoped styles by both routes.
+ * Preserve selector specificity while using Tailwind v4 utilities. */
+@reference "tailwindcss";
+
+.auth-result {
+  @apply min-h-screen grid place-items-center;
+  @apply p-[20px];
+  color: #eff3fb;
+}
+.auth-result-card {
+  width: min(100%, 460px);
+  @apply p-[32px] rounded-[16px];
+  background: #1a2134;
+  border: 1px solid #ffffff2b;
+}
+h1 {
+  @apply font-extrabold text-[26px];
+  margin: 0 0 18px;
+}
+p {
+  color: #c7cddd;
+  line-height: 1.8;
+  margin-bottom: 24px;
+}

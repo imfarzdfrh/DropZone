@@ -36,9 +36,16 @@ export function useCommerceCart() {
     busy.value = true
   }
 
-  async function refresh() {
+  async function readCart(initialOnly: boolean) {
     if (!enabled) return null
     await acquire()
+    // Several components can mount before the first read finishes. Recheck
+    // under the lock so queued initial reads reuse that successful snapshot.
+    // Explicit refreshes (checkout, retry, identity changes) never skip.
+    if (initialOnly && initialized.value) {
+      busy.value = false
+      return cart.value
+    }
     const requestRevision = revision.value
     error.value = ''
     try {
@@ -59,6 +66,10 @@ export function useCommerceCart() {
     } finally {
       busy.value = false
     }
+  }
+
+  function refresh() {
+    return readCart(false)
   }
 
   async function mutate(url: string, method: 'POST' | 'PUT', body: Record<string, unknown>) {
@@ -118,6 +129,6 @@ export function useCommerceCart() {
   function setQuantity(variantId: string, quantity: number) {
     return mutate('/api/v1/cart/items/' + encodeURIComponent(variantId), 'PUT', { quantity })
   }
-  onMounted(() => { if (enabled && !initialized.value) void refresh() })
+  onMounted(() => { if (enabled && !initialized.value) void readCart(true) })
   return { cart, count, busy, error, refresh, invalidate, add, setQuantity, initialized }
 }

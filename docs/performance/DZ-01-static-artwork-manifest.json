@@ -1,0 +1,146 @@
+[
+  {
+    "source": "public/images/home/categories/game-covers.png",
+    "target": "public/images/home/categories/game-covers.webp",
+    "before_bytes": 1920671,
+    "after_bytes": 17696,
+    "source_dimensions": [
+      5000,
+      5000
+    ],
+    "target_dimensions": [
+      360,
+      360
+    ],
+    "source_sha256": "57517ea90a9c4138249e77be22a5bae2a9a5d12f2c582b3f8c1a1ceb5a1c772a",
+    "target_sha256": "32128b370e1b2dddf8617da2151efc40a32c980842d6f0aeddd81dfd6bec69d5",
+    "target_blob_sha": "f53f7f9727ebfdd6cb8a67b7f56947f7d629bd74",
+    "smaller": true
+  },
+  {
+    "source": "public/images/home/categories/gaming-headset.png",
+    "target": "public/images/home/categories/gaming-headset.webp",
+    "before_bytes": 1701735,
+    "after_bytes": 23374,
+    "source_dimensions": [
+      1754,
+      2106
+    ],
+    "target_dimensions": [
+      300,
+      360
+    ],
+    "source_sha256": "4a9735814d97827d2e12844d0ffa8575dee10b85e956320fbdcbecef3641229e",
+    "target_sha256": "1e07d5b6ccef7ce084c9207540a13c038b8e45ae3e9520fe8f64d95e8b92ff92",
+    "target_blob_sha": "b9f7e7ee30a7baf434e933aa0eb3108389009ed7",
+    "smaller": true
+  },
+  {
+    "source": "public/images/home/categories/curved-gaming-monitor.png",
+    "target": "public/images/home/categories/curved-gaming-monitor.webp",
+    "before_bytes": 1116476,
+    "after_bytes": 29858,
+    "source_dimensions": [
+      2000,
+      1135
+    ],
+    "target_dimensions": [
+      634,
+      360
+    ],
+    "source_sha256": "b4f05489e034fde491964771bedf3e23408adc9881d10be93215f06a849322c2",
+    "target_sha256": "91d84bace4d82978c5a0ad91a024a9fe758c8cb56a34e1678844f1355f266697",
+    "target_blob_sha": "e0f1277a4ea837f6c047e3bce9cb3a639bb69c38",
+    "smaller": true
+  },
+  {
+    "source": "public/images/home/categories/rgb-gaming-pc.png",
+    "target": "public/images/home/categories/rgb-gaming-pc.webp",
+    "before_bytes": 656454,
+    "after_bytes": 18210,
+    "source_dimensions": [
+      1000,
+      1000
+    ],
+    "target_dimensions": [
+      360,
+      360
+    ],
+    "source_sha256": "59e2e983d4327ab7f576237c1249d4916ebb0dfa8f62af518e95834cfe5775fb",
+    "target_sha256": "e8b5edd2a9c903e55550f39e6ab2984fff855d945caf5e94b93fa6cbcba53fac",
+    "target_blob_sha": "8e726e6f6008ac4b4d0108d9ee99754f22678f5f",
+    "smaller": true
+  },
+  {
+    "source": "public/images/home/categories/playstation-plus.png",
+    "target": "public/images/home/categories/playstation-plus.webp",
+    "before_bytes": 589991,
+    "after_bytes": 26650,
+    "source_dimensions": [
+      800,
+      780
+    ],
+    "target_dimensions": [
+      369,
+      360
+    ],
+    "source_sha256": "71ffaaf3049f4cd359f95a10e6a43f6641d443b2c7a30f1106f91f6b3462f915",
+    "target_sha256": "36c9627030c6bddeb66cb0952d2d2b3ce546720b3d1288a494b0df22c2754fdc",
+    "target_blob_sha": "cfb309475b29fd87b6fbdd97c9fa5ab20473bd3a",
+    "smaller": true
+  },
+  {
+    "source": "public/images/home/categories/steam-badge.png",
+    "target": "public/images/home/categories/steam-badge.webp",
+    "before_bytes": 130922,
+    "after_bytes": 29942,
+    "source_dimensions": [
+      786,
+      587
+    ],
+    "target_dimensions": [
+      482,
+      360
+    ],
+    "source_sha256": "378ed020f60996e3eb4ada956b3b9aeca20dd43c65d89c7b23cad19e9cd7ecec",
+    "target_sha256": "3613fa4c6e16bb8917c65038f7b22cfc2a96eb574b2572b12c92a59f4e6cd26a",
+    "target_blob_sha": "afd6605d8fbc3c79fb89a1584e0a89d8c15705ec",
+    "smaller": true
+  },
+  {
+    "source": "public/images/cart/cart-showcase.png",
+    "target": "public/images/cart/cart-showcase.webp",
+    "before_bytes": 1474248,
+    "after_bytes": 182400,
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "target_dimensions": [
+      960,
+      960
+    ],
+    "source_sha256": "79c59a707dd47457bdb09199e21a092f947b3c25091ecb1d98b197069587026e",
+    "target_sha256": "ef9712203c33128866e3cadeaec8e68d511f82426b66f5b53e46a6de91f2aa59",
+    "target_blob_sha": "714e20af5e712909b87343c2748ed29a7e4edfe1",
+    "smaller": true
+  },
+  {
+    "source": "public/images/auth/gaming-bg.jpg",
+    "target": "public/images/auth/gaming-bg.webp",
+    "before_bytes": 394656,
+    "after_bytes": 210902,
+    "source_dimensions": [
+      3998,
+      2998
+    ],
+    "target_dimensions": [
+      1920,
+      1440
+    ],
+    "source_sha256": "8cb1ddfa53a2968b359e6eb892c4611f769fc83d116b8ade28ef4cbfeb1c7134",
+    "target_sha256": "1f926fb6870027b2580b3924f2c2ae0fe7d14968ada32aa2f4b554c7549fd030",
+    "target_blob_sha": "ca9a085b95bbb1f1b816473f10ac9ecbb33ce014",
+    "smaller": true
+  }
+]
