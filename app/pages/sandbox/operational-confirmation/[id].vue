@@ -30,6 +30,7 @@ async function load(){
   const active=++generation
   order.value=null
   remaining.value=0
+  deadline=0
   error.value=''
   loading.value=false
   if(!localEnabled.value||!signedIn.value||!id.value)return
@@ -94,6 +95,7 @@ async function cancel(){
           <p>جمع کالا: {{ money(order.subtotal_toman) }}</p>
           <p v-if="order.shipping">ارسال استعلامی به {{ order.shipping.province }} / {{ order.shipping.city }} · {{ order.shipping.carrier_name }} / {{ order.shipping.service_name }} · {{ money(order.shipping_toman) }}</p>
           <strong class="text-xl">جمع آزمایشی: {{ money(order.total_toman) }}</strong>
+          <OperationalPaymentSimulation :key="order.id" :order-id="order.id" :total="order.total_toman" :active="order.status==='pending_payment' && order.hold_valid && remaining>0" />
           <button v-if="order.status==='pending_payment'" type="button" :disabled="loading" class="rounded-xl border border-amber-500/50 p-3 text-amber-200" @click="cancel">لغو رزرو آزمایشی</button>
         </section>
       </template>
