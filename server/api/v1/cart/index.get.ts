@@ -4,6 +4,8 @@ import { cartDb, cartSession, cartSnapshot, noStore } from '../../../utils/comme
 export default defineEventHandler(async (event) => {
   noStore(event)
   const sql = cartDb()
-  const session = await cartSession(event, sql)
-  return cartSnapshot(sql, session)
+  return sql.begin(async (tx) => {
+    const session = await cartSession(event, tx)
+    return cartSnapshot(tx, session)
+  })
 })

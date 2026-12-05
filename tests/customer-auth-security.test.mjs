@@ -37,7 +37,7 @@ test('one-time email verification and password reset fail closed', () => {
   const verify = read('server/api/v1/customer/auth/verify/complete.post.ts')
   assert.match(migration, /token_hash text NOT NULL UNIQUE/)
   assert.match(helper, /randomBytes\(32\)/)
-  assert.match(helper, /https:\/\//)
+  assert.match(read('server/utils/account-mail-config.ts'), /https:/)
   assert.match(helper, /requireMailReady\(\)/)
   assert.match(reset, /commerce_customer_sessions SET revoked_at = now/)
   assert.match(verify, /email_verified_at = now/)

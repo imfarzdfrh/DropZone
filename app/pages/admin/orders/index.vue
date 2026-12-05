@@ -52,7 +52,11 @@ onMounted(() => { void load() })
         <h1 class="dzadmin-heading">سفارش‌های فروشگاه</h1>
         <p class="dzadmin-description">مشاهده سفارش‌های ثبت‌شده در دیتابیس، بدون تغییر وضعیت پرداخت یا موجودی.</p>
       </div>
+      <div class="dzadmin-actions">
+        <Button to="/admin/orders/reservations" class="dzadmin-button" variant="secondary" size="sm">پایش رزرو موجودی</Button>
+        <Button to="/admin/orders/payment-reconciliation" class="dzadmin-button" variant="secondary" size="sm">تطبیق پرداخت آزمایشی</Button>
       <Button type="button" class="dzadmin-button" variant="secondary" size="sm" :disabled="loading" @click="load">به‌روزرسانی فهرست</Button>
+      </div>
     </div>
 
     <section class="dzadmin-card">

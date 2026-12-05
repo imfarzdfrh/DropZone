@@ -42,3 +42,17 @@ test('A zero-price or out-of-stock catalogue is not mistaken for sellable stock'
   assert.equal(possible.manual_product_approval_required, true,
     'Automated checks must never claim product prices, rights or fulfillment are approved')
 })
+
+test('preflight rejects incomplete authentication, recovery and inventory schemas', () => {
+  const absentTables = ['commerce_admin_sessions', 'commerce_orders']
+  const absentColumns = ['commerce_customer_credentials.password_hash',
+    'commerce_customer_sessions.revoked_at', 'commerce_customer_action_tokens.consumed_at',
+    'commerce_product_variants.stock_reserved']
+  const result = assessPhase1Schema(
+    REQUIRED_TABLES.filter(name => !absentTables.includes(name)),
+    REQUIRED_COLUMNS.filter(name => !absentColumns.includes(name)),
+  )
+  assert.equal(result.ready, false)
+  assert.deepEqual(result.missing_tables, absentTables)
+  assert.deepEqual(result.missing_columns, absentColumns)
+})

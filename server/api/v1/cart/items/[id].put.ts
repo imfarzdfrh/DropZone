@@ -14,7 +14,6 @@ export default defineEventHandler(async (event) => {
   return sql.begin(async (tx) => {
     const session = await cartSession(event, tx)
     if (!session) throw createError({ statusCode: 404, statusMessage: 'Cart item not found' })
-    await tx`SELECT id FROM commerce_cart_sessions WHERE id = ${session}::uuid FOR UPDATE`
     const [existing] = await tx`
       SELECT quantity FROM commerce_cart_items
       WHERE cart_id = ${session}::uuid AND variant_id = ${id}::uuid

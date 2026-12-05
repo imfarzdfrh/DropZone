@@ -4,6 +4,7 @@ import type { ApprovalState } from '~/types/productApproval'
 import { percentFromPrice, priceFromPercent } from '~/utils/discountEditor'
 import { collectSpecifications, rowsFromSpecifications, type SpecificationRow } from '~/utils/productSpecifications'
 const api = useCommerceApi()
+const shippingProfilesEnabled = String(useRuntimeConfig().public.shippingPackageProfilesEnabled) === 'true'
 
 definePageMeta({ layout: false, middleware: ['commerce-admin'] })
 useHead({ title: 'ویرایش محصول | DROPZONE', meta: [{ name: 'robots', content: 'noindex,nofollow' }] })
@@ -200,6 +201,9 @@ async function addVariant() {
     <div v-if="success" class="dzadmin-success" role="status">{{ success }}</div>
     <div v-if="!product" class="dzadmin-card dzadmin-empty">در حال دریافت اطلاعات محصول...</div>
     <template v-else>
+      <AdminShippingProfiles v-if="product.kind === 'physical' && shippingProfilesEnabled"
+        :product-id="product.id" />
+      <div v-if="product.kind === 'physical' && shippingProfilesEnabled" class="dzadmin-spacer" />
       <section class="dzadmin-card">
         <h2>ویرایش اطلاعات اصلی</h2>
         <form class="dzadmin-stack" @submit.prevent="saveProduct">
@@ -283,7 +287,7 @@ async function addVariant() {
           <div class="dzadmin-field"><label for="new-stock">موجودی</label><input id="new-stock" v-model.number="newVariant.stock_on_hand" type="number" min="0" required></div>
           <div class="dzadmin-field"><label/><Button class="dzadmin-button" variant="primary" size="sm" type="submit" :disabled="loading">ثبت مدل جدید</Button></div>
         </form>
-        <div v-for="variant in product.variants" :key="variant.id" style="padding:22px 0;border-top:1px solid var(--color-border)">
+        <div v-for="variant in product.variants" :key="variant.id" style="padding:22px 0;border-top:1px solid #2b3645">
           <form class="dzadmin-form-grid" @submit.prevent="saveVariant(variant)">
             <div class="dzadmin-field"><label :for="`sku-${variant.id}`">SKU</label><input :id="`sku-${variant.id}`" v-model="variant.sku" dir="ltr" required></div>
             <div class="dzadmin-field"><label :for="`title-${variant.id}`">نام مدل</label><input :id="`title-${variant.id}`" v-model="variant.title" required></div>

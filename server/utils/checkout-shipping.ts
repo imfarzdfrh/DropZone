@@ -2,12 +2,13 @@ import { createHash } from 'node:crypto'
 import { createError } from 'h3'
 import type postgres from 'postgres'
 import { catalogApprovalSnapshot, latestCatalogApproval } from './catalog-approval'
+import { summarizeShipment, type ShipmentPackageLine } from './shipment-summary'
+import { validCarrierFee, validCarrierText } from './carrier-rate'
 
 type Sql = postgres.Sql | postgres.TransactionSql
 type Tx = postgres.TransactionSql
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i
 const KEY = /^[A-Za-z0-9_-]{16,72}$/
-const FEE = /^(0|[1-9][0-9]{0,7})$/
 
 export function requireShippingQuotesEnabled() {
   if (process.env.DROPZONE_SHIPPING_QUOTES_ENABLED !== 'true') {
@@ -25,13 +26,12 @@ export function shippingKey(value: unknown): string {
   return value
 }
 export function shippingField(value: unknown, name: string, min: number, max: number): string {
-  if (typeof value !== 'string' || value.trim().length < min ||
-    value.trim().length > max || [...value].some(char => char.charCodeAt(0) < 32))
+  if (!validCarrierText(value, min, max))
     throw createError({ statusCode: 400, statusMessage: 'Invalid '+name })
   return value.trim()
 }
 export function shippingPrice(value: unknown): string {
-  if (typeof value !== 'string' || !FEE.test(value) || BigInt(value) > 20000000n)
+  if (!validCarrierFee(value))
     throw createError({ statusCode: 400, statusMessage: 'Invalid shipping fee in toman' })
   return value
 }
@@ -42,6 +42,7 @@ export interface ShippingCartState {
   subtotal_toman: string
   physical_items: number
   items: number
+  package_summary: ReturnType<typeof summarizeShipment> | null
 }
 
 /** An advisory cart identity, NOT a final payable quote or inventory hold.
@@ -55,7 +56,7 @@ export async function currentShippingCart(sql: Sql, customerId: string): Promise
   `
   if (!cart) throw createError({ statusCode: 409, statusMessage: 'Cart is empty' })
   const lines = await sql`
-    SELECT ci.variant_id::text AS variant_id, ci.quantity,
+    SELECT ci.variant_id::text AS variant_id, ci.quantity, v.sku,
       p.id::text AS product_id, p.kind, p.status AS product_status,
       c.is_active AS category_active, v.is_active AS variant_active,
       v.price_toman::text AS regular_toman,
@@ -73,9 +74,39 @@ export async function currentShippingCart(sql: Sql, customerId: string): Promise
   let physical = 0
   let subtotal = 0n
   const revision: unknown[] = []
+  const packageLines: ShipmentPackageLine[] = []
   const reviewed = new Map<string, string>()
+  const requirePackages = process.env.DROPZONE_SHIPPING_PACKAGE_PROFILES_ENABLED === 'true'
+  // Load all package profiles in one query, and never query the optional
+  // migration when its feature gate is off.
+  const packageRows = requirePackages && lines.some(row => row.kind === 'physical')
+    ? await sql`
+        SELECT p.variant_id::text AS variant_id,p.revision,p.weight_grams,
+          p.length_mm,p.width_mm,p.height_mm,p.fragile
+        FROM commerce_variant_shipping_profiles p
+        JOIN commerce_cart_items ci ON ci.variant_id=p.variant_id
+        WHERE ci.cart_id=${String(cart.id)}::uuid
+      `
+    : []
+  const packages = new Map(packageRows.map(row => [String(row.variant_id), row] as const))
   for (const row of lines) {
     const productId = String(row.product_id)
+    if (row.kind === 'physical' && requirePackages) {
+      const pack = packages.get(String(row.variant_id))
+      if (!pack) throw createError({
+        statusCode: 409, statusMessage: 'Verified package dimensions are missing for a physical SKU',
+      })
+      packageLines.push({
+        variant_id: String(row.variant_id), sku: String(row.sku), quantity: Number(row.quantity),
+        weight_grams: Number(pack.weight_grams), length_mm: Number(pack.length_mm),
+        width_mm: Number(pack.width_mm), height_mm: Number(pack.height_mm),
+        fragile: Boolean(pack.fragile), revision: Number(pack.revision),
+      })
+      // Dimensions and weight are included to expire a quote after any update.
+      revision.push(['package', String(row.variant_id), Number(pack.weight_grams),
+        Number(pack.length_mm), Number(pack.width_mm), Number(pack.height_mm),
+        Boolean(pack.fragile), Number(pack.revision)])
+    }
     const qty = Number(row.quantity)
     const available = Number(row.stock_on_hand) - Number(row.stock_reserved)
     const normal = BigInt(String(row.regular_toman))
@@ -102,6 +133,7 @@ export async function currentShippingCart(sql: Sql, customerId: string): Promise
   return {
     cart_id:String(cart.id),fingerprint:createHash('sha256').update(JSON.stringify(revision)).digest('hex'),
     subtotal_toman:subtotal.toString(),physical_items:physical,items:lines.length,
+    package_summary: requirePackages ? summarizeShipment(packageLines) : null,
   }
 }
 
@@ -110,7 +142,7 @@ export async function currentShippingOffer(sql: Sql, requestId: string) {
     SELECT id::text AS id,version,carrier_name,service_name,source_reference,
       fee_toman::text AS fee_toman,status,expires_at::text AS expires_at,
       created_at::text AS created_at,accepted_at::text AS accepted_at,
-      expires_at<=now() AS expired
+      expires_at<=clock_timestamp() AS expired
     FROM commerce_checkout_shipping_quotes
     WHERE request_id=${requestId}::uuid AND status IN ('offered','accepted')
     ORDER BY version DESC LIMIT 1
@@ -154,11 +186,23 @@ export async function requestManualShipping(
   return {id:String(created!.id),replayed:false,payment_enabled:false as const}
 }
 
+/** Only the newest request is actionable; older destinations remain history. */
+export async function requireLatestShippingRequest(sql: Sql, customerId: string, requestId: string) {
+  const [latest] = await sql`
+    SELECT id::text AS id, created_at > clock_timestamp()-interval '24 hours' AS fresh
+    FROM commerce_checkout_shipping_requests
+    WHERE customer_id=${customerId}::uuid ORDER BY created_at DESC,id DESC LIMIT 1
+  `
+  if (!latest || latest.id !== requestId || !latest.fresh)
+    throw createError({ statusCode:409,statusMessage:'Shipping request was replaced or expired; request a new quote' })
+}
+
 export async function findCustomerShipping(tx: Sql,customerId:string) {
   const [request]=await tx`
     SELECT id::text AS id,cart_id::text AS cart_id,cart_fingerprint,
       subtotal_toman::text AS subtotal_toman,province,city,
-      created_at::text AS created_at
+      created_at::text AS created_at,
+      created_at > clock_timestamp()-interval '24 hours' AS fresh
     FROM commerce_checkout_shipping_requests
     WHERE customer_id=${customerId}::uuid ORDER BY created_at DESC,id DESC LIMIT 1
   `
@@ -167,7 +211,7 @@ export async function findCustomerShipping(tx: Sql,customerId:string) {
   let reason='cart_changed_or_unapproved'
   try {
     const current=await currentShippingCart(tx,customerId)
-    valid=current.cart_id===String(request.cart_id) &&
+    valid=Boolean(request.fresh) && current.cart_id===String(request.cart_id) &&
       current.fingerprint===request.cart_fingerprint &&
       current.subtotal_toman===String(request.subtotal_toman)
     if (valid) reason=''
@@ -195,10 +239,11 @@ export async function issueManualShippingQuote(
   if (!preview) throw createError({ statusCode:404,statusMessage:'Shipping request not found' })
   await tx`SELECT id FROM commerce_customers WHERE id=${String(preview.customer_id)}::uuid FOR UPDATE`
   await tx`SELECT id FROM commerce_cart_sessions WHERE customer_id=${String(preview.customer_id)}::uuid FOR SHARE`
+  await requireLatestShippingRequest(tx,String(preview.customer_id),requestId)
   const current=await currentShippingCart(tx,String(preview.customer_id))
   const [request]=await tx`
     SELECT cart_id::text AS cart_id,cart_fingerprint,subtotal_toman::text AS subtotal,
-      created_at>now()-interval '24 hours' AS fresh
+      created_at>clock_timestamp()-interval '24 hours' AS fresh
     FROM commerce_checkout_shipping_requests WHERE id=${requestId}::uuid FOR UPDATE
   `
   if (!request || !request.fresh || request.cart_id!==current.cart_id ||
@@ -239,6 +284,7 @@ export async function acceptManualShippingQuote(
     WHERE id=${requestId}::uuid AND customer_id=${customerId}::uuid
   `
   if(!owned) throw createError({ statusCode:404,statusMessage:'Shipping request not found' })
+  await requireLatestShippingRequest(tx,customerId,requestId)
   await tx`SELECT id FROM commerce_cart_sessions WHERE customer_id=${customerId}::uuid FOR SHARE`
   const current=await currentShippingCart(tx,customerId)
   const [request]=await tx`
@@ -252,17 +298,20 @@ export async function acceptManualShippingQuote(
     request.subtotal!==current.subtotal_toman)
     throw createError({ statusCode:409,statusMessage:'Cart changed; request a new shipping quote' })
   const [quote]=await tx`
-    SELECT id::text AS id,fee_toman::text AS fee,status,expires_at>now() AS valid
+    SELECT id::text AS id,fee_toman::text AS fee,status,expires_at>clock_timestamp() AS valid
     FROM commerce_checkout_shipping_quotes
     WHERE id=${quoteId}::uuid AND request_id=${requestId}::uuid FOR UPDATE
   `
   if(!quote || quote.status!=='offered' || !quote.valid || quote.fee!==expectedFee)
     throw createError({ statusCode:409,statusMessage:'Shipping fee was replaced or expired' })
-  await tx`
+  const [accepted] = await tx`
     UPDATE commerce_checkout_shipping_quotes
-    SET status='accepted',accepted_at=now()
+    SET status='accepted',accepted_at=clock_timestamp()
     WHERE id=${quoteId}::uuid AND status='offered'
+      AND expires_at>clock_timestamp()
+    RETURNING id
   `
+  if (!accepted) throw createError({ statusCode:409,statusMessage:'Shipping fee was replaced or expired' })
   const total=BigInt(current.subtotal_toman)+BigInt(expectedFee)
   return {id:requestId,quote_id:quoteId,shipping_toman:expectedFee,
     advisory_total_toman:total.toString(),accepted:true,payment_enabled:false as const}
