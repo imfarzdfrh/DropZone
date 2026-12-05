@@ -58,9 +58,8 @@ async function addProduct() {
       <span class="dz-live-brand">{{ product.brand_name || product.category_name_fa }}</span>
       <h3><NuxtLink :to="'/products/' + product.slug">{{ name }}</NuxtLink></h3>
       <p>{{ description }}</p>
-      <p v-if="product.curated_seed" class="dz-live-curated-note">{{ fa ? 'کاتالوگ اولیه: قیمت و موجودی نیازمند تأیید فروشگاه' : 'Starter catalog: indicative price and inventory, not seller-verified' }}</p>
       <div class="dz-live-meta">
-        <strong v-if="hasPrice" class="dz-live-price"><bdi>{{ price }}</bdi> <small>{{ fa ? 'تومان' : 'Toman' }}</small></strong>
+        <strong v-if="hasPrice" class="dz-live-price"><bdi>{{ price }}</bdi> <small>{{ product.curated_seed ? (fa ? 'تومان · قیمت تقریبی' : 'Toman · indicative') : (fa ? 'تومان' : 'Toman') }}</small></strong>
         <span v-else class="dz-live-price">{{ fa ? 'قیمت نامشخص' : 'Price unavailable' }}</span>
         <span class="dz-live-stock" :class="{ 'out': !inStock }">
           {{ inStock ? (product.curated_seed ? (fa ? 'موجودی نمایشی' : 'Demo availability') : (fa ? 'موجود' : 'In stock')) : (fa ? 'ناموجود' : 'Out of stock') }}
