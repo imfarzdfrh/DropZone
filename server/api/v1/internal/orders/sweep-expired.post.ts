@@ -14,7 +14,7 @@ export default defineEventHandler(async event => {
   const secret=process.env.DROPZONE_INTERNAL_SWEEPER_SECRET || ''
   const auth=getHeader(event,'authorization') || ''
   const candidate=auth.startsWith('Bearer ') ? auth.slice(7) : ''
-  if (secret.length<32 || candidate.length<32 || candidate.length>512)
+  if (!/^[\x21-\x7e]{32,512}$/.test(secret) || !/^[\x21-\x7e]{32,512}$/.test(candidate))
     throw createError({ statusCode:403,statusMessage:'Unauthorized scheduler' })
   const expected=createHash('sha256').update(secret).digest()
   const supplied=createHash('sha256').update(candidate).digest()

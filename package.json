@@ -25,6 +25,7 @@
     "test:sandbox:orders": "node tests/sandbox-order.integration.mjs",
     "test:sandbox:checkout": "node tests/sandbox-checkout.integration.mjs",
     "preflight:phase1": "node scripts/phase1-preflight.mjs",
+    "orders:sweep": "node scripts/sweep-operational-orders.mjs",
     "audit:css": "node scripts/audit-css.mjs",
     "audit:theme": "node scripts/audit-theme.mjs"
   },
