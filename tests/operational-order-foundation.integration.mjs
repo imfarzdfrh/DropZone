@@ -50,7 +50,7 @@ try {
     '004_live_carts','005_customer_auth','006_customer_recovery',
     '007_customer_profile','009_product_approval_audit',
     '011_operational_order_foundation','012_checkout_shipping_quotes','013_shipping_package_profiles',
-    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents','017_operational_payment_simulations','018_operational_payment_refunds','019_order_item_fulfillment_kind','020_fulfillment_rehearsal_events'
+    '014_operational_order_events','015_operational_order_shipping','016_operational_payment_intents','017_operational_payment_simulations','018_operational_payment_refunds','019_order_item_fulfillment_kind','020_fulfillment_rehearsal_events','021_digital_license_rehearsal'
   ]) await sql.unsafe(readFileSync('server/db/migrations/'+name+'.sql','utf8'))
 
   const [category]=await sql`
@@ -306,6 +306,36 @@ try {
     const response=await rehearse({kind:'digital',step,request_key:'op_rehearsal_'+step+'_ci'})
     assert.equal(response.status,200,await response.clone().text())
   }
+  const inventoryPath='/api/v1/admin/products/'+variant.id+'/synthetic-licenses'
+  const allocationPath='/api/v1/admin/orders/'+draft.id+'/synthetic-licenses'
+  const adminCookie='dz_admin_session='+adminToken
+  const batchBody={variant_id:variant.id,quantity:3,request_key:'op_synthetic_batch_ci'}
+  const generate=(body=batchBody,origin=base)=>request(inventoryPath,{method:'POST',cookie:adminCookie,body,origin})
+  const allocate=(key='op_synthetic_allocate_ci')=>request(allocationPath,{method:'POST',cookie:adminCookie,body:{request_key:key}})
+  assert.equal((await request(inventoryPath)).status,401)
+  assert.equal((await generate(batchBody,'https://evil.test')).status,403)
+  assert.equal((await generate({...batchBody,quantity:101})).status,400)
+  assert.equal((await generate({...batchBody,code:'real-code-not-allowed'})).status,400)
+  assert.equal((await allocate()).status,409)
+  const batches=await Promise.all([generate(),generate()])
+  for(const response of batches)assert.equal(response.status,200,await response.clone().text())
+  const generated=await Promise.all(batches.map(response=>response.json()))
+  assert.equal(generated[0].data.batch_id,generated[1].data.batch_id)
+  assert.deepEqual(generated.map(result=>result.data.replayed).sort(),[false,true])
+  assert.equal((await generate({...batchBody,quantity:4})).status,409)
+  const allocations=await Promise.all([allocate(),allocate()])
+  for(const response of allocations)assert.equal(response.status,200,await response.clone().text())
+  const allocated=await Promise.all(allocations.map(response=>response.json()))
+  assert.equal(allocated[0].data.allocation.id,allocated[1].data.allocation.id)
+  assert.deepEqual(allocated.map(result=>result.data.replayed).sort(),[false,true])
+  assert.equal(allocated[0].data.lines[0].assigned,2)
+  assert.equal(allocated[0].data.real_license_delivery_enabled,false)
+  assert.equal((await allocate('op_synthetic_other_key_ci')).status,409)
+  const inventory=(await (await request(inventoryPath,{cookie:adminCookie})).json()).data
+  assert.equal(inventory.generated,3)
+  assert.equal(inventory.assigned,2)
+  assert.equal(inventory.available,1)
+  await assert.rejects(sql`DELETE FROM commerce_digital_rehearsal_assignments WHERE allocation_id=${allocated[0].data.allocation.id}`,/immutable/)
   const rehearsed=(await (await request(rehearsalPath,{cookie:'dz_admin_session='+adminToken})).json()).data
   assert.deepEqual(rehearsed.groups[0].events.map(event=>event.step),['reviewed','prepared','handoff_rehearsed'])
   assert.equal(rehearsed.groups[0].next_step,null)
@@ -327,6 +357,10 @@ try {
   const cancelledRehearsal=(await (await request(rehearsalPath,{cookie:'dz_admin_session='+adminToken})).json()).data
   assert.equal(cancelledRehearsal.eligible,false)
   assert.equal(cancelledRehearsal.groups[0].events.length,3)
+  const cancelledAllocation=(await (await request(allocationPath,{cookie:adminCookie})).json()).data
+  assert.equal(cancelledAllocation.eligible,false)
+  assert.equal(cancelledAllocation.lines[0].assigned,2)
+
 
   const cancelledIntent=await prepare()
   assert.equal(cancelledIntent.status,200,await cancelledIntent.clone().text())
