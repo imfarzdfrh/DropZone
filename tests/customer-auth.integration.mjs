@@ -237,9 +237,23 @@ try {
   assert.equal((await request(path + '/reset/complete', {
     method: 'POST', body: { token: 'X'.repeat(43), password: 'New strong password 789' },
   })).status, 400)
-  assert.equal((await request(path + '/reset/complete', {
-    method: 'POST', body: { token: resetRaw, password: 'New strong password 789' },
-  })).status, 200)
+  // Race the old password against reset: any session issued before reset
+  // commits must be revoked, and old credentials cannot issue one afterward.
+  const [resetResponse, racingLogin] = await Promise.all([
+    request(path + '/reset/complete', {
+      method: 'POST', body: { token: resetRaw, password: 'New strong password 789' },
+    }),
+    request(path + '/login', {
+      method: 'POST', body: { email: 'auth-ci-one@example.test', password: 'A strong password 123' },
+    }),
+  ])
+  assert.equal(resetResponse.status, 200)
+  assert.ok([200, 401].includes(racingLogin.status), 'Concurrent login must resolve without server errors')
+  if (racingLogin.status === 200) {
+    const racingCookie = cookieOf(racingLogin, 'dz_customer_session')
+    assert.equal((await request(path + '/session', { cookie: racingCookie })).status, 401,
+      'A session created by racing old credentials must not survive reset')
+  }
   assert.equal((await request(path + '/session', { cookie: auth2 })).status, 401,
     'Reset must revoke all customer sessions')
   assert.equal((await request(path + '/reset/complete', {

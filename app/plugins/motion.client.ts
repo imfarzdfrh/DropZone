@@ -91,11 +91,24 @@ export default defineNuxtPlugin((nuxtApp) => {
   };
   const flush = () => {
     scanFrame = 0;
-    for (const root of pending) {
+    const roots = [...pending];
+    pending.clear();
+    const rootSet = new Set(roots);
+    for (const root of roots) {
       if (root instanceof Element && !root.isConnected) continue;
+      // A scheduled full document scan or ancestor already covers this subtree.
+      if (root instanceof Element) {
+        if (rootSet.has(document)) continue;
+        let parent = root.parentElement;
+        let covered = false;
+        while (parent) {
+          if (rootSet.has(parent)) { covered = true; break; }
+          parent = parent.parentElement;
+        }
+        if (covered) continue;
+      }
       scanRoot(root);
     }
-    pending.clear();
   };
   const enqueue = (root: ParentNode) => {
     pending.add(root);
@@ -113,6 +126,8 @@ export default defineNuxtPlugin((nuxtApp) => {
         // IntersectionObserver over repeated product-filter/page transitions.
         for (const node of record.removedNodes) {
           if (!(node instanceof Element)) continue;
+          // A move within the same document is not a removal. Keep its observers.
+          if (node.isConnected) continue;
           if (node instanceof HTMLElement && ambientObserved.has(node)) {
             ambient.unobserve(node);
             ambientObserved.delete(node);
@@ -160,6 +175,8 @@ export default defineNuxtPlugin((nuxtApp) => {
           );
           if (!target) {
             hovered = null;
+            measured = null;
+            bounds = null;
             return;
           }
           hovered = target;
@@ -168,7 +185,12 @@ export default defineNuxtPlugin((nuxtApp) => {
           if (pointerFrame) return;
           pointerFrame = requestAnimationFrame(() => {
             pointerFrame = 0;
-            if (!hovered?.isConnected) return;
+            if (!hovered?.isConnected) {
+              hovered = null;
+              measured = null;
+              bounds = null;
+              return;
+            }
             if (measured !== hovered || !bounds) {
               bounds = hovered.getBoundingClientRect();
               measured = hovered;

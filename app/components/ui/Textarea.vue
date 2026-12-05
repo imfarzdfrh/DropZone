@@ -1,4 +1,11 @@
 <script setup lang="ts">
+import {
+  uiFieldFrame,
+  uiFieldPlaceholder,
+  uiFieldTransition,
+  uiFieldInteraction,
+  uiFieldError,
+} from '~/utils/uiFieldClasses';
 const { t } = useLocale();
 type TextareaSize = 'sm' | 'md' | 'lg';
 
@@ -42,15 +49,12 @@ const handleInput = (event: Event) => {
     :disabled="disabled"
     :rows="rows"
     :class="[
-      'w-full rounded-sm border border-border bg-surface text-foreground',
-      'placeholder:text-muted/75',
-      'outline-none',
-      'transition-[border-color,box-shadow,background-color] duration-200',
-      'disabled:cursor-not-allowed disabled:opacity-50',
-      'focus-visible:outline-none',
-
+      uiFieldFrame,
+      uiFieldPlaceholder,
+      uiFieldTransition,
+      uiFieldInteraction,
+      error ? uiFieldError : '',
       {
-        'border-red-400': error,
         'resize-y': resize,
         'resize-none': !resize,
       },

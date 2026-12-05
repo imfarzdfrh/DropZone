@@ -52,11 +52,12 @@ async function save() {
     </section>
   </main>
 </template>
+<style scoped src="../assets/css/auth-result.css"></style>
 <style scoped>
-.auth-result { min-height:100vh; display:grid; place-items:center; background:radial-gradient(circle at 15% 0%,#44226b77,transparent 48%),#0e121e; color:#eff3fb; padding:20px }
-.auth-result-card { width:min(100%,460px); padding:32px; background:#1a2134; border:1px solid #ffffff2b; border-radius:16px }
-h1 { font-size:26px; font-weight:800; margin:0 0 18px } p { color:#c7cddd; line-height:1.8; margin-bottom:24px }
-form { display:grid; gap:10px; margin:24px 0 } input { padding:12px; border:1px solid #647188; border-radius:9px; background:#0d1322; color:white; direction:ltr }
-button { padding:12px; background:#f9a76f; color:#141624; border:0; border-radius:9px; font-weight:800 } button:disabled { opacity:.6 }
+@reference "tailwindcss";
+
+.auth-result { background:radial-gradient(circle at 15% 0%,#44226b77,transparent 48%),#0e121e }
+form { @apply grid gap-[10px] m-[24px_0]; } input { padding:12px; border:1px solid #647188; border-radius:9px; background:#0d1322; color:white; direction:ltr }
+button { padding:12px; background:#f9a76f; color:#141624; border:0; border-radius:9px; font-weight:800 } button:disabled { @apply opacity-60; }
 a { color:#ffbe87 }
 </style>

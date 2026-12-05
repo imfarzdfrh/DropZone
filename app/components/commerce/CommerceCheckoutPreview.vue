@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatToman } from '~/utils/commerce'
+import { cartDiscountToman, formatToman } from '~/utils/commerce'
 import type { CommerceCartLine } from '~/types/commerce'
 
 const { locale } = useLocale()
@@ -14,11 +14,7 @@ const money = (amount: string) => formatToman(amount, fa.value ? 'fa' : 'en')
 const title = (line: CommerceCartLine) => fa.value ? line.title_fa : (line.title_en || line.title_fa)
 const hasStockProblems = computed(() => items.value.some((item) => !item.is_available))
 const count = computed(() => data.value?.count ?? 0)
-const savings = computed(() => items.value.reduce((total, item) => {
-  const list = BigInt(item.regular_price_toman)
-  const sold = BigInt(item.unit_price_toman)
-  return total + (list > sold ? (list - sold) * BigInt(item.quantity) : 0n)
-}, BigInt(0)).toString())
+const savings = computed(() => cartDiscountToman(items.value))
 
 // The initial cart snapshot can be stale after navigating from /cart. Every
 // checkout visit revalidates it. Never render cached prices as a fresh quote.
@@ -78,13 +74,15 @@ onMounted(() => {
       </div>
     </div>
 
-    <div v-else-if="cart.error.value || !refreshedOnEntry"
+    <div
+      v-else-if="cart.error.value || !refreshedOnEntry"
       class="dz-live-preview-notice" role="alert">
       <StoreIcon name="shield" :size="24" />
       <div>
         <strong>{{ L('Your latest cart could not be verified', 'آخرین وضعیت سبد خرید تأیید نشد') }}</strong>
         <p>{{ L('Do not rely on previous prices or availability. Please reload the cart.', 'به قیمت یا موجودی قبلی اعتماد نکن؛ سبد خرید را دوباره دریافت کن.') }}</p>
-        <button type="button" :disabled="cart.busy.value" class="dz-live-preview-link"
+        <button
+          type="button" :disabled="cart.busy.value" class="dz-live-preview-link"
           @click="checkLatestCart">
           {{ L('Try again', 'تلاش دوباره') }}
         </button>
@@ -108,7 +106,8 @@ onMounted(() => {
         </header>
         <article v-for="line in items" :key="line.variant_id" class="dz-live-preview-item">
           <NuxtLink :to="'/products/' + line.slug" class="dz-live-preview-thumb" :aria-label="title(line)">
-            <img :src="api.mediaUrl(line.image_url) || '/images/catalog/setup.svg'"
+            <img
+              :src="api.mediaUrl(line.image_url) || '/images/catalog/setup.svg'"
               :alt="title(line)" width="76" height="76" loading="lazy">
           </NuxtLink>
           <div class="dz-live-preview-item-copy">

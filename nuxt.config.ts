@@ -34,8 +34,8 @@ export default defineNuxtConfig({
       commerceApiBaseUrl: '', // NUXT_PUBLIC_COMMERCE_API_BASE_URL: public API origin or proxy prefix.
       customerAuthEnabled: false, // NUXT_PUBLIC_CUSTOMER_AUTH_ENABLED=true after DB migration 005 and secure API.
       sandboxCheckoutEnabled: process.env.NUXT_PUBLIC_SANDBOX_CHECKOUT_ENABLED === 'true', // Local disposable DB only; keep false in deployments.
-      shippingQuotesEnabled: process.env.NUXT_PUBLIC_SHIPPING_QUOTES_ENABLED === 'true',
-      shippingPackageProfilesEnabled: process.env.NUXT_PUBLIC_SHIPPING_PACKAGE_PROFILES_ENABLED === 'true', // Opt-in manual quotes; server has a second private gate.
+      shippingQuotesEnabled: process.env.NUXT_PUBLIC_SHIPPING_QUOTES_ENABLED === 'true', // Opt-in manual quotes; server has a second private gate.
+      shippingPackageProfilesEnabled: process.env.NUXT_PUBLIC_SHIPPING_PACKAGE_PROFILES_ENABLED === 'true', // Opt-in package editor; private server gate remains required.
       siteUrl: '', // Set NUXT_PUBLIC_SITE_URL to verified public HTTPS origin before enabling SEO.
       seoIndexEnabled: false, // Explicit NUXT_PUBLIC_SEO_INDEX_ENABLED=true only after launch approval.
       supportEmail: '', // NUXT_PUBLIC_SUPPORT_EMAIL: verified business mailbox; empty means unavailable.
@@ -44,6 +44,14 @@ export default defineNuxtConfig({
       socialYoutubeUrl: '',
       socialDiscordUrl: '',
       socialTwitchUrl: '',
+    },
+  },
+
+  nitro: {
+    esbuild: {
+      options: {
+        target: 'es2020',
+      },
     },
   },
 
@@ -61,6 +69,11 @@ export default defineNuxtConfig({
     '~/assets/css/live-catalog.css',
     '~/assets/css/focus-fields.css',
     '~/assets/css/ux-polish.css',
+    // The homepage hero is above the fold. Ship its final palette and layout
+    // with the initial styles, rather than flashing the older store/neon hero
+    // while route-specific CSS is loading.
+    '~/assets/css/home-showcase-hero.css',
+    '~/assets/css/home-refined-layout.css',
   ],
 
   vite: {

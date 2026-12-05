@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { products } from '~/data/catalog';
+import type { CommerceProductsResponse } from '~/types/commerce';
 import { storeCategories } from '~/data/categories';
+import { productHref } from '~/utils/productRoutes';
 import { canIndexStorefront, verifiedStorefrontOrigin } from '~/utils/storefrontSeo';
 const { t, locale } = useLocale();
 const publicConfig = useRuntimeConfig().public;
@@ -20,6 +22,15 @@ const shopLink = (query: Record<string, string> = {}) => ({
   query,
 });
 const commerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
+const api = useCommerceApi();
+// One page-owned SSR snapshot for both live product sections; no persistent stock cache.
+const { data: homeProducts, error: homeProductsError, status: homeProductsStatus, refresh: refreshHomeProducts } =
+  await useFetch<CommerceProductsResponse>(api.endpoint('/api/v1/products'), {
+    query: { limit: 8, page: 1 },
+    immediate: commerceEnabled,
+    watch: false,
+    dedupe: 'defer',
+  });
 const featured = products.filter((product) => product.featured);
 const popular = products.filter((product) => product.demoPopular);
 useSeoMeta({
@@ -35,32 +46,45 @@ const heroShortcuts = [
     label: 'FACEIT Premium',
     caption: 'FACEIT membership',
     icon: '/images/brands/faceit.svg',
-    to: '/shop?category=digital&search=FACEIT',
+    demoProductId: 106,
+    liveSlug: 'faceit-faceit-premium-1-month',
   },
   {
     id: 'psplus',
     label: 'PlayStation Plus',
     caption: 'PlayStation Plus plans',
     icon: '/images/brands/playstation-plus.svg',
-    to: '/shop?category=digital&search=PlayStation',
+    demoProductId: 125,
+    liveSlug: 'sony-playstation-plus-essential-1-month',
   },
   {
     id: 'steam',
     label: 'Steam',
     caption: 'Steam Wallet cards',
     icon: '/images/brands/steam.svg',
-    to: '/shop?category=digital&search=Steam',
+    demoProductId: 103,
+    liveSlug: 'valve-steam-wallet-gift-card-usd-20',
   },
 ];
 
+// Link directly to a real product in the active catalog. Demo mode has separate,
+// explicitly illustrative product routes and must never use the PostgreSQL page.
+const heroShortcutHref = (item: (typeof heroShortcuts)[number]) => {
+  if (commerceEnabled) return `/products/${item.liveSlug}`;
+  const product = products.find((candidate) => candidate.id === item.demoProductId);
+  return product
+    ? productHref(product, locale.value)
+    : shopLink({ category: 'digital', search: item.label });
+};
+
 const categoryArtwork: Record<string, string> = {
   consoles: '/images/catalog/console.svg',
-  accounts: '/images/home/categories/steam-badge.png',
-  digital: '/images/home/categories/playstation-plus.png',
-  games: '/images/home/categories/game-covers.png',
-  computers: '/images/home/categories/rgb-gaming-pc.png',
-  monitors: '/images/home/categories/curved-gaming-monitor.png',
-  peripherals: '/images/home/categories/gaming-headset.png',
+  accounts: '/images/home/categories/steam-badge.webp',
+  digital: '/images/home/categories/playstation-plus.webp',
+  games: '/images/home/categories/game-covers.webp',
+  computers: '/images/home/categories/rgb-gaming-pc.webp',
+  monitors: '/images/home/categories/curved-gaming-monitor.webp',
+  peripherals: '/images/home/categories/gaming-headset.webp',
 };
 
 const homeCategoryOrder = commerceEnabled
@@ -84,7 +108,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
           </span>
           <h1 id="dz-showcase-title">
             <span>{{ t('Gear up.') }}</span
-            ><br />
+            ><br >
             <em>{{ t('Game on.') }}</em>
           </h1>
           <p>
@@ -139,7 +163,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             height="360"
             fetchpriority="high"
             decoding="async"
-          />
+          >
           <img
             class="dz-showcase-product dz-showcase-monitor"
             src="/images/catalog/monitor.svg"
@@ -148,7 +172,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             height="360"
             loading="eager"
             decoding="async"
-          />
+          >
           <img
             class="dz-showcase-product dz-showcase-keyboard"
             src="/images/catalog/keyboard.svg"
@@ -157,7 +181,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             height="360"
             loading="lazy"
             decoding="async"
-          />
+          >
           <img
             class="dz-showcase-product dz-showcase-controller"
             src="/images/catalog/controller.svg"
@@ -166,7 +190,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             height="360"
             loading="lazy"
             decoding="async"
-          />
+          >
           <img
             class="dz-showcase-product dz-showcase-headset"
             src="/images/catalog/headset.svg"
@@ -175,7 +199,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             height="360"
             loading="lazy"
             decoding="async"
-          />
+          >
 
         </div>
       </section>
@@ -184,7 +208,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
         <NuxtLink
           v-for="item in heroShortcuts"
           :key="item.id"
-          :to="item.to"
+          :to="heroShortcutHref(item)"
           class="dz-home-sidecar-item"
           :class="'dz-home-sidecar-' + item.id"
         >
@@ -192,7 +216,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             <span v-if="item.id !== 'faceit'" class="dz-home-sidecar-letter">{{
               item.id === 'psplus' ? '+' : 'S'
             }}</span>
-            <img :src="item.icon" alt="" width="30" height="30" loading="lazy" />
+            <img :src="item.icon" alt="" width="30" height="30" loading="lazy" >
           </span>
           <span class="dz-home-sidecar-copy">
             <strong>{{ t(item.label) }}</strong>
@@ -252,7 +276,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
                   height="360"
                   loading="lazy"
                   decoding="async"
-                />
+                >
               </span>
               <span class="dz-home-category-meta">
                 <strong>{{ t(category.label) }}</strong>
@@ -261,10 +285,23 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             </NuxtLink>
           </div>
         </section>
-        <HomeProductSpotlight :demo-products="featured" :commerce-enabled="commerceEnabled" />
+        <HomeProductSpotlight
+          :demo-products="featured"
+          :commerce-enabled="commerceEnabled"
+          :data="homeProducts"
+          :error="!!homeProductsError"
+          :status="homeProductsStatus"
+          @refresh="refreshHomeProducts()"
+        />
         <CommerceHotDeals v-if="commerceEnabled" />
         <HomeHotDeals v-else :products="products" />
-        <CommerceHome v-if="commerceEnabled" />
+        <CommerceHome
+          v-if="commerceEnabled"
+          :data="homeProducts"
+          :error="!!homeProductsError"
+          :status="homeProductsStatus"
+          @refresh="refreshHomeProducts()"
+        />
         <section v-if="!commerceEnabled" class="dz-section">
           <div class="dz-section-heading">
             <div>
@@ -282,7 +319,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
         <section class="dz-digital-banner">
           <div>
             <span class="section-kicker">{{ t('LESS WAITING. MORE PLAYING.') }}</span>
-            <h2>{{ t('Your next adventure,') }}<br />{{ t('one top-up away.') }}</h2>
+            <h2>{{ t('Your next adventure,') }}<br >{{ t('one top-up away.') }}</h2>
             <p>{{ t('Wallet credit, game subscriptions and digital editions.') }}</p>
             <Button variant="secondary" to="/shop?category=digital"
               >{{ t('Explore digital essentials') }} <StoreIcon name="arrow"
@@ -294,7 +331,7 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             width="480"
             height="360"
             loading="lazy"
-          />
+          >
         </section>
         <section v-if="!commerceEnabled" class="dz-section">
           <div class="dz-section-heading">
@@ -320,6 +357,4 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
 
 <!-- Intentionally unscoped: existing selectors and RTL styling remain unchanged. -->
 <style src="../assets/css/hot-deals.css"></style>
-<style src="../assets/css/home-showcase-hero.css"></style>
 <style src="../assets/css/home-product-spotlight.css"></style>
-<style src="../assets/css/home-refined-layout.css"></style>

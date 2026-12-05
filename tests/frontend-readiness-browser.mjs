@@ -130,12 +130,21 @@ try {
   assert.equal(await page.locator('.dz-showcase-headset[loading="lazy"]').count(), 1);
 
   // Regression matrix for narrow screens and both text directions.
-  for (const width of [320, 390, 768, 1440]) {
+  for (const width of [320, 370, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ['/', '/shop', '/cart', '/checkout', '/setup-builder', '/account', '/account/settings', '/account/orders']) {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `fa ${width} ${path}`);
+      // Capture narrow-screen CSS baseline for later human visual comparison.
+      if ([320, 370].includes(width) &&
+          ['/', '/shop', '/cart', '/setup-builder'].includes(path)) {
+        const slug = path === '/' ? 'home' : path.slice(1);
+        await page.screenshot({
+          path: `${shotsDir}/fa-${width}-${slug}.png`,
+          fullPage: true, animations: 'disabled',
+        });
+      }
       if (width === 390 && path === '/account/settings') {
         const accountNav = page.locator('.account-sidebar nav');
         assert.equal(await accountNav.getByRole('link').count(), 6, 'Account navigation must show all six destinations');
@@ -154,13 +163,24 @@ try {
   await page.getByRole('button', { name: /English/ }).click();
   await page.locator('html[dir="ltr"]').waitFor();
   assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
-  await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ['/shop', '/cart', '/checkout', '/account/settings']) {
-    await page.goto(base + path);
-    await checkNoOverflow(page, `en 390 ${path}`);
-    if (path === '/shop') await page.screenshot({
-      path: `${shotsDir}/en-shop-mobile.png`, fullPage: true, animations: 'disabled',
-    });
+  for (const width of [320, 370, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ['/', '/shop', '/cart', '/checkout', '/setup-builder', '/account/settings']) {
+      await page.goto(base + path);
+      await page.evaluate(() => document.fonts.ready);
+      await checkNoOverflow(page, `en ${width} ${path}`);
+      if ([320, 370].includes(width) &&
+          ['/', '/shop', '/cart', '/setup-builder'].includes(path)) {
+        const slug = path === '/' ? 'home' : path.slice(1);
+        await page.screenshot({
+          path: `${shotsDir}/en-${width}-${slug}.png`,
+          fullPage: true, animations: 'disabled',
+        });
+      }
+      if (width === 390 && path === '/shop') await page.screenshot({
+        path: `${shotsDir}/en-shop-mobile.png`, fullPage: true, animations: 'disabled',
+      });
+    }
   }
 
   // Only an explicit user's email app can send a support request.

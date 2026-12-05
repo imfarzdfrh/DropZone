@@ -10,13 +10,17 @@ export default defineEventHandler(async (event) => {
   requireMailReady()
   const sql = useCommerceDb()
   const customer = await requireCustomer(event, sql)
-  const [credential] = await sql`SELECT email_verified_at FROM commerce_customer_credentials
-    WHERE customer_id = ${customer.id}::uuid`
-  if (credential?.email_verified_at) return { ok: true }
+  if (customer.email_verified) return { ok: true }
   const token = await sql.begin(async (tx) => {
     await limitAction(event, tx, customer.email, 'verify')
-    return issueActionToken(tx, customer.id, 'verify')
+    // Match token issuance, login and reset lock ordering.
+    await tx`SELECT id FROM commerce_customers WHERE id = ${customer.id}::uuid FOR UPDATE`
+    const current = await requireCustomer(event, tx)
+    if (current.id !== customer.id) throw createError({ statusCode: 401, statusMessage: 'Customer sign-in required' })
+    if (current.email_verified) return null
+    return issueActionToken(tx, current.id, 'verify')
   })
+  if (!token) return { ok: true }
   try {
     await sendActionEmail(customer.email, 'verify', token)
   } catch {

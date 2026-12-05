@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatCustomerOrderAmount, customerOrderStatusText } from '~/utils/customerOrderDisplay';
 const { locale, date } = useLocale();
 const account = useAccount();
 const orders = useCustomerOrders();
@@ -14,22 +15,8 @@ onMounted(() => {
     { immediate: true },
   );
 });
-function amount(value: string) {
-  try { return BigInt(value).toLocaleString(locale.value === 'fa' ? 'fa-IR' : 'en-US'); }
-  catch { return '—'; }
-}
-function orderStatus(value: string) {
-  const labels: Record<string, [string, string]> = {
-    pending_payment: ['Awaiting payment', 'در انتظار پرداخت'],
-    paid: ['Paid', 'پرداخت‌شده'],
-    fulfilling: ['Preparing', 'در حال آماده‌سازی'],
-    shipped: ['Shipped', 'ارسال‌شده'],
-    delivered: ['Delivered', 'تحویل‌شده'],
-    cancelled: ['Cancelled', 'لغوشده'],
-    refunded: ['Refunded', 'بازپرداخت‌شده'],
-  };
-  return (labels[value] ?? ['Unknown', 'نامشخص'])[locale.value === 'fa' ? 1 : 0];
-}
+const amount = (value: string) => formatCustomerOrderAmount(value, locale.value);
+const orderStatus = (value: string) => customerOrderStatusText(value, locale.value);
 const { favorites } = useWishlist();
 const { items: commerceFavorites } = useCommerceWishlist();
 const L = (en: string, fa: string) => (locale.value === 'fa' ? fa : en);
@@ -168,12 +155,14 @@ useSeoMeta({
             </div>
             <NuxtLink to="/account/orders">{{ L('All orders', 'همه سفارش‌ها') }} <StoreIcon name="arrow" :size="16" /></NuxtLink>
           </header>
-          <div v-if="account.isReal && orders.loading.value && !orders.data.value"
+          <div
+            v-if="account.isReal && orders.loading.value && !orders.data.value"
             class="dz-dash-orders-empty" role="status">
             <span class="dz-dash-empty-icon"><StoreIcon name="package" :size="32" /></span>
             <h4>{{ L('Loading your order history…', 'در حال دریافت سفارش‌ها…') }}</h4>
           </div>
-          <div v-else-if="account.isReal && orders.error.value"
+          <div
+            v-else-if="account.isReal && orders.error.value"
             class="dz-dash-orders-empty" role="alert">
             <span class="dz-dash-empty-icon"><StoreIcon name="shield" :size="32" /></span>
             <h4>{{ L('Order history is unavailable', 'تاریخچه سفارش‌ها در دسترس نیست') }}</h4>
@@ -182,7 +171,8 @@ useSeoMeta({
             </button>
           </div>
           <div v-else-if="account.isReal && orders.data.value?.data.length" class="dz-dash-recent-orders">
-            <NuxtLink v-for="order in orders.data.value.data.slice(0, 3)" :key="order.id"
+            <NuxtLink
+              v-for="order in orders.data.value.data.slice(0, 3)" :key="order.id"
               to="/account/orders" class="dz-dash-recent-order">
               <div>
                 <strong>{{ L('Order #', 'سفارش شماره ') }}{{ order.order_number }}</strong>

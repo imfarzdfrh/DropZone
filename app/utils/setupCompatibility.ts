@@ -219,10 +219,6 @@ export function evaluateSetup(selection: SetupSelection, inventory: readonly Set
   return { verdict, issues, verifiedRules, pendingRules, missingSlots };
 }
 
-export function analyzeSetup(selection: SetupSelection, inventory: readonly SetupPart[] = setupParts): SetupIssue[] {
-  return evaluateSetup(selection, inventory).issues;
-}
-
 /** Candidate recommendations must not use unknown as synonymous with compatible. */
 export function recommendParts(selection: SetupSelection, slot: SetupSlot, inventory: readonly SetupPart[] = setupParts): RecommendedPart[] {
   const weight = (v: SetupVerdict) => v === 'compatible' ? 0 : v === 'unknown' ? 1 : 2;

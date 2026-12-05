@@ -119,7 +119,8 @@ const summary = computed(() => props.part
             </div>
           </Transition>
           <Transition name="focused-side-specs" mode="out-in">
-            <div v-if="specs.length" :key="part?.id ?? setupSlot" class="focused-floating-specs"
+            <div
+              v-if="specs.length" :key="part?.id ?? setupSlot" class="focused-floating-specs"
               :aria-label="L('Product specifications', 'مشخصات محصول')">
               <div class="focused-spec-panel focused-spec-panel--left">
                 <div v-for="(item, index) in leftSpecs" :key="item.enLabel" class="focused-side-spec">
@@ -141,13 +142,15 @@ const summary = computed(() => props.part
               </div>
             </div>
           </Transition>
-          <button class="focused-model-nav focused-model-prev" type="button"
+          <button
+            class="focused-model-nav focused-model-prev" type="button"
             :disabled="!canNavigate"
             :aria-label="L('Previous model', 'مدل بعدی')"
             @click="navigateLeft">
             <span aria-hidden="true">‹</span>
           </button>
-          <button class="focused-model-nav focused-model-next" type="button"
+          <button
+            class="focused-model-nav focused-model-next" type="button"
             :disabled="!canNavigate"
             :aria-label="L('Next model', 'مدل قبلی')"
             @click="navigateRight">

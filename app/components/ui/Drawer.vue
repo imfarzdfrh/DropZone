@@ -1,6 +1,9 @@
 <script setup lang="ts">
-const { t } = useLocale();
+const { t, locale } = useLocale();
 const props = defineProps<{ open: boolean; title: string }>();
+const closeLabel = computed(() => locale.value === 'fa'
+  ? `بستن ${t(props.title)}`
+  : `Close ${t(props.title)}`);
 const emit = defineEmits<{ close: [] }>();
 const dialog = ref<HTMLDialogElement | null>(null);
 const titleId = useId();
@@ -36,7 +39,7 @@ onBeforeUnmount(() => {
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Close categories"
+          :aria-label="closeLabel"
           autofocus
           @click="emit('close')"
           ><StoreIcon name="close"

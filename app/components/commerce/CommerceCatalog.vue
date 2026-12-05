@@ -24,11 +24,17 @@ const params = computed(() => ({
   ...(brand.value ? { brand: brand.value } : {}),
   ...(search.value ? { q: search.value } : {}),
 }))
-const { data, status, error, refresh } = await useFetch<CommerceProductsResponse>(api.endpoint('/api/v1/products'), {
+// Independent public catalog requests start together rather than awaiting each one.
+const productsRequest = useFetch<CommerceProductsResponse>(api.endpoint('/api/v1/products'), {
   query: params,
 })
-const { data: categoriesResponse, error: categoriesError } = await useFetch<{ data: CommerceCategory[] }>(api.endpoint('/api/v1/categories'))
-const { data: brandsResponse, error: brandsError } = await useFetch<{ data: CommerceBrand[] }>(api.endpoint('/api/v1/brands'))
+const categoriesRequest = useFetch<{ data: CommerceCategory[] }>(api.endpoint('/api/v1/categories'))
+const brandsRequest = useFetch<{ data: CommerceBrand[] }>(api.endpoint('/api/v1/brands'))
+const [
+  { data, status, error, refresh },
+  { data: categoriesResponse, error: categoriesError },
+  { data: brandsResponse, error: brandsError },
+] = await Promise.all([productsRequest, categoriesRequest, brandsRequest])
 const categories = computed(() => categoriesResponse.value?.data || [])
 const brands = computed(() => brandsResponse.value?.data || [])
 const categoryModel = computed({

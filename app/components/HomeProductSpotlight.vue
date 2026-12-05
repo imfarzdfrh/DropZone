@@ -10,21 +10,17 @@ import { productHref } from '~/utils/productRoutes';
 const props = defineProps<{
   demoProducts: Product[];
   commerceEnabled: boolean;
+  data: CommerceProductsResponse | null | undefined;
+  error: boolean;
+  status: 'idle' | 'pending' | 'success' | 'error';
 }>();
+const emit = defineEmits<{ refresh: [] }>();
 
 const { locale, t } = useLocale();
 const api = useCommerceApi();
 const fa = computed(() => locale.value === 'fa');
 
-// Never replace an unavailable live catalog with imaginary sellable inventory.
-const { data, error, status, refresh } = await useFetch<CommerceProductsResponse>(
-  api.endpoint('/api/v1/products'),
-  {
-    // Share the same Nuxt useFetch key/data as CommerceHome to avoid duplicate API requests.
-    query: { limit: 8, page: 1 },
-    immediate: props.commerceEnabled,
-  },
-);
+// The page supplies one live snapshot shared with Latest Products.
 
 interface SpotlightSlide {
   id: string;
@@ -51,7 +47,7 @@ const palettes = [
 
 const slides = computed<SpotlightSlide[]>(() => {
   if (props.commerceEnabled) {
-    return (data.value?.data ?? []).slice(0, 6).map((product, index) => ({
+    return (props.data?.data ?? []).slice(0, 6).map((product, index) => ({
       id: product.id,
       title: fa.value ? product.title_fa : (product.title_en || product.title_fa),
       description: fa.value
@@ -148,7 +144,7 @@ function onTouchEnd(event: TouchEvent) {
 
     <div v-if="commerceEnabled && error" class="dz-spotlight-message" role="alert">
       <span>{{ fa ? 'دریافت محصولات ویترین ممکن نشد.' : 'Could not load spotlight products.' }}</span>
-      <button type="button" @click="refresh()">{{ fa ? 'تلاش دوباره' : 'Retry' }}</button>
+      <button type="button" @click="emit('refresh')">{{ fa ? 'تلاش دوباره' : 'Retry' }}</button>
     </div>
     <div v-else-if="commerceEnabled && status === 'pending' && !slides.length" class="dz-spotlight-message" role="status">
       {{ fa ? 'در حال دریافت محصولات…' : 'Loading featured products…' }}
@@ -211,7 +207,7 @@ function onTouchEnd(event: TouchEvent) {
               loading="lazy"
               decoding="async"
               @error="failedImages[activeSlide.id] = true"
-            />
+            >
             <span v-else class="dz-live-photo-missing">{{ fa ? 'تصویر واقعی این محصول به‌زودی' : 'Real model photo coming soon' }}</span>
           </NuxtLink>
           <span class="dz-spotlight-stage-mark" aria-hidden="true">DZ<span>®</span></span>
@@ -219,7 +215,7 @@ function onTouchEnd(event: TouchEvent) {
       </div>
 
       <div class="dz-spotlight-bottom">
-        <div class="dz-spotlight-menu" role="group" @touchstart.stop @touchend.stop :aria-label="fa ? 'انتخاب محصول ویترین' : 'Choose a spotlight product'">
+        <div class="dz-spotlight-menu" role="group" :aria-label="fa ? 'انتخاب محصول ویترین' : 'Choose a spotlight product'" @touchstart.stop @touchend.stop>
           <button
             v-for="(slide, index) in slides"
             :key="slide.id"
@@ -230,7 +226,7 @@ function onTouchEnd(event: TouchEvent) {
             :aria-label="slide.title"
             @click="navigate(index)"
           >
-            <span class="dz-spotlight-menu-image"><img :src="slide.image" alt="" width="48" height="44" loading="lazy" decoding="async" /></span>
+            <span class="dz-spotlight-menu-image"><img :src="slide.image" alt="" width="48" height="44" loading="lazy" decoding="async" ></span>
             <span class="dz-spotlight-menu-name">{{ slide.title }}</span>
             <span class="dz-spotlight-menu-indicator" aria-hidden="true" />
           </button>

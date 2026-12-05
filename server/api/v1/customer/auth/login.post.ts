@@ -17,6 +17,9 @@ export default defineEventHandler(async (event) => {
   const ip = peerHash(event)
   const result = await sql.begin(async (tx) => {
     await checkRateLimit(tx, 'login', email, ip)
+    // Serialize password verification and session issuance with password reset.
+    // Read credentials only after acquiring the customer lock (a fresh snapshot).
+    await tx`SELECT id FROM commerce_customers WHERE email = ${email} FOR UPDATE`
     const [user] = await tx`
       SELECT c.id::text AS id, c.email, c.full_name, c.phone, c.bio, c.created_at,
         cc.password_hash, (cc.email_verified_at IS NOT NULL) AS email_verified

@@ -53,7 +53,7 @@ async function handleSubmit(event: SubmitEvent) {
       <div class="auth-visual-copy">
         <span class="auth-kicker"><i /> {{ t('YOUR NEXT ROUND STARTS HERE') }}</span>
         <p>
-          {{ t('Make every') }}<br />{{ t('match') }} <em>{{ t('yours.') }}</em>
+          {{ t('Make every') }}<br >{{ t('match') }} <em>{{ t('yours.') }}</em>
         </p>
         <div class="auth-visual-bottom">
           <span>{{ t('THE RIGHT LOOK CHANGES EVERYTHING') }}</span>

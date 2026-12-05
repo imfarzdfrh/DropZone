@@ -284,25 +284,33 @@ useSeoMeta({
             : 'Name, phone and bio are saved on the server. Email changes need verification, and secure avatar uploads are not available yet.' }}
         </p>
         <div class="profile-form-grid">
-          <FormField class="account-field account-field-wide"
+          <FormField
+            class="account-field account-field-wide"
             :label="locale === 'fa' ? 'نام نمایشی' : 'Display name'" input-id="real-profile-name">
-            <Input id="real-profile-name" v-model.trim="realFields.fullName"
+            <Input
+              id="real-profile-name" v-model.trim="realFields.fullName"
               autocomplete="name" required minlength="2" maxlength="80" />
           </FormField>
-          <FormField class="account-field account-field-wide"
+          <FormField
+            class="account-field account-field-wide"
             :label="locale === 'fa' ? 'ایمیل (غیرقابل ویرایش)' : 'Email (read only)'" input-id="real-profile-email">
-            <Input id="real-profile-email" :model-value="user?.email || ''"
+            <Input
+              id="real-profile-email" :model-value="user?.email || ''"
               type="email" autocomplete="email" readonly />
           </FormField>
-          <FormField class="account-field account-field-wide"
+          <FormField
+            class="account-field account-field-wide"
             :label="locale === 'fa' ? 'شماره تماس (اختیاری)' : 'Phone number (optional)'" input-id="real-profile-phone">
-            <Input id="real-profile-phone" v-model.trim="realFields.phone"
+            <Input
+              id="real-profile-phone" v-model.trim="realFields.phone"
               type="tel" autocomplete="tel" inputmode="tel" maxlength="16"
               :placeholder="locale === 'fa' ? 'مثال: +989121234567' : 'e.g. +989121234567'" />
           </FormField>
-          <FormField class="account-field account-field-wide"
+          <FormField
+            class="account-field account-field-wide"
             :label="locale === 'fa' ? 'درباره من (اختیاری)' : 'About me (optional)'" input-id="real-profile-bio">
-            <Textarea id="real-profile-bio" v-model.trim="realFields.bio"
+            <Textarea
+              id="real-profile-bio" v-model.trim="realFields.bio"
               maxlength="240" :rows="3"
               :placeholder="locale === 'fa' ? 'توضیح کوتاهی درباره خودت بنویس' : 'A little about you'" />
           </FormField>

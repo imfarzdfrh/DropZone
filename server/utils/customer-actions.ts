@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { createError, type H3Event } from 'h3'
 import type postgres from 'postgres'
 import { peerHash } from './customer-auth'
+import { isAccountMailConfigured } from './account-mail-config'
 
 type Sql = postgres.Sql | postgres.TransactionSql
 export type Action = 'verify' | 'reset'
@@ -16,17 +17,7 @@ export function actionToken(value: unknown) {
 export function hashedToken(token: string) { return sha(token) }
 
 export function mailReady() {
-  const key = process.env.DROPZONE_RESEND_API_KEY || ''
-  const sender = process.env.DROPZONE_MAIL_FROM || ''
-  const origin = process.env.DROPZONE_ACCOUNT_ORIGIN || ''
-  if (!key || !sender || !origin || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sender)) return false
-  try {
-    const u = new URL(origin)
-    return u.origin === origin && !u.username && !u.password &&
-      (u.protocol === 'https:' ||
-        (process.env.NODE_ENV === 'development' && u.protocol === 'http:' &&
-          ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)))
-  } catch { return false }
+  return isAccountMailConfigured(process.env)
 }
 export function requireMailReady() {
   if (!mailReady()) throw createError({

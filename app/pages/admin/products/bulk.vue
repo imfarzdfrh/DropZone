@@ -222,17 +222,20 @@ onBeforeRouteLeave(() => {
                 <small v-for="issue in missingReasons(row)" :key="issue" class="dz-bulk-sub">{{ issue }}</small>
               </td>
               <td>
-                <input v-model.trim="row.editPrice" class="dz-bulk-input" dir="ltr" inputmode="numeric"
+                <input
+                  v-model.trim="row.editPrice" class="dz-bulk-input" dir="ltr" inputmode="numeric"
                   :aria-label="'قیمت اصلی ' + row.sku" pattern="[0-9]+" :disabled="saving || loading">
                 <small class="dz-bulk-sub">{{ money(row.originalPrice) }}</small>
               </td>
               <td>
-                <input v-model.trim="row.editSale" class="dz-bulk-input" dir="ltr" inputmode="numeric"
+                <input
+                  v-model.trim="row.editSale" class="dz-bulk-input" dir="ltr" inputmode="numeric"
                   :aria-label="'قیمت تخفیف ' + row.sku" placeholder="بدون تخفیف" pattern="[0-9]*" :disabled="saving || loading">
                 <small class="dz-bulk-sub">خالی یعنی بدون تخفیف</small>
               </td>
               <td>
-                <input v-model.number="row.editStock" class="dz-bulk-input dz-bulk-stock" type="number"
+                <input
+                  v-model.number="row.editStock" class="dz-bulk-input dz-bulk-stock" type="number"
                   min="0" max="1000000" step="1" :aria-label="'موجودی ' + row.sku" :disabled="saving || loading">
                 <small class="dz-bulk-sub">رزروشده: {{ row.stock_reserved }}</small>
               </td>

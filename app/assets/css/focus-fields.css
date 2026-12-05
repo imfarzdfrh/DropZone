@@ -8,7 +8,7 @@
 }
 
 :root {
-  --dz-field-surface: #191f26;
+  --dz-field-surface: var(--color-surface, #191f26);
   --dz-field-edge: #475564;
 }
 

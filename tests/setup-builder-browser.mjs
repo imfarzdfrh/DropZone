@@ -306,6 +306,9 @@ try {
   assert.equal(await page.locator('.studio-report-issue.critical').count(), 0);
   await page.getByRole('button', { name: /Add 4 catalog items to cart/ }).click();
   await page.goto(base + '/cart');
+  // The cart initially SSR-renders empty and then restores the demo items
+  // from localStorage after hydration. Check the settled client-side state.
+  await page.locator('.cart-line').nth(3).waitFor({ state: 'visible' });
   assert.equal(await page.locator('.cart-line').count(), 4);
 
   await page.goto(base + '/setup-builder');

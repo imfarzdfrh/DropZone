@@ -1,5 +1,5 @@
 <template>
-  <div class="flex items-center px-6 pb-6">
+  <div class="flex items-center px-[var(--dz-card-inset)] pb-[var(--dz-card-inset)]">
     <slot />
   </div>
 </template>

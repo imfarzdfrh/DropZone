@@ -2,27 +2,27 @@
 @import '@fontsource-variable/space-grotesk';
 @import 'tailwindcss';
 
+/* Single source of semantic Tailwind tokens. Values mirror the previously
+   effective :root overrides from store.css; this is not a theme redesign.
+   Commerce action amber (--color-primary) intentionally differs from the
+   decorative brand amber (--dz-accent) in store.css. */
 @theme {
-  --color-surface: #1b2026;
+  --color-surface: #191f26;
   --color-danger: #f08c7e;
-  --color-background: #111418;
-  --color-foreground: #e9e6df;
-  --color-muted: #a7adb5;
+  --color-background: #101419;
+  --color-foreground: #f2f0e9;
+  --color-muted: #adb5bf;
   --color-muted-foreground: #a7adb5;
-  --color-border: #39414b;
-  --color-primary: #f5a623;
-  --color-primary-hover: #ffc15a;
-  --color-primary-foreground: #111418;
+  --color-border: #333d47;
+  --color-primary: #ee9b00;
+  --color-primary-hover: #e09f3e;
+  --color-primary-foreground: #171a1e;
   --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
   color-scheme: dark;
-  --ink: #111418;
-  --paper: #e9e6df;
-  --muted: #a7adb5;
-  --line: #39414b;
-  --accent: #f5a623;
+  /* --ink/--paper/--muted/--line/--accent are owned by store.css. */
   --font-display: 'Space Grotesk Variable', sans-serif;
   --font-body: 'DM Sans Variable', sans-serif;
   background: var(--ink);
@@ -1023,9 +1023,6 @@ button {
   }
   .desktop-nav {
     display: none;
-  }
-  .header-actions {
-    gap: 12px;
   }
   .header-account {
     display: none;
@@ -2111,9 +2108,6 @@ button {
   .catalog-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .catalog-grid .product-art {
-    height: 250px;
-  }
   .support-layout {
     gap: 38px;
     padding-inline: 6%;
@@ -2378,24 +2372,11 @@ button {
   .standard-hero h1 {
     font-size: 38px;
   }
-  .shop-hero-stamp {
-    width: 76px;
-    height: 76px;
-  }
-  .shop-hero-stamp strong {
-    font-size: 29px;
-  }
   .catalog-grid .product-art {
     height: 152px;
   }
   .cart-list-heading {
     grid-template-columns: minmax(0, 1fr) 78px 57px;
-  }
-  .cart-line {
-    grid-template-columns: minmax(0, 1fr) 78px 57px;
-  }
-  .cart-thumb {
-    width: 54px;
   }
   .cart-product h2 {
     max-width: 100px;
@@ -2808,9 +2789,6 @@ button {
     width: min(100%, 430px);
     margin: 0 auto;
   }
-  .auth-mobile-brand {
-    display: none;
-  }
   .auth-form-wrap h1 {
     font-size: 31px;
   }
@@ -2942,9 +2920,6 @@ button {
   }
   .desktop-nav {
     gap: 14px;
-  }
-  .header-actions {
-    gap: 10px;
   }
   .search-box {
     width: 132px;
@@ -4258,9 +4233,8 @@ button {
 .ui-checkbox {
   width: 16px;
   height: 16px;
-  flex: 0 0 auto;
+  @apply flex-none cursor-pointer;
   accent-color: var(--accent);
-  cursor: pointer;
 }
 .ui-checkbox:focus-visible {
   outline: 2px solid var(--accent);
@@ -4436,7 +4410,7 @@ textarea:focus-visible {
   inset: 0;
   z-index: -2;
 
-  background-image: url('/images/auth/gaming-bg.jpg');
+  background-image: url('/images/auth/gaming-bg.webp');
   background-size: cover;
   background-position: center 35%;
   background-repeat: no-repeat;

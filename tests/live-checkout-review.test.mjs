@@ -102,5 +102,6 @@ test('demo catalog and setup builder cannot silently write to the legacy cart in
     'Live unavailable/empty inventory must never be replaced with illustrative demo stock')
   const wishlist = read('app/pages/account/wishlist.vue')
   assert.match(wishlist, /visibleSavedItems = computed\(\(\) => commerceEnabled \? \[\] : savedItems\.value\)/)
-  assert.match(wishlist, /await commerceCart\.add\(available\[0\]!\.id\)/)
+  assert.match(wishlist, /cheapestAvailableVariant\(detail\.data\.variants\)/)
+  assert.match(wishlist, /await commerceCart\.add\(variant\.id\)/)
 })

@@ -61,7 +61,8 @@ onMounted(() => { void load() })
         این بخش فقط خواندنی است. وضعیت «پرداخت‌شده» از رکورد سفارش می‌آید و به‌تنهایی رسید یا تأیید درگاه محسوب نمی‌شود.
       </p>
       <form class="dzadmin-toolbar" @submit.prevent="filter">
-        <input v-model="search" class="dzadmin-search" type="search" maxlength="100"
+        <input
+          v-model="search" class="dzadmin-search" type="search" maxlength="100"
           placeholder="شماره سفارش یا ایمیل مشتری" aria-label="جستجوی سفارش"
           autocomplete="off">
         <select v-model="status" aria-label="فیلتر وضعیت سفارش" @change="filter">

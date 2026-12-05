@@ -119,7 +119,8 @@ function reason(value: string) {
           'قیمت‌ها از سرور بررسی می‌شوند؛ این سند فاکتور مالیاتی، تأیید خرید یا درخواست پرداخت نیست.',
         ) }}</p>
       </div>
-      <button class="dz-proforma-refresh" type="button" :disabled="busy || !signedIn"
+      <button
+        class="dz-proforma-refresh" type="button" :disabled="busy || !signedIn"
         @click="refresh">{{ busy ? L('Checking…', 'در حال بررسی…') : L('Refresh estimate', 'به‌روزرسانی پیش‌فاکتور') }}</button>
     </div>
     <p v-if="!signedIn" class="dz-proforma-note">

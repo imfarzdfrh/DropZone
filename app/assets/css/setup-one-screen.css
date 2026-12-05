@@ -569,8 +569,6 @@
   .studio-page .focused-spec-panel--right { right: 53px; }
   .studio-page .focused-product-visual { inset-inline: 25%; }
   .studio-page .focused-side-icon { flex-basis: 25px; width: 25px; height: 27px; }
-  .studio-page .focused-side-label { font-size: 10px; }
-  .studio-page .focused-side-value { font-size: 12px; }
 }
 @media (min-width: 791px) and (max-width: 1099px) {
   /* The two-column tablet page has a narrower preview: specs remain within
@@ -594,10 +592,7 @@
   }
   .studio-page .focused-spec-panel--left { left: 54px; }
   .studio-page .focused-spec-panel--right { right: 54px; }
-  .studio-page .focused-side-spec + .focused-side-spec { margin-top: 5px; padding-top: 5px; }
   .studio-page .focused-side-icon { width: 24px; height: 24px; flex-basis: 24px; }
-  .studio-page .focused-side-label { font-size: 10px; }
-  .studio-page .focused-side-value { font-size: 12px; }
 }
 @media (max-width: 790px) {
   .studio-page .focused-product-stage {
@@ -620,10 +615,15 @@
   .studio-page .focused-spec-panel--left { left: 43px; }
   .studio-page .focused-spec-panel--right { right: 43px; }
   .studio-page .focused-side-spec { gap: 5px; }
-  .studio-page .focused-side-spec + .focused-side-spec { margin-top: 5px; padding-top: 5px; }
   .studio-page .focused-side-icon { display: none; }
+}
+/* Preserve the original media ranges, including fractional-width gaps. */
+@media (min-width: 1100px) and (max-width: 1350px), (min-width: 791px) and (max-width: 1099px), (max-width: 790px) {
   .studio-page .focused-side-label { font-size: 10px; }
   .studio-page .focused-side-value { font-size: 12px; }
+}
+@media (min-width: 791px) and (max-width: 1099px), (max-width: 790px) {
+  .studio-page .focused-side-spec + .focused-side-spec { margin-top: 5px; padding-top: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .studio-page .focused-side-specs-enter-active,

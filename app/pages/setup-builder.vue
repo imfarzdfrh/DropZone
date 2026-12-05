@@ -21,10 +21,13 @@ const { data: liveResponse, error: liveLoadError, status: liveLoadStatus } = use
 );
 const allParts = computed<SetupPart[]>(() => liveCommerceEnabled ? (liveResponse.value?.data ?? []) : setupParts);
 const pendingSelectionRaw = ref<unknown>(null);
-const selection = ref<SetupSelection>(liveCommerceEnabled ? {} : {
-  desk: 'desk-carbon', monitor: 'monitor-horizon', keyboard: 'keyboard-strike',
-  mouse: 'mouse-vector', case: 'case-flow', motherboard: 'mb-asus-b650',
-});
+function initialSelection(): SetupSelection {
+  return liveCommerceEnabled ? {} : {
+    desk: 'desk-carbon', monitor: 'monitor-horizon', keyboard: 'keyboard-strike',
+    mouse: 'mouse-vector', case: 'case-flow', motherboard: 'mb-asus-b650',
+  };
+}
+const selection = ref<SetupSelection>(initialSelection());
 const activeSlot = ref<SetupSlot>('monitor');
 const activeTab = ref<'studio' | 'pc'>('studio');
 const hydrated = ref(false);
@@ -82,7 +85,6 @@ useSeoMeta({
 });
 
 const compatibility = computed(() => evaluateSetup(selection.value, allParts.value));
-const issues = computed(() => compatibility.value.issues);
 const chosenParts = computed(() => selectedParts(selection.value, allParts.value));
 const total = computed(() => chosenParts.value.reduce((sum, part) => sum + part.price, 0));
 const totalToman = computed(() => chosenParts.value.reduce((sum, part) => sum + BigInt(part.priceToman ?? '0'), 0n));
@@ -210,10 +212,7 @@ function clearBuild() {
 }
 function reset() {
   brandFilters.value = {};
-  selection.value = liveCommerceEnabled ? {} : {
-    desk: 'desk-carbon', monitor: 'monitor-horizon', keyboard: 'keyboard-strike',
-    mouse: 'mouse-vector', case: 'case-flow', motherboard: 'mb-asus-b650',
-  };
+  selection.value = initialSelection();
   changeSlot('monitor');
   void router.replace({ path: '/setup-builder', query: {} });
   message.value = liveCommerceEnabled
@@ -291,9 +290,7 @@ async function addAvailable() {
           <h1>{{ L('Build Your', 'ستاپ رویایی') }} <em>{{ L('Dream Setup', 'خودتو بساز') }}</em></h1>
           <p>{{ L('Choose exact models and see verified conflicts, unknown checks and source evidence.', 'مدل دقیق را انتخاب کن و ناسازگاری تأییدشده، بررسی‌های نامشخص و منابع مشخصات را ببین.') }}</p>
         </div>
-        <div class="studio-toolbar-actions">
-
-        </div>
+        <div class="studio-toolbar-actions"/>
       </header>
 
       <div class="studio-layout">
@@ -326,7 +323,8 @@ async function addAvailable() {
               :total="candidates.length"
               @select="(brandId) => setBrand(activeSlot, brandId)"
             />
-            <p v-if="activeBrand !== 'all' && selected(activeSlot) && selected(activeSlot)?.brand !== activeBrand"
+            <p
+              v-if="activeBrand !== 'all' && selected(activeSlot) && selected(activeSlot)?.brand !== activeBrand"
               class="studio-brand-selection-note">
               {{ L('Filter active. Your previously selected model remains in the setup until you choose another.', 'فیلتر فعال است. مدل قبلی تا وقتی مدل تازه‌ای انتخاب نکنید در ستاپ حفظ می‌شود.') }}
             </p>
@@ -335,7 +333,8 @@ async function addAvailable() {
               <small>{{ L(`${availableSlotParts} options`, `${availableSlotParts} انتخاب`) }}</small>
             </div>
             <div ref="productList" class="studio-library-scroll">
-              <button v-for="option in visibleCandidates" :key="option.part.id" type="button"
+              <button
+                v-for="option in visibleCandidates" :key="option.part.id" type="button"
                 class="studio-product-tile"
                 :class="{ selected: selection[activeSlot] === option.part.id, conflict: option.verdict === 'incompatible' }"
                 :aria-pressed="selection[activeSlot] === option.part.id"
@@ -392,34 +391,20 @@ async function addAvailable() {
         </section>
 
         <aside class="studio-inspector" :aria-label="L('Selected setup summary', 'خلاصه ستاپ انتخابی')">
-          <div class="studio-summary-heading">
-            <div>
-              <h2>{{ L('Your selected setup', 'خلاصه ستاپ انتخابی شما') }}</h2>
-              <p>{{ L('Your desk and PC configuration', 'پیکربندی سیستم و میز') }}</p>
-            </div>
-            <span class="studio-summary-count"><bdi>{{ chosenParts.length }} / {{ setupSlots.length }}</bdi> {{ L('items', 'قطعه') }}</span>
-            <div class="studio-clear-actions">
-              <button v-if="!clearConfirmationOpen" type="button" class="studio-clear-trigger"
-                :disabled="!chosenParts.length" @click="clearConfirmationOpen = true">
-                <StoreIcon name="close" :size="15" />
-                {{ L('Start over — clear all', 'شروع از صفر · پاک کردن انتخاب‌ها') }}
-              </button>
-              <div v-else class="studio-clear-confirmation" role="group" :aria-label="L('Confirm clearing the setup', 'تأیید پاک‌کردن ستاپ')">
-                <span>{{ L('Remove every selected item?', 'همه قطعات انتخاب‌شده حذف بشن؟') }}</span>
-                <div>
-                  <button type="button" class="studio-clear-cancel" @click="clearConfirmationOpen = false">{{ L('Cancel', 'انصراف') }}</button>
-                  <button type="button" class="studio-clear-accept" @click="clearBuild">{{ L('Clear all', 'بله، پاک کن') }}</button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <SetupSummaryHeading
+            v-model:confirmation-open="clearConfirmationOpen"
+            :selected-count="chosenParts.length"
+            :slot-count="setupSlots.length"
+            @clear="clearBuild"
+          />
 
           <div class="studio-progress-section">
             <div class="studio-progress-label">
               <span>{{ L('Setup progress', 'پیشرفت تکمیل ستاپ') }}</span>
               <strong><bdi>{{ completionPercent }}%</bdi></strong>
             </div>
-            <div class="studio-progress-track" role="progressbar" :aria-label="L('Setup progress', 'پیشرفت تکمیل ستاپ')"
+            <div
+              class="studio-progress-track" role="progressbar" :aria-label="L('Setup progress', 'پیشرفت تکمیل ستاپ')"
               :aria-valuenow="completionPercent" aria-valuemin="0" aria-valuemax="100">
               <span :style="{ width: completionPercent + '%' }" />
             </div>
@@ -428,7 +413,8 @@ async function addAvailable() {
           <div class="studio-summary-scroll">
             <h3>{{ L('Selected components', 'اقلام انتخاب‌شده') }}</h3>
             <p v-if="!chosenParts.length" class="studio-summary-empty">{{ L('Choose a model to start.', 'برای شروع یک مدل انتخاب کن.') }}</p>
-            <button v-for="part in chosenParts" :key="part.id" type="button"
+            <button
+              v-for="part in chosenParts" :key="part.id" type="button"
               class="studio-summary-item" :class="{ active: activeSlot === part.slot }"
               :aria-label="L(part.name, part.faName)"
               @click="changeSlot(part.slot)">
@@ -440,42 +426,11 @@ async function addAvailable() {
               <bdi v-if="liveCommerceEnabled && part.priceToman">{{ moneyToman(part.priceToman) }} {{ L('Toman', 'تومان') }}</bdi><bdi v-else-if="!liveCommerceEnabled">${{ numberFmt(part.price) }}</bdi><span v-else>{{ L('Unpriced', 'بدون قیمت') }}</span>
             </button>
 
-            <div class="studio-system-report">
-              <div class="studio-report-title">
-                <span>{{ L('Evidence-based compatibility', 'سازگاری مستند قطعات') }}</span>
-                <span :class="compatibility.verdict === 'compatible' ? 'studio-status-good' : compatibility.verdict === 'incompatible' ? 'studio-status-bad' : 'studio-status-unknown'">
-                  {{ compatibility.verdict === 'incompatible'
-                    ? L('INCOMPATIBLE', 'ناسازگار')
-                    : compatibility.verdict === 'compatible'
-                      ? L('VERIFIED COMPATIBLE', 'سازگاری تأییدشده')
-                      : L('NOT VERIFIED', 'نیازمند بررسی') }}
-                </span>
-              </div>
-              <p v-if="estimateWatts" class="studio-power-estimate">
-                {{ L('Illustrative PSU estimate (not a certified minimum)', 'برآورد نمونه توان پاور (نه حداقل قطعی)') }}
-                <bdi>{{ estimateWatts }} W</bdi>
-              </p>
-              <div v-if="compatibility.verdict === 'compatible'" class="studio-report-ok">
-                <StoreIcon name="check" :size="17" />
-                <span>{{ L('All required rules have verified evidence for these exact models.', 'همه بررسی‌های لازم برای مدل‌های دقیق انتخابی مستند و تأیید شده‌اند.') }}</span>
-              </div>
-              <div v-else-if="compatibility.verdict === 'unknown'" class="studio-report-issue">
-                <span aria-hidden="true">i</span>
-                <p>{{ L(
-                  'Not certified: ' + compatibility.missingSlots.length + ' missing PC categories and ' + compatibility.pendingRules.length + ' checks without verified evidence (including BIOS, clearance and connectors).',
-                  'سازگاری هنوز تأیید نشده: ' + compatibility.missingSlots.length + ' دسته قطعه انتخاب نشده و ' + compatibility.pendingRules.length + ' بررسی مدرک معتبر ندارد (از جمله BIOS، فضای کیس و کانکتورها).'
-                ) }}</p>
-              </div>
-              <p class="studio-summary-note">{{ L(
-                compatibility.verifiedRules.length + ' manufacturer-sourced checks • sample data never counts as verification.',
-                compatibility.verifiedRules.length + ' بررسی با سند سازنده • اطلاعات نمونه به‌عنوان تأیید محاسبه نمی‌شوند.'
-              ) }}</p>
-              <div v-for="issue in issues" :key="issue.key" class="studio-report-issue" :class="{ critical: issue.severity === 'error' }">
-                <span aria-hidden="true">{{ issue.severity === 'error' ? '!' : 'i' }}</span>
-                <p>{{ L(issue.en, issue.fa) }}</p>
-                <button type="button" @click="changeSlot(issue.slots[0]!)">{{ L('Fix', 'اصلاح') }}</button>
-              </div>
-            </div>
+            <SetupCompatibilityReport
+              :compatibility="compatibility"
+              :estimate-watts="estimateWatts"
+              @fix="changeSlot"
+            />
           </div>
 
           <div class="studio-summary-purchase">

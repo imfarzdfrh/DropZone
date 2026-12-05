@@ -1,6 +1,6 @@
 /* DropZone UX finish — neutral layout polish; keep existing gaming colors and components. */
 :root {
-  --dz-control-radius: 10px;
+  --dz-control-radius: var(--dz-radius, 10px);
   --dz-keyboard-focus: #79ede4;
 }
 

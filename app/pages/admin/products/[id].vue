@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AdminShell from '~/components/admin/AdminShell.vue'
+import type { ApprovalState } from '~/types/productApproval'
 import { percentFromPrice, priceFromPercent } from '~/utils/discountEditor'
 import { collectSpecifications, rowsFromSpecifications, type SpecificationRow } from '~/utils/productSpecifications'
 const api = useCommerceApi()
@@ -33,13 +34,6 @@ const uploadingImages = ref(false)
 const loading = ref(false)
 const error = ref('')
 const success = ref('')
-interface ApprovalState {
-  fingerprint: string
-  ready_for_review: boolean
-  status: 'unreviewed' | 'approved' | 'stale' | 'revoked'
-  checks: { active_product: boolean; image_saved: boolean; specifications_present: boolean; priced_and_available_variant: boolean }
-  event: { supplier_name: string | null; review_note: string; created_at: string } | null
-}
 const approval = ref<ApprovalState | null>(null)
 const approvalBusy = ref(false)
 const approvalError = ref('')
@@ -222,7 +216,7 @@ async function addVariant() {
             <div class="dzadmin-field"><label for="edit-brand">برند</label><select id="edit-brand" v-model="product.brand_slug"><option :value="null">بدون برند</option><option v-for="b in brands" :key="b.slug" :value="b.slug">{{ b.name }}</option></select></div>
             <div class="dzadmin-field"><label for="edit-kind">نوع محصول</label><select id="edit-kind" v-model="product.kind"><option value="physical">فیزیکی</option><option value="digital">دیجیتال</option></select></div>
             <div class="dzadmin-field"><label for="edit-status">وضعیت انتشار</label><select id="edit-status" v-model="product.status"><option value="draft">پیش‌نویس</option><option value="active">فعال</option><option value="archived">آرشیو</option></select></div>
-            <div class="dzadmin-field wide"><label for="edit-description">توضیحات</label><textarea id="edit-description" v-model="product.description_fa" rows="4"></textarea></div>
+            <div class="dzadmin-field wide"><label for="edit-description">توضیحات</label><textarea id="edit-description" v-model="product.description_fa" rows="4"/></div>
             <AdminProductSpecifications
               v-model="specRows"
               :category-slug="product.category_slug"
@@ -244,20 +238,7 @@ async function addVariant() {
         <p v-if="approvalError" class="dzadmin-notice" role="alert">{{ approvalError }}</p>
         <p v-if="approvalSuccess" class="dzadmin-success" role="status">{{ approvalSuccess }}</p>
         <template v-if="approval">
-          <p class="dz-approval-label">
-            وضعیت:
-            <strong>{{ approval.status === 'approved' ? 'تأییدشده برای اطلاعات فعلی' : approval.status === 'stale' ? 'تأیید قبلی نامعتبر شده' : approval.status === 'revoked' ? 'تأیید لغوشده' : 'هنوز تأیید نشده' }}</strong>
-          </p>
-          <p v-if="approval.event" class="dzadmin-note">
-            آخرین بررسی: {{ new Date(approval.event.created_at).toLocaleString('fa-IR') }} —
-            {{ approval.event.supplier_name || 'ثبت لغو تأیید' }}
-          </p>
-          <div class="dz-approval-checks">
-            <span :class="{ ok: approval.checks.active_product }">محصول و دسته فعال</span>
-            <span :class="{ ok: approval.checks.image_saved }">عکس ثبت‌شده</span>
-            <span :class="{ ok: approval.checks.specifications_present }">مشخصات درج‌شده</span>
-            <span :class="{ ok: approval.checks.priced_and_available_variant }">مدل دارای قیمت و موجودی آزاد</span>
-          </div>
+          <AdminProductApprovalStatus :approval="approval" />
           <div class="dzadmin-form-grid dz-approval-fields">
             <div class="dzadmin-field">
               <label for="supplier-name">نام تأمین‌کننده واقعی</label>
@@ -278,10 +259,12 @@ async function addVariant() {
               <label><input v-model="approvalForm.fulfillment_confirmed" type="checkbox" :disabled="approvalBusy"> روش تحویل/ارسال کالا و امکان تأمین را بررسی کردم</label>
             </div>
             <div class="dzadmin-actions dz-approval-actions">
-              <button type="button" class="dzadmin-button primary"
+              <button
+                type="button" class="dzadmin-button primary"
                 :disabled="approvalBusy || loading || !approval.ready_for_review || approval.status === 'approved' || !approvalForm.supplier_name || !approvalForm.supplier_reference || approvalForm.review_note.length < 10 || !approvalForm.price_stock_confirmed || !approvalForm.image_rights_confirmed || !approvalForm.specifications_confirmed || !approvalForm.fulfillment_confirmed"
                 @click="submitApproval('approve')">تأیید اطلاعات این نسخه</button>
-              <button type="button" class="dzadmin-button ghost"
+              <button
+                type="button" class="dzadmin-button ghost"
                 :disabled="approvalBusy || !['approved', 'stale'].includes(approval.status) || approvalForm.review_note.length < 10"
                 @click="submitApproval('revoke')">لغو تأیید (با ثبت دلیل)</button>
               <button type="button" class="dzadmin-button secondary" :disabled="approvalBusy" @click="loadApproval">بازخوانی وضعیت</button>
@@ -302,7 +285,7 @@ async function addVariant() {
           <div class="dzadmin-field"><label for="new-discount-percent">تخفیف درصدی (اختیاری)</label><input id="new-discount-percent" type="number" min="1" max="99" step="1" placeholder="8" @change="applyPercent(newVariant, $event)"><small class="dzadmin-note">قیمت تخفیف خودکار بر حسب تومان محاسبه می‌شود.</small></div>
           <div class="dzadmin-field"><label for="new-sale">قیمت تخفیف (تومان)</label><input id="new-sale" v-model="newVariant.sale_price_toman" dir="ltr" inputmode="numeric" pattern="[0-9]*"></div>
           <div class="dzadmin-field"><label for="new-stock">موجودی</label><input id="new-stock" v-model.number="newVariant.stock_on_hand" type="number" min="0" required></div>
-          <div class="dzadmin-field"><label> </label><button class="dzadmin-button primary" type="submit" :disabled="loading">ثبت مدل جدید</button></div>
+          <div class="dzadmin-field"><label/><button class="dzadmin-button primary" type="submit" :disabled="loading">ثبت مدل جدید</button></div>
         </form>
         <div v-for="variant in product.variants" :key="variant.id" style="padding:22px 0;border-top:1px solid #2b3645">
           <form class="dzadmin-form-grid" @submit.prevent="saveVariant(variant)">
@@ -323,11 +306,6 @@ async function addVariant() {
 
 <style scoped>
 .dz-approval-card{display:grid;gap:14px}
-.dz-approval-label{border:1px solid #486078;border-radius:12px;background:#182438;padding:12px 16px;color:#dae3ed}
-.dz-approval-label strong{color:#93e9d9}
-.dz-approval-checks{display:flex;flex-wrap:wrap;gap:10px}
-.dz-approval-checks span{border-radius:12px;padding:9px 12px;border:1px solid #7e553d;background:#8c482015;color:#ecb9a2;font-size:12px}
-.dz-approval-checks span.ok{border-color:#438b7e;background:#3f9c8422;color:#91e7cc}
 .dz-approval-consents{display:grid;gap:10px}
 .dz-approval-consents label{display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.7;color:#c7d6e2}
 .dz-approval-consents input{accent-color:#72e2ce}

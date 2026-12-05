@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const buttonClasses = computed(() => [
   'group/button ui-button relative isolate inline-flex items-center justify-center gap-2 overflow-hidden',
-  'rounded-sm border font-semibold whitespace-nowrap transition-all duration-300',
+  'rounded-[var(--dz-radius)] border font-semibold whitespace-nowrap leading-[1.3] transition-all duration-300',
 
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
   'disabled:pointer-events-none disabled:opacity-50',
@@ -39,9 +39,9 @@ const buttonClasses = computed(() => [
       props.variant === 'primary',
     'border-border bg-surface text-foreground hover:border-primary/50':
       props.variant === 'secondary',
-    'border-border bg-transparent text-foreground': props.variant === 'outline',
-    'border-transparent bg-transparent text-foreground': props.variant === 'ghost',
-    'border-red-500/50 bg-red-500/10 text-red-300': props.variant === 'danger',
+    'border-border bg-transparent text-foreground hover:border-primary/60': props.variant === 'outline',
+    'border-transparent bg-transparent text-foreground hover:bg-surface/40': props.variant === 'ghost',
+    'border-red-500/50 bg-red-500/10 text-red-300 hover:border-red-400': props.variant === 'danger',
     'min-h-11 px-3 text-sm': props.size === 'sm',
     'min-h-12 px-4 text-base': props.size === 'md',
     'min-h-12 px-6 text-base': props.size === 'lg',
@@ -60,7 +60,7 @@ const liquidClasses = computed(() => {
     case 'outline':
       return 'bg-primary';
     case 'danger':
-      return 'bg-red-500';
+      return 'bg-red-700';
     default:
       return 'bg-primary';
   }
@@ -68,7 +68,10 @@ const liquidClasses = computed(() => {
 
 const contentClasses = computed(() => [
   'ui-button-content relative z-10 flex items-center gap-2 transition-colors duration-300',
-  { 'group-hover/button:text-primary-foreground': props.variant === 'outline' },
+  {
+    'group-hover/button:text-primary-foreground': props.variant === 'outline',
+    'group-hover/button:text-white': props.variant === 'danger',
+  },
 ]);
 
 const isDisabled = computed(() => props.disabled || props.loading);
@@ -105,7 +108,7 @@ defineExpose({
     <span :class="contentClasses">
       <span
         v-if="loading"
-        class="size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+        class="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
         aria-hidden="true"
       />
 

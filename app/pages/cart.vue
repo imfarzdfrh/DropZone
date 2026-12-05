@@ -110,15 +110,7 @@ function beginCheckout() {
           </div>
         </div>
         <div class="dzc-hero-art" aria-hidden="true">
-          <img
-            class="dzc-hero-image"
-            src="/images/cart/cart-showcase.png"
-            alt=""
-            width="1254"
-            height="1254"
-            decoding="async"
-            fetchpriority="low"
-          >
+          <CartHeroArtwork class="dzc-hero-image" />
         </div>
         
       </section>
@@ -150,7 +142,7 @@ function beginCheckout() {
               <span>{{ L('Product', 'محصول') }}</span>
               <span>{{ t('QUANTITY') }}</span>
               <span>{{ L('Line total', 'قیمت کل') }}</span>
-              <span></span>
+              <span/>
             </div>
             <article v-for="line in cartLines" :key="line.id" class="cart-line dzc-line">
               <div class="dzc-product">

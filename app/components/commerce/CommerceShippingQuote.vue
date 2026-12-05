@@ -147,14 +147,17 @@ const money = (amount: string) => formatToman(amount, fa.value ? 'fa' : 'en')
     <template v-else>
       <form class="dz-shipping-fields" @submit.prevent="createRequest">
         <label>{{ L('Province', 'استان') }}
-          <input v-model.trim="province" autocomplete="address-level1" maxlength="80" required
+          <input
+            v-model.trim="province" autocomplete="address-level1" maxlength="80" required
             :disabled="busy" :placeholder="L('Province', 'مثلاً تهران')">
         </label>
         <label>{{ L('City', 'شهر') }}
-          <input v-model.trim="city" autocomplete="address-level2" maxlength="80" required
+          <input
+            v-model.trim="city" autocomplete="address-level2" maxlength="80" required
             :disabled="busy" :placeholder="L('City', 'مثلاً تهران')">
         </label>
-        <button class="dz-shipping-button primary" type="submit"
+        <button
+          class="dz-shipping-button primary" type="submit"
           :disabled="busy || province.trim().length < 2 || city.trim().length < 2">
           {{ busy ? L('Checking…', 'در حال بررسی…') :
             L('Request manual quote', 'درخواست استعلام ارسال') }}
@@ -185,7 +188,8 @@ const money = (amount: string) => formatToman(amount, fa.value ? 'fa' : 'en')
             {{ L('You accepted this amount for review; payment remains disabled.',
               'این مبلغ رو برای بررسی تأیید کردی؛ پرداخت همچنان غیرفعال است.') }}
           </p>
-          <button v-else-if="request.valid && request.quote.status === 'offered'"
+          <button
+            v-else-if="request.valid && request.quote.status === 'offered'"
             type="button" class="dz-shipping-button primary" :disabled="busy" @click="accept">
             {{ L('Accept indicative fee', 'تأیید مبلغ استعلامی') }}
           </button>

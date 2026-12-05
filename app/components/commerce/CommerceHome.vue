@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { CommerceProductsResponse } from '~/types/commerce'
-const api = useCommerceApi()
+defineProps<{
+  data: CommerceProductsResponse | null | undefined
+  error: boolean
+  status: 'idle' | 'pending' | 'success' | 'error'
+}>()
+const emit = defineEmits<{ refresh: [] }>()
 
 const { locale } = useLocale()
 const fa = computed(() => locale.value === 'fa')
-const { data, error, refresh, status } = await useFetch<CommerceProductsResponse>(api.endpoint('/api/v1/products'), {
-  query: { limit: 8, page: 1 },
-})
 </script>
 
 <template>
@@ -21,7 +23,7 @@ const { data, error, refresh, status } = await useFetch<CommerceProductsResponse
     <CommerceLoadingGrid v-if="status === 'pending' && !data" :count="8" />
     <div v-else-if="error" class="dz-live-empty" role="alert">
       <p>{{ fa ? 'فعلاً امکان دریافت محصولات وجود ندارد.' : 'The live catalog is currently unavailable.' }}</p>
-      <button type="button" class="dz-live-card-action" @click="refresh()">{{ fa ? 'تلاش دوباره' : 'Retry' }}</button>
+      <button type="button" class="dz-live-card-action" @click="emit('refresh')">{{ fa ? 'تلاش دوباره' : 'Retry' }}</button>
     </div>
     <div v-else-if="data?.data.length" class="dz-live-grid" :aria-busy="status === 'pending'">
       <CommerceProductCard v-for="item in data.data" :key="item.id" :product="item" />

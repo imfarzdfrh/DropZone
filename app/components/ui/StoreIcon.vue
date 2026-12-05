@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts">
 import {
   ChevronLeft,
   ArrowLeft,
@@ -35,8 +35,6 @@ import {
   Share2,
   Mail,
 } from '@lucide/vue';
-const props = withDefaults(defineProps<{ name: string; size?: number }>(), { size: 22 });
-const { locale } = useLocale();
 const icons = {
   right: ChevronRight,
   left: ArrowLeft,
@@ -73,9 +71,16 @@ const icons = {
   share: Share2,
   mail: Mail,
 };
+</script>
+
+<script setup lang="ts">
+const props = withDefaults(defineProps<{ name: string; size?: number }>(), { size: 22 });
+const { locale } = useLocale();
 const icon = computed(() => {
   if (props.name === 'arrow') return locale.value === 'fa' ? ChevronLeft : ChevronRight;
-  return icons[props.name as keyof typeof icons] || Package;
+  return Object.prototype.hasOwnProperty.call(icons, props.name)
+    ? icons[props.name as keyof typeof icons]
+    : Package;
 });
 </script>
 <template>

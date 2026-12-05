@@ -2,15 +2,7 @@
 import { formatToman } from '~/utils/commerce'
 import type { CommerceCartLine } from '~/types/commerce'
 
-interface DeliveryAddress {
-  recipient_name: string
-  phone: string
-  province: string
-  city: string
-  address: string
-  postal_code: string
-  delivery_note: string
-}
+import { normalizeDeliveryAddress, validDeliveryAddress, type DeliveryAddress } from '~/utils/checkoutAddress'
 
 const { locale } = useLocale()
 const fa = computed(() => locale.value === 'fa')
@@ -79,32 +71,9 @@ onMounted(() => {
 })
 onBeforeUnmount(() => stopReadyWatch?.())
 
-const normalizedDigits = (value: string) => value.replace(/[۰-۹٠-٩]/g, digit => {
-  const faDigits = '۰۱۲۳۴۵۶۷۸۹'
-  const arDigits = '٠١٢٣٤٥٦٧٨٩'
-  const index = faDigits.indexOf(digit)
-  return String(index >= 0 ? index : arDigits.indexOf(digit))
-})
-const normalizedPhone = computed(() => normalizedDigits(address.phone).replace(/[()\s-]/g, ''))
-const normalizedPostal = computed(() => normalizedDigits(address.postal_code).replace(/[\s-]/g, ''))
-const addressValid = computed(() =>
-  address.recipient_name.trim().length >= 2 &&
-  /^\+?[0-9]{8,16}$/.test(normalizedPhone.value) &&
-  address.province.trim().length >= 2 &&
-  address.city.trim().length >= 2 &&
-  address.address.trim().length >= 8 &&
-  (!normalizedPostal.value || /^[0-9]{5,12}$/.test(normalizedPostal.value)),
-)
-
-const shippingAddress = computed(() => needsDelivery.value ? {
-  recipient_name: address.recipient_name.trim(),
-  phone: normalizedPhone.value,
-  province: address.province.trim(),
-  city: address.city.trim(),
-  address: address.address.trim(),
-  postal_code: normalizedPostal.value || null,
-  delivery_note: address.delivery_note.trim() || null,
-} : null)
+const normalizedAddress = computed(() => normalizeDeliveryAddress(address))
+const addressValid = computed(() => validDeliveryAddress(normalizedAddress.value))
+const shippingAddress = computed(() => needsDelivery.value ? normalizedAddress.value : null)
 
 // Keep the same idempotency key if the network fails after the server has
 // created the order. A changed cart, stock snapshot or address starts a new intent.
@@ -228,19 +197,19 @@ useSeoMeta({
             <div class="dz-checkout-flow-fields">
               <label>
                 {{ L('Recipient full name', 'نام و نام خانوادگی گیرنده') }}
-                <input v-model.trim="address.recipient_name" autocomplete="name" maxlength="100" required :placeholder="L('Full name', 'نام کامل')" />
+                <input v-model.trim="address.recipient_name" autocomplete="name" maxlength="100" required :placeholder="L('Full name', 'نام کامل')" >
               </label>
               <label>
                 {{ L('Mobile number', 'شماره موبایل') }}
-                <input v-model.trim="address.phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="24" required placeholder="09123456789" />
+                <input v-model.trim="address.phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="24" required placeholder="09123456789" >
               </label>
               <label>
                 {{ L('Province', 'استان') }}
-                <input v-model.trim="address.province" autocomplete="address-level1" maxlength="80" required :placeholder="L('Province', 'استان')" />
+                <input v-model.trim="address.province" autocomplete="address-level1" maxlength="80" required :placeholder="L('Province', 'استان')" >
               </label>
               <label>
                 {{ L('City', 'شهر') }}
-                <input v-model.trim="address.city" autocomplete="address-level2" maxlength="80" required :placeholder="L('City', 'شهر')" />
+                <input v-model.trim="address.city" autocomplete="address-level2" maxlength="80" required :placeholder="L('City', 'شهر')" >
               </label>
               <label class="wide">
                 {{ L('Full delivery address', 'نشانی کامل') }}
@@ -248,7 +217,7 @@ useSeoMeta({
               </label>
               <label>
                 {{ L('Postal code (optional)', 'کد پستی (اختیاری)') }}
-                <input v-model.trim="address.postal_code" inputmode="numeric" autocomplete="postal-code" dir="ltr" maxlength="20" placeholder="1234567890" />
+                <input v-model.trim="address.postal_code" inputmode="numeric" autocomplete="postal-code" dir="ltr" maxlength="20" placeholder="1234567890" >
               </label>
               <label class="wide">
                 {{ L('Delivery note (optional)', 'توضیحات تحویل (اختیاری)') }}
@@ -271,13 +240,13 @@ useSeoMeta({
           </div>
           <div class="dz-checkout-flow-methods">
             <label class="dz-checkout-flow-method" :class="{ selected: paymentMethod === 'sandbox' }">
-              <input v-model="paymentMethod" type="radio" value="sandbox" />
+              <input v-model="paymentMethod" type="radio" value="sandbox" >
               <span class="dz-checkout-flow-method-icon"><StoreIcon name="package" :size="21" /></span>
               <span class="dz-checkout-flow-method-copy"><strong>{{ L('Create test order — no payment', 'ثبت سفارش آزمایشی — بدون پرداخت') }}</strong><small>{{ L('Creates a pending order and reserves stock in the disposable sandbox database.', 'یک سفارش در انتظار می‌سازد و موجودی را فقط در دیتابیس موقت رزرو می‌کند.') }}</small></span>
               <span class="dz-checkout-flow-method-tag">{{ L('Available', 'فعال') }}</span>
             </label>
             <label class="dz-checkout-flow-method disabled" aria-disabled="true">
-              <input type="radio" value="bank" disabled />
+              <input type="radio" value="bank" disabled >
               <span class="dz-checkout-flow-method-icon"><StoreIcon name="card" :size="21" /></span>
               <span class="dz-checkout-flow-method-copy"><strong>{{ L('Bank gateway', 'درگاه بانکی') }}</strong><small>{{ L('Real payment is not connected and cannot be selected.', 'پرداخت واقعی متصل نیست و قابل انتخاب نیست.') }}</small></span>
               <span class="dz-checkout-flow-method-tag">{{ L('Coming soon', 'به‌زودی') }}</span>
@@ -300,7 +269,7 @@ useSeoMeta({
           <div class="dz-checkout-flow-summary-head"><h3>{{ L('Order summary', 'خلاصه سفارش') }}</h3><span>{{ count.toLocaleString(fa ? 'fa-IR' : 'en-US') }} {{ L('items', 'عدد') }}</span></div>
           <article v-for="line in items" :key="line.variant_id" class="dz-checkout-flow-item">
             <NuxtLink :to="'/products/' + line.slug" class="dz-checkout-flow-thumb">
-              <img :src="api.mediaUrl(line.image_url) || '/images/catalog/setup.svg'" :alt="title(line)" width="72" height="72" loading="lazy" />
+              <img :src="api.mediaUrl(line.image_url) || '/images/catalog/setup.svg'" :alt="title(line)" width="72" height="72" loading="lazy" >
             </NuxtLink>
             <div class="dz-checkout-flow-item-copy">
               <NuxtLink :to="'/products/' + line.slug"><strong>{{ title(line) }}</strong></NuxtLink>

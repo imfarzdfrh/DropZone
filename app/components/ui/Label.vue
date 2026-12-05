@@ -14,6 +14,6 @@ withDefaults(defineProps<Props>(), {
   <label :for="inputId || undefined" class="mb-2 block text-sm font-medium text-foreground">
     <slot />
 
-    <span v-if="required" class="ml-1 text-danger" aria-hidden="true"> * </span>
+    <span v-if="required" class="ms-1 text-danger" aria-hidden="true"> * </span>
   </label>
 </template>

@@ -1,11 +1,24 @@
 name: Frontend readiness browser UAT
 
 on:
+  # Main-branch CSS changes must receive the same browser checks as PRs.
+  push:
+    branches:
+      - main
+    paths:
+      - 'app/**'
+      - 'nuxt.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tests/frontend-readiness-browser.mjs'
+      - 'tests/setup-builder-browser.mjs'
+      - '.github/workflows/frontend-readiness.yml'
   pull_request:
     paths:
       - 'app/**'
       - 'nuxt.config.ts'
       - 'package.json'
+      - 'package-lock.json'
       - 'tests/frontend-readiness-browser.mjs'
       - '.github/workflows/frontend-readiness.yml'
       - 'tests/frontend-remote-api-browser.mjs'
