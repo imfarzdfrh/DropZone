@@ -308,6 +308,28 @@ try {
   assert.equal(physicalDraft.shipping_toman,'25000')
   assert.equal(physicalDraft.total_toman,'125000')
   assert.equal(physicalDraft.payment_enabled,false)
+  const draftListPath='/api/v1/sandbox/operational-drafts'
+  const detailPath=draftListPath+'/'+physicalDraft.id
+  assert.equal((await request(draftListPath)).status,401)
+  assert.equal((await request(detailPath,{cookie:cookie(twoToken)})).status,404)
+  const detailResponse=await request(detailPath,{cookie:cookie(oneToken)})
+  assert.equal(detailResponse.status,200,await detailResponse.clone().text())
+  assert.match(detailResponse.headers.get('cache-control')||'',/no-store/)
+  const detail=(await detailResponse.json()).data
+  assert.equal(detail.id,physicalDraft.id)
+  assert.equal(detail.shipping.city,'Tehran')
+  assert.equal(detail.total_toman,'125000')
+  assert.equal(detail.hold_valid,true)
+  assert.ok(Date.parse(detail.expires_at)>Date.parse(detail.server_now))
+  assert.equal(detail.payment_enabled,false)
+  const listResponse=await request(draftListPath,{cookie:cookie(oneToken)})
+  assert.equal(listResponse.status,200,await listResponse.clone().text())
+  const recent=(await listResponse.json()).data
+  assert.ok(recent.some(row=>row.id===physicalDraft.id))
+  assert.ok(recent.length<=10)
+  const otherRecent=(await (await request(draftListPath,{cookie:cookie(twoToken)})).json()).data
+  assert.ok(!otherRecent.some(row=>row.id===physicalDraft.id))
+
   const [storedShipping]=await sql`
     SELECT s.quote_id::text AS quote_id,s.fee_toman::text AS fee,
       h.expires_at<=s.quote_expires_at AS within_quote
@@ -323,6 +345,10 @@ try {
   assert.equal((await sameDraft.json()).data.id,physicalDraft.id)
   assert.equal((await order(oneToken,'100000',physicalKey,{...intent,address:{...intent.address,address:'Different synthetic address'}})).status,409)
   assert.equal((await cancel(oneToken,physicalDraft.id)).status,200)
+  const cancelledDetail=(await (await request(detailPath,{cookie:cookie(oneToken)})).json()).data
+  assert.equal(cancelledDetail.status,'cancelled')
+  assert.equal(cancelledDetail.hold_valid,false)
+
   assert.equal((await sql`SELECT stock_reserved FROM commerce_product_variants WHERE id=${physicalVariant.id}`)[0].stock_reserved,0)
   await sql`INSERT INTO commerce_cart_items(cart_id,variant_id,quantity) VALUES (${first.cart},${physicalVariant.id},1)`
   assert.equal((await order(oneToken,'100000','op_physical_reused_quote_ci',intent)).status,409)
