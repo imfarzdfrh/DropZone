@@ -15,7 +15,11 @@ test('header retains only the effective responsive gap rules', () => {
 test('locale CSS has one shared mobile query and retains reduced-motion handling', () => {
   const css = read('app/assets/css/locale.css');
   assert.equal([...css.matchAll(/@media \(max-width: 760px\)/g)].length, 1);
-  assert.match(css, /@media \(max-width: 760px\)\s*\{[\s\S]*?\.dz-auth-locale[\s\S]*?\.dz-header-main/);
+  assert.match(css, /@media \(max-width: 760px\)\s*\{[\s\S]*?\.dz-auth-locale[\s\S]*?\.dz-logo/);
+  // Header geometry belongs to store.css, not locale overrides.
+  assert.doesNotMatch(css, /\.dz-header-main\s*\{/);
+  assert.match(read('app/assets/css/store.css'), /@media \(max-width: 760px\)[\s\S]*?\.dz-header-main\s*\{[^}]*row-gap:\s*12px/);
+  assert.match(css, /@media \(max-width: 520px\)\s*\{\s*html\[dir='rtl'\] \.dz-header-nav > \.dz-mobile-categories/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?animation: none !important/);
 });
 
