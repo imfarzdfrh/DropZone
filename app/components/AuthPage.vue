@@ -140,7 +140,7 @@ async function handleSubmit(event: SubmitEvent) {
                 :aria-label="showPassword ? t('Hide password') : t('Show password')"
                 @click="showPassword = !showPassword"
               >
-                {{ showPassword ? t('Hide') : t('Show') }}
+                <StoreIcon :name="showPassword ? 'eye-off' : 'eye'" :size="20" />
               </Button>
             </span>
           </FormField>
