@@ -51,15 +51,15 @@ export async function recordSimulatedRefund(tx:postgres.TransactionSql,adminId:s
   const refunded=BigInt(String(summary?.refunded ?? '0'))
   const remaining=BigInt(String(result.amount_toman))-refunded
   if (remaining<0n) throw createError({statusCode:409,statusMessage:'Simulation refund ledger requires reconciliation'})
-  const response=(row:{id:unknown,created_at:unknown},replayed:boolean,total:bigint,left:bigint)=>({
-    id:String(row.id),order_id:orderId,simulation_id:input.simulationId,amount_toman:input.amount,
+  const response=(id:unknown,createdAt:unknown,replayed:boolean,total:bigint,left:bigint)=>({
+    id:String(id),order_id:orderId,simulation_id:input.simulationId,amount_toman:input.amount,
     simulated_refunded_toman:total.toString(),simulated_remaining_toman:left.toString(),
-    created_at:String(row.created_at),replayed,simulation_only:true as const,payment_verified:false as const,payment_enabled:false as const,
+    created_at:String(createdAt),replayed,simulation_only:true as const,payment_verified:false as const,payment_enabled:false as const,
   })
   if (prior) {
     if (prior.amount_toman!==input.amount)
       throw createError({statusCode:409,statusMessage:'Refund key already used with a different amount'})
-    return response(prior,true,refunded,remaining)
+    return response(prior.id,prior.created_at,true,refunded,remaining)
   }
   if (remaining!==BigInt(input.expectedRemaining) || BigInt(input.amount)>remaining || Number(summary?.count)>=50)
     throw createError({statusCode:409,statusMessage:'Refund balance changed, exceeded or ledger limit reached'})
@@ -69,5 +69,5 @@ export async function recordSimulatedRefund(tx:postgres.TransactionSql,adminId:s
     RETURNING id::text AS id,created_at::text AS created_at
   `
   if (!saved) throw createError({statusCode:503,statusMessage:'Simulation refund unavailable'})
-  return response(saved,false,refunded+BigInt(input.amount),remaining-BigInt(input.amount))
+  return response(saved.id,saved.created_at,false,refunded+BigInt(input.amount),remaining-BigInt(input.amount))
 }
