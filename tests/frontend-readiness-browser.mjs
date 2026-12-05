@@ -136,6 +136,14 @@ try {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `fa ${width} ${path}`);
+      if (path === '/') {
+        const spacing = await page.locator('.dz-home-category-tiles').evaluate(el => ({
+          grid: parseFloat(getComputedStyle(el).columnGap),
+          section: parseFloat(getComputedStyle(el.closest('.dz-home-categories-section')).marginBlockStart),
+        }));
+        assert.ok(spacing.grid >= (width <= 760 ? 16 : 18), 'Category cards need breathing room');
+        assert.ok(spacing.section >= (width <= 760 ? 44 : width <= 1199 ? 52 : 60), 'Home category section needs separation');
+      }
       // Capture narrow-screen CSS baseline for later human visual comparison.
       if ([320, 370].includes(width) &&
           ['/', '/shop', '/cart', '/setup-builder'].includes(path)) {
@@ -169,6 +177,14 @@ try {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `en ${width} ${path}`);
+      if (path === '/') {
+        const spacing = await page.locator('.dz-home-category-tiles').evaluate(el => ({
+          grid: parseFloat(getComputedStyle(el).columnGap),
+          section: parseFloat(getComputedStyle(el.closest('.dz-home-categories-section')).marginBlockStart),
+        }));
+        assert.ok(spacing.grid >= (width <= 760 ? 16 : 18), 'Category cards need breathing room');
+        assert.ok(spacing.section >= (width <= 760 ? 44 : width <= 1199 ? 52 : 60), 'Home category section needs separation');
+      }
       if ([320, 370].includes(width) &&
           ['/', '/shop', '/cart', '/setup-builder'].includes(path)) {
         const slug = path === '/' ? 'home' : path.slice(1);

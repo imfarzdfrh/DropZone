@@ -67,12 +67,12 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
-    gap: 8px;
+    gap: 12px;
   }
   .dz-footer nav a {
     min-width: 0;
     justify-content: center;
-    padding: 9px 5px;
+    padding: 12px 6px;
     border: 1px solid var(--dz-border, #354452);
     border-radius: 9px;
     background: #1b2630;

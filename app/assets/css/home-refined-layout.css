@@ -154,15 +154,15 @@ html[lang='fa'] .dz-showcase-hero .dz-hero-copy h1 {
 
 /* A balanced service bar and a category row that matches the new hero scale. */
 .dz-store .store-layout {
-  padding: 26px 36px 68px;
-  gap: 24px;
+  padding: 34px 40px 84px;
+  gap: 32px;
 }
 
 .dz-store .dz-service-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding: 14px 10px;
+  gap: 14px;
+  padding: 20px 14px;
   border: 1px solid rgb(104 151 194 / 18%);
   border-bottom: 1px solid rgb(104 151 194 / 24%);
   border-radius: 15px;
@@ -260,7 +260,7 @@ html[lang='fa'] .dz-showcase-hero .dz-hero-copy h1 {
 
 .dz-store .dz-category-tiles.dz-home-category-tiles {
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
+  gap: 18px;
 }
 
 html[dir='rtl'] .dz-store .dz-category-tiles.dz-home-category-tiles {
@@ -413,7 +413,7 @@ html[dir='rtl'] .dz-service-strip > div {
     position: static;
     width: calc(100% - 48px);
     max-width: 1280px;
-    margin: 12px auto 0;
+    margin: 20px auto 0;
     display: flex;
     flex-direction: row;
     gap: 10px;
@@ -469,7 +469,7 @@ html[dir='rtl'] .dz-service-strip > div {
   }
 
   .dz-store .store-layout {
-    padding-inline: 24px;
+    padding-inline: 28px;
   }
 
   .dz-store .dz-category-tiles.dz-home-category-tiles {
@@ -505,7 +505,7 @@ html[dir='rtl'] .dz-service-strip > div {
 
   .dz-store .dz-home-sidecar {
     width: calc(100% - 28px);
-    gap: 8px;
+    gap: 12px;
   }
 
   .dz-store .dz-home-sidecar-item {
@@ -514,18 +514,18 @@ html[dir='rtl'] .dz-service-strip > div {
   }
 
   .dz-store .store-layout {
-    padding: 20px 18px 44px;
+    padding: 28px clamp(16px, 5vw, 22px) 60px;
   }
 
   .dz-store .dz-service-strip {
     grid-template-columns: 1fr;
-    gap: 7px;
-    padding: 12px;
+    gap: 12px;
+    padding: 16px;
   }
 
   .dz-store .dz-service-strip > div {
-    min-height: 48px;
-    padding-inline: 8px;
+    min-height: 52px;
+    padding-inline: 10px;
   }
 
   .dz-store .dz-service-strip > div:not(:last-child)::after {
@@ -545,7 +545,7 @@ html[dir='rtl'] .dz-service-strip > div {
 
   .dz-store .dz-category-tiles.dz-home-category-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 16px;
   }
 
   .dz-store .dz-home-category-art,
@@ -554,8 +554,8 @@ html[dir='rtl'] .dz-service-strip > div {
   }
 
   .dz-store .dz-home-category-meta {
-    min-height: 44px;
-    padding: 8px 10px;
+    min-height: 48px;
+    padding: 10px 12px;
   }
 
   .dz-store .dz-home-category-meta strong {
@@ -620,8 +620,8 @@ html[dir='rtl'] .dz-service-strip > div {
 
 /* Homepage vertical rhythm: comfortable spacing between complete sections. */
 .dz-store .dz-home-main {
-  --dz-home-section-gap: 76px;
-  --dz-home-first-section-gap: 48px;
+  --dz-home-section-gap: 96px;
+  --dz-home-first-section-gap: 60px;
 }
 
 /* Keep the spacing within this homepage only. Other storefront pages,
@@ -639,23 +639,23 @@ html[dir='rtl'] .dz-service-strip > div {
 
 /* Section headings should not feel glued to the cards beneath them. */
 .dz-store .dz-home-categories-heading {
-  margin-bottom: 22px;
+  margin-bottom: 28px;
 }
 
 @media (max-width: 1199px) {
   .dz-store .dz-home-main {
-    --dz-home-section-gap: 60px;
-    --dz-home-first-section-gap: 42px;
+    --dz-home-section-gap: 76px;
+    --dz-home-first-section-gap: 52px;
   }
 }
 
 @media (max-width: 760px) {
   .dz-store .dz-home-main {
-    --dz-home-section-gap: 44px;
-    --dz-home-first-section-gap: 34px;
+    --dz-home-section-gap: 56px;
+    --dz-home-first-section-gap: 44px;
   }
 
   .dz-store .dz-home-categories-heading {
-    margin-bottom: 18px;
+    margin-bottom: 24px;
   }
 }
