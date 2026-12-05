@@ -63,17 +63,17 @@ useSeoMeta({
 </template>
 
 <style scoped>
-.dz-preferences { display:grid; gap:18px; }
+.dz-preferences { display:grid; gap:26px; }
 .dz-preferences-heading { margin-bottom:12px; }
 .dz-preferences-heading>span { font-size:12px; font-weight:800; letter-spacing:.09em; color:#fda65d; }
 .dz-preferences-heading h2 { font-size:clamp(23px,2.8vw,33px); font-weight:850; margin:12px 0; line-height:1.3; }
 .dz-preferences-heading p,.dz-preferences-title p { line-height:1.8; color:#aab9ca; font-size:14px; }
-.dz-preferences-card { display:flex; flex-wrap:wrap; justify-content:space-between; gap:20px; align-items:center; padding:clamp(18px,3vw,28px); border-radius:17px; border:1px solid #34465a; background:linear-gradient(120deg,#192632,#111b27); }
+.dz-preferences-card { display:flex; flex-wrap:wrap; justify-content:space-between; gap:24px; align-items:center; padding:clamp(20px,3vw,32px); border-radius:17px; border:1px solid #34465a; background:linear-gradient(120deg,#192632,#111b27); }
 .dz-preferences-title { display:flex; align-items:center; gap:14px; flex:1 1 270px; }
 .dz-preferences-title h3 { font-size:17px; font-weight:800; margin:0 0 4px; }
 .dz-preferences-title p { margin:0; }
 .dz-preferences-icon { display:grid; place-items:center; flex:0 0 45px; width:45px; height:45px; border-radius:13px; background:#fd9a4b1c; color:#ffc38f; font-size:24px; }
-.dz-language-options { display:flex; gap:9px; }
+.dz-language-options { display:flex; gap:12px; }
 .dz-language-options button { background:#132130; border:1px solid #456078; padding:11px 17px; border-radius:10px; color:#e6edf5; cursor:pointer; font-weight:750; }
 .dz-language-options button.selected { border-color:#ffa55c; background:#ff914628; color:#ffd7b2; }
 .dz-language-options small { margin-inline-start:8px; font-size:10px; opacity:.65; }
@@ -88,5 +88,5 @@ useSeoMeta({
 .dz-preferences-switch strong { min-width:48px; color:#ebf0f7; }
 .dz-preferences-link { flex-shrink:0; display:inline-flex; align-items:center; gap:10px; color:#ffc38e; border:1px solid #7a604d; padding:11px 16px; border-radius:9px; font-weight:750; }
 .dz-preferences-footnote { color:#a5b4c4; font-size:12px; line-height:1.85; margin:0; }
-@media(max-width:600px) { .dz-preferences-card { align-items:stretch; }.dz-language-options { width:100%; }.dz-language-options button { flex:1; } }
+@media(max-width:600px) { .dz-preferences-card { align-items:stretch; padding:20px; gap:20px; }.dz-preferences { gap:22px; }.dz-language-options { width:100%; }.dz-language-options button { flex:1; } }
 </style>

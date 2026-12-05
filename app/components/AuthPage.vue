@@ -295,7 +295,7 @@ async function handleSubmit(event: SubmitEvent) {
   }
 
   .auth-main {
-    padding-top: 88px;
+    padding-top: 96px;
   }
 }
 </style>

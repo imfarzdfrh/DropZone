@@ -78,6 +78,7 @@ try {
 
   // Demo account settings are usable and persist without a backend.
   await page.goto(base + '/login');
+  assert.ok(await page.locator('.auth-form').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 20);
   await page.locator('#email').fill('player@example.com');
   await page.locator('#password').fill('demo-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -136,6 +137,14 @@ try {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `fa ${width} ${path}`);
+      if (path.startsWith('/account')) {
+        assert.ok(await page.locator('.account-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
+          'Account panels need separation');
+      }
+      if (path === '/account/settings') {
+        assert.ok(await page.locator('.dz-preferences').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 22,
+          'Settings cards need separation');
+      }
       if (path === '/cart') {
         assert.ok(await page.locator('.dzc-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
           'Cart panels need breathing room');
@@ -185,6 +194,14 @@ try {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `en ${width} ${path}`);
+      if (path.startsWith('/account')) {
+        assert.ok(await page.locator('.account-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
+          'Account panels need separation');
+      }
+      if (path === '/account/settings') {
+        assert.ok(await page.locator('.dz-preferences').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 22,
+          'Settings cards need separation');
+      }
       if (path === '/cart') {
         assert.ok(await page.locator('.dzc-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
           'Cart panels need breathing room');
@@ -218,6 +235,8 @@ try {
   // Only an explicit user's email app can send a support request.
   await page.goto(base + '/support');
   await checkNoOverflow(page, 'en 390 support');
+  assert.ok(await page.locator('.support-form').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 20);
+  assert.ok(await page.locator('.support-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 26);
   await page.getByLabel('Your name').fill('Test Player');
   await page.getByLabel('Email address').fill('support-test@example.com');
   await page.getByLabel('What can we help with?').selectOption('account');
