@@ -4,8 +4,8 @@
  * Keeping literal utility classes in app/ allows Tailwind's source scanner to
  * discover them. Do not construct class names dynamically from partial strings.
  *
- * Spacing and sizing remain owned by individual components. Legacy focus
- * tracing and accessibility rules stay in ui-controls.css.
+ * Spacing and sizing remain owned by individual components. Shared focus
+ * glow and accessibility rules stay in ui-controls.css.
  */
 export const uiFieldFrame =
   'w-full rounded-[var(--dz-radius)] border border-border bg-surface text-foreground';

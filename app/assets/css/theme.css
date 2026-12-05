@@ -89,3 +89,12 @@
   --dz-panel-hover-shadow: 0 8px 22px color-mix(in srgb, var(--color-black) 23%, transparent),
     0 0 22px color-mix(in srgb, var(--color-foreground) 5%, transparent);
 }
+
+/* Shared field focus, independent of decorative panel shadows. */
+:root {
+  --dz-field-focus-tint: 5%;
+  --dz-field-keyboard-tint: 9%;
+  --dz-field-focus-glow: 0 0 16px color-mix(in srgb, var(--color-foreground) 7%, transparent);
+  --dz-field-keyboard-glow: 0 0 18px color-mix(in srgb, var(--color-foreground) 14%, transparent);
+  --dz-field-danger-glow: 0 0 16px color-mix(in srgb, var(--color-danger) 19%, transparent);
+}

@@ -1,41 +1,47 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
 
-const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
-
-test('neon form focus is registered globally after legacy focus styles', () => {
+test('shared field glow replaces all animated tracing and duplicate focus outlines', () => {
   const config = read('nuxt.config.ts');
   const css = read('app/assets/css/ui-controls.css');
+  const theme = read('app/assets/css/theme.css');
+  const focus = css.slice(0, css.indexOf('/* ===== Shared UX and accessibility ===== */'));
   const assets = config.match(/css:\s*\[([\s\S]*?)\]/)?.[1] ?? '';
-  assert.match(assets, /ui-controls\.css/);
   assert.ok(assets.lastIndexOf('ui-controls.css') > assets.lastIndexOf('neon.css'));
-  assert.match(css, /@property --dz-field-trace-angle/);
-  assert.match(css, /conic-gradient\(/);
-  assert.match(css, /@keyframes dz-field-neon-trace/);
-  assert.match(css, /prefers-reduced-motion: reduce/);
-  assert.match(css, /forced-colors: active/);
+  assert.match(focus, /@media \(forced-colors: none\)/);
+  assert.match(focus, /border-color: transparent !important/);
+  assert.match(focus, /outline: none !important/);
+  assert.match(focus, /background-color: var\(--dz-active-field-fill\) !important/);
+  assert.match(focus, /box-shadow: var\(--dz-active-field-glow\) !important/);
+  assert.match(theme, /--dz-field-focus-glow: 0 0 16px color-mix/);
+  assert.doesNotMatch(focus, /conic-gradient|animation:|0 0 0 [1-9]px|font-size:|min-height:|padding:/);
+  assert.doesNotMatch(css, /dz-field-neon-trace|--dz-field-trace-angle/);
+  assert.doesNotMatch(read('app/assets/css/neon.css'), /dz-search-neon-trace|--dz-search-sweep/);
+  assert.doesNotMatch(read('app/assets/css/motion.css'), /\.dz-search:focus-within\s*\{/);
 });
 
-test('only inputs/select/textarea receive the tracing rail; search retains its own', () => {
+test('focus keeps keyboard, error, autofill and forced-colors feedback distinct', () => {
   const css = read('app/assets/css/ui-controls.css');
-  assert.match(css, /:not\(\s*\.dz-search input,/);
-  assert.match(css, /input:not\(\[type='checkbox'\]\)/);
-  assert.match(css, /aria-invalid='true'/);
+  assert.match(css, /input:not\(\[type='checkbox'\]\):not\(\[type='radio'\]\)/);
+  assert.match(css, /:focus-visible\s*\{\s*--dz-active-field-glow: var\(--dz-field-keyboard-glow\)/);
+  assert.match(css, /\[aria-invalid='true'\]:focus\s*\{[^}]*--dz-field-danger-glow/);
+  assert.match(css, /input:-webkit-autofill\):focus/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.match(css, /forced-colors: active/);
+  assert.match(css, /outline: 2px solid Highlight !important/);
+  assert.match(css, /:has\(input:focus\)/);
   assert.match(css, /\.auth-page/);
   assert.match(css, /\.dz-chat-compose/);
   assert.match(css, /\.dzadmin-field/);
   assert.doesNotMatch(css, /button:focus/);
 });
 
-test('UI fields and support composer no longer stack focus rings', () => {
+test('shared controls do not stack focus rings', () => {
   for (const name of ['Input', 'Select', 'Textarea']) {
-    const src = read(`app/components/ui/${name}.vue`);
-    assert.doesNotMatch(src, /focus-visible:ring-/);
+    assert.doesNotMatch(read('app/components/ui/' + name + '.vue'), /focus-visible:ring-/);
   }
-  const chat = read('app/components/SupportChatWidget.vue');
-  assert.doesNotMatch(chat, /\.dz-chat-panel :is\(button, a, textarea\):focus-visible/);
-  assert.doesNotMatch(chat, /\.dz-chat-compose textarea:focus\s*\{/);
-  const neon = read('app/assets/css/neon.css');
-  assert.doesNotMatch(neon, /\.storefront :is\(a, button, input, select, textarea\):focus-visible/);
+  assert.doesNotMatch(read('app/components/SupportChatWidget.vue'), /\.dz-chat-compose textarea:focus\s*\{/);
+  assert.match(read('app/utils/uiFieldClasses.ts'), /border border-border/);
 });

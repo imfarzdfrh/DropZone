@@ -1,114 +1,72 @@
 /* ===== Field focus ===== */
-/* DROPZONE — shared, one-pixel neon focus for form fields.
-   This file must load after main/store/neon styles to avoid stacked outlines.
-   The existing navbar search has its own outer tracing rail. */
-@property --dz-field-trace-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
+/* Shared field focus. Keep dimensions and idle borders; replace the active
+   stroke/ring with a quiet fill and diffuse glow. No animated tracing rail. */
 :root {
   --dz-field-surface: var(--color-surface);
-  --dz-field-edge: var(--color-neutral-20);
 }
-
-.auth-page,
-.support-form {
-  --dz-field-surface: var(--color-surface);
-}
-
-.account-field {
+.auth-page, .support-form { --dz-field-surface: var(--color-surface); }
+.account-field { --dz-field-surface: var(--color-background); }
+.dz-chat-compose { --dz-field-surface: var(--color-primary-foreground); }
+.dzadmin-field, .dzadmin-toolbar, .dzadmin-login {
   --dz-field-surface: var(--color-background);
 }
+.dz-search { --dz-field-surface: var(--color-raised); }
+.mobile-search-box { --dz-field-surface: var(--color-background); }
 
-.dz-chat-compose {
-  --dz-field-surface: var(--color-primary-foreground);
-}
+@media (forced-colors: none) {
+  :is(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']):not([type='color']):not([type='button']):not([type='submit']):not([type='reset']):not([type='image']), select, textarea):focus {
+    --dz-active-field-fill: color-mix(in srgb, var(--dz-field-surface), var(--color-foreground) var(--dz-field-focus-tint));
+    --dz-active-field-glow: var(--dz-field-focus-glow);
+    outline: none !important;
+    border-color: transparent !important;
+    background-color: var(--dz-active-field-fill) !important;
+    box-shadow: var(--dz-active-field-glow) !important;
+    --tw-ring-shadow: 0 0 transparent;
+    --tw-ring-offset-shadow: 0 0 transparent;
+  }
 
-.dzadmin-field,
-.dzadmin-toolbar,
-.dzadmin-login {
-  --dz-field-surface: var(--color-background);
-}
+  /* Keyboard users get a slightly stronger diffuse glow, not a second line. */
+  :is(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']):not([type='color']):not([type='button']):not([type='submit']):not([type='reset']):not([type='image']), select, textarea):focus-visible {
+    --dz-active-field-glow: var(--dz-field-keyboard-glow);
+    --dz-active-field-fill: color-mix(in srgb, var(--dz-field-surface), var(--color-foreground) var(--dz-field-keyboard-tint));
+  }
 
-.dz-search {
-  /* Search already draws the same fine tracing effect on its own wrapper. */
-  --dz-field-surface: var(--color-raised);
-}
+  :is(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']):not([type='color']):not([type='button']):not([type='submit']):not([type='reset']):not([type='image']), select, textarea)[aria-invalid='true']:focus {
+    --dz-active-field-fill: color-mix(in srgb, var(--dz-field-surface), var(--color-danger) var(--dz-field-focus-tint));
+    --dz-active-field-glow: var(--dz-field-danger-glow);
+  }
 
-/* This tracing rule affects only editable/choosable form controls. */
-:where(
-  input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']),
-  select,
-  textarea
-):focus:not(
-  .dz-search input,
-  .search-box input,
-  .mobile-search-box input,
-  .catalog-search input
-) {
-  border: 1px solid transparent !important;
-  outline: none !important;
-  box-shadow: none !important;
-  --tw-ring-shadow: 0 0 transparent;
-  --tw-ring-offset-shadow: 0 0 transparent;
-  background-image:
-    linear-gradient(var(--dz-field-surface), var(--dz-field-surface)),
-    conic-gradient(
-      from var(--dz-field-trace-angle),
-      var(--dz-field-edge) 0deg,
-      var(--dz-field-edge) 205deg,
-      var(--color-info-shade-60) 270deg,
-      var(--color-info-tint-50) 305deg,
-      var(--color-info) 320deg,
-      var(--dz-field-edge) 352deg,
-      var(--dz-field-edge) 360deg
-    ) !important;
-  background-origin: padding-box, border-box !important;
-  background-clip: padding-box, border-box !important;
-  animation: dz-field-neon-trace 3s linear infinite;
-}
+  /* Legacy composite searches glow as a whole; the transparent inner input
+     must not paint a second background or shadow. Navbar input is standalone. */
+  :is(.search-box, .mobile-search-box, .catalog-search):has(input:focus) {
+    border-color: transparent !important;
+    background-color: color-mix(in srgb, var(--dz-field-surface), var(--color-foreground) var(--dz-field-focus-tint)) !important;
+    box-shadow: var(--dz-field-focus-glow) !important;
+  }
+  :is(.search-box, .mobile-search-box, .catalog-search):has(input:focus-visible) {
+    background-color: color-mix(in srgb, var(--dz-field-surface), var(--color-foreground) var(--dz-field-keyboard-tint)) !important;
+    box-shadow: var(--dz-field-keyboard-glow) !important;
+  }
+  :is(.search-box, .mobile-search-box, .catalog-search) :is(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']):not([type='color']):not([type='button']):not([type='submit']):not([type='reset']):not([type='image']), select, textarea):focus {
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
 
-@keyframes dz-field-neon-trace {
-  to {
-    --dz-field-trace-angle: 360deg;
+  /* Chromium autofill paints its own fill; keep the same quiet focus surface. */
+  :is(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']):not([type='color']):not([type='button']):not([type='submit']):not([type='reset']):not([type='image']), select, textarea):is(input:-webkit-autofill):focus {
+    -webkit-text-fill-color: var(--color-foreground);
+    box-shadow: inset 0 0 0 1000px var(--dz-active-field-fill),
+      var(--dz-active-field-glow) !important;
   }
 }
 
-/* Validation stays distinct from decorative cyan focus. */
-:where(input, select, textarea)[aria-invalid='true']:focus {
-  animation: none !important;
-  background-image: none !important;
-  border: 1px solid var(--color-danger-shade-90) !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-/* An unmoving fine edge still indicates focus to motion-sensitive users. */
 @media (prefers-reduced-motion: reduce) {
-  :where(
-    input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']),
-    select,
-    textarea
-  ):focus:not(
-    .dz-search input,
-    .search-box input,
-    .mobile-search-box input,
-    .catalog-search input
-  ) {
-    animation: none;
-    border-color: var(--color-info-tint-50) !important;
-    background-image: none !important;
-  }
+  :is(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']):not([type='color']):not([type='button']):not([type='submit']):not([type='reset']):not([type='image']), select, textarea) { transition: none !important; }
 }
 
-/* In forced color/high contrast modes, a system outline is more reliable
-   than masked or gradient-only focus effects. */
+/* Preserve the system's unmistakable focus indication in high contrast. */
 @media (forced-colors: active) {
-  :where(input, select, textarea):focus {
-    animation: none !important;
-    background-image: none !important;
+  :is(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']):not([type='color']):not([type='button']):not([type='submit']):not([type='reset']):not([type='image']), select, textarea):focus {
     border: 1px solid Highlight !important;
     outline: 2px solid Highlight !important;
     outline-offset: 2px;
@@ -127,11 +85,6 @@
 :is(.storefront, .auth-page, .dzadmin-app) :is(a, button, summary):focus-visible {
   outline: 2px solid var(--dz-keyboard-focus);
   outline-offset: 3px;
-}
-:is(.support-form, .auth-form, .account-content, .dz-checkout-form)
-  :is(input:not([type='checkbox']):not([type='radio']), select, textarea):focus-visible {
-  outline: 2px solid var(--dz-keyboard-focus) !important;
-  outline-offset: 3px !important;
 }
 
 /* Consistent friendly radii for user-facing inputs without redesigning navigation. */
@@ -706,7 +659,7 @@
   }
 
   /* Fallback: draw a theme-colored chevron with CSS, while the platform still
-     owns the option popup. A stationary focus edge keeps the arrow visible. */
+     owns the option popup. Focus only changes the fill, preserving this arrow. */
   @supports not ((appearance: base-select) and selector(select::picker(select))) {
     :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']) {
       appearance: none;
@@ -723,14 +676,6 @@
     }
     :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']):dir(rtl) {
       --dz-select-chevron-position: left 14px center, left 20px center;
-    }
-    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']):focus {
-      animation: none !important;
-      border-color: var(--color-info-tint-50) !important;
-      background-image: var(--dz-select-chevron) !important;
-    }
-    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1'])[aria-invalid='true']:focus {
-      border-color: var(--color-danger) !important;
     }
     select option:checked {
       background-color: var(--color-primary-shade-30);

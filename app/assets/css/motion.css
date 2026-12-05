@@ -149,7 +149,6 @@
 .dz-header-nav > nav a[aria-current='page']::after,
 .dz-footer nav a:hover::after { transform: scaleX(1); }
 .dz-search { transition: border-color 200ms, box-shadow 200ms; }
-.dz-search:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14.12%, transparent), 0 0 24px color-mix(in srgb, var(--color-primary) 8.63%, transparent); }
 .dz-search input { transition: color 160ms ease; }
 @keyframes dz-menu-open {
   from { opacity: 0; transform: translate3d(0, -9px, 0) scale(.985); filter: blur(4px); }

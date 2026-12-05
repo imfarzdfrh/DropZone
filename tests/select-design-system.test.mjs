@@ -17,7 +17,9 @@ test('single selects share a themed native picker and logical chevron spacing', 
   assert.match(design, /:dir\(rtl\)\s*\{[^}]*left 14px center/);
   assert.match(design, /right 14px center/);
   assert.match(design, /prefers-reduced-motion: reduce/);
-  assert.match(design, /\[aria-invalid='true'\]:focus\s*\{[^}]*border-color: var\(--color-danger\)/);
+  assert.doesNotMatch(design, /:focus\s*\{[^}]*border-color:/);
+  assert.match(design, /background-image: var\(--dz-select-chevron\) !important/);
+  assert.match(css, /\[aria-invalid='true'\]:focus\s*\{[^}]*--dz-field-danger-glow/);
 });
 
 test('native label and model bindings stay intact in shared and live catalog selects', () => {
