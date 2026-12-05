@@ -96,6 +96,7 @@ async function cancel(){
           <p v-if="order.shipping">ارسال استعلامی به {{ order.shipping.province }} / {{ order.shipping.city }} · {{ order.shipping.carrier_name }} / {{ order.shipping.service_name }} · {{ money(order.shipping_toman) }}</p>
           <strong class="text-xl">جمع آزمایشی: {{ money(order.total_toman) }}</strong>
           <OperationalPaymentSimulation :key="order.id" :order-id="order.id" :total="order.total_toman" :active="order.status==='pending_payment' && order.hold_valid && remaining>0" />
+          <OperationalDigitalDeliveryPreview :key="'digital-preview:'+order.id" :order-id="order.id" :active="order.status==='pending_payment' && order.hold_valid && remaining>0 && !loading" />
           <Button v-if="order.status==='pending_payment'" type="button" :disabled="loading" variant="danger" @click="cancel">لغو رزرو آزمایشی</Button>
         </section>
       </template>
