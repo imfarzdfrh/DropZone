@@ -54,6 +54,7 @@ onMounted(() => { void load() })
       </div>
       <div class="dzadmin-actions">
         <NuxtLink to="/admin/orders/reservations" class="dzadmin-button secondary">پایش رزرو موجودی</NuxtLink>
+        <NuxtLink to="/admin/orders/payment-reconciliation" class="dzadmin-button secondary">تطبیق پرداخت آزمایشی</NuxtLink>
       <button type="button" class="dzadmin-button secondary" :disabled="loading" @click="load">به‌روزرسانی فهرست</button>
       </div>
     </div>
