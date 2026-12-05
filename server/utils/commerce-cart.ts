@@ -55,13 +55,15 @@ function cartSchemaFailure(error: unknown): never {
   throw error
 }
 
-export async function cartSession(event: H3Event, sql: CartSql, create = false): Promise<string | null> {
+// The ownership lookup and every subsequent cart read/write must share one transaction.
+// Lock the matching row while its ownership predicate is still true.
+export async function cartSession(event: H3Event, sql: postgres.TransactionSql, create = false): Promise<string | null> {
   try {
     const customer = await currentCustomer(event, sql)
     if (customer) {
       const [owned] = await sql`
         SELECT id::text AS id FROM commerce_cart_sessions
-        WHERE customer_id = ${customer.id}::uuid LIMIT 1
+        WHERE customer_id = ${customer.id}::uuid LIMIT 1 FOR UPDATE
       `
       if (owned) return String(owned.id)
       if (!create) return null
@@ -79,7 +81,8 @@ export async function cartSession(event: H3Event, sql: CartSql, create = false):
     if (cookie && TOKEN_RE.test(cookie)) {
       const [existing] = await sql`
         SELECT id::text AS id FROM commerce_cart_sessions
-        WHERE token_hash = ${tokenHash(cookie)} AND customer_id IS NULL AND expires_at > now() LIMIT 1
+        WHERE token_hash = ${tokenHash(cookie)} AND customer_id IS NULL AND expires_at > clock_timestamp()
+        LIMIT 1 FOR UPDATE
       `
       if (existing) return String(existing.id)
     }
@@ -146,7 +149,7 @@ export async function cartSnapshot(sql: CartSql, cartId: string | null) {
         unit_price_toman: unitPrice,
         line_total_toman: (BigInt(unitPrice) * BigInt(quantity)).toString(),
         available_units: availableUnits,
-        is_available: Boolean(row.is_active) && quantity <= availableUnits,
+        is_available: Boolean(row.is_active) && BigInt(unitPrice) > 0n && quantity <= availableUnits,
       }
     })
     const subtotal = items.reduce((sum, item) => sum + BigInt(item.line_total_toman), BigInt(0))
