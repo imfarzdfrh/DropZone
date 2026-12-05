@@ -73,7 +73,7 @@ const statusText = (value: string) => customerOrderStatusText(value, locale.valu
 .dz-orders-v2-order-heading { display: grid; gap: 6px; }
 .dz-orders-v2-order-heading strong { font-size: 16px; }
 .dz-orders-v2-order-heading time { color: var(--color-info); font-size: 12px; }
-.dz-orders-v2-order-bottom { margin-top: 17px; }
+.dz-orders-v2-order-bottom { margin-top: 22px; }
 .dz-orders-v2-order-bottom > span { color: var(--color-info); font-size: 13px; }
 .dz-orders-v2-order-bottom b { color: var(--color-primary-tint-75); font-weight: 750; }
 .dz-orders-v2-status { border: 1px solid var(--color-primary-shade-45); background: color-mix(in srgb, var(--color-primary-shade-45) 18.82%, transparent); border-radius: 999px; color: var(--color-primary-tint-75); padding: 7px 12px; font-size: 12px; font-weight: 750; }

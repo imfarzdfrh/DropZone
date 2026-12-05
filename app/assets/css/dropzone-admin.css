@@ -7,7 +7,7 @@
 .dzadmin-mark { width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--color-primary-shade-90); border-radius:14px; color:var(--color-background); font-size:24px;font-weight:1000;background:linear-gradient(135deg,var(--color-primary-tint-75),var(--color-primary));box-shadow:0 8px 25px color-mix(in srgb, var(--color-primary) 14.12%, transparent); }
 .dzadmin-logo small { display:block; font-size:10px; letter-spacing:2px; color:var(--da-muted); margin-top:4px; }
 .dzadmin-sidebar-label { font-size:11px;color:var(--color-info-shade-75);letter-spacing:2px;margin:0 13px 8px; }
-.dzadmin-nav { display:flex;flex-direction:column;gap:6px; }
+.dzadmin-nav { display:flex;flex-direction:column;gap:10px; }
 .dzadmin-nav a { border-radius:13px;min-height:45px;text-decoration:none;display:flex;align-items:center;gap:11px;padding:11px 13px; color:var(--color-muted); font-size:14px;font-weight:650; transition:background .18s,color .18s,transform .18s; }
 .dzadmin-nav a:hover {color:var(--color-white);background:color-mix(in srgb, var(--color-white) 6.67%, transparent);transform:translateX(-2px)}
 .dzadmin-nav a.router-link-active { background:linear-gradient(90deg,color-mix(in srgb, var(--color-primary-tint-25) 12.55%, transparent),color-mix(in srgb, var(--color-primary-tint-25) 3.92%, transparent));color:var(--color-primary-tint-75);border:1px solid color-mix(in srgb, var(--color-primary-tint-25) 18.82%, transparent); }
@@ -18,8 +18,8 @@
 }
 .dzadmin-profile strong {display:block;font-size:13px;}
 .dzadmin-profile small {font-size:11px;color:var(--da-muted);overflow-wrap:anywhere;}
-.dzadmin-main {min-width:0;flex:1;padding:31px clamp(16px,3.4vw,52px) 90px; max-width:1650px;margin:0 auto;}
-.dzadmin-topline {display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:30px;}
+.dzadmin-main {min-width:0;flex:1;padding:40px clamp(16px,3.4vw,52px) 100px; max-width:1650px;margin:0 auto;}
+.dzadmin-topline {display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:38px;}
 .dzadmin-topline p {margin:0;font-size:12px;color:var(--color-info-shade-90);}
 .dzadmin-topline a {color:var(--color-primary-tint-50);text-decoration:none;font-size:13px;}
 .dzadmin-kicker {font-size:12px!important;color:var(--color-primary-tint-25)!important;letter-spacing:2px;margin:0 0 10px!important;font-weight:750;}
@@ -29,17 +29,17 @@
 .dzadmin-card {background:var(--dz-panel-background);border:1px solid var(--dz-panel-border);border-radius:19px;padding:24px;box-shadow:var(--dz-panel-shadow);}
 .dzadmin-card h2 {margin:0 0 18px;font-size:17px;font-weight:850;}
 .dzadmin-card p {line-height:1.75;}
-.dzadmin-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
+.dzadmin-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;}
 .dzadmin-stat {padding:22px;border-radius:18px;border:1px solid var(--dz-panel-border);background:var(--dz-panel-background);min-width:0;
   box-shadow: var(--dz-panel-shadow);
 }
 .dzadmin-stat .dzadmin-stat-value {font-size:clamp(25px,3vw,38px);font-weight:900;color:var(--color-white);direction:ltr;text-align:right;margin:12px 0 4px;}
 .dzadmin-stat span {font-size:13px;color:var(--color-muted);}
 .dzadmin-stat small {font-size:11px;color:var(--color-info-shade-75);}
-.dzadmin-split {display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start;}
-.dzadmin-columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
-.dzadmin-form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
-.dzadmin-field {display:flex;flex-direction:column;gap:8px;min-width:0;}
+.dzadmin-split {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:26px;align-items:start;}
+.dzadmin-columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}
+.dzadmin-form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}
+.dzadmin-field {display:flex;flex-direction:column;gap:10px;min-width:0;}
 .dzadmin-field.wide {grid-column:1/-1;}
 .dzadmin-field label {font-size:12px;color:var(--color-muted);font-weight:750;}
 .dzadmin-field input,.dzadmin-field select,.dzadmin-field textarea,.dzadmin-search {width:100%;min-height:46px;outline:none;border:1px solid var(--color-border);border-radius:12px;background:var(--color-background);color:var(--color-white);padding:11px 13px;font:inherit;font-size:14px;transition:border-color .2s,box-shadow .2s;}
@@ -47,7 +47,7 @@
 .dzadmin-field input:focus,.dzadmin-field select:focus,.dzadmin-field textarea:focus,.dzadmin-search:focus {border-color:var(--color-primary-tint-25);box-shadow:0 0 0 3px color-mix(in srgb, var(--color-primary-tint-25) 8.63%, transparent);}
 .dzadmin-field input::placeholder,.dzadmin-field textarea::placeholder,.dzadmin-search::placeholder {color:var(--color-info-shade-60);}
 .dzadmin-field input[dir=ltr],.dzadmin-field textarea[dir=ltr] {text-align:left;}
-.dzadmin-actions {display:flex;gap:11px;flex-wrap:wrap;align-items:center;}
+.dzadmin-actions {display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
 .dzadmin-note {font-size:12px;color:var(--color-info-shade-90);line-height:1.9;}
 .dzadmin-notice {padding:13px 15px;border-radius:12px;background:color-mix(in srgb, var(--color-danger-shade-15) 25.88%, transparent);border:1px solid color-mix(in srgb, var(--color-danger-shade-60) 46.67%, transparent);color:var(--color-danger-tint-25);font-size:13px;margin:15px 0;}
 .dzadmin-success {padding:13px 15px;border-radius:12px;background:color-mix(in srgb, var(--color-success-shade-30) 29.02%, transparent);border:1px solid color-mix(in srgb, var(--color-success-shade-75) 47.84%, transparent);color:var(--color-success-tint-75);font-size:13px;margin:15px 0;}
@@ -55,7 +55,7 @@
 .dzadmin-badge.active {background:color-mix(in srgb, var(--color-success-shade-30) 29.02%, transparent);color:var(--color-success-tint-50);border-color:var(--color-success-shade-60);}
 .dzadmin-badge.draft {background:color-mix(in srgb, var(--color-primary-shade-30) 33.33%, transparent);color:var(--color-primary-tint-75);border-color:var(--color-primary-shade-60);}
 .dzadmin-badge.archived {color:var(--color-muted);}
-.dzadmin-table-wrap {width:100%;overflow-x:auto;}
+.dzadmin-table-wrap {width:100%;min-width:0;max-width:100%;overflow-x:auto;}
 .dzadmin-table {width:100%;border-collapse:collapse;text-align:right;min-width:700px;}
 .dzadmin-table th {font-size:11px;letter-spacing:.5px;color:var(--color-info-shade-90);font-weight:750;padding:13px 10px;border-bottom:1px solid var(--color-border);}
 .dzadmin-table td {font-size:13px;color:var(--color-foreground);padding:14px 10px;border-bottom:1px solid var(--color-raised);vertical-align:middle;}
@@ -67,11 +67,11 @@
 .dzadmin-product-thumb img {width:100%;height:100%;object-fit:contain;}
 .dzadmin-product strong {display:block;max-width:250px;}
 .dzadmin-product small {display:block;color:var(--color-info-shade-75);direction:ltr;text-align:right;margin-top:4px;}
-.dzadmin-toolbar {display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:19px;}
+.dzadmin-toolbar {display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:26px;}
 .dzadmin-toolbar .dzadmin-search {max-width:330px;flex:1 1 180px;}
 .dzadmin-toolbar select {min-height:46px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-background);color:var(--color-foreground);padding:0 13px;font:inherit;font-size:13px;}
 .dzadmin-mobile-logout {display:none;}
-.dzadmin-spacer {height:18px;}
+.dzadmin-spacer {height:28px;}
 .dzadmin-divider {height:1px;background:var(--da-border);border:0;margin:22px 0;}
 .dzadmin-empty {padding:42px 12px;text-align:center;color:var(--da-muted);line-height:2;}
 .dzadmin-login {min-height:100vh;display:grid;place-items:center;direction:rtl;padding:20px;background:radial-gradient(circle at 50% 10%,color-mix(in srgb, var(--color-primary-shade-60) 17.65%, transparent) 0,transparent 38%),radial-gradient(circle at 3% 95%,color-mix(in srgb, var(--color-info-shade-15) 29.02%, transparent) 0,transparent 40%),var(--color-background);}
@@ -79,7 +79,7 @@
 .dzadmin-login-panel .dzadmin-logo {margin-bottom:35px;}
 .dzadmin-login-panel h1 {font-size:26px;margin:0 0 10px;}
 .dzadmin-login-panel p {font-size:13px;color:var(--color-neutral-80);line-height:1.9;margin:0 0 25px;}
-.dzadmin-stack {display:grid;gap:17px;}
+.dzadmin-stack {display:grid;gap:24px;}
 .dzadmin-login-panel .dzadmin-button {width:100%;margin-top:5px;}
 @media (max-width:1080px){.dzadmin-grid {grid-template-columns:repeat(2,minmax(0,1fr));}.dzadmin-split {grid-template-columns:1fr;}}
 @media (max-width:750px){.dzadmin-app {display:block;}.dzadmin-sidebar {width:100%;height:auto;min-height:0;position:relative;border-left:0;border-bottom:1px solid var(--da-border);padding:13px 18px;gap:13px;}.dzadmin-logo {font-size:15px;}.dzadmin-mark {width:35px;height:35px;font-size:18px;}.dzadmin-sidebar-label,.dzadmin-sidebar-bottom {display:none;}.dzadmin-mobile-logout {display:inline-flex;}.dzadmin-nav {flex-direction:row;overflow:auto;gap:6px;}.dzadmin-nav a {padding:8px 10px;min-height:40px;white-space:nowrap;font-size:12px;}.dzadmin-nav-icon {font-size:15px;width:18px;}.dzadmin-main {padding:24px 14px 50px;}.dzadmin-form-grid,.dzadmin-columns {grid-template-columns:1fr;}.dzadmin-card {padding:18px;}}
@@ -94,7 +94,7 @@
 .dzadmin-row-actions {white-space:nowrap;}
 .dzadmin-row-actions .dzadmin-button {margin-inline-end:10px;}
 .dzadmin-pagination {justify-content:space-between;margin-top:22px;}
-.dzadmin-media {display:grid;gap:17px;}
+.dzadmin-media {display:grid;gap:24px;}
 .dzadmin-media-header {display:flex;align-items:start;justify-content:space-between;gap:18px;}
 .dzadmin-media-title {font-size:15px;font-weight:850;color:var(--da-text);}
 .dzadmin-media-title small {font-size:12px;font-weight:600;color:var(--da-muted);}
@@ -108,7 +108,7 @@
 .dzadmin-media-drop .dzadmin-button {margin-top:5px;position:relative;overflow:hidden;}
 .dzadmin-media-file {position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;cursor:pointer;}
 .dzadmin-media-file:disabled {cursor:not-allowed;}
-.dzadmin-gallery-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(174px,1fr));gap:13px;}
+.dzadmin-gallery-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,174px),1fr));gap:18px;}
 .dzadmin-gallery-item {padding:10px;min-width:0;border:1px solid var(--dz-panel-border);background:var(--dz-panel-background);border-radius:15px;display:flex;flex-direction:column;gap:9px;
   box-shadow: var(--dz-panel-shadow);
 }
@@ -116,7 +116,7 @@
 .dzadmin-gallery-preview img {width:100%;height:100%;object-fit:contain;padding:10px;}
 .dzadmin-gallery-cover {position:absolute;bottom:7px;right:7px;padding:5px 8px;border:1px solid color-mix(in srgb, var(--color-primary-tint-25) 37.65%, transparent);border-radius:8px;background:color-mix(in srgb, var(--color-raised) 92.16%, transparent);color:var(--color-primary-tint-75);font-size:10px;font-weight:800;}
 .dzadmin-gallery-image-error {padding:12px;text-align:center;font-size:11px;color:var(--da-muted);}
-.dzadmin-gallery-actions {display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.dzadmin-gallery-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .dzadmin-media-link {font-size:11px;color:var(--color-primary-tint-75);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;}
 .dzadmin-gallery-link {display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 .dzadmin-gallery-link input {flex:1 1 260px;min-width:0;min-height:44px;background:var(--color-background);border:1px solid var(--color-info-shade-30);border-radius:12px;color:var(--da-text);padding:10px 12px;}
@@ -128,3 +128,11 @@
 .dzadmin-suggested-photo-preview {width:110px;aspect-ratio:1;border-radius:12px;background:var(--color-background);display:grid;place-items:center;overflow:hidden;font-size:11px;color:var(--da-muted);text-align:center;}
 .dzadmin-suggested-photo-preview img {width:100%;height:100%;object-fit:contain;}
 @media (max-width:550px) {.dzadmin-suggested-photo {grid-template-columns:1fr;}.dzadmin-suggested-photo-preview {width:100%;max-width:160px;}.dzadmin-row-actions .dzadmin-button {margin-block:3px;}}
+
+@media (max-width:750px) {
+  .dzadmin-form-grid,.dzadmin-columns {gap:20px;}
+  .dzadmin-stack {gap:20px;}
+  .dzadmin-topline {flex-wrap:wrap;}
+  .dzadmin-toolbar .dzadmin-search {max-width:100%;min-width:0;}
+  .dzadmin-field select {min-width:0;}
+}

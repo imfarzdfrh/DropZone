@@ -226,7 +226,8 @@ onMounted(() => {
  .dz-live-preview-item { flex-wrap: wrap; }
  .dz-live-preview-item-copy { flex: 1 1 calc(100% - 100px); }
  .dz-live-preview-line-price { width: 100%; text-align: end; }
- .dz-live-preview-panel { padding: 15px; }
+ .dz-live-preview-panel { padding: 18px; }
+ .dz-live-preview, .dz-live-preview-layout { gap: 24px; }
  .dz-live-preview-sum { flex-wrap: wrap; }
 }
 @media(prefers-reduced-motion: reduce) { .dz-live-preview * { scroll-behavior: auto; transition: none; } }
