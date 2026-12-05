@@ -3,12 +3,12 @@ import { createError } from 'h3'
 import type postgres from 'postgres'
 import { catalogApprovalSnapshot, latestCatalogApproval } from './catalog-approval'
 import { summarizeShipment, type ShipmentPackageLine } from './shipment-summary'
+import { validCarrierFee, validCarrierText } from './carrier-rate'
 
 type Sql = postgres.Sql | postgres.TransactionSql
 type Tx = postgres.TransactionSql
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i
 const KEY = /^[A-Za-z0-9_-]{16,72}$/
-const FEE = /^(0|[1-9][0-9]{0,7})$/
 
 export function requireShippingQuotesEnabled() {
   if (process.env.DROPZONE_SHIPPING_QUOTES_ENABLED !== 'true') {
@@ -26,13 +26,12 @@ export function shippingKey(value: unknown): string {
   return value
 }
 export function shippingField(value: unknown, name: string, min: number, max: number): string {
-  if (typeof value !== 'string' || value.trim().length < min ||
-    value.trim().length > max || [...value].some(char => char.charCodeAt(0) < 32))
+  if (!validCarrierText(value, min, max))
     throw createError({ statusCode: 400, statusMessage: 'Invalid '+name })
   return value.trim()
 }
 export function shippingPrice(value: unknown): string {
-  if (typeof value !== 'string' || !FEE.test(value) || BigInt(value) > 20000000n)
+  if (!validCarrierFee(value))
     throw createError({ statusCode: 400, statusMessage: 'Invalid shipping fee in toman' })
   return value
 }
