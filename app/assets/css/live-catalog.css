@@ -156,7 +156,6 @@
 .dz-live-cart-summary h2 { margin: 0 0 10px; font-size: 26px; }
 .dz-live-cart-summary-row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; flex-wrap: wrap; }
 .dz-live-cart-summary-row strong { color: #ffce89; }
-.dz-live-cart-summary .dz-live-card-action:disabled { opacity: .55; cursor: not-allowed; }
 .dz-live-cart-warning { border: 1px solid #c77954; background: #66382b44; padding: 12px; color: #ffcfad; border-radius: 10px; }
 .dz-live-cart-success { padding: 12px; border: 1px solid #428163; border-radius: 9px; color: #b2efcb; }
 .dz-live-cart-success a, .dz-live-cart-continue { color: #efac49; text-decoration: underline; text-underline-offset: 3px; }

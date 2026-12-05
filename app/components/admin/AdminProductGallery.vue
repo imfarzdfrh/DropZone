@@ -1,8 +1,8 @@
 <script setup lang="ts">
-const uploadInput = ref<HTMLInputElement | null>(null);
-
 import { MAX_PRODUCT_IMAGES } from '~/utils/productMediaClient'
 import { curatedPhoto } from '~/utils/curatedProductImages'
+
+const uploadInput = ref<HTMLInputElement | null>(null)
 
 const api = useCommerceApi()
 const props = withDefaults(defineProps<{

@@ -254,7 +254,7 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-info small { opacity:.7; }
 .dzcx .dzcx-info .dz-live-stock { font-size:12px; }
 .dzcx .dz-live-cart-quantity.dzcx-quantity { width:max-content; display:flex; flex-wrap:nowrap; gap:0; margin:0; border:1px solid #35515c; border-radius:8px; overflow:hidden; background:#102331; }
-.dzcx .dzcx-quantity button { min-width:44px; min-height:44px; border:0; border-radius:0; background:#1d3545; color:#ecffff; padding:0; }
+.dzcx .dzcx-quantity button { border: 0; border-radius: 0; }
 .dzcx .dzcx-quantity strong { min-width:32px; font-size:14px; text-align:center; }
 .dzcx .dz-live-cart-pricing.dzcx-pricing {
   display:grid;
@@ -281,9 +281,6 @@ async function quantity(variantId: string, next: number) {
 }
 .dzcx .dzcx-pricing strong small { font-size:11px; font-weight:500; color:#a6c3cc; }
 .dzcx .dzcx-pricing > small,.dzcx .dzcx-pricing del { font-size:11px; color:#9bb1c0; }
-.dzcx .dz-live-cart-remove.dzcx-remove { min-width:40px; height:40px; display:grid; place-items:center; border:1px solid #345260; border-radius:9px; background:#152a38; color:#c1d5df; padding:0; cursor:pointer; }
-.dzcx .dzcx-remove:hover { color:#ffabab; border-color:#c76666; }
-.dzcx .dzcx-remove:disabled { opacity:.45; cursor:not-allowed; }
 .dzcx .dz-live-cart-summary.dzcx-summary { display:grid; gap:12px; position:sticky; top:16px; }
 .dzcx .dz-live-cart-summary-row { padding:15px 0; border-top:1px solid #28414d; font-size:13px; color:#c3d5de; flex-wrap:wrap; }
 .dzcx .dz-live-cart-summary-row strong { color:#e8f8fd; font-size:14px; }
@@ -316,7 +313,6 @@ async function quantity(variantId: string, next: number) {
 .dzcx .dzcx-rec-desc { display:grid; gap:6px; min-width:0; flex:1; }
 .dzcx .dzcx-rec-desc a { font-size:12px; font-weight:750; overflow-wrap:anywhere; }
 .dzcx .dzcx-rec-desc small { font-size:10px; color:#a0d3db; }
-.dzcx .dzcx-review-link:active { filter: brightness(.95); }
 @media (max-width:1200px) {
   .dzcx .dzcx-layout { grid-template-columns:minmax(0,1fr) minmax(255px,.7fr); gap:13px; }
   .dzcx .dzcx-rec-grid { grid-template-columns:1fr; }

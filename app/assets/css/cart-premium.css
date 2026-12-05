@@ -117,8 +117,7 @@
 .dzc-page .dzc-product-detail small { display: block; color: #92a9ba; font-size: 12px; line-height: 1.6; }
 .dzc-page .dzc-category { display: inline-block; padding: 4px 8px; border: 1px solid #2b5064; border-radius: 8px; color: #8bcfed; font-size: 11px; margin-top: 8px; }
 .dzc-page .dzc-quantity { display: flex; align-items: center; justify-content: center; border: 1px solid #354657; border-radius: 10px; width: max-content; overflow: hidden; background: #111f2c; }
-.dzc-page .dzc-quantity .ui-button { min-height: 40px; min-width: 35px; width: 35px; padding: 0; border: 0; border-radius: 0; background: #1b3040; color: #e3fbfd; }
-.dzc-page .dzc-quantity .ui-button:disabled { opacity: .4; }
+.dzc-page .dzc-quantity .ui-button { border: 0; border-radius: 0; }
 .dzc-page .dzc-quantity > span { min-width: 34px; text-align: center; color: #fff; font: 700 14px system-ui, sans-serif; }
 .dzc-page .dzc-line-price { display: grid; min-width: 0; gap: 8px; justify-items: start; }
 .dzc-page .dzc-line-price strong { color: #f0f6ff; font-size: 17px; white-space: nowrap; }
@@ -171,7 +170,6 @@
 .dzc-page .dzc-empty .store-icon { color: var(--dzc-cyan); }
 .dzc-page .dzc-empty h3 { margin: 0; font-size: 21px; }
 .dzc-page .dzc-empty p { margin: 0 0 4px; color: #a8bdc9; font-size: 14px; }
-.dzc-page .dzc-hero .ui-button:hover, .dzc-page .dzc-checkout:hover { filter: brightness(1.07); }
 @media (max-width: 1180px) {
   .dzc-page .dzc-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, .7fr); }
   .dzc-page .dzc-tablehead, .dzc-page .dzc-line { grid-template-columns: minmax(0, 1fr) 110px minmax(120px, .7fr) 44px; column-gap: 16px; row-gap: 16px; }

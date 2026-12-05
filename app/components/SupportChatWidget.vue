@@ -91,14 +91,14 @@ watch(
               <span>{{ t('Email-based support') }}</span>
             </div>
           </div>
-          <button
+          <Button
             type="button"
             class="dz-chat-close"
             :aria-label="t('Close support chat')"
             @click="closePanel"
-          >
+           variant="ghost" size="icon">
             <X :size="20" aria-hidden="true" />
-          </button>
+          </Button>
         </header>
 
         <div class="dz-chat-content">
@@ -142,11 +142,11 @@ watch(
             <NuxtLink to="/support" class="dz-chat-help-link" @click="isOpen = false">
               {{ t('Help center') }}
             </NuxtLink>
-            <button class="dz-chat-send" type="submit" :disabled="!message.trim() || !supportAvailable">
+            <Button class="dz-chat-send" type="submit" :disabled="!message.trim() || !supportAvailable" variant="primary" size="sm">
               <Mail :size="17" aria-hidden="true" />
               {{ t('Open email') }}
               <Send :size="15" aria-hidden="true" />
-            </button>
+            </Button>
           </div>
           <p v-if="statusMessage" class="dz-chat-status" role="status">{{ statusMessage }}</p>
           <p class="dz-chat-disclaimer">
@@ -435,23 +435,7 @@ watch(
   color: #a9bec9;
   font-size: 12px;
 }
-.dz-chat-close {
-  display: grid;
-  place-items: center;
-  flex: 0 0 38px;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  background: transparent;
-  color: #ccd6de;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  cursor: pointer;
-}
-.dz-chat-close:hover {
-  background: #2c3d49;
-  color: #fff;
-}
+.dz-chat-close { flex-shrink: 0; }
 .dz-chat-content {
   min-height: 0;
   overflow-y: auto;
@@ -563,28 +547,6 @@ watch(
 }
 .dz-chat-help-link:hover {
   color: #5bf5e5;
-}
-.dz-chat-send {
-  min-height: 42px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 9px 14px;
-  border: 0;
-  border-radius: 10px;
-  color: #182029;
-  background: linear-gradient(125deg, #f5c576, #eda343);
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.dz-chat-send:hover:not(:disabled) {
-  filter: brightness(1.08);
-}
-.dz-chat-send:disabled {
-  opacity: 0.46;
-  cursor: not-allowed;
 }
 .dz-chat-status,
 .dz-chat-disclaimer {

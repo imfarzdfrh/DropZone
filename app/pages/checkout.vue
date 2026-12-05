@@ -76,7 +76,7 @@ useSeoMeta({
       <section v-else-if="!lines.length" class="dz-checkout-notice" role="status">
         <h2>{{ L('Your cart is empty', 'سبد خریدت خالیه') }}</h2>
         <p>{{ L('Add products to your cart to continue.', 'برای ادامه، چند محصول به سبد خرید اضافه کن.') }}</p>
-        <NuxtLink to="/shop">{{ L('Explore products', 'مشاهده محصولات') }}</NuxtLink>
+        <Button to="/shop" variant="primary">{{ L('Explore products', 'مشاهده محصولات') }}</Button>
       </section>
       <div v-else class="dz-checkout-layout">
         <section class="dz-checkout-panel">
@@ -157,8 +157,6 @@ useSeoMeta({
 .dz-checkout-fields .wide { grid-column:1/-1; }
 .dz-checkout-fields input,.dz-checkout-fields textarea { width:100%; min-width:0; border:1px solid #435469; border-radius:10px; background:#0e1722; color:#fff; padding:13px 14px; outline:none; font:inherit; }
 .dz-checkout-fields input:focus,.dz-checkout-fields textarea:focus { border-color:#ff9d55; box-shadow:0 0 0 3px #ff9d551a; }
-.dz-checkout-notice a { display:inline-flex; justify-content:center; align-items:center; min-height:46px; border-radius:9px; padding:11px 22px; font-weight:800; cursor:pointer; }
-.dz-checkout-notice a { background:linear-gradient(120deg,#fa8b35,#ffc17c); color:#191411; border:0; }
 .dz-checkout-secondary { margin:15px 0; }
 .dz-checkout-error { color:#ffb6b6!important; }
 .dz-checkout-digital { background:#122e36; border:1px solid #315966; color:#b1dfe6; padding:15px; border-radius:10px; line-height:1.8; margin:22px 0; }
@@ -173,7 +171,7 @@ useSeoMeta({
 .dz-checkout-review dl { margin:26px 0; display:grid; gap:16px; }
 .dz-checkout-review dl div { display:grid; grid-template-columns:120px minmax(0,1fr); gap:12px; border-bottom:1px solid #374556; padding-bottom:12px; }
 .dz-checkout-review dt { color:#9eafc0; }.dz-checkout-review dd { margin:0; overflow-wrap:anywhere; }
-.dz-checkout-notice { max-width:680px; }.dz-checkout-notice a { margin-top:20px; }
+.dz-checkout-notice { max-width:680px; }.dz-checkout-notice .ui-button { margin-top:20px; }
 @media (max-width:880px) { .dz-checkout-layout { grid-template-columns:1fr; }.dz-checkout-summary { order:-1; } }
 @media (max-width:520px) {
   .dz-checkout-line { flex-wrap:wrap; }

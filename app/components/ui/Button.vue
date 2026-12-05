@@ -95,6 +95,8 @@ defineExpose({
     ref="element"
     :to="to && !isDisabled ? to : undefined"
     :class="buttonClasses"
+    :data-variant="variant"
+    :data-size="size"
     :disabled="isDisabled || undefined"
     :type="to && !isDisabled ? undefined : type"
     :aria-busy="loading ? 'true' : undefined"
@@ -123,6 +125,19 @@ defineExpose({
 </template>
 
 <style scoped>
+/* Native button/link resets are unlayered; keep these semantic visual tokens
+   here so Tailwind's layered utilities cannot be overridden by those resets. */
+.ui-button {
+  font-family: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ui-button[data-size='sm'] { font-size: 0.875rem; }
+.ui-button[data-size='md'], .ui-button[data-size='lg'] { font-size: 1rem; }
+.ui-button[data-variant='primary'] { color: var(--color-primary-foreground); }
+.ui-button[data-variant='secondary'], .ui-button[data-variant='ghost'] { color: var(--color-foreground); }
+.ui-button[data-variant='outline'] { color: var(--color-primary); }
+.ui-button[data-variant='danger'] { color: var(--color-red-300, #fca5a5); }
 .ui-button-content {
   width: 100%;
   min-width: 0;

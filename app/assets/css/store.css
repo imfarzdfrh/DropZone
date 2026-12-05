@@ -472,9 +472,6 @@ bdi {
   gap: 8px;
   flex-wrap: wrap;
 }
-.dz-hero-actions .ui-button {
-  font-size: 14px;
-}
 .dz-hero-foot {
   display: flex;
   gap: 24px;
@@ -557,10 +554,7 @@ bdi {
   margin: 7px 0 0;
   font-size: 27px;
 }
-.dz-section-heading > .ui-button {
-  font-size: 13px;
-  padding-right: 0;
-}
+.dz-section-heading > .ui-button { flex-shrink: 0; }
 .dz-category-tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -718,13 +712,7 @@ bdi {
   font-size: 10px;
   color: #96a0ab;
 }
-.catalog-product-content > .ui-button {
-  margin-top: auto;
-  flex-shrink: 0;
-  min-height: 44px;
-  font-size: 13px;
-  border-color: #62605a;
-}
+.catalog-product-content > .ui-button { margin-top: auto; flex-shrink: 0; }
 .dz-demo-note {
   font-size: 12px !important;
   color: #929eaa !important;
@@ -771,9 +759,6 @@ bdi {
   max-height: 270px;
   object-fit: contain;
   transform: rotate(12deg);
-}
-.dz-digital-banner .ui-button {
-  font-size: 14px;
 }
 .dz-breadcrumb {
   display: flex;
@@ -870,10 +855,7 @@ bdi {
   font-size: 13px !important;
   padding: 0 9px;
 }
-.dz-filters > .ui-button {
-  align-self: end;
-  font-size: 12px;
-}
+.dz-filters > .ui-button { align-self: end; }
 .dz-empty {
   padding: 50px 24px;
   text-align: center;
@@ -981,9 +963,6 @@ bdi {
 .auth-checkbox {
   min-height: 44px;
 }
-.auth-submit {
-  min-height: 48px;
-}
 .account-sidebar nav a {
   min-height: 46px;
 }
@@ -1041,10 +1020,6 @@ bdi {
   }
   .dz-hero-actions {
     gap: 4px;
-  }
-  .dz-hero-actions .ui-button {
-    font-size: 13px;
-    padding-inline: 12px;
   }
   .dz-hero-foot {
     font-size: 8px;
@@ -1197,9 +1172,6 @@ bdi {
   .dz-hero-foot {
     font-size: 9px;
   }
-  .dz-hero-actions .ui-button {
-    font-size: 14px;
-  }
   .dz-service-strip {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -1249,11 +1221,6 @@ bdi {
   .catalog-product-price > bdi {
     font-size: 22px;
   }
-  .catalog-product-content > .ui-button {
-    font-size: 12px;
-    padding: 8px;
-    gap: 5px;
-  }
   .catalog-product-content > .ui-button .store-icon {
     width: 16px;
   }
@@ -1277,9 +1244,6 @@ bdi {
     right: -55px;
     bottom: -60px;
     opacity: 0.35;
-  }
-  .dz-digital-banner .ui-button {
-    font-size: 13px;
   }
   .dz-breadcrumb {
     font-size: 12px;
