@@ -136,6 +136,14 @@ try {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `fa ${width} ${path}`);
+      if (path === '/cart') {
+        assert.ok(await page.locator('.dzc-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
+          'Cart panels need breathing room');
+      }
+      if (path === '/checkout' && await page.locator('.dz-checkout-layout').count()) {
+        assert.ok(await page.locator('.dz-checkout-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
+          'Checkout panels need breathing room');
+      }
       if (path === '/') {
         const spacing = await page.locator('.dz-home-category-tiles').evaluate(el => ({
           grid: parseFloat(getComputedStyle(el).columnGap),
@@ -177,6 +185,14 @@ try {
       await page.goto(base + path);
       await page.evaluate(() => document.fonts.ready);
       await checkNoOverflow(page, `en ${width} ${path}`);
+      if (path === '/cart') {
+        assert.ok(await page.locator('.dzc-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
+          'Cart panels need breathing room');
+      }
+      if (path === '/checkout' && await page.locator('.dz-checkout-layout').count()) {
+        assert.ok(await page.locator('.dz-checkout-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24,
+          'Checkout panels need breathing room');
+      }
       if (path === '/') {
         const spacing = await page.locator('.dz-home-category-tiles').evaluate(el => ({
           grid: parseFloat(getComputedStyle(el).columnGap),

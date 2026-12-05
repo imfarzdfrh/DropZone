@@ -172,14 +172,14 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.dz-live-preview { display: grid; gap: 22px; color: #e9f6f8; }
+.dz-live-preview { display: grid; gap: 30px; color: #e9f6f8; }
 .dz-live-preview-intro { padding: clamp(18px, 3vw, 30px); border: 1px solid #37767a; border-radius: 18px; background: linear-gradient(120deg, #112b38, #102029); }
 .dz-live-preview-overline { display: inline-flex; align-items: center; gap: 9px; color: #91f0df; font-size: 11px; font-weight: 800; letter-spacing: .05em; }
 .dz-live-preview-intro h2 { font-size: clamp(22px, 3vw, 32px); font-weight: 850; margin: 13px 0; }
 .dz-live-preview-intro p, .dz-live-preview-notice p { margin: 0; color: #b3cbd1; line-height: 1.85; font-size: 13px; }
-.dz-live-preview-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(270px, .85fr); align-items: start; gap: 18px; }
-.dz-live-preview-panel { min-width: 0; border: 1px solid #31545d; border-radius: 18px; background: linear-gradient(135deg, #122734, #0e1d2a); padding: clamp(16px, 2.6vw, 28px); }
-.dz-live-preview-panel h3 { margin: 0 0 20px; font-size: 19px; font-weight: 800; }
+.dz-live-preview-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(270px, .85fr); align-items: start; gap: 28px; }
+.dz-live-preview-panel { min-width: 0; border: 1px solid #31545d; border-radius: 18px; background: linear-gradient(135deg, #122734, #0e1d2a); padding: clamp(20px, 3vw, 32px); }
+.dz-live-preview-panel h3 { margin: 0 0 26px; font-size: 19px; font-weight: 800; }
 .dz-live-preview-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .dz-live-preview-panel-head > span { font-size: 12px; color: #a5cad1; }
 .dz-live-preview-item { display: flex; align-items: center; gap: 14px; border-top: 1px solid #2a4751; padding: 18px 0; }
@@ -225,7 +225,8 @@ onMounted(() => {
  .dz-live-preview-item { flex-wrap: wrap; }
  .dz-live-preview-item-copy { flex: 1 1 calc(100% - 100px); }
  .dz-live-preview-line-price { width: 100%; text-align: end; }
- .dz-live-preview-panel { padding: 15px; }
+ .dz-live-preview-panel { padding: 18px; }
+ .dz-live-preview, .dz-live-preview-layout { gap: 24px; }
  .dz-live-preview-sum { flex-wrap: wrap; }
 }
 @media(prefers-reduced-motion: reduce) { .dz-live-preview * { scroll-behavior: auto; transition: none; } }

@@ -1,10 +1,10 @@
 /* Integrated product-detail styles shared by localized demo and live catalog pages. */
 .dz-product-page { min-height:100vh; background:#0e141b; color:#f5f2ed; }
-.dz-pdp-container { max-width:1500px; margin:auto; padding:26px clamp(16px,3vw,45px) 90px; }
-.dz-pdp-breadcrumb { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px; color:#aeb8c4; font-size:13px; }
+.dz-pdp-container { max-width:1500px; margin:auto; padding:36px clamp(16px,3vw,45px) 104px; }
+.dz-pdp-breadcrumb { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:32px; color:#aeb8c4; font-size:13px; }
 .dz-pdp-breadcrumb a:hover,.dz-pdp-related-heading a:hover { color:#f8b661; }
 .dz-pdp-breadcrumb [aria-current] { color:#eee; }
-.dz-pdp-hero { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); align-items:start; gap:clamp(20px,3vw,46px); }
+.dz-pdp-hero { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); align-items:start; gap:clamp(28px,4vw,56px); }
 .dz-pdp-image { position:relative; min-height:520px; padding:65px 20px 24px; border:1px solid #334354; border-radius:18px; background:radial-gradient(ellipse at 50% 40%,#394a60,#1d2938 55%,#131d28 90%); display:flex; flex-direction:column; align-items:center; justify-content:center; }
 .dz-pdp-image img { width:min(100%,640px); height:auto; aspect-ratio:4/3; max-height:460px; object-fit:contain; filter:drop-shadow(0 24px 28px #070b16bb); }
 .dz-pdp-image small { font-size:12px; color:#aeb9c8; margin-top:auto; text-align:center; }
@@ -15,19 +15,19 @@
 .dz-pdp-lead { color:#bbc7d4; font-size:16px; line-height:1.9; }
 .dz-pdp-tags { display:flex; flex-wrap:wrap; gap:10px; margin:20px 0; }
 .dz-pdp-tags span { display:inline-flex; align-items:center; gap:7px; background:#1a2633; border:1px solid #354252; padding:9px 11px; border-radius:7px; color:#ced7e0; font-size:13px; }
-.dz-pdp-order { background:linear-gradient(140deg,#273440,#17202b); border:1px solid #495766; padding:26px; margin-top:24px; border-radius:14px; }
+.dz-pdp-order { background:linear-gradient(140deg,#273440,#17202b); border:1px solid #495766; padding:30px; margin-top:32px; border-radius:14px; }
 .dz-pdp-price { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
 .dz-pdp-price > div { display:flex; flex-direction:column; }
 .dz-pdp-price small { color:#b2c0cc; font-size:12px; }
 .dz-pdp-price strong { color:#f1b66b; font-size:clamp(27px,2.7vw,39px); font-weight:850; }
 .dz-pdp-price > span { border:1px solid #976b46; border-radius:7px; color:#f2b87f; padding:7px 9px; font-size:11px; font-weight:750; }
 .dz-pdp-order p { line-height:1.8; font-size:13px; margin:16px 0 20px; }
-.dz-pdp-actions { display:flex; gap:10px; }
+.dz-pdp-actions { display:flex; flex-wrap:wrap; gap:14px; }
 .dz-pdp-actions .ui-button:first-child { flex:1; }
 .dz-pdp-notice { display:flex; gap:10px; align-items:start; font-size:13px; margin-top:22px; line-height:1.7; }
 .dz-pdp-notice svg { flex-shrink:0; color:#f2b569; }
-.dz-pdp-content { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); align-items:start; gap:22px; margin-top:38px; }
-.dz-pdp-panel { background:#182330; border:1px solid #344251; border-radius:15px; padding:clamp(20px,2.6vw,30px); }
+.dz-pdp-content { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); align-items:start; gap:30px; margin-top:52px; }
+.dz-pdp-panel { background:#182330; border:1px solid #344251; border-radius:15px; padding:clamp(22px,3vw,36px); }
 .dz-pdp-panel h2,.dz-pdp-related h2 { font-size:clamp(23px,2.2vw,30px); font-weight:750; margin:12px 0 19px; }
 .dz-pdp-panel p { line-height:1.85; }
 .dz-pdp-specs { margin-top:20px; border:1px solid #364657; border-radius:10px; overflow:hidden; }
@@ -39,13 +39,13 @@
 .dz-pdp-no-reviews svg { margin-inline:auto; color:#f0b36d; }
 .dz-pdp-no-reviews h3 { font-size:18px; font-weight:750; margin:16px 0; }
 .dz-pdp-no-reviews p { font-size:14px; }
-.dz-pdp-related { margin-top:55px; }
+.dz-pdp-related { margin-top:72px; }
 .dz-pdp-related-heading { display:flex; align-items:end; justify-content:space-between; margin-bottom:24px; gap:14px; }
 .dz-pdp-related-heading a { font-weight:700; color:#f0b26d; }
 @media(max-width:980px) { .dz-pdp-hero,.dz-pdp-content { grid-template-columns:minmax(0,1fr); } .dz-pdp-image { min-height:410px; } }
-@media(max-width:600px) { .dz-pdp-container { padding:16px 15px 60px; } .dz-pdp-image { min-height:300px; padding:55px 14px 15px; } .dz-pdp-image img { max-height:290px; } .dz-pdp-order { padding:18px; } .dz-pdp-related-heading { flex-direction:column; align-items:start; } }
+@media(max-width:600px) { .dz-pdp-container { padding:24px 16px 76px; } .dz-pdp-image { min-height:300px; padding:55px 14px 15px; } .dz-pdp-image img { max-height:290px; } .dz-pdp-order { padding:18px; } .dz-pdp-related-heading { flex-direction:column; align-items:start; } }
 /* Live product pricing and gallery share the same premium product layout. */
-.dz-product-page .dz-live-detail { max-width: 1440px; margin: 20px auto 0; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(20px,3vw,46px); }
+.dz-product-page .dz-live-detail { max-width: 1440px; margin: 20px auto 0; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(28px,4vw,56px); }
 .dz-product-page .dz-live-detail-visual { min-height: 510px; padding: 40px 20px; background: radial-gradient(ellipse at 50% 40%,#394a60,#1d2938 55%,#131d28 90%); }
 .dz-product-page .dz-live-detail-info { padding: 10px 0; }
 .dz-product-page .dz-live-detail-info h1 { font-size: clamp(30px,3.1vw,48px); font-weight: 800; margin: 16px 0; }
@@ -235,4 +235,15 @@
   .dz-gallery-prev-enter-active,.dz-gallery-prev-leave-active,
   .dz-product-page .dz-gallery-arrow,.dz-product-page .dz-gallery-thumb,
   .dz-product-page .dz-gallery-zoom-hint {transition:none!important;transform:none!important;}
+}
+
+/* DZ-02: separate sections without changing gallery geometry. */
+.dz-product-page .dz-pdp-content { margin-top:36px; }
+@media (max-width: 600px) {
+  .dz-pdp-hero, .dz-pdp-content { gap:24px; }
+  .dz-product-page .dz-live-detail { gap:28px; }
+  .dz-pdp-content { margin-top:40px; }
+  .dz-product-page .dz-pdp-content { margin-top:32px; }
+  .dz-pdp-related { margin-top:52px; }
+  .dz-pdp-panel { padding:20px; }
 }
