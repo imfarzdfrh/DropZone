@@ -609,3 +609,132 @@
     background: var(--color-primary-shade-30) !important;
   }
 }
+
+/* Shared single-select design: native semantics, themed picker where supported.
+   Leave multiple-select/listbox controls and system high-contrast mode native. */
+@media (forced-colors: none) {
+  :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']) {
+    --dz-select-inset: 14px;
+    --dz-select-option-hover: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+    --dz-select-option-selected: color-mix(in srgb, var(--color-primary) 20%, var(--color-surface));
+    color-scheme: dark;
+    border-radius: var(--dz-control-radius) !important;
+    padding-inline: var(--dz-select-inset) !important;
+  }
+  select option {
+    color: var(--color-foreground);
+    background-color: var(--color-surface);
+  }
+  select option:disabled { color: var(--color-muted); }
+
+  @supports (appearance: base-select) and selector(select::picker(select)) {
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']),
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1'])::picker(select) {
+      appearance: base-select;
+    }
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']) {
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+    }
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']):disabled {
+      cursor: not-allowed;
+    }
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1'])::picker-icon {
+      margin-inline-start: auto;
+      margin-inline-end: 2px;
+      color: var(--color-muted);
+      font-size: .8em;
+      flex-shrink: 0;
+      transition: rotate 160ms ease;
+    }
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']):open::picker-icon {
+      rotate: 180deg;
+      color: var(--color-primary-text);
+    }
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1'])::picker(select) {
+      margin-block: 6px;
+      padding: 6px;
+      border: 0;
+      border-radius: calc(var(--dz-control-radius) + 2px);
+      background: var(--color-surface);
+      color: var(--color-foreground);
+      box-shadow: var(--dz-panel-hover-shadow);
+      max-height: min(320px, 55dvh);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']) option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: calc(var(--dz-control-radius) - 2px);
+      line-height: 1.5;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      background: transparent;
+      cursor: pointer;
+    }
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']) option:not(:disabled):hover,
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']) option:not(:disabled):focus-visible {
+      background: var(--dz-select-option-hover);
+      outline: none;
+    }
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']) option:checked {
+      background: var(--dz-select-option-selected);
+      color: var(--color-primary-text);
+      font-weight: 600;
+    }
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']) option::checkmark {
+      order: 1;
+      margin-inline-start: auto;
+      color: var(--color-primary-text);
+    }
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']) option:disabled {
+      color: var(--color-muted);
+      cursor: not-allowed;
+    }
+    @media (pointer: coarse) {
+      :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']) option { min-height: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :is(select:not([multiple]):not([size]), select:not([multiple])[size='1'])::picker-icon { transition: none; }
+    }
+  }
+
+  /* Fallback: draw a theme-colored chevron with CSS, while the platform still
+     owns the option popup. A stationary focus edge keeps the arrow visible. */
+  @supports not ((appearance: base-select) and selector(select::picker(select))) {
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']) {
+      appearance: none;
+      --dz-select-chevron: linear-gradient(45deg, transparent 38%, var(--color-muted) 39% 61%, transparent 62%),
+        linear-gradient(135deg, transparent 38%, var(--color-muted) 39% 61%, transparent 62%);
+      --dz-select-chevron-position: right 20px center, right 14px center;
+      padding-inline-end: 38px !important;
+      background-image: var(--dz-select-chevron) !important;
+      background-position: var(--dz-select-chevron-position) !important;
+      background-size: 6px 6px, 6px 6px !important;
+      background-repeat: no-repeat !important;
+      background-origin: padding-box !important;
+      background-clip: padding-box !important;
+    }
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']):dir(rtl) {
+      --dz-select-chevron-position: left 14px center, left 20px center;
+    }
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1']):focus {
+      animation: none !important;
+      border-color: var(--color-info-tint-50) !important;
+      background-image: var(--dz-select-chevron) !important;
+    }
+    :is(select:not([multiple]):not([size]), select:not([multiple])[size='1'])[aria-invalid='true']:focus {
+      border-color: var(--color-danger) !important;
+    }
+    select option:checked {
+      background-color: var(--color-primary-shade-30);
+      color: var(--color-foreground);
+    }
+  }
+}
