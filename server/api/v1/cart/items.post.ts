@@ -14,7 +14,6 @@ export default defineEventHandler(async (event) => {
   return sql.begin(async (tx) => {
     const session = await cartSession(event, tx, true)
     if (!session) throw createError({ statusCode: 503, statusMessage: 'Cart could not be created' })
-    await tx`SELECT id FROM commerce_cart_sessions WHERE id = ${session}::uuid FOR UPDATE`
     const [variant] = await tx`
       SELECT (v.stock_on_hand - v.stock_reserved)::integer AS available_units
       FROM commerce_product_variants v
