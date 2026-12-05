@@ -78,10 +78,18 @@ export async function recordAttempt(sql: Sql, kind: 'signup' | 'login', email: s
  await sql`INSERT INTO commerce_customer_auth_attempts (kind,email,ip_hash)
  VALUES (${kind}, ${email}, ${ipHash})`
 }
-export async function startCustomerSession(event: H3Event, sql: Sql, id: string) {
+export async function startCustomerSession(event: H3Event, sql: postgres.TransactionSql, id: string) {
+ const previous = getCookie(event, COOKIE)
+ if (previous && TOKEN_RE.test(previous)) {
+   await sql`UPDATE commerce_customer_sessions SET revoked_at = clock_timestamp()
+     WHERE token_hash = ${hashToken(previous)} AND revoked_at IS NULL`
+ }
  const token = randomBytes(32).toString('base64url')
  await sql`INSERT INTO commerce_customer_sessions (customer_id, token_hash, expires_at)
- VALUES (${id}::uuid,${hashToken(token)},now() + interval '7 days')`
+ VALUES (${id}::uuid,${hashToken(token)},clock_timestamp() + interval '7 days')`
+ return token
+}
+export function setCustomerSessionCookie(event: H3Event, token: string) {
  setCookie(event, COOKIE, token, { path: '/', httpOnly: true, sameSite: 'strict',
    secure: process.env.NODE_ENV === 'production', maxAge: 7 * 86400 })
 }
@@ -95,7 +103,7 @@ export async function currentCustomer(event: H3Event, sql: Sql) {
  FROM commerce_customer_sessions s
  JOIN commerce_customers c ON c.id = s.customer_id
  JOIN commerce_customer_credentials cc ON cc.customer_id = c.id
- WHERE s.token_hash = ${hashToken(token)} AND s.expires_at > now()
+ WHERE s.token_hash = ${hashToken(token)} AND s.expires_at > clock_timestamp()
    AND s.revoked_at IS NULL LIMIT 1
  `
  return u ? {
@@ -117,7 +125,7 @@ export async function revokeCustomer(event: H3Event) {
    await sql`UPDATE commerce_customer_sessions SET revoked_at = now()
      WHERE token_hash = ${hashToken(token)} AND revoked_at IS NULL`
  }
- deleteCookie(event, COOKIE, { path: '/' })
+ deleteCookie(event, COOKIE, { path: '/', httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production' })
  deleteCookie(event, CART_COOKIE, { path: '/' })
 }
 
@@ -144,5 +152,6 @@ export async function attachGuestCart(event: H3Event, tx: Sql, customerId: strin
  } else if (!owned && guest) {
    await tx`UPDATE commerce_cart_sessions SET customer_id = ${customerId}::uuid
      WHERE id = ${String(guest.id)}::uuid`
+   deleteCookie(event, CART_COOKIE, { path: '/' })
  }
 }
