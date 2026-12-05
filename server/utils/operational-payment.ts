@@ -42,9 +42,10 @@ export async function createSimulationIntent(tx: postgres.TransactionSql, custom
   if (existing) {
     if (existing.request_key!==key || existing.amount_toman!==amount)
       throw createError({statusCode:409,statusMessage:'A simulation intent already exists for this order'})
-    return {id:String(existing.id),order_id:orderId,amount_toman:amount,expires_at:String(existing.expires_at),
-      status:order.status==='cancelled'?'cancelled':order.status!=='pending_payment'?'unavailable':existing.expired?'expired':'prepared',
-      replayed:true,payment_verified:false as const,payment_enabled:false as const}
+    if (order.status!=='pending_payment' || existing.expired)
+      return {id:String(existing.id),order_id:orderId,amount_toman:amount,expires_at:String(existing.expires_at),
+        status:order.status==='cancelled'?'cancelled':order.status!=='pending_payment'?'unavailable':'expired',
+        replayed:true,payment_verified:false as const,payment_enabled:false as const}
   }
   if (order.status!=='pending_payment')
     throw createError({statusCode:409,statusMessage:'Order is not pending'})
@@ -71,6 +72,12 @@ export async function createSimulationIntent(tx: postgres.TransactionSql, custom
   if (subtotal!==BigInt(String(order.subtotal_toman)) ||
       subtotal+BigInt(String(order.shipping_toman))-BigInt(String(order.discount_toman))!==BigInt(amount))
     throw createError({statusCode:409,statusMessage:'Order totals require reconciliation'})
+  if (existing) {
+    const [clock] = await tx`SELECT ${String(existing.expires_at)}::timestamptz<=clock_timestamp() AS expired`
+    return {id:String(existing.id),order_id:orderId,amount_toman:amount,expires_at:String(existing.expires_at),
+      status:!clock || clock.expired?'expired':'prepared',replayed:true,
+      payment_verified:false as const,payment_enabled:false as const}
+  }
   const [intent] = await tx`
     WITH deadline AS (
       SELECT clock_timestamp() AS started,MIN(expires_at) AS expires_at
