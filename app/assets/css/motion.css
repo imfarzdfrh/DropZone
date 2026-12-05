@@ -2,6 +2,8 @@
    Every interaction remains usable before client hydration and with reduced motion. */
 :root {
   --dz-ease-out: cubic-bezier(.18, .8, .23, 1);
+  --dz-reveal-duration: 720ms;
+  --dz-reveal-distance: 24px;
   --dz-ease-pop: cubic-bezier(.2, 1.2, .3, 1);
   --dz-motion-accent: var(--color-primary);
 }
@@ -10,8 +12,8 @@
   to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
 }
 @keyframes dz-item-arrive {
-  from { opacity: 0; transform: translate3d(0, 19px, 0) scale(.985); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  from { opacity: 0; translate: 0 var(--dz-reveal-distance); }
+  to { opacity: 1; translate: 0 0; }
 }
 @keyframes dz-hero-float {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1.025); }
@@ -115,7 +117,8 @@
 
 /* Motion is triggered by IntersectionObserver. Elements are NEVER initially hidden,
    so content remains readable for no-JS users, full-page captures, and slow devices. */
-.dz-reveal-play { animation: dz-item-arrive 650ms var(--dz-ease-out) both; animation-delay: var(--dz-stagger, 0ms); }
+.dz-reveal-play { animation: dz-item-arrive var(--dz-reveal-duration) var(--dz-ease-out) both; animation-delay: var(--dz-stagger, 0ms); }
+.dz-reveal-play:focus-within { animation: none; }
 .dz-section-heading::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: -10px; height: 1px;
   background: linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 40%, transparent), transparent 78%);
@@ -241,6 +244,7 @@
   .catalog-product::after { display: none; }
 }
 @media (max-width: 760px) {
+  :root { --dz-reveal-duration: 520ms; --dz-reveal-distance: 14px; }
   .dz-hero::after { opacity: .22; }
   .dz-hero-art > img { animation-duration: 12s; }
   .dz-hero-hud { bottom: 12px; right: 12px; font-size: 9px; }
@@ -255,7 +259,7 @@
   .dz-added-to-cart, .ui-drawer[open] .drawer-panel, .ui-drawer[open]::backdrop {
     animation: none !important;
   }
-  .dz-reveal-play { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .dz-reveal-play { opacity: 1 !important; translate: none !important; }
   .dz-collapse-enter-active, .dz-collapse-leave-active, .storefront .ui-button,
   .catalog-product, .catalog-product-visual > img, .dz-category-tiles > a,
   .dz-digital-banner img { transition: none !important; }

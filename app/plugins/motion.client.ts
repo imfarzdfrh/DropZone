@@ -1,11 +1,42 @@
 /** Route-aware entrance effects and pointer lighting.
  * Reveals use IntersectionObserver. Mutations inspect only inserted subtrees;
  * moving the pointer does not repeatedly measure the same card. */
+import { installSmoothWheel } from '~/utils/smoothWheel';
+
 export default defineNuxtPlugin((nuxtApp) => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reducedMotion = () => motionPreference.matches || document.documentElement.classList.contains('dz-reduced-motion');
+  if (typeof IntersectionObserver === 'undefined') return;
 
   const selectors = [
     '.dz-service-strip > div',
+    '.dz-home-sidecar-item',
+    '.dz-product-spotlight',
+    '.dz-hot-deals-copy',
+    '.dz-live-grid > .dz-live-card',
+    '.dz-live-heading',
+    '.dz-live-filters',
+    '.dz-pdp-panel',
+    '.dz-pdp-related-heading',
+    '.dz-live-specs',
+    '.dzc-rec',
+    '.dzcx-rec',
+    '.dz-live-cart-line',
+    '.dzc-section-header',
+    '.dzc-recommend-head',
+    '.dzcx-recommend-heading',
+    '.dz-dash-stat',
+    '.dz-dash-panel',
+    '.dz-orders-v2-stats > article',
+    '.dz-orders-v2-process',
+    '.support-contact',
+    '.support-faq',
+    '.process-step',
+    '.promise-band',
+    '.process-faq',
+    '.studio-system-report',
+    '.dz-footer-brand',
+    '.dz-footer-social',
     '.dz-section-heading',
     '.dz-category-tiles > a',
     '.dz-product-grid > .catalog-product',
@@ -18,7 +49,6 @@ export default defineNuxtPlugin((nuxtApp) => {
     '.account-panel',
     '.account-stat',
     '.cart-line',
-    '.order-summary',
     '.standard-hero > h1',
     '.standard-hero > p',
   ].join(', ');
@@ -34,27 +64,32 @@ export default defineNuxtPlugin((nuxtApp) => {
           reveal.unobserve(element);
           continue;
         }
-        element.classList.add('dz-revealed', 'dz-reveal-play');
+        element.classList.add('dz-revealed');
+        reveal.unobserve(element);
+        if (reducedMotion() || element.contains(document.activeElement)) continue;
+        element.classList.add('dz-reveal-play');
         const finish = (event: AnimationEvent) => {
-          if (event.target !== element) return;
+          if (event.target !== element || event.animationName !== 'dz-item-arrive') return;
           element.classList.remove('dz-reveal-play');
           element.removeEventListener('animationend', finish);
+          element.removeEventListener('animationcancel', finish);
         };
         element.addEventListener('animationend', finish);
-        reveal.unobserve(element);
+        element.addEventListener('animationcancel', finish);
       }
     },
-    { threshold: 0.06, rootMargin: '0px 0px -12px 0px' },
+    { threshold: 0, rootMargin: '0px 0px 32px 0px' },
   );
 
   const observe = (element: HTMLElement) => {
     if (watched.has(element)) return;
     watched.add(element);
+    // Only animate staggered peers (not unrelated headings or whole panels).
     const siblings = element.parentElement?.children;
-    const index = siblings
+    const index = siblings && element.matches('.catalog-product, .dz-live-card, .dz-category-tiles > a, .dz-dash-stat, .dz-home-sidecar-item, .process-step, .dzc-rec, .dzcx-rec')
       ? Array.prototype.indexOf.call(siblings, element) as number
       : 0;
-    element.style.setProperty('--dz-stagger', `${Math.min(index % 5, 4) * 65}ms`);
+    element.style.setProperty('--dz-stagger', `${Math.min(index % 4, 3) * 45}ms`);
     reveal.observe(element);
   };
 
@@ -116,6 +151,15 @@ export default defineNuxtPlugin((nuxtApp) => {
   };
 
   nuxtApp.hook('app:mounted', () => {
+    const stopWheel = installSmoothWheel(reducedMotion);
+    nuxtApp.hook('page:start', stopWheel);
+    // Keyboard focus must never wait for an entrance animation.
+    document.addEventListener('focusin', (event) => {
+      if (!(event.target instanceof Element)) return;
+      for (let element: Element | null = event.target; element; element = element.parentElement) {
+        element.classList.remove('dz-reveal-play');
+      }
+    });
     enqueue(document);
     const mutations = new MutationObserver((records) => {
       for (const record of records) {
@@ -154,7 +198,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     mutations.observe(document.body, { childList: true, subtree: true });
     nuxtApp.hook('page:finish', () => enqueue(document));
 
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    if (!reducedMotion() && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       let pointerFrame = 0;
       let hovered: HTMLElement | null = null;
       let measured: HTMLElement | null = null;

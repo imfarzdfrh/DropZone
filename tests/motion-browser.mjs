@@ -58,6 +58,15 @@ try {
   // not an obsolete fixed merchandising count.
   assert.ok(await page.locator('.dz-category-tiles > a').count() >= 6);
 
+  // Newly covered cards and sections reveal once and stay visible on return.
+  const banner = page.locator('.dz-digital-banner');
+  await banner.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector('.dz-digital-banner')?.classList.contains('dz-revealed'));
+  await page.waitForFunction(() => !document.querySelector('.dz-digital-banner')?.classList.contains('dz-reveal-play'));
+  await page.locator('.dz-showcase-hero').scrollIntoViewIfNeeded();
+  await banner.scrollIntoViewIfNeeded();
+  assert.equal(await banner.evaluate(el => el.classList.contains('dz-reveal-play')), false);
+
   // The floating Hero stops consuming animation frames when offscreen,
   // while its original animation resumes on return.
   await page.locator('.dz-digital-banner').scrollIntoViewIfNeeded();
@@ -87,6 +96,8 @@ try {
   assert.equal(await trigger.evaluate((el) => el === document.activeElement), true);
 
   await page.goto(origin + '/shop');
+  await page.locator('.catalog-product').first().scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector('.catalog-product')?.classList.contains('dz-revealed'));
   // Product inventory changes as the catalog grows; assert visible cards and
   // interactive add-to-cart feedback rather than a frozen product count.
   assert.ok(await page.locator('.catalog-product').count() > 0);
@@ -130,6 +141,7 @@ try {
     .evaluate((el) => getComputedStyle(el).animationName);
   assert.equal(heroAnimation, 'none');
   assert.equal(await reduced.locator('.dz-showcase-art').isVisible(), true);
+  assert.equal(await reduced.locator('.dz-reveal-play').count(), 0);
   await reduced.close();
 
   assert.deepEqual(errors, []);
