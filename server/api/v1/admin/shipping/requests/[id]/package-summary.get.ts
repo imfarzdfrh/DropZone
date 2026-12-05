@@ -3,6 +3,8 @@ import { requireAdmin } from '../../../../../../utils/admin-guard'
 import { useCommerceDb } from '../../../../../../utils/commerce-db'
 import { currentShippingCart, requireLatestShippingRequest, requireShippingQuotesEnabled, shippingUuid } from '../../../../../../utils/checkout-shipping'
 
+import { carrierRateCapabilities } from '../../../../../../utils/carrier-rate'
+
 export default defineEventHandler(async event => {
   setHeader(event, 'Cache-Control', 'private, no-store')
   requireShippingQuotesEnabled()
@@ -26,7 +28,7 @@ export default defineEventHandler(async event => {
         current.subtotal_toman !== request.subtotal_toman)
       throw createError({ statusCode: 409, statusMessage: 'Shipping request is stale; a new request is required' })
     return {
-      data: { request_id: id, package_summary: current.package_summary },
+      data: { request_id: id, package_summary: current.package_summary, rate_capabilities: carrierRateCapabilities },
       advisory_only: true as const,
       payment_enabled: false as const,
     }

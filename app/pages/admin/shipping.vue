@@ -34,11 +34,13 @@ interface PackageSummary {
 const packageSummary=ref<PackageSummary|null>(null)
 const summaryLoading=ref(false)
 const summaryReady=ref(false)
+const rateCapabilities=ref<{manual:boolean,automatic:boolean,booking:boolean,tracking:boolean,amount_unit:string,currency:string}|null>(null)
 let summaryVersion=0
 function clearSummary(){
   summaryVersion++
   packageSummary.value=null
   summaryReady.value=false
+  rateCapabilities.value=null
   summaryLoading.value=false
 }
 const weightKg=(grams:number)=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:3}).format(grams/1000)
@@ -89,10 +91,11 @@ async function choose(row:RequestRow) {
   const version=summaryVersion
   summaryLoading.value=true
   try {
-    const result=await api.fetch<{data:{request_id:string,package_summary:PackageSummary|null}}>(
+    const result=await api.fetch<{data:{request_id:string,package_summary:PackageSummary|null,rate_capabilities:NonNullable<typeof rateCapabilities.value>}}>(
       api.endpoint('/api/v1/admin/shipping/requests/'+row.id+'/package-summary'))
     if(version!==summaryVersion||result.data.request_id!==row.id)return
     packageSummary.value=result.data.package_summary
+    rateCapabilities.value=result.data.rate_capabilities
     summaryReady.value=true
   } catch {
     if(version===summaryVersion)
@@ -102,7 +105,7 @@ async function choose(row:RequestRow) {
   }
 }
 async function quote() {
-  if(!selected.value||!summaryReady.value||summaryLoading.value||!valid.value||saving.value||selected.value.quote_status==='accepted')return
+  if(!selected.value||!summaryReady.value||rateCapabilities.value?.manual!==true||summaryLoading.value||!valid.value||saving.value||selected.value.quote_status==='accepted')return
   if(!window.confirm('آیا مبلغ را از یک منبع واقعی بیرونی استعلام کرده‌ای؟ صرفاً برای پیش‌نمایش ثبت می‌شود و دریافت وجه غیرفعال است.'))return
   saving.value=true
   error.value=''
@@ -197,8 +200,13 @@ onMounted(()=>{void load()})
         <p class="dzadmin-note">تعداد کارتن نهایی، وزن تجمیعی و وزن حجمی باید طبق بسته‌بندی واقعی و قواعد شرکت حمل تعیین شود. این اطلاعات نرخ ارسال نیست.</p>
       </section>
       <p v-else-if="summaryReady" class="dzadmin-note">کنترل مشخصات بسته‌بندی فعال نیست؛ برای استعلام، اطلاعات واقعی مرسوله را جداگانه بررسی کن.</p>
+      <div v-if="summaryReady" class="dz-ship-package-metrics" aria-label="روش‌های استعلام ارسال">
+        <span v-if="rateCapabilities?.manual">استعلام دستی: فعال</span>
+        <span v-else>استعلام دستی: غیرفعال</span>
+        <span>اتصال خودکار شرکت حمل: {{ rateCapabilities?.automatic ? 'فعال' : 'غیرفعال' }}</span>
+      </div>
       <p v-if="selected.quote_status==='accepted'" class="dzadmin-note">مشتری این پیشنهاد را پذیرفته؛ امکان جایگزینی آن وجود ندارد. در صورت تغییر سبد، درخواست جدید لازم است.</p>
-      <form v-else-if="summaryReady" class="dz-ship-form" @submit.prevent="quote">
+      <form v-else-if="summaryReady && rateCapabilities?.manual" class="dz-ship-form" @submit.prevent="quote">
         <label>شرکت حمل
           <input v-model.trim="form.carrier_name" maxlength="100" required placeholder="نام شرکت حمل‌ونقل">
         </label>

@@ -145,7 +145,11 @@ try{
   const packageSummaryResponse=await send(packageSummaryPath,{cookie:adminCookie})
   assert.equal(packageSummaryResponse.status,200,await packageSummaryResponse.clone().text())
   assert.match(packageSummaryResponse.headers.get('cache-control')||'',/no-store/)
-  const shipment=(await packageSummaryResponse.json()).data.package_summary
+  const summaryData=(await packageSummaryResponse.json()).data
+  assert.deepEqual(summaryData.rate_capabilities,{
+    manual:true,automatic:false,booking:false,tracking:false,amount_unit:'toman',currency:'IRT'
+  })
+  const shipment=summaryData.package_summary
   assert.equal(shipment.physical_units,2)
   assert.equal(shipment.measured_weight_grams,3200)
   assert.equal(shipment.fragile_units,2)
