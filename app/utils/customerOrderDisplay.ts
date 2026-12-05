@@ -1,3 +1,5 @@
+import { formatLocalizedNumber } from './numberFormat.ts';
+
 const labels: Record<string, [string, string]> = {
   pending_payment: ['Awaiting payment', 'در انتظار پرداخت'],
   paid: ['Paid', 'پرداخت‌شده'],
@@ -15,7 +17,7 @@ export function customerOrderStatusText(status: string, locale: 'fa' | 'en'): st
 
 export function formatCustomerOrderAmount(value: string, locale: 'fa' | 'en'): string {
   try {
-    return BigInt(value).toLocaleString(locale === 'fa' ? 'fa-IR' : 'en-US');
+    return formatLocalizedNumber(BigInt(value), locale);
   } catch {
     return '—';
   }

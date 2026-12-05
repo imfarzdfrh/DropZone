@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CommerceDeal } from '~/types/commerce'
 import { formatToman } from '~/utils/commerce'
+import { formatLocalizedNumber } from '~/utils/numberFormat'
 import { productPhotoUrl } from '~/utils/curatedProductImages'
 const api = useCommerceApi()
 
@@ -14,7 +15,7 @@ watch(productImage, () => { imageFailed.value = false })
 const regularPrice = computed(() => formatToman(props.product.regular_price_toman, fa.value ? 'fa' : 'en'))
 const salePrice = computed(() => formatToman(props.product.sale_price_toman, fa.value ? 'fa' : 'en'))
 const saved = computed(() => formatToman(props.product.saved_amount_toman, fa.value ? 'fa' : 'en'))
-const percent = computed(() => new Intl.NumberFormat(fa.value ? 'fa-IR' : 'en-US').format(props.product.discount_percent))
+const percent = computed(() => formatLocalizedNumber(props.product.discount_percent, fa.value ? 'fa' : 'en'))
 
 const { isFavorite, toggleFavorite } = useCommerceWishlist()
 const favorited = computed(() => isFavorite(props.product.id))
