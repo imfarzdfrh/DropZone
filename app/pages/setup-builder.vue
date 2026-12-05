@@ -4,7 +4,7 @@ import {
   getSetupPart, setupParts, type SetupPart, type SetupSelection, type SetupSlot,
 } from '~/data/setup/parts';
 import {
-  evaluateSetup, recommendParts, catalogReadyIds, estimatedPowerRequirement, selectedParts,
+  evaluateSetup, recommendParts, catalogReadyIds, selectedParts,
 } from '~/utils/setupCompatibility';
 import { setupShowcaseArtwork } from '~/utils/setupShowcase';
 import { brandsForSlot, filterByBrand, setupBrandLabel } from '~/data/setup/brands';
@@ -33,14 +33,12 @@ const activeTab = ref<'studio' | 'pc'>('studio');
 const hydrated = ref(false);
 const message = ref('');
 const isBusy = ref(false);
-const clearConfirmationOpen = ref(false);
 const productList = ref<HTMLElement | null>(null);
 const accent = 'var(--color-primary)';
 const isPcArea = computed(() => activeTab.value === 'pc');
 const numberFmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
 const studioPicture = (slot: SetupSlot) => setupShowcaseArtwork[slot];
 const availableSlotParts = computed(() => visibleCandidates.value.length);
-const currentModelIndex = computed(() => visibleCandidates.value.findIndex((item) => item.part.id === selection.value[activeSlot.value]) + 1);
 const completionPercent = computed(() => Math.round((chosenParts.value.length / setupSlots.length) * 100));
 
 const STORAGE_KEY = 'dropzone-setup-builder-v1';
@@ -92,7 +90,6 @@ const moneyToman = (amount: string | bigint) => BigInt(amount).toLocaleString(lo
 const liveReady = computed(() => chosenParts.value.filter(part => part.catalogVariantId && (part.availableUnits ?? 0) > 0));
 const readyToCart = computed(() => catalogReadyIds(selection.value, allParts.value));
 const previewOnlyCount = computed(() => chosenParts.value.filter((part) => !part.catalogId).length);
-const estimateWatts = computed(() => estimatedPowerRequirement(selection.value, allParts.value));
 const candidates = computed(() => recommendParts(selection.value, activeSlot.value, allParts.value));
 const visibleSlots = computed<SetupSlot[]>(() => activeTab.value === 'studio'
   ? selectableSetupSlots : ['case', ...internalSetupSlots]);
@@ -199,17 +196,6 @@ function saveBuild() {
     message.value = L('Unable to save in this browser.', 'ذخیره در این مرورگر امکان‌پذیر نیست.');
   }
 }
-function clearBuild() {
-  // Clearing the draft must NOT restore the six demo parts. An empty object is
-  // a valid persisted selection and stays empty on reload.
-  selection.value = {};
-  brandFilters.value = {};
-  activeSlot.value = 'monitor';
-  activeTab.value = 'studio';
-  clearConfirmationOpen.value = false;
-  void router.replace({ path: '/setup-builder', query: {} });
-  message.value = L('Your selected setup is empty. Choose the first item to start again.', 'لیست ستاپ خالی شد. برای شروع دوباره اولین محصول را انتخاب کن.');
-}
 function reset() {
   brandFilters.value = {};
   selection.value = initialSelection();
@@ -295,81 +281,81 @@ async function addAvailable() {
 
       <div class="studio-layout">
         <aside class="studio-library" :aria-label="L('Choose equipment and models', 'انتخاب تجهیزات و مدل‌ها')">
-          <div class="studio-library-top">
-            <div class="studio-mini-title"><span>{{ L('Choose equipment', 'انتخاب تجهیزات') }}</span><small>{{ titleFor(activeSlot) }}</small></div>
-            <div class="studio-mini-tabs" role="group" :aria-label="L('Setup area', 'بخش ستاپ')">
-              <button type="button" :class="{ active: !isPcArea }" :aria-pressed="!isPcArea" @click="changeSlot('monitor')">{{ L('Desk gear', 'تجهیزات میز') }}</button>
-              <button type="button" :class="{ active: isPcArea }" :aria-pressed="isPcArea" @click="changeSlot('motherboard')">{{ L('PC build', 'قطعات کیس') }}</button>
+          <div class="studio-library-body">
+            <div class="studio-library-top">
+              <div class="studio-mini-title"><span>{{ L('Choose equipment', 'انتخاب تجهیزات') }}</span><small>{{ titleFor(activeSlot) }}</small></div>
+              <div class="studio-mini-tabs" role="group" :aria-label="L('Setup area', 'بخش ستاپ')">
+                <button type="button" :class="{ active: !isPcArea }" :aria-pressed="!isPcArea" @click="changeSlot('monitor')">{{ L('Desk gear', 'تجهیزات میز') }}</button>
+                <button type="button" :class="{ active: isPcArea }" :aria-pressed="isPcArea" @click="changeSlot('motherboard')">{{ L('PC build', 'قطعات کیس') }}</button>
+              </div>
+              <div class="studio-category-meta">
+                <span>{{ L('Categories', 'دسته‌بندی‌ها') }}</span>
+                <small>{{ L('Selected:', 'انتخاب:') }} {{ titleFor(activeSlot) }}</small>
+              </div>
+              <div class="studio-category-grid" :aria-label="L('Select a category', 'انتخاب دسته‌بندی')">
+                <button v-for="slot in visibleSlots" :key="slot" type="button" :class="{ active: activeSlot === slot }" :aria-pressed="activeSlot === slot" @click="changeSlot(slot)">
+                  <span class="studio-category-icon" aria-hidden="true">{{ slotLabels[slot].icon }}</span>
+                  <span class="studio-category-label">{{ titleFor(slot) }}</span>
+                  <span v-if="selected(slot)" class="studio-category-check" aria-hidden="true">●</span>
+                </button>
+              </div>
             </div>
-            <div class="studio-category-meta">
-              <span>{{ L('Categories', 'دسته‌بندی‌ها') }}</span>
-              <small>{{ L('Selected:', 'انتخاب:') }} {{ titleFor(activeSlot) }}</small>
-            </div>
-            <div class="studio-category-grid" :aria-label="L('Select a category', 'انتخاب دسته‌بندی')">
-              <button v-for="slot in visibleSlots" :key="slot" type="button" :class="{ active: activeSlot === slot }" :aria-pressed="activeSlot === slot" @click="changeSlot(slot)">
-                <span class="studio-category-icon" aria-hidden="true">{{ slotLabels[slot].icon }}</span>
-                <span class="studio-category-label">{{ titleFor(slot) }}</span>
-                <span v-if="selected(slot)" class="studio-category-check" aria-hidden="true">●</span>
-              </button>
-            </div>
-          </div>
 
-          <div class="studio-library-products">
-            <SetupBrandFilter
-              :key="activeSlot"
-              :brands="activeBrandList"
-              :selected="activeBrand"
-              :counts="brandCounts"
-              :total="candidates.length"
-              @select="(brandId) => setBrand(activeSlot, brandId)"
-            />
-            <p
-              v-if="activeBrand !== 'all' && selected(activeSlot) && selected(activeSlot)?.brand !== activeBrand"
-              class="studio-brand-selection-note">
-              {{ L('Filter active. Your previously selected model remains in the setup until you choose another.', 'فیلتر فعال است. مدل قبلی تا وقتی مدل تازه‌ای انتخاب نکنید در ستاپ حفظ می‌شود.') }}
-            </p>
-            <div class="studio-library-heading">
-              <span>{{ titleFor(activeSlot) }}</span>
-              <small>{{ L(`${availableSlotParts} options`, `${availableSlotParts} انتخاب`) }}</small>
-            </div>
-            <div ref="productList" class="studio-library-scroll">
-              <button
-                v-for="option in visibleCandidates" :key="option.part.id" type="button"
-                class="studio-product-tile"
-                :class="{ selected: selection[activeSlot] === option.part.id, conflict: option.verdict === 'incompatible' }"
-                :aria-pressed="selection[activeSlot] === option.part.id"
-                :aria-label="L(option.part.name, option.part.faName)"
-                :title="L(option.reasonEn, option.reasonFa)"
-                @click="choosePart(activeSlot, option.part.id)">
-                <span class="studio-product-art" :style="{ '--part-color': option.part.accent }">
-                  <img v-if="option.part.imageUrl || studioPicture(activeSlot)" class="studio-product-image" :src="option.part.imageUrl || studioPicture(activeSlot)" :alt="option.part.imageUrl ? L(option.part.name, option.part.faName) : ''" loading="lazy" width="120" height="90">
-                  <span v-else class="studio-product-art-symbol" aria-hidden="true">{{ slotLabels[activeSlot].icon }}</span>
-                  <span v-if="selection[activeSlot] === option.part.id" class="studio-product-selected" aria-hidden="true">✓</span>
-                </span>
-                <span class="studio-product-copy">
-                  <span class="studio-product-brand">{{ partBrand(activeSlot, option.part.brand) }}</span>
-                  <span class="studio-product-name">{{ L(option.part.name, option.part.faName) }}</span>
-                  <span class="studio-product-cost">
-                    <bdi v-if="liveCommerceEnabled && option.part.priceToman">{{ moneyToman(option.part.priceToman) }} {{ L('Toman', 'تومان') }}</bdi>
-                    <bdi v-else-if="!liveCommerceEnabled">${{ numberFmt(option.part.price) }}</bdi>
-                    <span v-else>{{ L('Price unavailable', 'قیمت نامشخص') }}</span>
+            <div class="studio-library-products">
+              <SetupBrandFilter
+                :key="activeSlot"
+                :brands="activeBrandList"
+                :selected="activeBrand"
+                :counts="brandCounts"
+                :total="candidates.length"
+                @select="(brandId) => setBrand(activeSlot, brandId)"
+              />
+              <p
+                v-if="activeBrand !== 'all' && selected(activeSlot) && selected(activeSlot)?.brand !== activeBrand"
+                class="studio-brand-selection-note">
+                {{ L('Filter active. Your previously selected model remains in the setup until you choose another.', 'فیلتر فعال است. مدل قبلی تا وقتی مدل تازه‌ای انتخاب نکنید در ستاپ حفظ می‌شود.') }}
+              </p>
+              <div class="studio-library-heading">
+                <span>{{ titleFor(activeSlot) }}</span>
+                <small>{{ L(`${availableSlotParts} options`, `${availableSlotParts} انتخاب`) }}</small>
+              </div>
+              <div ref="productList" class="studio-library-scroll">
+                <button
+                  v-for="option in visibleCandidates" :key="option.part.id" type="button"
+                  class="studio-product-tile"
+                  :class="{ selected: selection[activeSlot] === option.part.id, conflict: option.verdict === 'incompatible' }"
+                  :aria-pressed="selection[activeSlot] === option.part.id"
+                  :aria-label="L(option.part.name, option.part.faName)"
+                  :title="L(option.reasonEn, option.reasonFa)"
+                  @click="choosePart(activeSlot, option.part.id)">
+                  <span class="studio-product-art" :style="{ '--part-color': option.part.accent }">
+                    <img v-if="option.part.imageUrl || studioPicture(activeSlot)" class="studio-product-image" :src="option.part.imageUrl || studioPicture(activeSlot)" :alt="option.part.imageUrl ? L(option.part.name, option.part.faName) : ''" loading="lazy" width="120" height="90">
+                    <span v-else class="studio-product-art-symbol" aria-hidden="true">{{ slotLabels[activeSlot].icon }}</span>
+                    <span v-if="selection[activeSlot] === option.part.id" class="studio-product-selected" aria-hidden="true">✓</span>
                   </span>
-                  <span v-if="liveCommerceEnabled && !option.part.availableUnits" class="studio-tile-warning">{{ L('OUT OF STOCK', 'ناموجود') }}</span>
-                  <span v-if="option.verdict === 'incompatible'" class="studio-tile-warning">{{ L('CONFLICT', 'ناسازگار') }}</span>
-                  <span v-else-if="option.verdict === 'unknown' && isPcArea" class="studio-tile-unverified">{{ L('VERIFY', 'نیاز به بررسی') }}</span>
-                  <span v-else-if="option.verdict === 'compatible'" class="studio-tile-recommended">✓ {{ L('VERIFIED', 'تأییدشده') }}</span>
-                </span>
-              </button>
-              <div v-if="!visibleCandidates.length" class="studio-brand-empty" role="status">
-                <strong>{{ liveCommerceEnabled ? L('No verified-catalogue model available', 'مدل ثبت‌شده در کاتالوگ یافت نشد') : L('No models found for this brand', 'هنوز مدلی از این برند پیدا نشده') }}</strong>
-                <p>{{ L('There are no matching products in this category. Your current selection has been saved.', 'در حال حاضر محصولی از این برند موجود نیست. انتخاب قبلی شما حفظ می‌شود.') }}</p>
-                <Button type="button" variant="outline" size="sm" @click="setBrand(activeSlot, 'all')">{{ L('Show all brands', 'نمایش همه برندها') }}</Button>
+                  <span class="studio-product-copy">
+                    <span class="studio-product-brand">{{ partBrand(activeSlot, option.part.brand) }}</span>
+                    <span class="studio-product-name">{{ L(option.part.name, option.part.faName) }}</span>
+                    <span class="studio-product-cost">
+                      <bdi v-if="liveCommerceEnabled && option.part.priceToman">{{ moneyToman(option.part.priceToman) }} {{ L('Toman', 'تومان') }}</bdi>
+                      <bdi v-else-if="!liveCommerceEnabled">${{ numberFmt(option.part.price) }}</bdi>
+                      <span v-else>{{ L('Price unavailable', 'قیمت نامشخص') }}</span>
+                    </span>
+                    <span v-if="liveCommerceEnabled && !option.part.availableUnits" class="studio-tile-warning">{{ L('OUT OF STOCK', 'ناموجود') }}</span>
+                    <span v-if="option.verdict === 'incompatible'" class="studio-tile-warning">{{ L('CONFLICT', 'ناسازگار') }}</span>
+                    <span v-else-if="option.verdict === 'unknown' && isPcArea" class="studio-tile-unverified">{{ L('VERIFY', 'نیاز به بررسی') }}</span>
+                    <span v-else-if="option.verdict === 'compatible'" class="studio-tile-recommended">✓ {{ L('VERIFIED', 'تأییدشده') }}</span>
+                  </span>
+                </button>
+                <div v-if="!visibleCandidates.length" class="studio-brand-empty" role="status">
+                  <strong>{{ liveCommerceEnabled ? L('No verified-catalogue model available', 'مدل ثبت‌شده در کاتالوگ یافت نشد') : L('No models found for this brand', 'هنوز مدلی از این برند پیدا نشده') }}</strong>
+                  <p>{{ L('There are no matching products in this category. Your current selection has been saved.', 'در حال حاضر محصولی از این برند موجود نیست. انتخاب قبلی شما حفظ می‌شود.') }}</p>
+                  <Button type="button" variant="outline" size="sm" @click="setBrand(activeSlot, 'all')">{{ L('Show all brands', 'نمایش همه برندها') }}</Button>
+                </div>
               </div>
             </div>
           </div>
           <div class="studio-library-footer">
-            <span>{{ L('Model changes update the preview', 'تغییر مدل همگام با پیش‌نمایش') }}</span>
-            <kbd>← / →</kbd>
             <Button type="button" class="studio-reset-btn" @click="reset" variant="ghost" size="sm">{{ L('Restore default setup', 'بازیابی ستاپ اولیه') }}</Button>
           </div>
         </aside>
@@ -380,22 +366,17 @@ async function addAvailable() {
             :part="selected(activeSlot)"
             :live-commerce-enabled="liveCommerceEnabled"
             :accent="accent"
-            :model-index="currentModelIndex"
-            :model-count="visibleCandidates.length"
             :can-navigate="visibleCandidates.length > 1"
             @previous="stepModel(-1)"
             @next="stepModel(1)"
           />
 
-          <p class="studio-navigation-hint">{{ L('Use left and right arrows to change models', 'برای تغییر مدل از فلش‌های چپ و راست استفاده کن') }}</p>
         </section>
 
         <aside class="studio-inspector" :aria-label="L('Selected setup summary', 'خلاصه ستاپ انتخابی')">
           <SetupSummaryHeading
-            v-model:confirmation-open="clearConfirmationOpen"
             :selected-count="chosenParts.length"
             :slot-count="setupSlots.length"
-            @clear="clearBuild"
           />
 
           <div class="studio-progress-section">
@@ -427,8 +408,8 @@ async function addAvailable() {
             </button>
 
             <SetupCompatibilityReport
+              v-if="compatibility.verdict === 'incompatible'"
               :compatibility="compatibility"
-              :estimate-watts="estimateWatts"
               @fix="changeSlot"
             />
           </div>
