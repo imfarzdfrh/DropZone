@@ -1,5 +1,5 @@
 import { createError, defineEventHandler, readBody, setHeader } from 'h3'
-import { adminRequestIpHash, createAdminSession, requireAdminOrigin, verifyAdminPassword } from '../../../../utils/admin-guard'
+import { adminRequestIpHash, createAdminSession, requireAdminOrigin, setAdminSessionCookie, verifyAdminPassword } from '../../../../utils/admin-guard'
 import { invalid, objectBody, requiredText } from '../../../../utils/admin-validation'
 import { useCommerceDb } from '../../../../utils/commerce-db'
 
@@ -16,32 +16,35 @@ export default defineEventHandler(async (event) => {
   const sql = useCommerceDb()
   const ipHash = adminRequestIpHash(event)
 
-  const limits = await sql`
-    SELECT
-      (SELECT count(*)::integer FROM commerce_admin_login_attempts
-       WHERE email = ${email} AND created_at > now() - interval '15 minutes') AS email_failures,
-      (SELECT count(*)::integer FROM commerce_admin_login_attempts
-       WHERE ip_hash = ${ipHash} AND created_at > now() - interval '15 minutes') AS ip_failures
-  `
-  if (Number(limits[0]?.email_failures) >= 10 || Number(limits[0]?.ip_failures) >= 25) {
-    throw createError({ statusCode: 429, statusMessage: 'Too many attempts; try again later' })
-  }
-
-  const admins = await sql`
-    SELECT id::text AS id, name, email, password_hash
-    FROM commerce_admins
-    WHERE email = ${email} AND is_active = true
-    LIMIT 1
-  `
-  const admin = admins[0]
-  // Keep password verification work comparable for unknown and known emails.
-  const dummyHash = 'scrypt$16384$8$1$0123456789abcdef0123456789abcdef0123456789abcdef$' + '0'.repeat(128)
-  const valid = verifyAdminPassword(password, String(admin?.password_hash || dummyHash))
-  if (!admin || !valid) {
-    await sql`INSERT INTO commerce_admin_login_attempts (email, ip_hash) VALUES (${email}, ${ipHash})`
-    throw createError({ statusCode: 401, statusMessage: 'Invalid credentials' })
-  }
-
-  await createAdminSession(event, String(admin.id))
-  return { data: { id: String(admin.id), email: String(admin.email), name: String(admin.name) } }
+  const result = await sql.begin(async tx => {
+    // All workers serialize by peer, then email. Failure rows must commit before 401.
+    await tx`SELECT pg_advisory_xact_lock(hashtextextended(${ipHash}, 9204))`
+    await tx`SELECT pg_advisory_xact_lock(hashtextextended(${email}, 9205))`
+    const [limits] = await tx`
+      SELECT
+        (SELECT count(*)::integer FROM commerce_admin_login_attempts
+         WHERE email = ${email} AND created_at > clock_timestamp() - interval '15 minutes') AS email_failures,
+        (SELECT count(*)::integer FROM commerce_admin_login_attempts
+         WHERE ip_hash = ${ipHash} AND created_at > clock_timestamp() - interval '15 minutes') AS ip_failures
+    `
+    if (Number(limits?.email_failures) >= 10 || Number(limits?.ip_failures) >= 25)
+      throw createError({ statusCode: 429, statusMessage: 'Too many attempts; try again later' })
+    const [admin] = await tx`
+      SELECT id::text AS id, name, email, password_hash
+      FROM commerce_admins
+      WHERE email = ${email} AND is_active = true
+      FOR UPDATE
+    `
+    const dummyHash = 'scrypt$16384$8$1$0123456789abcdef0123456789abcdef0123456789abcdef$' + '0'.repeat(128)
+    const valid = await verifyAdminPassword(password, String(admin?.password_hash || dummyHash))
+    if (!admin || !valid) {
+      await tx`INSERT INTO commerce_admin_login_attempts (email, ip_hash, created_at) VALUES (${email}, ${ipHash}, clock_timestamp())`
+      return { rejected: true as const }
+    }
+    const token = await createAdminSession(event, tx, String(admin.id))
+    return { rejected: false as const, token, data: { id: String(admin.id), email: String(admin.email), name: String(admin.name) } }
+  })
+  if (result.rejected) throw createError({ statusCode: 401, statusMessage: 'Invalid credentials' })
+  setAdminSessionCookie(event, result.token)
+  return { data: result.data }
 })
