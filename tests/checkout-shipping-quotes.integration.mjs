@@ -114,6 +114,17 @@ try{
     origin:'https://evil.example',body:profileBody})).status,403)
   assert.equal((await send(profilePath,{method:'PUT',cookie:adminCookie,
     body:{...profileBody,weight_grams:0}})).status,400)
+  for (const invalid of [
+    {weight_grams:100001}, {weight_grams:1.5}, {length_mm:9},
+    {width_mm:3001}, {height_mm:10.5}, {verification_reference:'   '},
+  ]) {
+    assert.equal((await send(profilePath,{method:'PUT',cookie:adminCookie,
+      body:{...profileBody,...invalid}})).status,400)
+  }
+  const emptyProfiles=(await (await send(profilePath,{cookie:adminCookie})).json()).data
+  assert.equal(emptyProfiles.find(row=>row.variant_id===v.id).revision,null,
+    'Invalid measurements must not create a profile')
+
   const savedPackage=await send(profilePath,{
     method:'PUT',cookie:adminCookie,body:profileBody
   })
