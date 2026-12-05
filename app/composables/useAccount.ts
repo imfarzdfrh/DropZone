@@ -78,6 +78,8 @@ export function useAccount() {
   const initialized = useState('dropzone-account-initialized', () => false);
   const loading = useState('dropzone-account-loading', () => false);
   const emailVerified = useState('dropzone-customer-email-verified', () => false);
+  const identityRevision = useState('dropzone-customer-identity-revision', () => 0);
+  const identityChanging = useState('dropzone-customer-identity-changing', () => false);
   const config = useRuntimeConfig().public;
   const isReal = String(config.commerceCatalogEnabled) === 'true' &&
     String(config.customerAuthEnabled) === 'true';
@@ -98,34 +100,61 @@ export function useAccount() {
     };
     transactions.value = [];
   }
+  function clearIdentity() {
+    user.value = null;
+    transactions.value = [];
+    emailVerified.value = false;
+  }
+
   async function refreshSession() {
-    if (!isReal) return;
+    if (!isReal || identityChanging.value) return;
+    const version = ++identityRevision.value;
     const cart = useCommerceCart();
     try {
       const result = await api.fetch<{ data: RealIdentity }>(api.endpoint('/api/v1/customer/auth/session'));
+      if (version !== identityRevision.value || identityChanging.value) return;
+      cart.invalidate();
       applyIdentity(result.data);
-      cart.invalidate();
-      await cart.refresh();
     } catch {
-      user.value = null;
-      transactions.value = [];
-      emailVerified.value = false;
+      if (version !== identityRevision.value || identityChanging.value) return;
       cart.invalidate();
-      await cart.refresh();
+      clearIdentity();
+    }
+    await cart.refresh();
+  }
+
+  // Auth changes share a lock across every useAccount instance. Wait for the
+  // old cart request (including any Set-Cookie) before changing identity.
+  async function changeIdentity(action: () => Promise<void>) {
+    if (identityChanging.value) throw new Error('An account change is already in progress.');
+    const cart = useCommerceCart();
+    identityChanging.value = true;
+    identityRevision.value++;
+    cart.invalidate();
+    let succeeded = false;
+    try {
+      await cart.waitForIdle();
+      await action();
+      succeeded = true;
+    } finally {
+      cart.invalidate();
+      identityChanging.value = false;
+      if (succeeded) await cart.refresh();
+      else await refreshSession();
     }
   }
+
   async function submitCredentials(mode: 'login' | 'signup', email: string, password: string, name: string) {
     if (!isReal) throw new Error('Secure customer accounts are not enabled.');
     const url = mode === 'signup' ? '/api/v1/customer/auth/signup' : '/api/v1/customer/auth/login';
-    const result = await api.fetch<{ data: RealIdentity }>(api.endpoint(url), {
-      method: 'POST',
-      body: mode === 'signup' ? { email, password, name } : { email, password },
+    await changeIdentity(async () => {
+      const result = await api.fetch<{ data: RealIdentity }>(api.endpoint(url), {
+        method: 'POST',
+        body: mode === 'signup' ? { email, password, name } : { email, password },
+      });
+      applyIdentity(result.data);
+      initialized.value = true;
     });
-    applyIdentity(result.data);
-    initialized.value = true;
-    const cart = useCommerceCart();
-    cart.invalidate();
-    await cart.refresh();
   }
 
   const isAuthenticated = computed(() => user.value !== null);
@@ -233,13 +262,15 @@ export function useAccount() {
   }
 
   async function updateRealProfile(profile: { full_name: string; phone: string; bio: string }) {
-    if (!isReal || !user.value) throw new Error('Secure sign-in required.');
+    if (!isReal || !user.value || identityChanging.value) throw new Error('Secure sign-in required.');
+    const version = identityRevision.value;
     const ownerId = user.value.id;
     const result = await api.fetch<{ data: RealIdentity }>(api.endpoint('/api/v1/customer/profile'), {
       method: 'PATCH',
       body: profile,
     });
-    if (user.value?.id !== ownerId || result.data.id !== ownerId) {
+    if (version !== identityRevision.value || identityChanging.value ||
+        user.value?.id !== ownerId || result.data.id !== ownerId) {
       throw new Error('Your session changed. Please reload and try again.');
     }
     applyIdentity(result.data);
@@ -317,14 +348,13 @@ export function useAccount() {
     await api.fetch(api.endpoint('/api/v1/customer/auth/verify/request'), { method: 'POST' });
   }
   async function signOut() {
-    if (isReal) await api.fetch(api.endpoint('/api/v1/customer/auth/logout'), { method: 'POST' });
-    user.value = null;
-    transactions.value = [];
-    emailVerified.value = false;
     if (isReal) {
-      const cart = useCommerceCart();
-      cart.invalidate();
-      await cart.refresh();
+      await changeIdentity(async () => {
+        await api.fetch(api.endpoint('/api/v1/customer/auth/logout'), { method: 'POST' });
+        clearIdentity();
+      });
+    } else {
+      clearIdentity();
     }
   }
 
