@@ -80,15 +80,7 @@ async function quantity(variantId: string, next: number) {
           </div>
         </div>
         <div class="dzcx-hero-art" aria-hidden="true">
-          <img
-            class="dzcx-hero-image"
-            src="/images/cart/cart-showcase.webp"
-            alt=""
-            width="960"
-            height="960"
-            decoding="async"
-            fetchpriority="low"
-          >
+          <CartHeroArtwork class="dzcx-hero-image" />
         </div>
       </section>
 

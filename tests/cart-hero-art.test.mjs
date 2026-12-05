@@ -7,12 +7,19 @@ const imagePath = new URL('../public/images/cart/cart-showcase.webp', import.met
 
 test('cart hero image exists and both modes use it without promotional text', () => {
   assert.ok(existsSync(imagePath), 'Committed gaming cart image should exist');
+  assert.ok(existsSync(new URL('../public/images/cart/cart-showcase.png', import.meta.url)), 'Original fallback must exist');
+  const artwork = read('app/components/CartHeroArtwork.vue');
+  assert.match(artwork, /const primary = '\/images\/cart\/cart-showcase\.webp'/);
+  assert.match(artwork, /const fallback = '\/images\/cart\/cart-showcase\.png'/);
+  assert.match(artwork, /@error="recover"/);
+  assert.match(artwork, /image\.value\?\.complete && image\.value\.naturalWidth === 0/);
+  assert.match(artwork, /else unavailable\.value = true/);
 
   const demo = read('app/pages/cart.vue');
   const live = read('app/components/commerce/CommerceCart.vue');
 
   for (const [view, contents] of [['demo', demo], ['live', live]]) {
-    assert.match(contents, /src="\/images\/cart\/cart-showcase\.webp"/, `${view} cart image`);
+    assert.match(contents, /<CartHeroArtwork class="dzc(?:x)?-hero-image"\s*\/>/, `${view} cart image`);
     assert.doesNotMatch(contents, /PLAY<br>MORE<br>PAY LESS|بیشتر بازی کن<br>هوشمندانه‌تر خرید کن/);
   }
 

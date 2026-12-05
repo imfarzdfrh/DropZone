@@ -203,6 +203,18 @@ try {
   await page.goto(origin + '/cart');
   await page.getByRole('heading', { name: 'Mock Headset' }).waitFor();
   assert.equal(cartQuantity, 1);
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.dzcx-hero-image');
+    return img?.complete && img.naturalWidth > 0 && img.currentSrc.endsWith('/cart-showcase.webp');
+  });
+  const blockedArtwork = '**/images/cart/cart-showcase.webp';
+  await page.route(blockedArtwork, route => route.fulfill({ status: 404, body: '' }));
+  await page.reload();
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.dzcx-hero-image');
+    return img?.complete && img.naturalWidth > 0 && img.currentSrc.endsWith('/cart-showcase.png');
+  });
+  await page.unroute(blockedArtwork);
   const reviewLink = page.getByRole('link', { name: /Review live cart without payment/i });
   await reviewLink.waitFor();
   assert.equal(await reviewLink.getAttribute('href'), '/checkout');

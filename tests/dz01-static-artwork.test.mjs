@@ -28,8 +28,10 @@ test('home categories, cart artwork and auth background use the optimized assets
   }
   for (const path of ['app/pages/cart.vue', 'app/components/commerce/CommerceCart.vue']) {
     const source = read(path).toString()
-    assert.match(source, /src="\/images\/cart\/cart-showcase\.webp"/)
-    assert.match(source, /width="960"\s+height="960"/)
+    assert.match(source, /<CartHeroArtwork class="dzc(?:x)?-hero-image"\s*\/>/)
   }
+  const artwork = read('app/components/CartHeroArtwork.vue').toString()
+  assert.match(artwork, /const primary = '\/images\/cart\/cart-showcase\.webp'/)
+  assert.match(artwork, /width="960"\s+height="960"/)
   assert.match(read('app/assets/css/main.css').toString(), /url\('\/images\/auth\/gaming-bg\.webp'\)/)
 })

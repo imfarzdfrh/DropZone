@@ -107,6 +107,21 @@ try {
     );
   }
 
+  // A visible image element is not enough: verify real decoding and simulate a missing WebP.
+  await page.goto(origin + '/cart');
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.dzc-hero-image');
+    return img?.complete && img.naturalWidth > 0 && img.currentSrc.endsWith('/cart-showcase.webp');
+  });
+  const blockedArtwork = '**/images/cart/cart-showcase.webp';
+  await page.route(blockedArtwork, route => route.fulfill({ status: 404, body: '' }));
+  await page.reload();
+  await page.waitForFunction(() => {
+    const img = document.querySelector('.dzc-hero-image');
+    return img?.complete && img.naturalWidth > 0 && img.currentSrc.endsWith('/cart-showcase.png');
+  });
+  await page.unroute(blockedArtwork);
+
   // Reduced-motion visitors should see everything and never run ambient effects.
   const reduced = await browser.newPage({ reducedMotion: 'reduce' });
   await reduced.goto(origin + '/');

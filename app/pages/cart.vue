@@ -110,15 +110,7 @@ function beginCheckout() {
           </div>
         </div>
         <div class="dzc-hero-art" aria-hidden="true">
-          <img
-            class="dzc-hero-image"
-            src="/images/cart/cart-showcase.webp"
-            alt=""
-            width="960"
-            height="960"
-            decoding="async"
-            fetchpriority="low"
-          >
+          <CartHeroArtwork class="dzc-hero-image" />
         </div>
         
       </section>
