@@ -287,7 +287,7 @@ async function addVariant() {
           <div class="dzadmin-field"><label for="new-stock">موجودی</label><input id="new-stock" v-model.number="newVariant.stock_on_hand" type="number" min="0" required></div>
           <div class="dzadmin-field"><label/><Button class="dzadmin-button" variant="primary" size="sm" type="submit" :disabled="loading">ثبت مدل جدید</Button></div>
         </form>
-        <div v-for="variant in product.variants" :key="variant.id" style="padding:22px 0;border-top:1px solid #2b3645">
+        <div v-for="variant in product.variants" :key="variant.id" style="padding:22px 0;border-top:1px solid var(--color-border)">
           <form class="dzadmin-form-grid" @submit.prevent="saveVariant(variant)">
             <div class="dzadmin-field"><label :for="`sku-${variant.id}`">SKU</label><input :id="`sku-${variant.id}`" v-model="variant.sku" dir="ltr" required></div>
             <div class="dzadmin-field"><label :for="`title-${variant.id}`">نام مدل</label><input :id="`title-${variant.id}`" v-model="variant.title" required></div>
