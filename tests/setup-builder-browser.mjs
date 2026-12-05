@@ -59,6 +59,25 @@ try {
       }),
     );
     assert.ok(visiblePanels, 'Desktop library, preview and action bar must remain on-screen');
+    const readability = await page.evaluate(() => {
+      const size = selector => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
+      return {
+        title: size('.studio-mini-title'),
+        summary: size('.studio-summary-heading h2'),
+        category: size('.studio-category-grid button'),
+        brand: size('.studio-brand-label'),
+        product: size('.focused-product-name'),
+        description: size('.focused-product-summary'),
+        report: size('.studio-report-title'),
+        cart: size('.studio-add-cart'),
+      };
+    });
+    assert.ok(readability.title >= 16 && readability.summary >= 16, 'Panel titles must be readable');
+    assert.ok(readability.category >= 13 && readability.brand >= 13, 'Category and brand labels must be readable');
+    assert.ok(readability.product >= 24 && readability.description >= 14, 'Preview typography must be readable');
+    assert.ok(readability.report >= 14 && readability.cart >= 14, 'Summary and purchase typography must be readable');
+    assert.ok(await page.locator('.studio-layout').evaluate(el => parseFloat(getComputedStyle(el).columnGap)) >= 24);
+    assert.ok(await page.locator('.studio-library-body').evaluate(el => getComputedStyle(el).overflowY === 'auto'));
     const previewFooter = await page.locator('.focused-product-details').evaluate(el => ({
       client: el.clientHeight, scroll: el.scrollHeight,
     }));
@@ -344,6 +363,9 @@ try {
   await page.goto(base + '/setup-builder');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
     'No Persian mobile horizontal overflow');
+  assert.ok(await page.locator('.studio-category-grid button').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize)) >= 13);
+  assert.ok(await page.locator('.studio-summary-heading h2').evaluate(el => parseFloat(getComputedStyle(el).fontSize)) >= 16);
+  assert.ok(await page.locator('.focused-product-name').evaluate(el => parseFloat(getComputedStyle(el).fontSize)) >= 24);
   assert.ok(await page.locator('.studio-layout').evaluate(el => parseFloat(getComputedStyle(el).rowGap)) >= 24, 'Mobile builder panels need separation');
   assert.ok(await page.locator('.studio-category-grid').evaluate(el => parseFloat(getComputedStyle(el).columnGap)) >= 9, 'Mobile category cards need separation');
   const mobileSpecsInside = await page.locator('.focused-product-stage').evaluate(stage => {
