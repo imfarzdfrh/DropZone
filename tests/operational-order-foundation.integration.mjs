@@ -30,10 +30,10 @@ function request(path,{ method='GET', cookie, body, origin=base,token }={}) {
   })
 }
 function cookie(token){return 'dz_customer_session='+token}
-function order(customerToken,expected='480000',requestKey='operational_foundation_test_1'){
+function order(customerToken,expected='480000',requestKey='operational_foundation_test_1',shipping){
   return request('/api/v1/sandbox/operational-drafts',{
     method:'POST',cookie:cookie(customerToken),body:{
-      request_key:requestKey,expected_subtotal_toman:expected
+      request_key:requestKey,expected_subtotal_toman:expected,...(shipping?{shipping}:{})
     }
   })
 }
@@ -48,7 +48,8 @@ try {
     '001_commerce_foundation','002_commerce_admin','003_product_media_gallery',
     '004_live_carts','005_customer_auth','006_customer_recovery',
     '007_customer_profile','009_product_approval_audit',
-    '011_operational_order_foundation','014_operational_order_events'
+    '011_operational_order_foundation','012_checkout_shipping_quotes','013_shipping_package_profiles',
+    '014_operational_order_events','015_operational_order_shipping'
   ]) await sql.unsafe(readFileSync('server/db/migrations/'+name+'.sql','utf8'))
 
   const [category]=await sql`
@@ -127,6 +128,7 @@ try {
       NUXT_PUBLIC_COMMERCE_CATALOG_ENABLED:'true',
       NUXT_PUBLIC_CUSTOMER_AUTH_ENABLED:'true',
       DROPZONE_ADMIN_ORIGIN:base,DROPZONE_SANDBOX_ORDERS_ENABLED:'true',
+      DROPZONE_SHIPPING_QUOTES_ENABLED:'true',DROPZONE_SHIPPING_PACKAGE_PROFILES_ENABLED:'true',
       DROPZONE_INTERNAL_SWEEPER_ENABLED:'true',
       DROPZONE_INTERNAL_SWEEPER_SECRET:cronSecret},
     stdio:'ignore'
@@ -245,12 +247,77 @@ try {
     SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}
   `)[0].stock_reserved,0)
 
-  // Physical goods remain blocked until a real trusted delivery quote exists.
+  // Physical drafts require an accepted advisory quote; no real carrier/payment.
   await sql`
     INSERT INTO commerce_cart_items(cart_id,variant_id,quantity)
     VALUES (${first.cart},${physicalVariant.id},1)
   `
   assert.equal((await order(oneToken,'100000','op_physical_blocked_ci')).status,409)
+  const physicalApprovalPath='/api/v1/admin/product-approvals/'+physical.id
+  const physicalApproval=(await (await request(physicalApprovalPath,{cookie:'dz_admin_session='+adminToken})).json()).data
+  const approvedPhysical=await request(physicalApprovalPath,{
+    method:'POST',cookie:'dz_admin_session='+adminToken,
+    body:{action:'approve',fingerprint:physicalApproval.fingerprint,
+      supplier_name:'Synthetic CI supplier',supplier_reference:'CI-PHYSICAL-1',
+      review_note:'Synthetic physical product for reservation integration test.',
+      image_rights_confirmed:true,price_stock_confirmed:true,
+      specifications_confirmed:true,fulfillment_confirmed:true}
+  })
+  assert.equal(approvedPhysical.status,200,await approvedPhysical.clone().text())
+  await sql`
+    INSERT INTO commerce_variant_shipping_profiles
+      (variant_id,weight_grams,length_mm,width_mm,height_mm,fragile,verification_reference,verified_by_admin)
+    VALUES (${physicalVariant.id},1000,200,150,100,false,'Synthetic CI measurement',${admin.id})
+  `
+  const shippingRequest=await request('/api/v1/customer/shipping/requests',{
+    method:'POST',cookie:cookie(oneToken),
+    body:{request_key:'op_physical_shipping_request_ci',province:'Tehran',city:'Tehran'}
+  })
+  assert.equal(shippingRequest.status,200,await shippingRequest.clone().text())
+  const shippingRequestId=(await shippingRequest.json()).data.id
+  const offered=await request('/api/v1/admin/shipping/requests/'+shippingRequestId+'/quote',{
+    method:'POST',cookie:'dz_admin_session='+adminToken,
+    body:{carrier_name:'CI carrier',service_name:'CI standard',source_reference:'CI-RATE-1',
+      fee_toman:'25000',source_confirmed:true}
+  })
+  assert.equal(offered.status,200,await offered.clone().text())
+  const quoteId=(await offered.json()).data.id
+  const intent={request_id:shippingRequestId,quote_id:quoteId,expected_fee_toman:'25000',
+    address:{recipient_name:'Synthetic CI recipient',phone:'09000000000',province:'Tehran',city:'Tehran',
+      address:'Synthetic CI test address',postal_code:'0000000000'}}
+  const physicalKey='op_physical_with_quote_ci'
+  assert.equal((await order(oneToken,'100000',physicalKey,intent)).status,409,'Unaccepted offer blocked')
+  const acceptance=await request('/api/v1/customer/shipping/requests/'+shippingRequestId+'/accept',{
+    method:'POST',cookie:cookie(oneToken),body:{quote_id:quoteId,expected_fee_toman:'25000'}
+  })
+  assert.equal(acceptance.status,200,await acceptance.clone().text())
+  assert.equal((await order(oneToken,'100000',physicalKey,{...intent,expected_fee_toman:'26000'})).status,409)
+  assert.equal((await order(oneToken,'100000',physicalKey,{...intent,address:{...intent.address,city:'Karaj'}})).status,409)
+  assert.equal((await order(twoToken,'100000',physicalKey,intent)).status,409)
+  const physicalDraftResponse=await order(oneToken,'100000',physicalKey,intent)
+  assert.equal(physicalDraftResponse.status,200,await physicalDraftResponse.clone().text())
+  const physicalDraft=(await physicalDraftResponse.json()).data
+  assert.equal(physicalDraft.shipping_toman,'25000')
+  assert.equal(physicalDraft.total_toman,'125000')
+  assert.equal(physicalDraft.payment_enabled,false)
+  const [storedShipping]=await sql`
+    SELECT s.quote_id::text AS quote_id,s.fee_toman::text AS fee,
+      h.expires_at<=s.quote_expires_at AS within_quote
+    FROM commerce_operational_order_shipping s
+    JOIN commerce_operational_order_holds h ON h.order_id=s.order_id
+    WHERE s.order_id=${physicalDraft.id}
+  `
+  assert.equal(storedShipping.quote_id,quoteId)
+  assert.equal(storedShipping.fee,'25000')
+  assert.equal(storedShipping.within_quote,true)
+  const sameDraft=await order(oneToken,'100000',physicalKey,intent)
+  assert.equal(sameDraft.status,200,await sameDraft.clone().text())
+  assert.equal((await sameDraft.json()).data.id,physicalDraft.id)
+  assert.equal((await order(oneToken,'100000',physicalKey,{...intent,address:{...intent.address,address:'Different synthetic address'}})).status,409)
+  assert.equal((await cancel(oneToken,physicalDraft.id)).status,200)
+  assert.equal((await sql`SELECT stock_reserved FROM commerce_product_variants WHERE id=${physicalVariant.id}`)[0].stock_reserved,0)
+  await sql`INSERT INTO commerce_cart_items(cart_id,variant_id,quantity) VALUES (${first.cart},${physicalVariant.id},1)`
+  assert.equal((await order(oneToken,'100000','op_physical_reused_quote_ci',intent)).status,409)
   await sql`DELETE FROM commerce_cart_items WHERE cart_id=${first.cart}`
 
   // Concurrent customers try to reserve the same 2 units.
