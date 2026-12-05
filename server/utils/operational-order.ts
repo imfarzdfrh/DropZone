@@ -190,6 +190,10 @@ export async function createOperationalDraft(
       (customer_id,request_key,expected_subtotal_toman,order_id)
     VALUES (${customerId}::uuid,${key},${expected}::bigint,${String(order.id)}::uuid)
   `
+  await tx`
+    INSERT INTO commerce_operational_order_events (order_id,event_type,held_units)
+    VALUES (${String(order.id)}::uuid,'reserved',${snapshots.reduce((sum,line)=>sum+line.quantity,0)})
+  `
   await tx`DELETE FROM commerce_cart_items WHERE cart_id=${String(cart.id)}::uuid`
   return {
     id: String(order.id),order_number:String(order.number),status:'pending_payment',
@@ -214,11 +218,11 @@ export async function cancelOperationalDraft(tx: Tx, customerId: string, orderId
   if (order.status==='cancelled') return { id:orderId,status:'cancelled',replayed:true,payment_enabled:false as const }
   if (order.status!=='pending_payment')
     throw createError({ statusCode: 409, statusMessage: 'Order is not pending' })
-  await releaseOperationalHolds(tx, orderId)
+  await releaseOperationalHolds(tx, orderId, 'customer_cancelled')
   return { id:orderId,status:'cancelled',replayed:false,payment_enabled:false as const }
 }
 
-async function releaseOperationalHolds(tx: Tx, orderId: string) {
+async function releaseOperationalHolds(tx: Tx, orderId: string, reason: 'customer_cancelled' | 'hold_expired') {
   // The caller holds the order row lock. Payment is forbidden by migration
   // 011; any unexpected payment record requires manual reconciliation.
   const [payment] = await tx`
@@ -268,6 +272,10 @@ async function releaseOperationalHolds(tx: Tx, orderId: string) {
     RETURNING id
   `
   if (!closed) throw createError({ statusCode: 409, statusMessage: 'Order changed during release' })
+  await tx`
+    INSERT INTO commerce_operational_order_events (order_id,event_type,held_units)
+    VALUES (${orderId}::uuid,${reason},${holds.reduce((sum,hold)=>sum+Number(hold.quantity),0)})
+  `
 }
 
 /**
@@ -278,16 +286,18 @@ export async function sweepExpiredOperationalDrafts(sql: Sql, limit = 50) {
   if (!Number.isInteger(limit) || limit < 1 || limit > 100)
     throw createError({ statusCode: 400, statusMessage: 'Invalid sweep batch size' })
   const candidates = await sql`
-    SELECT DISTINCT h.order_id::text AS id
+    SELECT h.order_id::text AS id, MIN(h.expires_at) AS deadline
     FROM commerce_operational_order_holds h
     JOIN commerce_orders o ON o.id=h.order_id
     JOIN commerce_operational_order_requests r ON r.order_id=o.id
     WHERE o.status='pending_payment' AND h.state='held' AND h.expires_at<=clock_timestamp()
-    ORDER BY id LIMIT ${limit}
+    GROUP BY h.order_id ORDER BY deadline,id LIMIT ${limit}
   `
   let cancelled = 0
+  let reconciliationRequired = 0
   for (const candidate of candidates) {
-    const completed = await sql.begin(async tx => {
+    try {
+      const completed = await sql.begin(async tx => {
       const [order] = await tx`
         SELECT o.id FROM commerce_orders o
         JOIN commerce_operational_order_requests r ON r.order_id=o.id
@@ -302,10 +312,18 @@ export async function sweepExpiredOperationalDrafts(sql: Sql, limit = 50) {
           AND expires_at<=clock_timestamp()
       `
       if (!Number(expired?.count)) return false
-      await releaseOperationalHolds(tx, String(candidate.id))
+      await releaseOperationalHolds(tx, String(candidate.id), 'hold_expired')
       return true
-    })
-    if (completed) cancelled += 1
+      })
+      if (completed) cancelled += 1
+    } catch (error) {
+      // A single inconsistent order must not roll back other orders' releases.
+      // Unexpected infrastructure errors still fail the batch visibly.
+      if (!error || typeof error !== 'object' || !('statusCode' in error) || error.statusCode !== 409) throw error
+      reconciliationRequired++
+    }
   }
-  return { expired_orders:cancelled,examined:candidates.length,remaining_possible:candidates.length===limit }
+  return { expired_orders:cancelled,examined:candidates.length,
+    reconciliation_required:reconciliationRequired,
+    remaining_possible:candidates.length===limit || reconciliationRequired>0 }
 }

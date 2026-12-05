@@ -48,7 +48,7 @@ try {
     '001_commerce_foundation','002_commerce_admin','003_product_media_gallery',
     '004_live_carts','005_customer_auth','006_customer_recovery',
     '007_customer_profile','009_product_approval_audit',
-    '011_operational_order_foundation'
+    '011_operational_order_foundation','014_operational_order_events'
   ]) await sql.unsafe(readFileSync('server/db/migrations/'+name+'.sql','utf8'))
 
   const [category]=await sql`
@@ -199,6 +199,11 @@ try {
   assert.equal(health.pending_orders,1)
   assert.equal(health.held_units,'2')
   assert.equal(health.payment_enabled,false)
+  const [reservationEvent]=await sql`SELECT event_type,held_units FROM commerce_operational_order_events WHERE order_id=${draft.id}`
+  assert.equal(reservationEvent.event_type,'reserved')
+  assert.equal(reservationEvent.held_units,2)
+  await assert.rejects(sql`UPDATE commerce_operational_order_events SET held_units=1 WHERE order_id=${draft.id}`,/audit events are immutable/)
+
 
   const afterApproval=await request(approvalPath,{cookie:'dz_admin_session='+adminToken})
   assert.equal((await afterApproval.json()).data.status,'approved',
@@ -233,6 +238,9 @@ try {
   await sql`UPDATE commerce_operational_order_holds SET quantity=2 WHERE order_id=${draft.id}`
   assert.equal((await cancel(oneToken,draft.id)).status,200)
   assert.equal((await (await cancel(oneToken,draft.id)).json()).data.replayed,true)
+  const cancellationEvents=await sql`SELECT event_type FROM commerce_operational_order_events WHERE order_id=${draft.id} ORDER BY id`
+  assert.deepEqual(cancellationEvents.map(e=>e.event_type),['reserved','customer_cancelled'])
+
   assert.equal((await sql`
     SELECT stock_reserved FROM commerce_product_variants WHERE id=${variant.id}
   `)[0].stock_reserved,0)
@@ -298,6 +306,18 @@ try {
   const sweptAgain=await request(sweepPath,{method:'POST',token:cronSecret})
   assert.equal(sweptAgain.status,200)
   assert.equal((await sweptAgain.json()).data.expired_orders,0)
+  const expiryEvents=await sql`SELECT event_type FROM commerce_operational_order_events WHERE order_id=${expiryDraft.id} ORDER BY id`
+  assert.deepEqual(expiryEvents.map(e=>e.event_type),['reserved','hold_expired'])
+  const historyPath='/api/v1/admin/orders/reservation-events'
+  assert.equal((await request(historyPath)).status,401)
+  const historyResponse=await request(historyPath,{cookie:'dz_admin_session='+adminToken})
+  assert.equal(historyResponse.status,200,await historyResponse.clone().text())
+  assert.match(historyResponse.headers.get('cache-control')||'',/no-store/)
+  const history=(await historyResponse.json()).data
+  assert.ok(history.some(e=>e.order_id===expiryDraft.id&&e.event_type==='hold_expired'))
+  assert.ok(history.length<=50)
+
+
 
   const [orders]=await sql`
     SELECT COUNT(*)::integer AS count FROM commerce_operational_order_requests
