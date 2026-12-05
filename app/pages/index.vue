@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { products } from '~/data/catalog';
+import type { CommerceProductsResponse } from '~/types/commerce';
 import { storeCategories } from '~/data/categories';
 import { productHref } from '~/utils/productRoutes';
 import { canIndexStorefront, verifiedStorefrontOrigin } from '~/utils/storefrontSeo';
@@ -21,6 +22,15 @@ const shopLink = (query: Record<string, string> = {}) => ({
   query,
 });
 const commerceEnabled = String(useRuntimeConfig().public.commerceCatalogEnabled) === 'true';
+const api = useCommerceApi();
+// One page-owned SSR snapshot for both live product sections; no persistent stock cache.
+const { data: homeProducts, error: homeProductsError, status: homeProductsStatus, refresh: refreshHomeProducts } =
+  await useFetch<CommerceProductsResponse>(api.endpoint('/api/v1/products'), {
+    query: { limit: 8, page: 1 },
+    immediate: commerceEnabled,
+    watch: false,
+    dedupe: 'defer',
+  });
 const featured = products.filter((product) => product.featured);
 const popular = products.filter((product) => product.demoPopular);
 useSeoMeta({
@@ -275,10 +285,23 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
             </NuxtLink>
           </div>
         </section>
-        <HomeProductSpotlight :demo-products="featured" :commerce-enabled="commerceEnabled" />
+        <HomeProductSpotlight
+          :demo-products="featured"
+          :commerce-enabled="commerceEnabled"
+          :data="homeProducts"
+          :error="!!homeProductsError"
+          :status="homeProductsStatus"
+          @refresh="refreshHomeProducts()"
+        />
         <CommerceHotDeals v-if="commerceEnabled" />
         <HomeHotDeals v-else :products="products" />
-        <CommerceHome v-if="commerceEnabled" />
+        <CommerceHome
+          v-if="commerceEnabled"
+          :data="homeProducts"
+          :error="!!homeProductsError"
+          :status="homeProductsStatus"
+          @refresh="refreshHomeProducts()"
+        />
         <section v-if="!commerceEnabled" class="dz-section">
           <div class="dz-section-heading">
             <div>
