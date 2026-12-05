@@ -6,10 +6,10 @@ const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf
 
 test('neon form focus is registered globally after legacy focus styles', () => {
   const config = read('nuxt.config.ts');
-  const css = read('app/assets/css/focus-fields.css');
+  const css = read('app/assets/css/ui-controls.css');
   const assets = config.match(/css:\s*\[([\s\S]*?)\]/)?.[1] ?? '';
-  assert.match(assets, /focus-fields\.css/);
-  assert.ok(assets.lastIndexOf('focus-fields.css') > assets.lastIndexOf('neon.css'));
+  assert.match(assets, /ui-controls\.css/);
+  assert.ok(assets.lastIndexOf('ui-controls.css') > assets.lastIndexOf('neon.css'));
   assert.match(css, /@property --dz-field-trace-angle/);
   assert.match(css, /conic-gradient\(/);
   assert.match(css, /@keyframes dz-field-neon-trace/);
@@ -18,7 +18,7 @@ test('neon form focus is registered globally after legacy focus styles', () => {
 });
 
 test('only inputs/select/textarea receive the tracing rail; search retains its own', () => {
-  const css = read('app/assets/css/focus-fields.css');
+  const css = read('app/assets/css/ui-controls.css');
   assert.match(css, /:not\(\s*\.dz-search input,/);
   assert.match(css, /input:not\(\[type='checkbox'\]\)/);
   assert.match(css, /aria-invalid='true'/);

@@ -356,5 +356,4 @@ const homepageCategories = homeCategoryOrder.flatMap((id) => {
 </template>
 
 <!-- Intentionally unscoped: existing selectors and RTL styling remain unchanged. -->
-<style src="../assets/css/hot-deals.css"></style>
-<style src="../assets/css/home-product-spotlight.css"></style>
+<style src="../assets/css/home-content.css"></style>

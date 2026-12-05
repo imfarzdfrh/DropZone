@@ -18,14 +18,14 @@ test('auth mobile brand inherits its default hidden state, without duplicate med
 });
 
 test('builder stage-mode hiding remains under max 1270px, with smaller screen inheriting it', () => {
-  const css = read('app/assets/css/setup-studio.css');
+  const css = read('app/assets/css/setup.css');
   assert.match(css, /\.studio-stage-mode\s*\{\s*display:\s*inline-flex;/);
   assert.equal(count(css, /\.studio-stage-mode\s*\{\s*display:\s*none;\s*\}/g), 1);
   assert.match(css, /@media \(max-width: 1270px\)\s*\{[\s\S]*?\.studio-stage-mode\s*\{\s*display:\s*none;/);
 });
 
 test('builder mobile stage size keeps one final winning clamp rule and its preview offsets', () => {
-  const css = read('app/assets/css/setup-stitch.css');
+  const css = read('app/assets/css/setup.css');
   assert.equal(count(css, /\.studio-page \.focused-product-stage\s*\{\s*height:\s*clamp\(490px,\s*135vw,\s*570px\);\s*min-height:\s*490px;\s*\}/g), 1);
   assert.match(css, /\.studio-page \.focused-product-visual\s*\{\s*inset-block:\s*12px 212px;\s*\}/);
   assert.match(css, /\.studio-page \.focused-product-stage\s*\{\s*height:\s*clamp\(490px,\s*135vw,\s*570px\);\s*min-height:\s*490px;/);

@@ -6,7 +6,7 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 
 test('shared controls use one radius token across Tailwind and legacy CSS', () => {
   const store = read('app/assets/css/store.css');
-  const polish = read('app/assets/css/ux-polish.css');
+  const polish = read('app/assets/css/ui-controls.css');
   assert.match(store, /--dz-radius:\s*10px/);
   assert.match(store, /\.ui-button\s*\{[^}]*border-radius:\s*var\(--dz-radius, 10px\)/s);
   assert.match(polish, /--dz-control-radius:\s*var\(--dz-radius, 10px\)/);

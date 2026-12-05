@@ -10,7 +10,7 @@ test('catalog content inherits the final shared gap on mobile', () => {
 });
 
 test('setup responsive labels share declarations without expanding media ranges', () => {
-  const css = read('app/assets/css/setup-one-screen.css');
+  const css = read('app/assets/css/setup.css');
   assert.match(css, /@media \(min-width: 1100px\) and \(max-width: 1350px\), \(min-width: 791px\) and \(max-width: 1099px\), \(max-width: 790px\) \{\s*\.studio-page \.focused-side-label \{ font-size: 10px; \}\s*\.studio-page \.focused-side-value \{ font-size: 12px; \}/);
   assert.match(css, /@media \(min-width: 791px\) and \(max-width: 1099px\), \(max-width: 790px\) \{\s*\.studio-page \.focused-side-spec \+ \.focused-side-spec \{ margin-top: 5px; padding-top: 5px; \}/);
 });
