@@ -136,6 +136,7 @@ async function abandon(){
         <template v-else>
           <section class="grid gap-3 rounded-xl p-5 dz-glass-card">
             <h2 class="text-xl font-bold">پیش‌نویس‌های اخیر</h2>
+            <NuxtLink class="underline" to="/sandbox/notifications">مرکز اعلان‌های آزمایشی</NuxtLink>
             <Button type="button" :disabled="loading" variant="secondary" @click="recover">تازه‌سازی فهرست</Button>
             <p v-if="!recent.length">هنوز پیش‌نویسی ثبت نشده است.</p>
             <NuxtLink v-for="order in recent" :key="order.id" class="underline" :to="'/sandbox/operational-confirmation/'+order.id">#{{ order.order_number }} · {{ money(order.total_toman) }} · {{ order.status==='cancelled'?'لغوشده':'در انتظار' }}</NuxtLink>
